@@ -7,8 +7,9 @@ use HeavyWorld\CrossProcess\CrossProcessManager;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-$options = getopt('', ['iterations::', 'out::']);
-$iterations = (int) ($options['iterations'] ?? 100);
+$options = getopt('', ['iterations::', 'rounds::', 'out::']);
+$iterations = (int) ($options['iterations'] ?? 1000);
+$rounds = (int) ($options['rounds'] ?? 5);
 $out = (string) ($options['out'] ?? 'benchmarks/results/cross-process-dirty-overhead.json');
 $run = 'overhead' . bin2hex(random_bytes(4));
 $runtimeFile = dirname(__DIR__) . '/runtime/' . $run . '.json';
@@ -18,18 +19,43 @@ $db = $connection['db'];
 $sql = 'UPDATE stock_levels SET reserved = reserved WHERE product_id = 1 AND warehouse_id = 1';
 
 try {
-    $withFirst = measureFirstMutation($db, $sql, $iterations);
-    $withAlready = measureAlreadyDirty($db, $sql, $iterations);
-    dropDirtyTriggers($db);
-    $withoutFirst = measureFirstMutation($db, $sql, $iterations);
-    $withoutAlready = measureAlreadyDirty($db, $sql, $iterations);
+    $samples = [
+        'withFirst' => [],
+        'withAlready' => [],
+        'withoutFirst' => [],
+        'withoutAlready' => [],
+    ];
+    for ($round = 0; $round < $rounds; $round++) {
+        if ($round % 2 === 0) {
+            dropDirtyTriggers($db);
+            createDirtyTriggers($db);
+            $samples['withFirst'][] = measureFirstMutation($db, $sql, $iterations);
+            $samples['withAlready'][] = measureAlreadyDirty($db, $sql, $iterations);
+            dropDirtyTriggers($db);
+            $samples['withoutFirst'][] = measureFirstMutation($db, $sql, $iterations);
+            $samples['withoutAlready'][] = measureAlreadyDirty($db, $sql, $iterations);
+        } else {
+            dropDirtyTriggers($db);
+            $samples['withoutFirst'][] = measureFirstMutation($db, $sql, $iterations);
+            $samples['withoutAlready'][] = measureAlreadyDirty($db, $sql, $iterations);
+            createDirtyTriggers($db);
+            $samples['withFirst'][] = measureFirstMutation($db, $sql, $iterations);
+            $samples['withAlready'][] = measureAlreadyDirty($db, $sql, $iterations);
+        }
+    }
+    $withFirst = median($samples['withFirst']);
+    $withAlready = median($samples['withAlready']);
+    $withoutFirst = median($samples['withoutFirst']);
+    $withoutAlready = median($samples['withoutAlready']);
 
     $payload = [
         'schemaVersion' => 1,
         'experiment' => 'cross-process-isolation',
         'iterations' => $iterations,
+        'rounds' => $rounds,
         'operation' => $sql,
         'php' => PHP_VERSION,
+        'samples' => array_map(static fn (array $values): array => array_map(static fn (float $value): float => round($value, 3), $values), $samples),
         'results' => [
             'firstMutationWithTriggerMs' => round($withFirst, 3),
             'firstMutationWithoutTriggerMs' => round($withoutFirst, 3),
@@ -46,8 +72,28 @@ try {
     echo json_encode($payload['results'], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n";
 } finally {
     $manager->dropArtifacts();
-    foreach (['.json', '.events.ndjson', '.lock'] as $suffix) {
+    foreach (['.json', '.events.ndjson'] as $suffix) {
         @unlink(dirname(__DIR__) . '/runtime/' . $run . $suffix);
+    }
+}
+
+/** @param list<float> $values */
+function median(array $values): float
+{
+    sort($values);
+    $middle = intdiv(count($values), 2);
+    return count($values) % 2 === 1
+        ? $values[$middle]
+        : ($values[$middle - 1] + $values[$middle]) / 2;
+}
+
+function createDirtyTriggers(\Kaly\Db\Database $db): void
+{
+    $tables = ['categories', 'products', 'warehouses', 'stock_levels', 'customers', 'orders', 'order_lines', 'stock_movements', 'payments'];
+    foreach ($tables as $table) {
+        foreach (['insert', 'update', 'delete', 'truncate'] as $operation) {
+            $db->execute('CREATE TRIGGER world_dirty_' . $operation . ' AFTER ' . strtoupper($operation) . ' ON ' . $table . ' FOR EACH STATEMENT EXECUTE FUNCTION world_mark_dirty()');
+        }
     }
 }
 

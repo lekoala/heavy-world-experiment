@@ -32,7 +32,7 @@ export async function waitForServer(baseUrl) {
 export async function startWorld({ strategy, profile = 'small', run }) {
   const safeRun = run.replace(/[^a-z0-9]/g, '').toLowerCase();
   const runtimeFile = path.join(root, 'runtime', `${safeRun}.json`);
-  for (const suffix of ['.json', '.events.ndjson', '.lock']) {
+  for (const suffix of ['.json', '.events.ndjson']) {
     fs.rmSync(path.join(root, 'runtime', `${safeRun}${suffix}`), { force: true });
   }
   execFileSync(php, [
@@ -118,6 +118,29 @@ export function childCpuMs(pid) {
   } catch {
     return 0;
   }
+}
+
+export function phpVersion() {
+  return execFileSync(php, ['-r', 'echo PHP_VERSION;'], { encoding: 'utf8' }).trim();
+}
+
+export function postgresVersion() {
+  const code = '$dsn = getenv("HEAVY_WORLD_DSN") ?: "pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test"; $pdo = new PDO($dsn, getenv("HEAVY_WORLD_USER") ?: "heavy", getenv("HEAVY_WORLD_PASSWORD") ?: "heavy"); echo $pdo->query("SHOW server_version")->fetchColumn();';
+  return execFileSync(php, ['-r', code], { encoding: 'utf8' }).trim();
+}
+
+export function composerDependencyRevisions() {
+  const lock = JSON.parse(fs.readFileSync(path.join(root, 'composer.lock'), 'utf8'));
+  return Object.fromEntries(['lekoala/kaly-db', 'lekoala/kaly-tests', 'lekoala/kaly-mago', 'carthage-software/mago']
+    .map((name) => [name, findComposerPackage(lock, name)]).filter(([, value]) => value));
+}
+
+function findComposerPackage(lock, name) {
+  for (const section of ['packages', 'packages-dev']) {
+    const found = (lock[section] || []).find((entry) => entry.name === name);
+    if (found) return { version: found.version, reference: found.source?.reference || 'unknown' };
+  }
+  return null;
 }
 
 export function median(values) {

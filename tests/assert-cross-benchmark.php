@@ -55,7 +55,8 @@ foreach ($cells as $cell) {
     if ($strategy === 'e5') {
         invariant($failures, $label, 'restorations', intValue($metrics, 'restorations'), 0);
     }
-    if (intValue($metrics, 'httpRequests') !== $scenarioCount * 3 + $mutatingCount) {
+    $requestsPerMutation = array_key_exists('browserStartupMs', $cell) ? 2 : 1;
+    if (intValue($metrics, 'httpRequests') !== $scenarioCount * 3 + $mutatingCount * $requestsPerMutation) {
         $failures[] = $label . ' unexpected HTTP request count: ' . intValue($metrics, 'httpRequests');
     }
 }

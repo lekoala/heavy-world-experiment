@@ -33,9 +33,11 @@ Source: [../experiments/cross-process-isolation/README.md](../experiments/cross-
 
 On PostgreSQL 18.7, PHP 8.4.15, small profile, one server process and 12 scenarios per cell (three iterations):
 
-- restoring through schema-local reference tables was 4.0×-5.4× faster in median wall time than rebuilding the committed world through services;
-- PostgreSQL template-database cloning was correct but about 1.8×-2.3× slower than schema-local `INSERT ... SELECT` restoration in this topology;
-- dirty-only restoration cost 63% of unconditional restoration at 0% mutations and 75% at 25%, but 97% at 100%;
+- schema-local reference-table restoration cost 0.556-0.651 s per cell versus 5.18-5.63 s for service reconstruction, making restoration 8.4×-9.6× cheaper at the lifecycle mechanism level;
+- total cell wall compresses that difference because initialization, HTTP execution and orchestration are included: E2 total wall was 36%-41% of E1;
+- PostgreSQL template-database cloning was correct but its restoration time was 2.9×-3.5× the schema-local `INSERT ... SELECT` restoration time in this topology;
+- E4 dirty checks plus actual restoration cost 21% of E2 restoration time at 0% mutations, 44% at 25%, 63% at 50%, 85% at 75% and 87% at 100%;
+- full cell-wall benefit is smaller after fixed setup costs and showed visible machine dispersion, so structural timers and counters are the stronger evidence;
 - mutation-heavy suites therefore favor simple unconditional restoration or gain little from dirty tracking, while read-mostly suites benefit from skipping restoration;
 - the unisolated committed world remained the fastest invalid control and reproducibly contaminated the following scenario.
 

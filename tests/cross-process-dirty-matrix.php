@@ -76,7 +76,7 @@ try {
     );
 } finally {
     $manager->dropArtifacts();
-    foreach (['.json', '.events.ndjson', '.lock'] as $suffix) {
+    foreach (['.json', '.events.ndjson'] as $suffix) {
         @unlink(dirname(__DIR__) . '/runtime/' . $run . $suffix);
     }
 }

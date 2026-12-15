@@ -8,7 +8,7 @@ use HeavyWorld\CrossProcess\Runtime;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-$options = getopt('', ['runtime::', 'run::', 'strategy::', 'profile::', 'action::']);
+$options = getopt('', ['runtime::', 'run::', 'strategy::', 'profile::', 'action::', 'delay::']);
 $action = (string) ($options['action'] ?? ($argv[1] ?? ''));
 $runtimeFile = (string) ($options['runtime'] ?? '');
 if ($runtimeFile === '') {
@@ -32,6 +32,13 @@ try {
             'state' => $manager->state(),
             'perimeter' => $manager->perimeter(),
             'independent-mutation' => $manager->mutateIndependent(),
+            'held-independent-mutation' => $manager->mutateIndependentHeld(
+                (int) ($options['delay'] ?? 500),
+                static function (): void {
+                    echo "ready\n";
+                    flush();
+                },
+            ),
             'rollback-probe' => $manager->rollbackProbe(),
             'fail-restoration' => $manager->failRestorationForProbe(),
             'drop' => drop($manager),

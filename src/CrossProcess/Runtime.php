@@ -55,9 +55,4 @@ final class Runtime
         return substr($this->file, 0, -5) . '.events.ndjson';
     }
 
-    public function lockFile(): string
-    {
-        return substr($this->file, 0, -5) . '.lock';
-    }
-
 }

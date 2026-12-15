@@ -154,20 +154,61 @@ final class CrossProcessManager
     {
         $checkStart = microtime(true);
         $connection = $this->connection();
-        $connection['metrics']->phase = 'test';
-        $dirty = $this->isDirty($connection['db']);
-        $connection['metrics']->phase = 'setup';
-        $checkDuration = $this->elapsed($checkStart);
-        MetricsRecorder::append($this->runtime, 'dirty_check', [
-            'durationMs' => $checkDuration,
-            'dirty' => $dirty,
-            'sqlCount' => $connection['metrics']->testSqlCount,
-        ]);
-        if (!$dirty) {
-            MetricsRecorder::append($this->runtime, 'restoration_skipped');
-            return ['action' => 'skip-clean-world', 'restored' => false, 'durationMs' => $checkDuration];
+        $db = $connection['db'];
+        $transactions = $connection['transactions'];
+        $metrics = $connection['metrics'];
+        $metrics->phase = 'test';
+        $restorationStarted = false;
+        $transactions->begin();
+        try {
+            $this->acquireRestorationLock($db);
+            $dirty = $this->isDirty($db);
+            $checkDuration = $this->elapsed($checkStart);
+            $checkSqlCount = $metrics->testSqlCount;
+            $checkTransactionSqlCount = $metrics->transactionSqlCount;
+            if (!$dirty) {
+                $transactions->commit();
+                MetricsRecorder::append($this->runtime, 'dirty_check', [
+                    'durationMs' => $checkDuration,
+                    'dirty' => false,
+                    'sqlCount' => $checkSqlCount,
+                    'transactionSqlCount' => $metrics->transactionSqlCount,
+                ]);
+                MetricsRecorder::append($this->runtime, 'restoration_skipped');
+                return ['action' => 'skip-clean-world', 'restored' => false, 'durationMs' => $this->elapsed($checkStart)];
+            }
+            MetricsRecorder::append($this->runtime, 'dirty_check', [
+                'durationMs' => $checkDuration,
+                'dirty' => true,
+                'sqlCount' => $checkSqlCount,
+                'transactionSqlCount' => $checkTransactionSqlCount,
+            ]);
+            $restorationStart = microtime(true);
+            $restorationSqlStart = $metrics->testSqlCount;
+            $restorationTransactionSqlStart = $metrics->transactionSqlCount;
+            $restorationStarted = true;
+            $this->restoreReferenceRows($db);
+            $transactions->commit();
+            $restorationDuration = $this->elapsed($restorationStart);
+            MetricsRecorder::append($this->runtime, 'restoration', [
+                'mechanism' => 'insert-select',
+                'onlyBecauseDirty' => true,
+                'durationMs' => $restorationDuration,
+                'sqlCount' => $metrics->testSqlCount - $restorationSqlStart,
+                'transactionSqlCount' => $metrics->transactionSqlCount - $restorationTransactionSqlStart,
+            ]);
+            return ['action' => 'restore-insert-select', 'restored' => true, 'durationMs' => $this->elapsed($checkStart)];
+        } catch (Throwable $error) {
+            if ($transactions->depth() > 0) {
+                $transactions->rollBack();
+            }
+            if ($restorationStarted) {
+                MetricsRecorder::append($this->runtime, 'restoration_failed', ['durationMs' => $this->elapsed($checkStart)]);
+            }
+            throw $error;
+        } finally {
+            $metrics->phase = 'setup';
         }
-        return $this->restoreFromReference(true);
     }
 
     /** @return array<string,mixed> */
@@ -181,19 +222,8 @@ final class CrossProcessManager
         $metrics->phase = 'test';
         $transactions->begin();
         try {
-            $db->execute("SET LOCAL hw.restoring = 'on'");
-            foreach (self::DELETE_ORDER as $table) {
-                $db->execute('DELETE FROM ' . $table);
-            }
-            foreach (self::INSERT_ORDER as $table) {
-                $db->execute('INSERT INTO ' . $table . ' OVERRIDING SYSTEM VALUE SELECT * FROM ref_' . $table);
-            }
-            $this->restoreSequences($db);
-            $this->assertMatchesReference($db);
-            $db->execute(
-                'UPDATE world_dirty SET dirty = FALSE, restore_token = restore_token + 1, restored_at = ? WHERE id = 1',
-                [Inventory::FIXED_TIME],
-            );
+            $this->acquireRestorationLock($db);
+            $this->restoreReferenceRows($db);
             $transactions->commit();
         } catch (Throwable $error) {
             if ($transactions->depth() > 0) {
@@ -213,6 +243,23 @@ final class CrossProcessManager
             'transactionSqlCount' => $metrics->transactionSqlCount,
         ]);
         return ['action' => 'restore-insert-select', 'restored' => true, 'durationMs' => $duration];
+    }
+
+    private function restoreReferenceRows(Database $db): void
+    {
+        $db->execute("SET LOCAL hw.restoring = 'on'");
+        foreach (self::DELETE_ORDER as $table) {
+            $db->execute('DELETE FROM ' . $table);
+        }
+        foreach (self::INSERT_ORDER as $table) {
+            $db->execute('INSERT INTO ' . $table . ' OVERRIDING SYSTEM VALUE SELECT * FROM ref_' . $table);
+        }
+        $this->restoreSequences($db);
+        $this->assertMatchesReference($db);
+        $db->execute(
+            'UPDATE world_dirty SET dirty = FALSE, restore_token = restore_token + 1, restored_at = ? WHERE id = 1',
+            [Inventory::FIXED_TIME],
+        );
     }
 
     /** @return array<string,mixed> */
@@ -275,6 +322,36 @@ final class CrossProcessManager
             'transactionSqlCount' => $connection['metrics']->transactionSqlCount,
         ]);
         return ['reference' => $reference, 'orderId' => $orderId];
+    }
+
+    /** @return array<string,mixed> */
+    public function mutateIndependentHeld(int $delayMs, ?callable $beforeCommit = null): array
+    {
+        $connection = $this->connection();
+        $connection['metrics']->phase = 'test';
+        $db = $connection['db'];
+        $transactions = $connection['transactions'];
+        $email = 'held-' . bin2hex(random_bytes(5)) . '@example.test';
+        $transactions->begin();
+        try {
+            $id = (int) $db->fetchValue('INSERT INTO customers (email, name) VALUES (?, ?) RETURNING id', [$email, 'Held writer']);
+            if ($beforeCommit !== null) {
+                $beforeCommit();
+            }
+            usleep(max(0, $delayMs) * 1000);
+            $transactions->commit();
+        } catch (Throwable $error) {
+            if ($transactions->depth() > 0) {
+                $transactions->rollBack();
+            }
+            throw $error;
+        }
+        MetricsRecorder::append($this->runtime, 'independent_mutation', [
+            'heldMs' => $delayMs,
+            'sqlCount' => $connection['metrics']->testSqlCount,
+            'transactionSqlCount' => $connection['metrics']->transactionSqlCount,
+        ]);
+        return ['email' => $email, 'customerId' => $id];
     }
 
     /** @return array<string,mixed> */
@@ -423,6 +500,7 @@ final class CrossProcessManager
                 IF current_setting('hw.restoring', true) = 'on' THEN
                     RETURN NULL;
                 END IF;
+                PERFORM pg_advisory_xact_lock_shared(hashtext(TG_TABLE_SCHEMA)::bigint);
                 INSERT INTO world_dirty (id, dirty, restore_token, updated_at)
                 VALUES (1, TRUE, 0, now())
                 ON CONFLICT (id) DO UPDATE
@@ -564,6 +642,11 @@ final class CrossProcessManager
     private function orders(Database $db, TransactionManager $transactions): OrderService
     {
         return $this->services($db, $transactions)['orders'];
+    }
+
+    private function acquireRestorationLock(Database $db): void
+    {
+        $db->execute('SELECT pg_advisory_xact_lock(hashtext(current_schema())::bigint)');
     }
 
     private function isDirty(Database $db): bool

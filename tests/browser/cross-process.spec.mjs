@@ -1,4 +1,4 @@
-import { test, expect, independentProcessMutation } from './fixtures.mjs';
+import { test, expect, independentProcessMutation, heldIndependentProcessMutation } from './fixtures.mjs';
 
 async function state(request, server) {
   const response = await request.get(`${server.baseUrl}/control/state`);
@@ -128,6 +128,20 @@ test('late or concurrent writers are dirty evidence rather than silent contamina
   expect(readResponse.ok()).toBeTruthy();
   const result = await state(request, server);
   if (result.dirty !== null) expect(result.dirty).toBe(true);
+});
+
+test('a writer overlapping restoration cannot be silently cleared as clean', async ({ request, server }) => {
+  test.skip(!['e2', 'e4'].includes(server.strategy), 'restoration locking is specific to reference-table strategies');
+  const before = await state(request, server);
+  const write = heldIndependentProcessMutation(server, 500);
+  await write.started;
+  const cleaning = ensureClean(request, server);
+  const [writeResult, cleaned] = await Promise.all([write.done, cleaning]);
+  expect(writeResult.stdout).toContain('customerId');
+  expect(cleaned.restored).toBe(true);
+  const after = await state(request, server);
+  expect(after.counts).toEqual(before.counts);
+  if (after.dirty !== null) expect(after.dirty).toBe(false);
 });
 
 test('the scenario after a concurrent writer starts clean', async ({ request, server }) => {

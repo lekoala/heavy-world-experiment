@@ -1,15 +1,46 @@
 {
     "schemaVersion": 1,
     "experiment": "cross-process-isolation",
-    "iterations": 100,
+    "iterations": 1000,
+    "rounds": 5,
     "operation": "UPDATE stock_levels SET reserved = reserved WHERE product_id = 1 AND warehouse_id = 1",
     "php": "8.4.15",
+    "samples": {
+        "withFirst": [
+            457.869,
+            352.187,
+            443.933,
+            363.995,
+            452.518
+        ],
+        "withAlready": [
+            408.034,
+            368.305,
+            374.371,
+            375.467,
+            281.637
+        ],
+        "withoutFirst": [
+            358.85,
+            408.87,
+            322.134,
+            366.195,
+            318.958
+        ],
+        "withoutAlready": [
+            411.346,
+            267.163,
+            405.288,
+            341.476,
+            297.408
+        ]
+    },
     "results": {
-        "firstMutationWithTriggerMs": 29.649,
-        "firstMutationWithoutTriggerMs": 26.152,
-        "firstMutationOverheadPerStatementMs": 0.03497,
-        "alreadyDirtyWithTriggerMs": 26.981,
-        "alreadyDirtyWithoutTriggerMs": 25.651,
-        "alreadyDirtyOverheadPerStatementMs": 0.0133
+        "firstMutationWithTriggerMs": 443.933,
+        "firstMutationWithoutTriggerMs": 358.85,
+        "firstMutationOverheadPerStatementMs": 0.08508,
+        "alreadyDirtyWithTriggerMs": 374.371,
+        "alreadyDirtyWithoutTriggerMs": 341.476,
+        "alreadyDirtyOverheadPerStatementMs": 0.0329
     }
 }

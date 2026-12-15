@@ -91,3 +91,33 @@ export async function independentProcessMutation(server) {
     '--action=independent-mutation',
   ], { cwd: root });
 }
+
+export function heldIndependentProcessMutation(server, delayMs = 500) {
+  const child = spawn(php, [
+    'bin/cross-process.php',
+    `--runtime=${server.runtimeFile}`,
+    '--action=held-independent-mutation',
+    `--delay=${delayMs}`,
+  ], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  let stdout = '';
+  let stderr = '';
+  const started = new Promise((resolve, reject) => {
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+      if (stdout.includes('ready')) resolve();
+    });
+    child.stderr.on('data', (chunk) => { stderr += chunk; });
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code !== 0) reject(new Error(`held writer exited ${code}: ${stderr}`));
+    });
+  });
+  const done = new Promise((resolve, reject) => {
+    child.on('error', reject);
+    child.on('close', (code) => {
+      if (code === 0) resolve({ stdout, stderr });
+      else reject(new Error(`held writer exited ${code}: ${stderr}`));
+    });
+  });
+  return { started, done };
+}

@@ -34,11 +34,11 @@ Kaly packages were not modified.
 | E4 | Use exactly the E2 restoration implementation, but only when the dirty marker reports committed mutable writes | Conditional restoration candidate |
 | E5 | Share the committed world without restoration | Intentionally invalid negative control |
 
-All valid strategies execute the same scenario shape and the same business services. E2 and E4 call the same `restoreFromReference()` implementation; only the decision to invoke it differs.
+All valid strategies execute the same scenario shape and the same business services. E2 and E4 use the same `restoreReferenceRows()` implementation; only the decision to invoke it differs. E4 keeps the exclusive advisory lock across its dirty check and conditional restoration instead of opening a second transaction.
 
 ## HTTP application and process boundaries
 
-`bin/server.php` exposes the existing services through a minimal actual HTTP application:
+`bin/server.php` exposes the existing services through a minimal actual HTTP application bound to `127.0.0.1` by the fixtures and harnesses:
 
 - product catalogue: `GET /api/products`;
 - customer order history: `GET /api/customer-orders?customerId=1`;
@@ -74,7 +74,7 @@ The implementation is not a generic backup system. It handles only this schema:
 
 Every mutable table has statement-level `AFTER INSERT`, `AFTER UPDATE`, `AFTER DELETE` and `AFTER TRUNCATE` triggers. They cover independent connections because the mechanism is PostgreSQL-side rather than HTTP-method or test-annotation inference.
 
-The trigger performs one conditional upsert. Once the marker is already dirty, later writes do not keep updating it. The restoration transaction sets `hw.restoring` locally so its own deletes and inserts do not re-dirty the world.
+The trigger performs one conditional upsert. Once the marker is already dirty, later writes do not keep updating it. The restoration transaction sets `hw.restoring` locally so its own deletes and inserts do not re-dirty the world. Mutable-write triggers also take a shared transaction-scoped PostgreSQL advisory lock keyed by the schema; dirty checks and restoration take the corresponding exclusive lock. A writer that has already reached its trigger therefore cannot be invisible to a concurrent clean-world check, while independent writers do not block one another.
 
 Because the marker is transactional, rolled-back data writes do not dirty the world. PostgreSQL sequence increments are not transactional and cannot be rolled back or reliably attributed by this marker. The declared contract is therefore:
 
@@ -82,7 +82,7 @@ Because the marker is transactional, rolled-back data writes do not dirty the wo
 
 False-positive dirty states are accepted; a missing or unreadable marker is a correctness failure and the implementation throws instead of assuming a clean world.
 
-Concurrent or late writers are not hidden: once committed, they dirty the next clean-world check. This experiment uses one worker and does not claim a multi-writer exclusion primitive. A writer that commits in the middle of a scenario can affect that scenario's reads; the guarantee is that it cannot silently become the next scenario's reference state. Stronger writer exclusion would require a lease or lock held across the whole scenario and is explicitly out of scope.
+Concurrent or late writers are not hidden: once committed, they dirty the next clean-world check, and a writer already inside a mutable-write trigger blocks the exclusive check/restoration lock until commit or rollback. This experiment uses one worker and does not claim a multi-writer exclusion primitive. A writer that starts after a clean check, or commits in the middle of a scenario, can affect that scenario's reads; the guarantee is that it cannot silently become the next scenario's reference state. Stronger writer exclusion would require a lease or lock held across the whole scenario and is explicitly out of scope.
 
 ## Playwright integration
 
@@ -107,7 +107,7 @@ The correctness suite covers:
 - transaction rollback and the declared PostgreSQL sequence contract;
 - a simulated failed scenario after committed mutations;
 - injected failed restoration followed by explicit successful recovery;
-- late/concurrent writers becoming dirty evidence rather than silent contamination;
+- late/concurrent writers becoming dirty evidence rather than silent contamination, including a synchronized held writer overlapping reference-table restoration;
 - explicit mutable/reference/metadata perimeter verification;
 - browser-driven creation through the minimal HTML interface;
 - retry behavior with an intentionally flaky first attempt;
@@ -130,7 +130,9 @@ make test-cross-ordering
 
 ## Benchmark methodology
 
-The HTTP matrix uses the small profile, one server process per matrix cell, 12 scenarios per cell and mutation ratios of 0%, 25%, 50%, 75% and 100%. Every scenario performs the same three reads; mutating scenarios add one order creation. Mutating scenarios run first in a cell, followed by read-only scenarios; this deterministic ordering is part of the protocol and makes the mutation ratio exact. The published matrix uses three iterations per cell and reports medians.
+The HTTP matrix uses the small profile, one server process per matrix cell, 12 scenarios per cell and mutation ratios of 0%, 25%, 50%, 75% and 100%. Every scenario performs the same three reads; mutating scenarios add one order creation. Mutating scenarios run first in a cell, followed by read-only scenarios; this deterministic ordering is part of the protocol and makes the mutation ratio exact. Cell wall time includes world initialization, HTTP server startup, measured scenarios and cleanup; initial world construction, snapshot creation, restoration and scenario-only wall time are also recorded separately. The published matrix uses three iterations per cell and reports medians.
+
+E2 and E4 both carry the dirty triggers and advisory-lock instrumentation so concurrent-writer semantics are identical across the two reference-table strategies. Their matrix difference therefore isolates conditional restoration skipping plus dirty-check cost; the incremental cost imposed on mutations is measured separately in the dirty-overhead probe and must be included when interpreting E4 adoption.
 
 The browser matrix is separate. It uses isolated Chromium contexts and browser navigations/forms so browser startup, context creation and interaction costs do not obscure database lifecycle costs.
 
@@ -147,15 +149,15 @@ Structural assertions validate world-build counts, actual restorations, skipped 
 
 ## Measured findings
 
-Source artifact: `benchmarks/results/cross-process-http-matrix.json`; PostgreSQL 18.7, PHP 8.4.15, Node 24.11.1, Playwright 1.66.0, kaly-db 0.3.0 (`a73a1dc`), kaly-tests 0.14.0 (`c9897e5`), small profile, one worker/server process, 12 scenarios per cell, three iterations per cell. Figures below are median wall times in milliseconds. E5 is shown only as invalid negative evidence.
+Source artifact: `benchmarks/results/cross-process-http-matrix.json`; PostgreSQL 18.7, PHP 8.4.15, Node 24.11.1, Playwright 1.66.0, kaly-db 0.3.0 (`a73a1dc`), kaly-tests 0.14.0 (`c9897e5`), small profile, one worker/server process, 12 scenarios per cell, three iterations per cell. Figures below are median total cell wall times in milliseconds, including world initialization, server startup, measured scenarios and cleanup. E5 is shown only as invalid negative evidence.
 
 | Mutating scenarios | E1 rebuild | E2 `INSERT SELECT` | E3 template clone | E4 dirty-only | E5 invalid shared |
 |---:|---:|---:|---:|---:|---:|
-| 0% | 6,306 | 1,162 | 2,627 | 732 | 598 |
-| 25% | 5,818 | 1,216 | 2,575 | 909 | 656 |
-| 50% | 6,121 | 1,335 | 2,661 | 1,201 | 700 |
-| 75% | 6,120 | 1,542 | 2,817 | 1,361 | 753 |
-| 100% | 6,208 | 1,546 | 3,329 | 1,492 | 833 |
+| 0% | 6,915 | 2,489 | 3,929 | 2,201 | 2,008 |
+| 25% | 7,010 | 2,708 | 4,047 | 2,445 | 1,917 |
+| 50% | 6,530 | 2,510 | 4,000 | 2,486 | 1,991 |
+| 75% | 6,878 | 2,818 | 4,156 | 2,558 | 2,136 |
+| 100% | 6,954 | 2,878 | 4,134 | 2,875 | 2,283 |
 
 Structural counters are deterministic and validated by `tests/assert-cross-benchmark.php`:
 
@@ -165,27 +167,29 @@ Structural counters are deterministic and validated by `tests/assert-cross-bench
 - E1 executed about 20.2k observed SQL statements per cell versus about 1.8k-2.3k for the snapshot strategies;
 - observed SQL count is not a cost ranking for E3 because database cloning moves most work into PostgreSQL file/copy operations outside application SQL.
 
-The first hypothesis is supported for this workload: E2 restoration was 4.0×-5.4× faster in wall time than E1 service reconstruction while preserving the same business services and invariants. E3 was also faster than E1 but roughly 1.8×-2.3× slower than schema-local E2 restoration because whole-database cloning dominated the lifecycle.
+The first hypothesis is supported for this workload. Median service reconstruction in E1 cost 5.18-5.63 s of world-build time per cell, while E2 reference-table restoration cost 0.556-0.651 s: restoration was 8.4×-9.6× cheaper at the lifecycle mechanism level. Total cell wall compresses that ratio because fixture setup, HTTP execution and server orchestration are included: E2 total wall was 36%-41% of E1, and scenario-only wall was 19%-26% of E1.
 
-The second hypothesis is supported mainly for read-mostly workloads: E4 cost 63% of E2 wall time at 0% mutations, 75% at 25%, 90% at 50%, 88% at 75% and 97% at 100%. The benefit therefore decreases as mutations increase. At mutation-heavy workloads, dirty-only restoration is not a meaningful performance win: it pays dirty checks and trigger overhead while almost always restoring. It remains correct, but E2 is simpler when restoration is expected nearly every scenario.
+E3 was also faster than E1 in total wall, but whole-database cloning was much more expensive than schema-local row restoration: median E3 restoration time was 1.89-1.99 s per cell, 2.9×-3.5× the E2 restoration time. Total wall showed a smaller 1.44×-1.59× E3/E2 ratio because the fixed initial service-built world and HTTP workload are included in both strategies.
 
-Median child-process CPU tells the same boundary more conservatively: E4 and E2 are nearly equal at 0% mutations (500 ms versus 510 ms in this environment), and E4 is slightly worse at 100% (680 ms versus 670 ms). Wall-time savings come mostly from avoided database round trips and restoration work, not from eliminating all lifecycle overhead.
+The second hypothesis is supported mainly for read-mostly workloads, but the benefit is narrower once full suite setup is included. Comparing E4 dirty checks plus actual restoration time with E2 restoration time gives 21% at 0% mutations, 44% at 25%, 63% at 50%, 85% at 75% and 87% at 100%. Total cell wall ratios were instead 88%, 90%, 99%, 91% and 100%; scenario-only wall ratios were 69%, 84%, 83%, 94% and 92%. These wall ratios are less monotonic because several cells had large machine-level dispersion, so the structural lifecycle timers are the stronger evidence. At mutation-heavy workloads, dirty-only restoration is not a meaningful performance win: it pays dirty checks and trigger overhead while almost always restoring. It remains correct, but E2 is simpler when restoration is expected nearly every scenario.
 
-Iteration dispersion was visible. Most cells were stable, but one E1 75% iteration took 10.36 s versus a 6.12 s median; this is retained in the raw artifact. Conclusions use medians and structural counters rather than that single outlier.
+Median child-process CPU does not show a portable E4 win: E4/E2 CPU ratios were 102%, 114%, 97%, 103% and 100% across the five mutation ratios. Wall-time savings come mostly from avoided database round trips and restoration work, not from eliminating all lifecycle overhead.
 
-E5 was fastest because it performs no isolation. Its negative-control suite demonstrates contamination: a committed order created in one scenario remains visible in the next. It is not a valid lifecycle despite the timing.
+Iteration dispersion was visible. For example E4 0% total walls were 1.91/2.20/3.50 s and E4 75% walls were 2.54/2.54/4.59 s; those outliers are retained in the raw artifact. Conclusions use medians plus deterministic structural counters rather than treating exact ratios as portable constants.
+
+E5 was generally fastest because it performs no isolation. Its negative-control suite demonstrates contamination: a committed order created in one scenario remains visible in the next. It is not a valid lifecycle despite the timing.
 
 ## Browser-level probe
 
-Source artifact: `benchmarks/results/cross-process-browser-matrix.json`; probe profile, one iteration and four scenarios per cell. This is a single-run probe, not the repeated comparative evidence used for the lifecycle conclusion.
+Source artifact: `benchmarks/results/cross-process-browser-matrix.json`; probe profile, three iterations and four scenarios per cell. It remains a probe-level browser measurement because browser timing is highly environment-dependent; the repeated HTTP matrix is the lifecycle-conclusion evidence.
 
-Browser startup cost about 27-40 ms per matrix cell, each isolated context cost about 22 ms and browser interactions cost about 56-190 ms per scenario depending on whether the HTML mutation form was used. Those costs explain why HTTP lifecycle differences become less visible in a browser suite: at 50% mutations, median interaction time alone was about 120-137 ms per scenario for E1/E2/E4/E5. E3 remained visibly slower because each database-template restoration cost roughly 163-188 ms in this environment.
+Browser startup cost about 27.6-28.6 ms per matrix cell, each isolated context cost about 21-23 ms and median browser interaction time rose from about 57-64 ms per read-only scenario to about 117-123 ms at 50% mutations and 174-182 ms at 100% mutations. At 50% mutations, median total cell wall was 1.421 s for E1, 1.519 s for E2, 2.119 s for E3, 1.588 s for E4 and 1.474 s for invalid E5. E4 did not show a meaningful browser-level advantage over E2 at this probe scale because browser and HTTP round-trip costs dominate the smaller probe-world lifecycle operations. E3 remained visibly slower: its four template restorations cost 632-670 ms per cell, compared with 101-120 ms for four E2 row restorations.
 
 The browser probe therefore validates the separation required by the methodology: browser execution is measured, but database lifecycle conclusions come from the repeated HTTP-level matrix.
 
 ## Dirty-tracking overhead
 
-The dedicated probe in `benchmarks/results/cross-process-dirty-overhead.json` measures the trigger cost separately from lifecycle restoration. On the recorded run, the first mutation that transitions clean-to-dirty cost about 0.035 ms more per statement with triggers, while an already-dirty mutation cost about 0.013 ms more per statement. These are small local PostgreSQL measurements, not portable constants.
+The dedicated probe in `benchmarks/results/cross-process-dirty-overhead.json` measures the trigger cost separately from lifecycle restoration; the measured trigger path includes both the conditional marker upsert and the shared advisory-lock acquisition. On the recorded run (median of five 1,000-statement rounds), the first mutation that transitions clean-to-dirty cost about 0.085 ms more per statement with triggers, while an already-dirty mutation cost about 0.033 ms more per statement. These are small local PostgreSQL measurements with visible round dispersion; they are not portable constants.
 
 ## Upstream assessment
 
@@ -205,12 +209,13 @@ A documented PostgreSQL testing recipe is justified once this experiment report 
 
 - PostgreSQL superuser/createdb privileges are used by the disposable Docker service; template cloning is not portable to restricted hosted databases.
 - One worker is measured. Parallel workers would need independent schemas/databases and would multiply reference construction just as in the first experiment.
-- Browser timings are environment-sensitive and reported separately from HTTP lifecycle timings. Browser-process CPU is not included in the browser child-CPU counter; that counter covers the PHP server child process.
+- Browser timings are environment-sensitive and reported separately from HTTP lifecycle timings. Child-process CPU covers only the PHP server child process; benchmark orchestration, initialization CLI and browser-process CPU are outside that counter.
 - Sequence increments after rollback are outside the declared isolation contract.
 - Asynchronous application workers, external queues, files, caches and non-database state are outside the dirty marker and restoration perimeter.
 - Dirty triggers cannot prevent a non-cooperative writer from interleaving with a running scenario; they prevent that write from being silently treated as a clean next world.
 - E3 database cloning is a whole-database mechanism, unlike E2/E4 schema-local row restoration.
 - `TRUNCATE` in restoration is not used; deletion order is schema-specific and must be updated if foreign keys change.
+- Reference-table protection covers data-writing statements, not DDL such as dropping or altering the protection objects; the disposable schema remains cooperative test infrastructure.
 - The application schema itself has no domain triggers besides the experiment triggers. The restoration suppression mechanism therefore covers dirty-tracking trigger side effects, not arbitrary user-defined trigger behavior.
 - The PHP built-in server is adequate for this experiment but is not presented as production server guidance.
 

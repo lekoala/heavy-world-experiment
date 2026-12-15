@@ -2,7 +2,7 @@
 import { chromium } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
-import { childCpuMs, ensureClean, median, root, startWorld, state } from './harness.mjs';
+import { childCpuMs, composerDependencyRevisions, ensureClean, median, phpVersion, postgresVersion, root, startWorld, state } from './harness.mjs';
 
 const args = new Map(process.argv.slice(2).map((arg) => {
   const [key, value = true] = arg.replace(/^--/, '').split('=');
@@ -25,12 +25,14 @@ for (let iteration = 1; iteration <= iterations; iteration++) {
     for (const strategy of strategies) {
       const mutatingCount = Math.round((ratio / 100) * scenarioCount);
       const run = `bb${iteration}r${ratio}${strategy}${Math.random().toString(36).slice(2, 7)}`;
+      const totalStart = performance.now();
       const world = await startWorld({ strategy, profile, run });
+      const setupMs = performance.now() - totalStart;
       const cpuStart = childCpuMs(world.child.pid);
       const browserStart = performance.now();
       const browser = await chromium.launch({ headless: true });
       const browserStartupMs = performance.now() - browserStart;
-      const wallStart = performance.now();
+      const scenarioWallStart = performance.now();
       const scenarios = [];
       let failed = null;
       try {
@@ -64,7 +66,7 @@ for (let iteration = 1; iteration <= iterations; iteration++) {
       } catch (error) {
         failed = error.message;
       }
-      const wallMs = performance.now() - wallStart;
+      const scenarioWallMs = performance.now() - scenarioWallStart;
       await browser.close();
       const cpuMs = childCpuMs(world.child.pid) - cpuStart;
       let finalState = null;
@@ -74,6 +76,7 @@ for (let iteration = 1; iteration <= iterations; iteration++) {
         failed ||= error.message;
       }
       await world.stop();
+      const wallMs = performance.now() - totalStart;
       cells.push({
         iteration,
         strategy,
@@ -82,6 +85,8 @@ for (let iteration = 1; iteration <= iterations; iteration++) {
         mutatingCount,
         failed,
         wallMs: round(wallMs),
+        setupMs: round(setupMs),
+        scenarioWallMs: round(scenarioWallMs),
         browserStartupMs: round(browserStartupMs),
         childCpuMs: round(cpuMs),
         childCpuScope: 'php-server-process; browser CPU is outside this counter',
@@ -93,6 +98,26 @@ for (let iteration = 1; iteration <= iterations; iteration++) {
       });
       console.log(`browser ${strategy} ${ratio}% iteration ${iteration}: wall=${round(wallMs)}ms failed=${failed || 'no'}`);
     }
+  }
+}
+
+const summaries = [];
+for (const strategy of strategies) {
+  for (const ratio of ratios) {
+    const matching = cells.filter((cell) => cell.strategy === strategy && cell.mutationRatio === ratio && !cell.failed);
+    summaries.push({
+      strategy,
+      mutationRatio: ratio,
+      iterations: matching.length,
+      wallMsMedian: round(median(matching.map((cell) => cell.wallMs))),
+      setupMsMedian: round(median(matching.map((cell) => cell.setupMs || 0))),
+      scenarioWallMsMedian: round(median(matching.map((cell) => cell.scenarioWallMs || 0))),
+      browserStartupMsMedian: round(median(matching.map((cell) => cell.browserStartupMs))),
+      contextMsMedian: round(median(matching.map((cell) => cell.contextMsMedian))),
+      interactionMsMedian: round(median(matching.map((cell) => cell.interactionMsMedian))),
+      ensureMsMedian: round(median(matching.map((cell) => cell.ensureMsMedian))),
+      childCpuMsMedian: round(median(matching.map((cell) => cell.childCpuMs))),
+    });
   }
 }
 
@@ -108,10 +133,17 @@ const artifact = {
     strategies,
     scenarioShape: 'browser navigations for products/history/stock; mutating scenarios use the HTML create-order form',
     browser: 'chromium headless, one browser process per matrix cell and one isolated context per scenario',
+    wallScope: 'cell wall includes world initialization, HTTP server startup, browser startup, measured scenarios and cleanup; child CPU covers only the PHP server process',
   },
+  summaries,
   environment: {
+    php: phpVersion(),
+    postgresql: postgresVersion(),
+    workerCount: 1,
+    serverTopology: 'one PHP built-in server process per matrix cell; shared disposable PostgreSQL service',
     node: process.version,
     playwright: JSON.parse(fs.readFileSync(path.join(root, 'package-lock.json'), 'utf8')).packages?.['node_modules/@playwright/test']?.version || null,
+    dependencies: composerDependencyRevisions(),
   },
   cells,
 };

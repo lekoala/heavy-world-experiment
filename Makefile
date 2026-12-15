@@ -83,10 +83,10 @@ bench-cross-ci:
 	php tests/assert-cross-benchmark.php benchmarks/results/ci-cross-process-http-matrix.json
 
 bench-cross-browser:
-	node benchmarks/cross-process/browser-matrix.mjs --iterations=1 --scenarios=4 --profile=probe --out=benchmarks/results/cross-process-browser-matrix.json
+	node benchmarks/cross-process/browser-matrix.mjs --iterations=3 --scenarios=4 --profile=probe --out=benchmarks/results/cross-process-browser-matrix.json
 
 bench-cross-dirty:
-	php bin/dirty-overhead.php --iterations=100 --out=benchmarks/results/cross-process-dirty-overhead.json
+	php bin/dirty-overhead.php --out=benchmarks/results/cross-process-dirty-overhead.json
 
 lint:
 	find src fixtures tests bin static -name '*.php' -print0 | xargs -0 -n1 php -l

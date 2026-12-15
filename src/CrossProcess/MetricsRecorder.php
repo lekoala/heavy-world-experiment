@@ -26,6 +26,7 @@ final class MetricsRecorder
     {
         $summary = [
             'worldBuilds' => 0,
+            'initialWorldBuilds' => 0,
             'snapshotCreations' => 0,
             'restorations' => 0,
             'skippedRestorations' => 0,
@@ -35,6 +36,7 @@ final class MetricsRecorder
             'sqlCount' => 0,
             'transactionSqlCount' => 0,
             'worldBuildMs' => 0.0,
+            'initialWorldBuildMs' => 0.0,
             'snapshotCreationMs' => 0.0,
             'restorationMs' => 0.0,
             'dirtyCheckMs' => 0.0,
@@ -58,7 +60,7 @@ final class MetricsRecorder
             $summary['sqlCount'] += $sqlCount;
             $summary['transactionSqlCount'] += $transactionSqlCount;
             match ($event['type'] ?? '') {
-                'world_build' => self::accumulate($summary, 'worldBuilds', 'worldBuildMs', $duration),
+                'world_build' => self::worldBuild($summary, $event, $duration),
                 'snapshot_creation' => self::accumulate($summary, 'snapshotCreations', 'snapshotCreationMs', $duration),
                 'restoration' => self::accumulate($summary, 'restorations', 'restorationMs', $duration),
                 'restoration_skipped' => $summary['skippedRestorations']++,
@@ -80,6 +82,16 @@ final class MetricsRecorder
     {
         $summary[$countKey]++;
         $summary[$durationKey] += $duration;
+        return null;
+    }
+
+    /** @param array<string,mixed> $summary @param array<string,mixed> $event */
+    private static function worldBuild(array &$summary, array $event, float $duration): null
+    {
+        self::accumulate($summary, 'worldBuilds', 'worldBuildMs', $duration);
+        if (($event['reason'] ?? null) === 'initial') {
+            self::accumulate($summary, 'initialWorldBuilds', 'initialWorldBuildMs', $duration);
+        }
         return null;
     }
 
