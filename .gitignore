@@ -4,3 +4,4 @@
 /benchmarks/results/matrix-iteration-*.json
 /benchmarks/results/benchmark.json
 /benchmarks/results/local-*.json
+/benchmarks/results/ci-benchmark.json

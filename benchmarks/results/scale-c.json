@@ -4,8 +4,8 @@
   "workers": 1,
   "environment": {
     "php": "8.4.15",
-    "postgresql": "14.25",
-    "note": "single-run scale probes, not medians"
+    "postgresql": "18.7",
+    "note": "single-run scale probes in Docker Compose PostgreSQL, not medians"
   },
   "results": [
     {
@@ -13,7 +13,7 @@
       "runner": {
         "passed": 50,
         "failed": 0,
-        "timeMs": 4501.694035
+        "timeMs": 7037.688648
       },
       "metrics": {
         "worldBuildCount": 1,
@@ -21,13 +21,13 @@
         "testSqlCount": 322,
         "transactionSqlCount": 14814,
         "connectionCount": 2,
-        "seedDurationMs": 2839.858,
-        "testDurationMs": 59.045,
+        "seedDurationMs": 4299.662,
+        "testDurationMs": 91.818,
         "peakMemoryBytes": 4194304,
         "strategy": "c",
         "profile": "standard",
         "worker": 1,
-        "run": "c4783e204848d217"
+        "run": "2e803b80a7b08e10"
       }
     },
     {
@@ -35,7 +35,7 @@
       "runner": {
         "passed": 50,
         "failed": 0,
-        "timeMs": 25959.048451
+        "timeMs": 38026.05075
       },
       "metrics": {
         "worldBuildCount": 1,
@@ -43,13 +43,13 @@
         "testSqlCount": 322,
         "transactionSqlCount": 86564,
         "connectionCount": 2,
-        "seedDurationMs": 17009.417,
-        "testDurationMs": 119.596,
+        "seedDurationMs": 23700.688,
+        "testDurationMs": 178.471,
         "peakMemoryBytes": 4194304,
         "strategy": "c",
         "profile": "heavy",
         "worker": 1,
-        "run": "11340843ec3ea0da"
+        "run": "6d68d793ebfdd292"
       }
     }
   ]

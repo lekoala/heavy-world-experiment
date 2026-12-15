@@ -43,6 +43,7 @@ make test-committed      # true-commit and multi-connection locking probes
 make test-failure-matrix # setup/seed/case/teardown/final-cleanup failure probes
 make analyze             # Mago, including the permanent fixture-scope probe
 make check               # lint + analysis + all correctness probes
+make bench-check         # one benchmark pass + structural invariants (CI gate)
 ```
 
 `test-b` is a counterexample, not a valid implementation target. Its failures are part of the evidence.

@@ -1,0 +1,41 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  heavy-world:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: heavy
+          POSTGRES_PASSWORD: heavy
+          POSTGRES_DB: heavy_world_test
+        ports:
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U heavy -d heavy_world_test"
+          --health-interval 2s
+          --health-timeout 3s
+          --health-retries 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Correctness gates
+        run: make check
+
+      - name: Structural benchmark gate
+        run: make bench-check

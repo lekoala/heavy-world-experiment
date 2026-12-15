@@ -1,7 +1,7 @@
 # Heavy World report
 
 Date: 2026-12-14  
-Local evidence environment: PHP 8.4.15, PostgreSQL 14.25 on Ubuntu 22.04, x86-64, OPcache CLI disabled, Xdebug absent.
+Local evidence environment: PHP 8.4.15, PostgreSQL 18.7 in the repository Docker Compose service on Ubuntu 22.04, x86-64, OPcache CLI disabled, Xdebug absent.
 
 ## Verdict
 
@@ -56,7 +56,7 @@ The existing Worker/Test resource model expresses the lifecycle directly. Heavy 
 
 ## Correctness evidence
 
-Commands run locally against PostgreSQL 14.25:
+Commands run locally against Docker Compose PostgreSQL 18.7:
 
 | Gate | Result |
 |---|---|
@@ -82,26 +82,26 @@ Source: `benchmarks/results/matrix-small-w1.json`. The same 50 scenarios, small 
 
 | Strategy | Verdict | Median wall | Median child CPU | World builds | Seed SQL | Test SQL | Transaction SQL |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| A — rebuild per case | 50/50 passed | 23,854.8 ms | 8,256.2 ms | 57 | 95,874 | 322 | 66,633 |
-| B — committed, unisolated | 12 failures | 1,011.9 ms | 472.5 ms | 1 | 1,682 | 321 | 1,313 |
-| C — shared + savepoints | 50/50 passed | 811.9 ms | 431.3 ms | 1 | 1,682 | 322 | 1,508 |
+| A — rebuild per case | 50/50 passed | 36,946.9 ms | 7,269.9 ms | 57 | 95,874 | 322 | 66,633 |
+| B — committed, unisolated | 12 failures | 1,488.8 ms | 491.4 ms | 1 | 1,682 | 321 | 1,313 |
+| C — shared + savepoints | 50/50 passed | 959.4 ms | 368.0 ms | 1 | 1,682 | 322 | 1,508 |
 
 Additional medians:
 
 | Strategy | Seed SQL time | Test SQL time | Peak worker memory |
 |---|---:|---:|---:|
-| A | 15,779.6 ms | 68.1 ms | 4,194,304 bytes |
-| B | 292.6 ms | 55.5 ms | 4,194,304 bytes |
-| C | 287.1 ms | 50.0 ms | 4,194,304 bytes |
+| A | 23,594.1 ms | 97.3 ms | 4,194,304 bytes |
+| B | 537.2 ms | 83.2 ms | 4,194,304 bytes |
+| C | 360.8 ms | 63.3 ms | 4,194,304 bytes |
 
 Interpretation:
 
-- A versus C wall-time ratio: **29.4×**.
-- A versus C child-CPU ratio: **19.1×**.
+- A versus C wall-time ratio: **38.5×**.
+- A versus C child-CPU ratio: **19.8×**.
 - A executes exactly **57×** the seed statements of C, matching world-build count.
 - C adds 195 transaction statements over B in this suite. That is the visible cost of per-case savepoint isolation.
 - B is not a valid faster alternative: it fails isolation-sensitive scenarios and has one fewer test statement because failed scenarios stop part-way.
-- Wall medians for B/C vary by about 22–25% across only three iterations, but the structural counters are exact and the A/C difference is far larger than run noise.
+- Wall times are environment-dependent: strategy A spread reaches 21.8% across three Docker runs, while C spread is 7.5%. Structural counters are exact and the A/C difference is far larger than run noise.
 
 ## Scale probes
 
@@ -109,10 +109,10 @@ Source: `benchmarks/results/scale-c.json`. These are single-run strategy-C scale
 
 | Profile | World shape | Verdict | Runner time | Seed SQL | Seed SQL time | Test SQL time | Transaction SQL |
 |---|---|---:|---:|---:|---:|---:|---:|
-| standard | 30 categories, 500 products, 5 warehouses, 200 customers, 1,000 orders | 50/50 | 4,501.7 ms | 19,735 | 2,839.9 ms | 59.0 ms | 14,814 |
-| heavy | 100 categories, 2,000 products, 10 warehouses, 1,000 customers, 5,000 orders | 50/50 | 25,959.0 ms | 113,110 | 17,009.4 ms | 119.6 ms | 86,564 |
+| standard | 30 categories, 500 products, 5 warehouses, 200 customers, 1,000 orders | 50/50 | 7,037.7 ms | 19,735 | 4,299.7 ms | 91.8 ms | 14,814 |
+| heavy | 100 categories, 2,000 products, 10 warehouses, 1,000 customers, 5,000 orders | 50/50 | 38,026.1 ms | 113,110 | 23,700.7 ms | 178.5 ms | 86,564 |
 
-The heavy profile is the important lifecycle result: after one expensive, explicitly owned build, the 50 shared-world scenarios still execute only 119.6 ms of test SQL. Rebuilding that world per case would multiply the 17-second seed cost by 57 case lifecycles and was not presented as a measured result.
+The heavy profile is the important lifecycle result: after one expensive, explicitly owned build, the 50 shared-world scenarios still execute only 178.5 ms of test SQL. Rebuilding that world per case would multiply the 23.7-second seed cost by 57 case lifecycles and was not presented as a measured result.
 
 ## Parallelism and locality
 
@@ -120,8 +120,8 @@ Source: `benchmarks/results/benchmark-small-w4.json`, one comparative run with f
 
 | Strategy | Workers | Wall | Child CPU | World builds | Seed SQL | Worker case distribution |
 |---|---:|---:|---:|---:|---:|---|
-| A | 4 | 6,916.6 ms | 9,441.0 ms | 57 total | 95,874 | 13/12/13/12 |
-| C | 4 | 914.2 ms | 1,668.2 ms | 4 total | 6,728 | 4/21/17/8 |
+| A | 4 | 12,672.6 ms | 10,466.6 ms | 57 total | 95,874 | 13/13/12/12 |
+| C | 4 | 1,146.7 ms | 1,534.8 ms | 4 total | 6,728 | 13/4/16/17 |
 
 Interpretation:
 
@@ -139,7 +139,7 @@ Transaction SQL counting is intentionally local to Heavy World. It is instrument
 
 ## Remaining limitations
 
-1. Local evidence uses PostgreSQL 14.25 because the Docker registry rate-limited the PostgreSQL 18 image pull during environment setup. `compose.yaml` still documents the intended disposable Docker path; Docker-specific evidence remains unverified in this environment.
+1. Earlier exploratory runs used native PostgreSQL 14.25; final reported benchmark and correctness evidence uses Docker Compose PostgreSQL 18.7.
 2. Standard and heavy profiles are single-run scale probes, not repeated medians.
 3. Strategy A on standard/heavy was not run end-to-end; extrapolating it would be arithmetic, not measurement, and is therefore not presented as a result.
 4. The experiment uses temporary branch dependencies for kaly-db and kaly-mago until their PRs are merged and released.

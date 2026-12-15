@@ -1,7 +1,7 @@
 {
     "schemaVersion": 1,
     "kind": "run",
-    "runId": "11340843ec3ea0da",
+    "runId": "6d68d793ebfdd292",
     "composition": "default",
     "workerCount": 1,
     "complete": true,
@@ -13,18 +13,18 @@
         "skipped": 0,
         "risky": 0,
         "assertions": 77,
-        "timeMs": 25959.048451,
+        "timeMs": 38026.05075,
         "expected": 50,
         "missing": 0
     },
     "phases": {
         "selectionMs": 0,
-        "discoveryMs": 1.36088,
-        "planningMs": 1.050518,
-        "executionMs": 25959.49332,
-        "acquisitionMs": 25796.82454700001,
-        "testMs": 145.096362,
-        "cleanupMs": 4.542236999999998
+        "discoveryMs": 1.256253,
+        "planningMs": 0.9923,
+        "executionMs": 38026.478523,
+        "acquisitionMs": 37764.14403599999,
+        "testMs": 231.37082999999998,
+        "cleanupMs": 12.477874
     },
     "planningErrors": [],
     "runtimeErrors": [],
@@ -42,10 +42,10 @@
     "workers": [
         {
             "id": 1,
-            "pid": 45228,
+            "pid": 50530,
             "cases": 50,
-            "durationMs": 25959.048451,
-            "busyMs": 25959.048451,
+            "durationMs": 38026.05075,
+            "busyMs": 38026.05075,
             "idleMs": 0,
             "status": "completed",
             "exitCode": 0,
@@ -56,20 +56,20 @@
         "HeavyWorld\\Infra\\WorldCase": {
             "scope": "test",
             "acquisitions": 43,
-            "acquisitionMs": 25796.464309000003,
-            "cleanupMs": 4.370676999999999
+            "acquisitionMs": 37763.85427299999,
+            "cleanupMs": 12.272487999999996
         },
         "HeavyWorld\\Infra\\WorldSchema": {
             "scope": "worker",
             "acquisitions": 1,
-            "acquisitionMs": 73.750752,
-            "cleanupMs": 9.162297
+            "acquisitionMs": 55.699713,
+            "cleanupMs": 12.005713
         },
         "HeavyWorld\\Infra\\SharedWorld": {
             "scope": "worker",
             "acquisitions": 1,
-            "acquisitionMs": 25792.606224,
-            "cleanupMs": 0.755983
+            "acquisitionMs": 37758.416548,
+            "cleanupMs": 0.703972
         }
     },
     "selection": null,
@@ -90,10 +90,10 @@
                 "endLine": 14
             },
             "assertions": 2,
-            "durationMs": 25795.75176,
-            "acquisitionMs": 25793.816162,
-            "testMs": 1.578425,
-            "cleanupMs": 0.12333,
+            "durationMs": 37761.552115,
+            "acquisitionMs": 37759.596138,
+            "testMs": 1.543895,
+            "cleanupMs": 0.172073,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -115,10 +115,10 @@
                 "endLine": 26
             },
             "assertions": 1,
-            "durationMs": 2.698033,
-            "acquisitionMs": 0.103568,
-            "testMs": 2.465621,
-            "cleanupMs": 0.111052,
+            "durationMs": 3.733198,
+            "acquisitionMs": 0.128808,
+            "testMs": 3.421964,
+            "cleanupMs": 0.165572,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -140,10 +140,10 @@
                 "endLine": 39
             },
             "assertions": 1,
-            "durationMs": 1.688228,
-            "acquisitionMs": 0.075069,
-            "testMs": 1.505772,
-            "cleanupMs": 0.093791,
+            "durationMs": 2.465019,
+            "acquisitionMs": 0.104487,
+            "testMs": 2.201659,
+            "cleanupMs": 0.145438,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -165,10 +165,10 @@
                 "endLine": 44
             },
             "assertions": 1,
-            "durationMs": 0.706363,
-            "acquisitionMs": 0.082646,
-            "testMs": 0.520312,
-            "cleanupMs": 0.091815,
+            "durationMs": 3.126299,
+            "acquisitionMs": 0.095831,
+            "testMs": 1.91512,
+            "cleanupMs": 1.098786,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -190,10 +190,10 @@
                 "endLine": 52
             },
             "assertions": 1,
-            "durationMs": 1.213481,
-            "acquisitionMs": 0.068083,
-            "testMs": 1.024494,
-            "cleanupMs": 0.109576,
+            "durationMs": 4.872984,
+            "acquisitionMs": 0.357684,
+            "testMs": 4.225671,
+            "cleanupMs": 0.276042,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -215,10 +215,10 @@
                 "endLine": 57
             },
             "assertions": 1,
-            "durationMs": 0.628682,
-            "acquisitionMs": 0.077473,
-            "testMs": 0.454794,
-            "cleanupMs": 0.086824,
+            "durationMs": 0.885426,
+            "acquisitionMs": 0.10506,
+            "testMs": 0.643923,
+            "cleanupMs": 0.128767,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -240,10 +240,10 @@
                 "endLine": 64
             },
             "assertions": 2,
-            "durationMs": 1.185706,
-            "acquisitionMs": 0.062688,
-            "testMs": 1.023291,
-            "cleanupMs": 0.089959,
+            "durationMs": 2.849071,
+            "acquisitionMs": 0.081568,
+            "testMs": 1.775676,
+            "cleanupMs": 0.98249,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -265,10 +265,10 @@
                 "endLine": 69
             },
             "assertions": 1,
-            "durationMs": 0.500294,
-            "acquisitionMs": 0.063566,
-            "testMs": 0.353479,
-            "cleanupMs": 0.074778,
+            "durationMs": 0.795355,
+            "acquisitionMs": 0.143739,
+            "testMs": 0.526926,
+            "cleanupMs": 0.115673,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -290,10 +290,10 @@
                 "endLine": 74
             },
             "assertions": 1,
-            "durationMs": 0.621873,
-            "acquisitionMs": 0.054783,
-            "testMs": 0.480072,
-            "cleanupMs": 0.078264,
+            "durationMs": 3.418929,
+            "acquisitionMs": 0.068515,
+            "testMs": 1.589303,
+            "cleanupMs": 1.748264,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -315,10 +315,10 @@
                 "endLine": 88
             },
             "assertions": 1,
-            "durationMs": 3.197149,
-            "acquisitionMs": 0.057831,
-            "testMs": 3.007223,
-            "cleanupMs": 0.121383,
+            "durationMs": 8.839561,
+            "acquisitionMs": 0.151322,
+            "testMs": 8.535505,
+            "cleanupMs": 0.141604,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -340,10 +340,10 @@
                 "endLine": 97
             },
             "assertions": 1,
-            "durationMs": 0.827184,
-            "acquisitionMs": 0.072833,
-            "testMs": 0.640127,
-            "cleanupMs": 0.102877,
+            "durationMs": 0.824003,
+            "acquisitionMs": 0.088736,
+            "testMs": 0.615896,
+            "cleanupMs": 0.111284,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -365,10 +365,10 @@
                 "endLine": 101
             },
             "assertions": 1,
-            "durationMs": 0.704079,
-            "acquisitionMs": 0.077072,
-            "testMs": 0.520552,
-            "cleanupMs": 0.096988,
+            "durationMs": 0.623745,
+            "acquisitionMs": 0.073026,
+            "testMs": 0.44508,
+            "cleanupMs": 0.099894,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -390,10 +390,10 @@
                 "endLine": 24
             },
             "assertions": 1,
-            "durationMs": 1.745112,
-            "acquisitionMs": 0.06006,
-            "testMs": 1.570064,
-            "cleanupMs": 0.10494,
+            "durationMs": 1.732461,
+            "acquisitionMs": 0.056679,
+            "testMs": 1.526356,
+            "cleanupMs": 0.144437,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -415,10 +415,10 @@
                 "endLine": 31
             },
             "assertions": 1,
-            "durationMs": 1.525308,
-            "acquisitionMs": 0.0693,
-            "testMs": 1.35214,
-            "cleanupMs": 0.093512,
+            "durationMs": 1.700723,
+            "acquisitionMs": 0.08964,
+            "testMs": 1.489004,
+            "cleanupMs": 0.117944,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -440,10 +440,10 @@
                 "endLine": 39
             },
             "assertions": 2,
-            "durationMs": 1.297486,
-            "acquisitionMs": 0.074978,
-            "testMs": 1.127441,
-            "cleanupMs": 0.085534,
+            "durationMs": 1.480741,
+            "acquisitionMs": 0.063268,
+            "testMs": 1.262377,
+            "cleanupMs": 0.151716,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -465,10 +465,10 @@
                 "endLine": 47
             },
             "assertions": 1,
-            "durationMs": 1.973396,
-            "acquisitionMs": 0.060246,
-            "testMs": 1.809604,
-            "cleanupMs": 0.093816,
+            "durationMs": 2.074587,
+            "acquisitionMs": 0.056331,
+            "testMs": 1.906898,
+            "cleanupMs": 0.108117,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -490,10 +490,10 @@
                 "endLine": 55
             },
             "assertions": 1,
-            "durationMs": 2.439632,
-            "acquisitionMs": 0.100532,
-            "testMs": 2.2267,
-            "cleanupMs": 0.10165,
+            "durationMs": 2.367883,
+            "acquisitionMs": 0.068207,
+            "testMs": 2.184796,
+            "cleanupMs": 0.111331,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -515,10 +515,10 @@
                 "endLine": 62
             },
             "assertions": 2,
-            "durationMs": 6.298356,
-            "acquisitionMs": 0.067379,
-            "testMs": 6.086237,
-            "cleanupMs": 0.132592,
+            "durationMs": 7.147899,
+            "acquisitionMs": 0.065986,
+            "testMs": 6.636212,
+            "cleanupMs": 0.434404,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -540,10 +540,10 @@
                 "endLine": 69
             },
             "assertions": 2,
-            "durationMs": 5.438915,
-            "acquisitionMs": 0.063406,
-            "testMs": 5.250057,
-            "cleanupMs": 0.114083,
+            "durationMs": 5.023964,
+            "acquisitionMs": 0.106839,
+            "testMs": 4.768783,
+            "cleanupMs": 0.13039,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -565,10 +565,10 @@
                 "endLine": 76
             },
             "assertions": 2,
-            "durationMs": 5.354643,
-            "acquisitionMs": 0.078194,
-            "testMs": 5.133306,
-            "cleanupMs": 0.130912,
+            "durationMs": 6.653929,
+            "acquisitionMs": 0.075268,
+            "testMs": 5.632172,
+            "cleanupMs": 0.933139,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -590,10 +590,10 @@
                 "endLine": 83
             },
             "assertions": 2,
-            "durationMs": 5.46708,
-            "acquisitionMs": 0.075321,
-            "testMs": 5.256014,
-            "cleanupMs": 0.122587,
+            "durationMs": 17.582276,
+            "acquisitionMs": 0.154062,
+            "testMs": 16.713065,
+            "cleanupMs": 0.698663,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -615,10 +615,10 @@
                 "endLine": 93
             },
             "assertions": 1,
-            "durationMs": 2.670578,
-            "acquisitionMs": 0.070561,
-            "testMs": 2.496466,
-            "cleanupMs": 0.093144,
+            "durationMs": 3.51791,
+            "acquisitionMs": 0.492941,
+            "testMs": 2.897297,
+            "cleanupMs": 0.115976,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -640,10 +640,10 @@
                 "endLine": 100
             },
             "assertions": 2,
-            "durationMs": 5.350943,
-            "acquisitionMs": 0.07706,
-            "testMs": 5.124721,
-            "cleanupMs": 0.136434,
+            "durationMs": 15.141091,
+            "acquisitionMs": 0.075096,
+            "testMs": 14.085942,
+            "cleanupMs": 0.966074,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -665,10 +665,10 @@
                 "endLine": 111
             },
             "assertions": 4,
-            "durationMs": 6.383953,
-            "acquisitionMs": 0.077505,
-            "testMs": 6.161873,
-            "cleanupMs": 0.131279,
+            "durationMs": 13.964661,
+            "acquisitionMs": 0.265882,
+            "testMs": 11.536903,
+            "cleanupMs": 0.294852,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -690,10 +690,10 @@
                 "endLine": 123
             },
             "assertions": 3,
-            "durationMs": 6.020686,
-            "acquisitionMs": 0.072303,
-            "testMs": 5.812778,
-            "cleanupMs": 0.122944,
+            "durationMs": 6.274384,
+            "acquisitionMs": 0.087953,
+            "testMs": 5.578755,
+            "cleanupMs": 0.596062,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -715,10 +715,10 @@
                 "endLine": 28
             },
             "assertions": 2,
-            "durationMs": 2.043838,
-            "acquisitionMs": 0.068731,
-            "testMs": 1.857109,
-            "cleanupMs": 0.106925,
+            "durationMs": 2.608104,
+            "acquisitionMs": 0.10348,
+            "testMs": 2.372915,
+            "cleanupMs": 0.121526,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -740,10 +740,10 @@
                 "endLine": 40
             },
             "assertions": 2,
-            "durationMs": 27.460482,
-            "acquisitionMs": 0.003514,
-            "testMs": 27.442524,
-            "cleanupMs": 0.002824,
+            "durationMs": 49.143496,
+            "acquisitionMs": 0.002069,
+            "testMs": 49.126986,
+            "cleanupMs": 0.003259,
             "resources": [],
             "workerId": 1
         },
@@ -763,10 +763,10 @@
                 "endLine": 59
             },
             "assertions": 2,
-            "durationMs": 3.013365,
-            "acquisitionMs": 0.006531,
-            "testMs": 2.992603,
-            "cleanupMs": 0.001826,
+            "durationMs": 3.475784,
+            "acquisitionMs": 0.007352,
+            "testMs": 3.453542,
+            "cleanupMs": 0.001963,
             "resources": [],
             "workerId": 1
         },
@@ -786,10 +786,10 @@
                 "endLine": 72
             },
             "assertions": 3,
-            "durationMs": 1.102093,
-            "acquisitionMs": 0.005891,
-            "testMs": 1.084507,
-            "cleanupMs": 0.001893,
+            "durationMs": 1.23357,
+            "acquisitionMs": 0.004065,
+            "testMs": 1.223109,
+            "cleanupMs": 0.000705,
             "resources": [],
             "workerId": 1
         },
@@ -809,10 +809,10 @@
                 "endLine": 80
             },
             "assertions": 2,
-            "durationMs": 2.34266,
-            "acquisitionMs": 0.07424,
-            "testMs": 2.139659,
-            "cleanupMs": 0.115796,
+            "durationMs": 2.30777,
+            "acquisitionMs": 0.08532,
+            "testMs": 2.085049,
+            "cleanupMs": 0.13056,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -834,10 +834,10 @@
                 "endLine": 84
             },
             "assertions": 1,
-            "durationMs": 4.7908,
-            "acquisitionMs": 0.07462,
-            "testMs": 4.578127,
-            "cleanupMs": 0.126045,
+            "durationMs": 4.511653,
+            "acquisitionMs": 0.07944,
+            "testMs": 4.256603,
+            "cleanupMs": 0.164623,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -859,10 +859,10 @@
                 "endLine": 88
             },
             "assertions": 1,
-            "durationMs": 1.834766,
-            "acquisitionMs": 0.071929,
-            "testMs": 1.634568,
-            "cleanupMs": 0.117006,
+            "durationMs": 1.773792,
+            "acquisitionMs": 0.09892,
+            "testMs": 1.53185,
+            "cleanupMs": 0.133191,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -884,10 +884,10 @@
                 "endLine": 92
             },
             "assertions": 1,
-            "durationMs": 0.629332,
-            "acquisitionMs": 0.069204,
-            "testMs": 0.439981,
-            "cleanupMs": 0.110011,
+            "durationMs": 0.677618,
+            "acquisitionMs": 0.079963,
+            "testMs": 0.464454,
+            "cleanupMs": 0.127078,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -909,10 +909,10 @@
                 "endLine": 105
             },
             "assertions": 1,
-            "durationMs": 0.987433,
-            "acquisitionMs": 0.002784,
-            "testMs": 0.975298,
-            "cleanupMs": 0.001481,
+            "durationMs": 1.230423,
+            "acquisitionMs": 0.001722,
+            "testMs": 1.223466,
+            "cleanupMs": 0.000796,
             "resources": [],
             "workerId": 1
         },
@@ -932,10 +932,10 @@
                 "endLine": 116
             },
             "assertions": 1,
-            "durationMs": 0.809838,
-            "acquisitionMs": 0.003398,
-            "testMs": 0.797499,
-            "cleanupMs": 0.001453,
+            "durationMs": 1.192916,
+            "acquisitionMs": 0.00156,
+            "testMs": 1.185305,
+            "cleanupMs": 0.000998,
             "resources": [],
             "workerId": 1
         },
@@ -955,10 +955,10 @@
                 "endLine": 133
             },
             "assertions": 1,
-            "durationMs": 1.972258,
-            "acquisitionMs": 0.003487,
-            "testMs": 1.959424,
-            "cleanupMs": 0.001715,
+            "durationMs": 5.003907,
+            "acquisitionMs": 0.004788,
+            "testMs": 4.988523,
+            "cleanupMs": 0.001354,
             "resources": [],
             "workerId": 1
         },
@@ -978,10 +978,10 @@
                 "endLine": 145
             },
             "assertions": 1,
-            "durationMs": 2.956669,
-            "acquisitionMs": 0.003726,
-            "testMs": 2.943209,
-            "cleanupMs": 0.00159,
+            "durationMs": 3.794205,
+            "acquisitionMs": 0.003629,
+            "testMs": 3.78127,
+            "cleanupMs": 0.001526,
             "resources": [],
             "workerId": 1
         },
@@ -1001,10 +1001,10 @@
                 "endLine": 29
             },
             "assertions": 2,
-            "durationMs": 2.28334,
-            "acquisitionMs": 0.066309,
-            "testMs": 2.104157,
-            "cleanupMs": 0.102249,
+            "durationMs": 2.833982,
+            "acquisitionMs": 0.082114,
+            "testMs": 2.601224,
+            "cleanupMs": 0.133879,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1026,10 +1026,10 @@
                 "endLine": 40
             },
             "assertions": 3,
-            "durationMs": 2.740141,
-            "acquisitionMs": 0.067678,
-            "testMs": 2.56593,
-            "cleanupMs": 0.095435,
+            "durationMs": 3.29793,
+            "acquisitionMs": 0.077569,
+            "testMs": 3.075062,
+            "cleanupMs": 0.13859,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1051,10 +1051,10 @@
                 "endLine": 53
             },
             "assertions": 2,
-            "durationMs": 3.859614,
-            "acquisitionMs": 0.066368,
-            "testMs": 3.676635,
-            "cleanupMs": 0.105115,
+            "durationMs": 9.332184,
+            "acquisitionMs": 0.076196,
+            "testMs": 9.108501,
+            "cleanupMs": 0.138772,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1076,10 +1076,10 @@
                 "endLine": 65
             },
             "assertions": 2,
-            "durationMs": 3.510013,
-            "acquisitionMs": 0.069415,
-            "testMs": 3.317532,
-            "cleanupMs": 0.111161,
+            "durationMs": 4.437142,
+            "acquisitionMs": 0.088965,
+            "testMs": 4.184094,
+            "cleanupMs": 0.152622,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1101,10 +1101,10 @@
                 "endLine": 77
             },
             "assertions": 1,
-            "durationMs": 3.334436,
-            "acquisitionMs": 0.070326,
-            "testMs": 3.154133,
-            "cleanupMs": 0.098994,
+            "durationMs": 3.720662,
+            "acquisitionMs": 0.093997,
+            "testMs": 3.494752,
+            "cleanupMs": 0.124606,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1126,10 +1126,10 @@
                 "endLine": 89
             },
             "assertions": 2,
-            "durationMs": 3.092755,
-            "acquisitionMs": 0.07478,
-            "testMs": 2.893697,
-            "cleanupMs": 0.112054,
+            "durationMs": 3.166625,
+            "acquisitionMs": 0.072804,
+            "testMs": 2.960916,
+            "cleanupMs": 0.128489,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1151,10 +1151,10 @@
                 "endLine": 96
             },
             "assertions": 2,
-            "durationMs": 1.076458,
-            "acquisitionMs": 0.069701,
-            "testMs": 0.901322,
-            "cleanupMs": 0.095392,
+            "durationMs": 1.223252,
+            "acquisitionMs": 0.067971,
+            "testMs": 1.030284,
+            "cleanupMs": 0.120916,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1176,10 +1176,10 @@
                 "endLine": 104
             },
             "assertions": 2,
-            "durationMs": 2.85508,
-            "acquisitionMs": 0.060939,
-            "testMs": 2.681191,
-            "cleanupMs": 0.102351,
+            "durationMs": 3.573066,
+            "acquisitionMs": 0.068986,
+            "testMs": 3.357519,
+            "cleanupMs": 0.1415,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1201,10 +1201,10 @@
                 "endLine": 109
             },
             "assertions": 1,
-            "durationMs": 0.489418,
-            "acquisitionMs": 0.066553,
-            "testMs": 0.336938,
-            "cleanupMs": 0.076859,
+            "durationMs": 0.652963,
+            "acquisitionMs": 0.083418,
+            "testMs": 0.448955,
+            "cleanupMs": 0.115615,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1226,10 +1226,10 @@
                 "endLine": 121
             },
             "assertions": 1,
-            "durationMs": 3.144894,
-            "acquisitionMs": 0.057486,
-            "testMs": 2.983834,
-            "cleanupMs": 0.094208,
+            "durationMs": 3.952988,
+            "acquisitionMs": 0.069424,
+            "testMs": 3.753984,
+            "cleanupMs": 0.125724,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1251,10 +1251,10 @@
                 "endLine": 134
             },
             "assertions": 1,
-            "durationMs": 3.359685,
-            "acquisitionMs": 0.067458,
-            "testMs": 3.17443,
-            "cleanupMs": 0.106748,
+            "durationMs": 5.029467,
+            "acquisitionMs": 0.069985,
+            "testMs": 4.806524,
+            "cleanupMs": 0.144087,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1276,10 +1276,10 @@
                 "endLine": 147
             },
             "assertions": 1,
-            "durationMs": 3.497654,
-            "acquisitionMs": 0.070973,
-            "testMs": 3.309423,
-            "cleanupMs": 0.105814,
+            "durationMs": 4.263236,
+            "acquisitionMs": 0.089125,
+            "testMs": 4.031107,
+            "cleanupMs": 0.134155,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],
@@ -1301,10 +1301,10 @@
                 "endLine": 160
             },
             "assertions": 1,
-            "durationMs": 2.354875,
-            "acquisitionMs": 0.069887,
-            "testMs": 2.171069,
-            "cleanupMs": 0.103228,
+            "durationMs": 9.459454,
+            "acquisitionMs": 0.078108,
+            "testMs": 9.165658,
+            "cleanupMs": 0.202348,
             "resources": [
                 "HeavyWorld\\Infra\\WorldCase"
             ],

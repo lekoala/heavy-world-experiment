@@ -12,60 +12,46 @@
             "profile": "small",
             "workers": 4,
             "exitCode": 0,
-            "wallMs": 6916.604,
-            "childCpuMs": 9441.02,
+            "wallMs": 12672.649,
+            "childCpuMs": 10466.558,
             "metrics": {
                 "worldBuildCount": 57,
                 "seedSqlCount": 95874,
                 "testSqlCount": 322,
                 "transactionSqlCount": 66633,
                 "connectionCount": 8,
-                "seedDurationMs": 15863.903,
-                "testDurationMs": 56.038,
+                "seedDurationMs": 27984.511,
+                "testDurationMs": 95.654,
                 "peakMemoryBytes": 4194304
             },
             "workerMetrics": [
                 {
                     "worldBuildCount": 13,
                     "seedSqlCount": 21866,
-                    "testSqlCount": 98,
-                    "transactionSqlCount": 15212,
+                    "testSqlCount": 109,
+                    "transactionSqlCount": 15215,
                     "connectionCount": 2,
-                    "seedDurationMs": 3677.734,
-                    "testDurationMs": 17.272,
+                    "seedDurationMs": 6371.535,
+                    "testDurationMs": 32.579,
                     "peakMemoryBytes": 4194304,
                     "strategy": "a",
                     "profile": "small",
                     "worker": 1,
-                    "run": "293cd5b813c767c1"
-                },
-                {
-                    "worldBuildCount": 16,
-                    "seedSqlCount": 26912,
-                    "testSqlCount": 63,
-                    "transactionSqlCount": 18690,
-                    "connectionCount": 2,
-                    "seedDurationMs": 4382.242,
-                    "testDurationMs": 11.432,
-                    "peakMemoryBytes": 4194304,
-                    "strategy": "a",
-                    "profile": "small",
-                    "worker": 2,
-                    "run": "293cd5b813c767c1"
+                    "run": "a7f0181879152e6a"
                 },
                 {
                     "worldBuildCount": 13,
                     "seedSqlCount": 21866,
-                    "testSqlCount": 70,
-                    "transactionSqlCount": 15202,
+                    "testSqlCount": 67,
+                    "transactionSqlCount": 15201,
                     "connectionCount": 2,
-                    "seedDurationMs": 3666,
-                    "testDurationMs": 12.988,
+                    "seedDurationMs": 6389.516,
+                    "testDurationMs": 22.527,
                     "peakMemoryBytes": 4194304,
                     "strategy": "a",
                     "profile": "small",
-                    "worker": 3,
-                    "run": "293cd5b813c767c1"
+                    "worker": 2,
+                    "run": "a7f0181879152e6a"
                 },
                 {
                     "worldBuildCount": 15,
@@ -73,19 +59,33 @@
                     "testSqlCount": 91,
                     "transactionSqlCount": 17529,
                     "connectionCount": 2,
-                    "seedDurationMs": 4137.927,
-                    "testDurationMs": 14.346,
+                    "seedDurationMs": 7476.048,
+                    "testDurationMs": 25.583,
+                    "peakMemoryBytes": 4194304,
+                    "strategy": "a",
+                    "profile": "small",
+                    "worker": 3,
+                    "run": "a7f0181879152e6a"
+                },
+                {
+                    "worldBuildCount": 16,
+                    "seedSqlCount": 26912,
+                    "testSqlCount": 55,
+                    "transactionSqlCount": 18688,
+                    "connectionCount": 2,
+                    "seedDurationMs": 7747.412,
+                    "testDurationMs": 14.965,
                     "peakMemoryBytes": 4194304,
                     "strategy": "a",
                     "profile": "small",
                     "worker": 4,
-                    "run": "293cd5b813c767c1"
+                    "run": "a7f0181879152e6a"
                 }
             ],
             "runnerReport": {
                 "schemaVersion": 1,
                 "kind": "run",
-                "runId": "293cd5b813c767c1",
+                "runId": "a7f0181879152e6a",
                 "composition": "default",
                 "workerCount": 4,
                 "complete": true,
@@ -97,18 +97,18 @@
                     "skipped": 0,
                     "risky": 0,
                     "assertions": 77,
-                    "timeMs": 6744.267701,
+                    "timeMs": 12399.020315,
                     "expected": 50,
                     "missing": 0
                 },
                 "phases": {
                     "selectionMs": 0,
-                    "discoveryMs": 1.228006,
-                    "planningMs": 0.942245,
-                    "executionMs": 6744.289548,
-                    "acquisitionMs": 17914.789885000006,
-                    "testMs": 5754.410371000001,
-                    "cleanupMs": 6.311452999999999
+                    "discoveryMs": 1.320205,
+                    "planningMs": 0.988067,
+                    "executionMs": 12399.045739,
+                    "acquisitionMs": 33025.437006,
+                    "testMs": 10985.612917,
+                    "cleanupMs": 6.894280000000001
                 },
                 "planningErrors": [],
                 "runtimeErrors": [],
@@ -126,44 +126,44 @@
                 "workers": [
                     {
                         "id": 1,
-                        "pid": 45194,
+                        "pid": 51479,
                         "cases": 13,
-                        "durationMs": 5667.479011,
-                        "busyMs": 5475.10635,
-                        "idleMs": 192.37266100000033,
+                        "durationMs": 10219.723847,
+                        "busyMs": 10034.158855,
+                        "idleMs": 185.56499199999962,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
                     },
                     {
                         "id": 2,
-                        "pid": 45195,
-                        "cases": 12,
-                        "durationMs": 6741.951492,
-                        "busyMs": 6551.84545,
-                        "idleMs": 190.10604200000034,
+                        "pid": 51480,
+                        "cases": 13,
+                        "durationMs": 10219.486359,
+                        "busyMs": 10021.659094999999,
+                        "idleMs": 197.82726400000138,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
                     },
                     {
                         "id": 3,
-                        "pid": 45196,
-                        "cases": 13,
-                        "durationMs": 5655.569642,
-                        "busyMs": 5477.99509,
-                        "idleMs": 177.57455200000004,
+                        "pid": 51481,
+                        "cases": 12,
+                        "durationMs": 11970.295618,
+                        "busyMs": 11775.702931,
+                        "idleMs": 194.5926870000003,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
                     },
                     {
                         "id": 4,
-                        "pid": 45197,
+                        "pid": 51482,
                         "cases": 12,
-                        "durationMs": 6433.185769,
-                        "busyMs": 6191.902668,
-                        "idleMs": 241.283101,
+                        "durationMs": 12396.027091,
+                        "busyMs": 12209.119063999999,
+                        "idleMs": 186.9080270000013,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
@@ -173,20 +173,20 @@
                     "HeavyWorld\\Infra\\WorldCase": {
                         "scope": "test",
                         "acquisitions": 43,
-                        "acquisitionMs": 17913.891907,
-                        "cleanupMs": 5.958157
+                        "acquisitionMs": 33024.49818,
+                        "cleanupMs": 6.540428
                     },
                     "HeavyWorld\\Infra\\WorldSchema": {
                         "scope": "worker",
                         "acquisitions": 4,
-                        "acquisitionMs": 341.48344199999997,
-                        "cleanupMs": 32.265525000000004
+                        "acquisitionMs": 202.806062,
+                        "cleanupMs": 43.888169
                     },
                     "HeavyWorld\\Infra\\SharedWorld": {
                         "scope": "worker",
                         "acquisitions": 4,
-                        "acquisitionMs": 342.825532,
-                        "cleanupMs": 0.43340100000000004
+                        "acquisitionMs": 203.951366,
+                        "cleanupMs": 0.421263
                     }
                 },
                 "selection": null,
@@ -207,14 +207,14 @@
                             "endLine": 14
                         },
                         "assertions": 2,
-                        "durationMs": 566.409894,
-                        "acquisitionMs": 564.629584,
-                        "testMs": 1.366785,
-                        "cleanupMs": 0.186711,
+                        "durationMs": 791.884409,
+                        "acquisitionMs": 789.874464,
+                        "testMs": 1.587168,
+                        "cleanupMs": 0.123268,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::an active product can be ordered",
@@ -232,14 +232,14 @@
                             "endLine": 26
                         },
                         "assertions": 1,
-                        "durationMs": 429.724573,
-                        "acquisitionMs": 427.248055,
-                        "testMs": 2.320718,
-                        "cleanupMs": 0.134439,
+                        "durationMs": 741.097268,
+                        "acquisitionMs": 736.674282,
+                        "testMs": 4.200322,
+                        "cleanupMs": 0.199447,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a deactivated product can no longer be ordered",
@@ -257,14 +257,14 @@
                             "endLine": 39
                         },
                         "assertions": 1,
-                        "durationMs": 437.637253,
-                        "acquisitionMs": 435.9262,
-                        "testMs": 1.539552,
-                        "cleanupMs": 0.150122,
+                        "durationMs": 726.468885,
+                        "acquisitionMs": 723.420909,
+                        "testMs": 2.893737,
+                        "cleanupMs": 0.130824,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a SKU must remain unique",
@@ -282,14 +282,14 @@
                             "endLine": 44
                         },
                         "assertions": 1,
-                        "durationMs": 372.969551,
-                        "acquisitionMs": 372.442357,
-                        "testMs": 0.424593,
-                        "cleanupMs": 0.084516,
+                        "durationMs": 740.341273,
+                        "acquisitionMs": 739.401943,
+                        "testMs": 0.798145,
+                        "cleanupMs": 0.120817,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::changing the current price does not rewrite order history",
@@ -307,14 +307,14 @@
                             "endLine": 52
                         },
                         "assertions": 1,
-                        "durationMs": 548.320694,
-                        "acquisitionMs": 546.008136,
-                        "testMs": 1.760595,
-                        "cleanupMs": 0.25982,
+                        "durationMs": 778.649313,
+                        "acquisitionMs": 775.983893,
+                        "testMs": 2.246881,
+                        "cleanupMs": 0.180003,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a category code must remain unique",
@@ -332,14 +332,14 @@
                             "endLine": 57
                         },
                         "assertions": 1,
-                        "durationMs": 425.240076,
-                        "acquisitionMs": 424.522589,
-                        "testMs": 0.592633,
-                        "cleanupMs": 0.102968,
+                        "durationMs": 735.109247,
+                        "acquisitionMs": 734.08649,
+                        "testMs": 0.809149,
+                        "cleanupMs": 0.188613,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a negative product price is rejected before persistence",
@@ -357,14 +357,14 @@
                             "endLine": 64
                         },
                         "assertions": 2,
-                        "durationMs": 423.123447,
-                        "acquisitionMs": 422.060224,
-                        "testMs": 0.839715,
-                        "cleanupMs": 0.188458,
+                        "durationMs": 731.097215,
+                        "acquisitionMs": 729.634932,
+                        "testMs": 1.315474,
+                        "cleanupMs": 0.123359,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::deactivating an unknown product fails",
@@ -382,14 +382,14 @@
                             "endLine": 69
                         },
                         "assertions": 1,
-                        "durationMs": 386.407042,
-                        "acquisitionMs": 385.832209,
-                        "testMs": 0.431198,
-                        "cleanupMs": 0.122301,
+                        "durationMs": 741.095705,
+                        "acquisitionMs": 740.212253,
+                        "testMs": 0.720652,
+                        "cleanupMs": 0.140418,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a product requires an existing category",
@@ -407,10 +407,10 @@
                             "endLine": 74
                         },
                         "assertions": 1,
-                        "durationMs": 507.160869,
-                        "acquisitionMs": 505.737923,
-                        "testMs": 1.036161,
-                        "cleanupMs": 0.112574,
+                        "durationMs": 764.368927,
+                        "acquisitionMs": 762.379529,
+                        "testMs": 1.471839,
+                        "cleanupMs": 0.178316,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -432,10 +432,10 @@
                             "endLine": 88
                         },
                         "assertions": 1,
-                        "durationMs": 437.220817,
-                        "acquisitionMs": 433.031463,
-                        "testMs": 4.0066,
-                        "cleanupMs": 0.158601,
+                        "durationMs": 746.64189,
+                        "acquisitionMs": 740.63333,
+                        "testMs": 5.783827,
+                        "cleanupMs": 0.192337,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -457,10 +457,10 @@
                             "endLine": 97
                         },
                         "assertions": 1,
-                        "durationMs": 425.851518,
-                        "acquisitionMs": 425.076353,
-                        "testMs": 0.615996,
-                        "cleanupMs": 0.135315,
+                        "durationMs": 737.47071,
+                        "acquisitionMs": 736.557116,
+                        "testMs": 0.730628,
+                        "cleanupMs": 0.15823,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -482,10 +482,10 @@
                             "endLine": 101
                         },
                         "assertions": 1,
-                        "durationMs": 390.973069,
-                        "acquisitionMs": 390.46707,
-                        "testMs": 0.304644,
-                        "cleanupMs": 0.180703,
+                        "durationMs": 741.726273,
+                        "acquisitionMs": 741.095846,
+                        "testMs": 0.423791,
+                        "cleanupMs": 0.184429,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -507,14 +507,14 @@
                             "endLine": 24
                         },
                         "assertions": 1,
-                        "durationMs": 545.45876,
-                        "acquisitionMs": 542.236964,
-                        "testMs": 2.516782,
-                        "cleanupMs": 0.227735,
+                        "durationMs": 800.440602,
+                        "acquisitionMs": 796.701252,
+                        "testMs": 3.32205,
+                        "cleanupMs": 0.1774,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a reservation decreases available stock",
@@ -532,14 +532,14 @@
                             "endLine": 31
                         },
                         "assertions": 1,
-                        "durationMs": 419.950879,
-                        "acquisitionMs": 418.318298,
-                        "testMs": 1.479418,
-                        "cleanupMs": 0.131419,
+                        "durationMs": 745.309873,
+                        "acquisitionMs": 742.206893,
+                        "testMs": 2.865383,
+                        "cleanupMs": 0.213433,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::an excessive reservation is rejected",
@@ -557,14 +557,14 @@
                             "endLine": 39
                         },
                         "assertions": 2,
-                        "durationMs": 423.629978,
-                        "acquisitionMs": 422.044762,
-                        "testMs": 1.408583,
-                        "cleanupMs": 0.153065,
+                        "durationMs": 734.909534,
+                        "acquisitionMs": 732.222475,
+                        "testMs": 2.534918,
+                        "cleanupMs": 0.129783,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::releasing a reservation restores availability",
@@ -582,14 +582,14 @@
                             "endLine": 47
                         },
                         "assertions": 1,
-                        "durationMs": 377.427678,
-                        "acquisitionMs": 375.513509,
-                        "testMs": 1.803988,
-                        "cleanupMs": 0.090524,
+                        "durationMs": 741.003163,
+                        "acquisitionMs": 737.220563,
+                        "testMs": 3.616778,
+                        "cleanupMs": 0.145246,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a transfer preserves total stock across warehouses",
@@ -607,14 +607,14 @@
                             "endLine": 55
                         },
                         "assertions": 1,
-                        "durationMs": 362.746306,
-                        "acquisitionMs": 360.346608,
-                        "testMs": 2.264385,
-                        "cleanupMs": 0.116289,
+                        "durationMs": 772.556651,
+                        "acquisitionMs": 768.628975,
+                        "testMs": 3.791455,
+                        "cleanupMs": 0.115657,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::an invalid transfer leaves no partial movement",
@@ -632,14 +632,14 @@
                             "endLine": 62
                         },
                         "assertions": 2,
-                        "durationMs": 410.432955,
-                        "acquisitionMs": 409.037772,
-                        "testMs": 1.190623,
-                        "cleanupMs": 0.181481,
+                        "durationMs": 734.162672,
+                        "acquisitionMs": 732.022462,
+                        "testMs": 1.967229,
+                        "cleanupMs": 0.152619,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a zero reception is rejected without a movement",
@@ -657,14 +657,14 @@
                             "endLine": 69
                         },
                         "assertions": 2,
-                        "durationMs": 415.718662,
-                        "acquisitionMs": 414.341973,
-                        "testMs": 1.255147,
-                        "cleanupMs": 0.100064,
+                        "durationMs": 765.659038,
+                        "acquisitionMs": 763.765848,
+                        "testMs": 1.735304,
+                        "cleanupMs": 0.134091,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a negative reception is rejected without a movement",
@@ -682,14 +682,14 @@
                             "endLine": 76
                         },
                         "assertions": 2,
-                        "durationMs": 415.376829,
-                        "acquisitionMs": 414.099096,
-                        "testMs": 1.114804,
-                        "cleanupMs": 0.141356,
+                        "durationMs": 778.000245,
+                        "acquisitionMs": 775.84121,
+                        "testMs": 1.994249,
+                        "cleanupMs": 0.140355,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a zero reservation is rejected",
@@ -707,10 +707,10 @@
                             "endLine": 83
                         },
                         "assertions": 2,
-                        "durationMs": 363.291018,
-                        "acquisitionMs": 361.857473,
-                        "testMs": 1.301077,
-                        "cleanupMs": 0.115254,
+                        "durationMs": 755.488779,
+                        "acquisitionMs": 753.510742,
+                        "testMs": 1.737319,
+                        "cleanupMs": 0.221623,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -732,10 +732,10 @@
                             "endLine": 93
                         },
                         "assertions": 1,
-                        "durationMs": 406.839355,
-                        "acquisitionMs": 404.061286,
-                        "testMs": 2.667344,
-                        "cleanupMs": 0.092281,
+                        "durationMs": 746.740566,
+                        "acquisitionMs": 741.946926,
+                        "testMs": 4.618718,
+                        "cleanupMs": 0.15263,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -757,10 +757,10 @@
                             "endLine": 100
                         },
                         "assertions": 2,
-                        "durationMs": 425.335427,
-                        "acquisitionMs": 424.209107,
-                        "testMs": 0.921713,
-                        "cleanupMs": 0.184952,
+                        "durationMs": 764.650568,
+                        "acquisitionMs": 762.546491,
+                        "testMs": 1.92538,
+                        "cleanupMs": 0.158455,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -782,10 +782,10 @@
                             "endLine": 111
                         },
                         "assertions": 4,
-                        "durationMs": 425.747048,
-                        "acquisitionMs": 423.706725,
-                        "testMs": 1.894543,
-                        "cleanupMs": 0.127091,
+                        "durationMs": 786.216866,
+                        "acquisitionMs": 782.421615,
+                        "testMs": 3.621561,
+                        "cleanupMs": 0.140107,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -807,14 +807,14 @@
                             "endLine": 123
                         },
                         "assertions": 3,
-                        "durationMs": 381.570685,
-                        "acquisitionMs": 379.797096,
-                        "testMs": 1.601841,
-                        "cleanupMs": 0.149657,
+                        "durationMs": 771.13284,
+                        "acquisitionMs": 766.291749,
+                        "testMs": 4.592725,
+                        "cleanupMs": 0.223962,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::the reference world starts intact",
@@ -832,14 +832,14 @@
                             "endLine": 28
                         },
                         "assertions": 2,
-                        "durationMs": 379.04363,
-                        "acquisitionMs": 378.39819,
-                        "testMs": 0.49472,
-                        "cleanupMs": 0.133124,
+                        "durationMs": 758.895257,
+                        "acquisitionMs": 757.873559,
+                        "testMs": 0.865589,
+                        "cleanupMs": 0.134705,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::deleting mutable reference data is isolated",
@@ -857,12 +857,12 @@
                             "endLine": 40
                         },
                         "assertions": 2,
-                        "durationMs": 820.54222,
-                        "acquisitionMs": 0.006729,
-                        "testMs": 820.514479,
-                        "cleanupMs": 0.003637,
+                        "durationMs": 1515.653972,
+                        "acquisitionMs": 0.007294,
+                        "testMs": 1515.625161,
+                        "cleanupMs": 0.003225,
                         "resources": [],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::creating a new order is isolated",
@@ -880,12 +880,12 @@
                             "endLine": 59
                         },
                         "assertions": 2,
-                        "durationMs": 853.59054,
-                        "acquisitionMs": 0.008899,
-                        "testMs": 853.555274,
-                        "cleanupMs": 0.004267,
+                        "durationMs": 1576.568543,
+                        "acquisitionMs": 0.009008,
+                        "testMs": 1576.536106,
+                        "cleanupMs": 0.003687,
                         "resources": [],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a constraint violation can be recovered by case rollback",
@@ -903,12 +903,12 @@
                             "endLine": 72
                         },
                         "assertions": 3,
-                        "durationMs": 824.93608,
-                        "acquisitionMs": 0.008362,
-                        "testMs": 824.902544,
-                        "cleanupMs": 0.003072,
+                        "durationMs": 1595.156146,
+                        "acquisitionMs": 0.007337,
+                        "testMs": 1595.12985,
+                        "cleanupMs": 0.003133,
                         "resources": [],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::transactional service errors do not poison the shared world",
@@ -926,14 +926,14 @@
                             "endLine": 80
                         },
                         "assertions": 2,
-                        "durationMs": 409.978915,
-                        "acquisitionMs": 408.933843,
-                        "testMs": 0.903429,
-                        "cleanupMs": 0.121126,
+                        "durationMs": 733.92402,
+                        "acquisitionMs": 732.296989,
+                        "testMs": 1.463488,
+                        "cleanupMs": 0.137108,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::the seeded stock matrix is complete",
@@ -951,14 +951,14 @@
                             "endLine": 84
                         },
                         "assertions": 1,
-                        "durationMs": 408.231482,
-                        "acquisitionMs": 407.669188,
-                        "testMs": 0.41031,
-                        "cleanupMs": 0.129724,
+                        "durationMs": 763.373091,
+                        "acquisitionMs": 762.687818,
+                        "testMs": 0.517336,
+                        "cleanupMs": 0.144505,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::seeded orders have the configured number of lines",
@@ -976,14 +976,14 @@
                             "endLine": 88
                         },
                         "assertions": 1,
-                        "durationMs": 413.104297,
-                        "acquisitionMs": 412.60492,
-                        "testMs": 0.371947,
-                        "cleanupMs": 0.106647,
+                        "durationMs": 783.093217,
+                        "acquisitionMs": 782.355823,
+                        "testMs": 0.567796,
+                        "cleanupMs": 0.147865,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::the seeded world starts without payments",
@@ -1001,14 +1001,14 @@
                             "endLine": 92
                         },
                         "assertions": 1,
-                        "durationMs": 422.932449,
-                        "acquisitionMs": 422.249581,
-                        "testMs": 0.504999,
-                        "cleanupMs": 0.154456,
+                        "durationMs": 790.25046,
+                        "acquisitionMs": 789.417145,
+                        "testMs": 0.649338,
+                        "cleanupMs": 0.16004,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a product price mutation does not cross the case boundary",
@@ -1026,12 +1026,12 @@
                             "endLine": 105
                         },
                         "assertions": 1,
-                        "durationMs": 861.809389,
-                        "acquisitionMs": 0.00602,
-                        "testMs": 861.771431,
-                        "cleanupMs": 0.003905,
+                        "durationMs": 1555.603915,
+                        "acquisitionMs": 0.005747,
+                        "testMs": 1555.575138,
+                        "cleanupMs": 0.00309,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a created customer does not cross the case boundary",
@@ -1049,12 +1049,12 @@
                             "endLine": 116
                         },
                         "assertions": 1,
-                        "durationMs": 803.342042,
-                        "acquisitionMs": 0.008175,
-                        "testMs": 803.308182,
-                        "cleanupMs": 0.004248,
+                        "durationMs": 1600.651855,
+                        "acquisitionMs": 0.008945,
+                        "testMs": 1600.620113,
+                        "cleanupMs": 0.002913,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a stock reservation does not cross the case boundary",
@@ -1072,12 +1072,12 @@
                             "endLine": 133
                         },
                         "assertions": 1,
-                        "durationMs": 746.786304,
-                        "acquisitionMs": 0.009033,
-                        "testMs": 746.689098,
-                        "cleanupMs": 0.003433,
+                        "durationMs": 1635.155643,
+                        "acquisitionMs": 0.008358,
+                        "testMs": 1635.115411,
+                        "cleanupMs": 0.002988,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::an order status mutation does not cross the case boundary",
@@ -1095,12 +1095,12 @@
                             "endLine": 145
                         },
                         "assertions": 1,
-                        "durationMs": 769.554591,
-                        "acquisitionMs": 0.008679,
-                        "testMs": 769.449844,
-                        "cleanupMs": 0.00433,
+                        "durationMs": 1376.983705,
+                        "acquisitionMs": 0.00622,
+                        "testMs": 1376.960922,
+                        "cleanupMs": 0.003123,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a valid order is created with its total",
@@ -1118,10 +1118,10 @@
                             "endLine": 29
                         },
                         "assertions": 2,
-                        "durationMs": 423.831441,
-                        "acquisitionMs": 421.186578,
-                        "testMs": 2.473636,
-                        "cleanupMs": 0.151776,
+                        "durationMs": 778.432088,
+                        "acquisitionMs": 773.777094,
+                        "testMs": 4.4621,
+                        "cleanupMs": 0.167974,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -1143,10 +1143,10 @@
                             "endLine": 40
                         },
                         "assertions": 3,
-                        "durationMs": 428.674804,
-                        "acquisitionMs": 425.632446,
-                        "testMs": 2.905335,
-                        "cleanupMs": 0.113945,
+                        "durationMs": 779.470814,
+                        "acquisitionMs": 774.021085,
+                        "testMs": 5.233278,
+                        "cleanupMs": 0.184935,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -1168,10 +1168,10 @@
                             "endLine": 53
                         },
                         "assertions": 2,
-                        "durationMs": 401.120726,
-                        "acquisitionMs": 396.917517,
-                        "testMs": 4.041501,
-                        "cleanupMs": 0.140591,
+                        "durationMs": 857.55924,
+                        "acquisitionMs": 849.546061,
+                        "testMs": 7.836891,
+                        "cleanupMs": 0.151819,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -1193,10 +1193,10 @@
                             "endLine": 65
                         },
                         "assertions": 2,
-                        "durationMs": 412.595262,
-                        "acquisitionMs": 408.452992,
-                        "testMs": 4.015036,
-                        "cleanupMs": 0.106923,
+                        "durationMs": 764.564777,
+                        "acquisitionMs": 757.549249,
+                        "testMs": 6.811816,
+                        "cleanupMs": 0.178492,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -1218,14 +1218,14 @@
                             "endLine": 77
                         },
                         "assertions": 1,
-                        "durationMs": 423.766621,
-                        "acquisitionMs": 420.018264,
-                        "testMs": 3.607538,
-                        "cleanupMs": 0.12,
+                        "durationMs": 785.402813,
+                        "acquisitionMs": 779.26063,
+                        "testMs": 5.954394,
+                        "cleanupMs": 0.168202,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a failed order does not expose partial lines",
@@ -1243,14 +1243,14 @@
                             "endLine": 89
                         },
                         "assertions": 2,
-                        "durationMs": 394.121429,
-                        "acquisitionMs": 390.877246,
-                        "testMs": 3.024778,
-                        "cleanupMs": 0.196762,
+                        "durationMs": 842.73089,
+                        "acquisitionMs": 837.307337,
+                        "testMs": 5.254657,
+                        "cleanupMs": 0.146669,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/orders.test.php::an empty order is rejected before persistence",
@@ -1268,14 +1268,14 @@
                             "endLine": 96
                         },
                         "assertions": 2,
-                        "durationMs": 408.210339,
-                        "acquisitionMs": 407.144361,
-                        "testMs": 0.935057,
-                        "cleanupMs": 0.10782,
+                        "durationMs": 757.737818,
+                        "acquisitionMs": 755.494294,
+                        "testMs": 1.99636,
+                        "cleanupMs": 0.224066,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/orders.test.php::an order reference must remain unique",
@@ -1293,14 +1293,14 @@
                             "endLine": 104
                         },
                         "assertions": 2,
-                        "durationMs": 404.63656,
-                        "acquisitionMs": 401.705349,
-                        "testMs": 2.775727,
-                        "cleanupMs": 0.133362,
+                        "durationMs": 798.722726,
+                        "acquisitionMs": 793.446788,
+                        "testMs": 5.077296,
+                        "cleanupMs": 0.173963,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/orders.test.php::cancelling an unknown order fails",
@@ -1318,14 +1318,14 @@
                             "endLine": 109
                         },
                         "assertions": 1,
-                        "durationMs": 411.757548,
-                        "acquisitionMs": 411.233684,
-                        "testMs": 0.395446,
-                        "cleanupMs": 0.108882,
+                        "durationMs": 761.715193,
+                        "acquisitionMs": 760.756824,
+                        "testMs": 0.790007,
+                        "cleanupMs": 0.145394,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a paid order cannot be cancelled",
@@ -1343,14 +1343,14 @@
                             "endLine": 121
                         },
                         "assertions": 1,
-                        "durationMs": 407.419617,
-                        "acquisitionMs": 404.637413,
-                        "testMs": 2.600764,
-                        "cleanupMs": 0.159458,
+                        "durationMs": 800.994802,
+                        "acquisitionMs": 795.245005,
+                        "testMs": 5.590918,
+                        "cleanupMs": 0.137231,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a confirmed payment stores the exact order total",
@@ -1368,14 +1368,14 @@
                             "endLine": 134
                         },
                         "assertions": 1,
-                        "durationMs": 358.445585,
-                        "acquisitionMs": 354.814369,
-                        "testMs": 3.465879,
-                        "cleanupMs": 0.141988,
+                        "durationMs": 866.412916,
+                        "acquisitionMs": 860.495405,
+                        "testMs": 5.688608,
+                        "cleanupMs": 0.208204,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities",
@@ -1393,14 +1393,14 @@
                             "endLine": 147
                         },
                         "assertions": 1,
-                        "durationMs": 364.553032,
-                        "acquisitionMs": 362.05199,
-                        "testMs": 2.302845,
-                        "cleanupMs": 0.168404,
+                        "durationMs": 872.660744,
+                        "acquisitionMs": 866.949101,
+                        "testMs": 5.585746,
+                        "cleanupMs": 0.10666,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::orders use the deterministic application time",
@@ -1418,10 +1418,10 @@
                             "endLine": 160
                         },
                         "assertions": 1,
-                        "durationMs": 400.370151,
-                        "acquisitionMs": 397.653225,
-                        "testMs": 2.331134,
-                        "cleanupMs": 0.361877,
+                        "durationMs": 796.171311,
+                        "acquisitionMs": 791.621702,
+                        "testMs": 4.399916,
+                        "cleanupMs": 0.128867,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -1432,24 +1432,24 @@
             "outputTail": [
                 "\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time",
                 "",
-                "Worker #1 (pid 45194): 13 cases, 5667.5 ms (busy 5475.1 ms, idle 192.4 ms) [completed]",
-                "Worker #2 (pid 45195): 12 cases, 6742.0 ms (busy 6551.8 ms, idle 190.1 ms) [completed]",
-                "Worker #3 (pid 45196): 13 cases, 5655.6 ms (busy 5478.0 ms, idle 177.6 ms) [completed]",
-                "Worker #4 (pid 45197): 12 cases, 6433.2 ms (busy 6191.9 ms, idle 241.3 ms) [completed]",
+                "Worker #1 (pid 51479): 13 cases, 10219.7 ms (busy 10034.2 ms, idle 185.6 ms) [completed]",
+                "Worker #2 (pid 51480): 13 cases, 10219.5 ms (busy 10021.7 ms, idle 197.8 ms) [completed]",
+                "Worker #3 (pid 51481): 12 cases, 11970.3 ms (busy 11775.7 ms, idle 194.6 ms) [completed]",
+                "Worker #4 (pid 51482): 12 cases, 12396.0 ms (busy 12209.1 ms, idle 186.9 ms) [completed]",
                 "",
                 "Slowest cases:",
-                "  861.8 ms tests/Integration/isolation.test.php::a product price mutation does not cross the case boundary (acquisition 0.0 ms, test 861.8 ms, cleanup 0.0 ms)",
-                "  853.6 ms tests/Integration/isolation.test.php::creating a new order is isolated (acquisition 0.0 ms, test 853.6 ms, cleanup 0.0 ms)",
-                "  824.9 ms tests/Integration/isolation.test.php::a constraint violation can be recovered by case rollback (acquisition 0.0 ms, test 824.9 ms, cleanup 0.0 ms)",
-                "  820.5 ms tests/Integration/isolation.test.php::deleting mutable reference data is isolated (acquisition 0.0 ms, test 820.5 ms, cleanup 0.0 ms)",
-                "  803.3 ms tests/Integration/isolation.test.php::a created customer does not cross the case boundary (acquisition 0.0 ms, test 803.3 ms, cleanup 0.0 ms)",
+                "  1635.2 ms tests/Integration/isolation.test.php::a stock reservation does not cross the case boundary (acquisition 0.0 ms, test 1635.1 ms, cleanup 0.0 ms)",
+                "  1600.7 ms tests/Integration/isolation.test.php::a created customer does not cross the case boundary (acquisition 0.0 ms, test 1600.6 ms, cleanup 0.0 ms)",
+                "  1595.2 ms tests/Integration/isolation.test.php::a constraint violation can be recovered by case rollback (acquisition 0.0 ms, test 1595.1 ms, cleanup 0.0 ms)",
+                "  1576.6 ms tests/Integration/isolation.test.php::creating a new order is isolated (acquisition 0.0 ms, test 1576.5 ms, cleanup 0.0 ms)",
+                "  1555.6 ms tests/Integration/isolation.test.php::a product price mutation does not cross the case boundary (acquisition 0.0 ms, test 1555.6 ms, cleanup 0.0 ms)",
                 "Resource costs:",
-                "  17919.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 17913.9 ms, cleanup 6.0 ms)",
-                "  373.7 ms HeavyWorld\\Infra\\WorldSchema (worker scope, 4 acquisitions, acquisition 341.5 ms, cleanup 32.3 ms)",
-                "  343.3 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 4 acquisitions, acquisition 342.8 ms, cleanup 0.4 ms)",
+                "  33031.0 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 33024.5 ms, cleanup 6.5 ms)",
+                "  246.7 ms HeavyWorld\\Infra\\WorldSchema (worker scope, 4 acquisitions, acquisition 202.8 ms, cleanup 43.9 ms)",
+                "  204.4 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 4 acquisitions, acquisition 204.0 ms, cleanup 0.4 ms)",
                 "",
-                "Tests: 50, passed: 50, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 77, time: 6744.3 ms",
-                "Phases: selection 0.0 ms, discovery 1.2 ms, planning 0.9 ms, execution 6744.3 ms (acquisition 17914.8 ms, test 5754.4 ms, cleanup 6.3 ms)"
+                "Tests: 50, passed: 50, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 77, time: 12399.0 ms",
+                "Phases: selection 0.0 ms, discovery 1.3 ms, planning 1.0 ms, execution 12399.0 ms (acquisition 33025.4 ms, test 10985.6 ms, cleanup 6.9 ms)"
             ]
         },
         {
@@ -1457,80 +1457,80 @@
             "profile": "small",
             "workers": 4,
             "exitCode": 0,
-            "wallMs": 914.21,
-            "childCpuMs": 1668.195,
+            "wallMs": 1146.709,
+            "childCpuMs": 1534.847,
             "metrics": {
                 "worldBuildCount": 4,
                 "seedSqlCount": 6728,
                 "testSqlCount": 322,
                 "transactionSqlCount": 5006,
                 "connectionCount": 8,
-                "seedDurationMs": 1167.769,
-                "testDurationMs": 60.620999999999995,
+                "seedDurationMs": 1799.278,
+                "testDurationMs": 87.8,
                 "peakMemoryBytes": 4194304
             },
             "workerMetrics": [
                 {
                     "worldBuildCount": 1,
                     "seedSqlCount": 1682,
-                    "testSqlCount": 29,
-                    "transactionSqlCount": 1189,
+                    "testSqlCount": 71,
+                    "transactionSqlCount": 1250,
                     "connectionCount": 2,
-                    "seedDurationMs": 303.277,
-                    "testDurationMs": 5.797,
+                    "seedDurationMs": 447.889,
+                    "testDurationMs": 20.296,
                     "peakMemoryBytes": 4194304,
                     "strategy": "c",
                     "profile": "small",
                     "worker": 1,
-                    "run": "d71f46bfb92bbbae"
+                    "run": "4def3b0388d0cf4d"
                 },
                 {
                     "worldBuildCount": 1,
                     "seedSqlCount": 1682,
-                    "testSqlCount": 130,
-                    "transactionSqlCount": 1318,
+                    "testSqlCount": 29,
+                    "transactionSqlCount": 1189,
                     "connectionCount": 2,
-                    "seedDurationMs": 282.442,
-                    "testDurationMs": 24.077,
+                    "seedDurationMs": 450.944,
+                    "testDurationMs": 6.644,
                     "peakMemoryBytes": 4194304,
                     "strategy": "c",
                     "profile": "small",
                     "worker": 2,
-                    "run": "d71f46bfb92bbbae"
+                    "run": "4def3b0388d0cf4d"
                 },
                 {
                     "worldBuildCount": 1,
                     "seedSqlCount": 1682,
-                    "testSqlCount": 104,
-                    "transactionSqlCount": 1274,
+                    "testSqlCount": 113,
+                    "transactionSqlCount": 1292,
                     "connectionCount": 2,
-                    "seedDurationMs": 280.772,
-                    "testDurationMs": 19.48,
+                    "seedDurationMs": 452.847,
+                    "testDurationMs": 30.482,
                     "peakMemoryBytes": 4194304,
                     "strategy": "c",
                     "profile": "small",
                     "worker": 3,
-                    "run": "d71f46bfb92bbbae"
+                    "run": "4def3b0388d0cf4d"
                 },
                 {
                     "worldBuildCount": 1,
                     "seedSqlCount": 1682,
-                    "testSqlCount": 59,
-                    "transactionSqlCount": 1225,
+                    "testSqlCount": 109,
+                    "transactionSqlCount": 1275,
                     "connectionCount": 2,
-                    "seedDurationMs": 301.278,
-                    "testDurationMs": 11.267,
+                    "seedDurationMs": 447.598,
+                    "testDurationMs": 30.378,
                     "peakMemoryBytes": 4194304,
                     "strategy": "c",
                     "profile": "small",
                     "worker": 4,
-                    "run": "d71f46bfb92bbbae"
+                    "run": "4def3b0388d0cf4d"
                 }
             ],
             "runnerReport": {
                 "schemaVersion": 1,
                 "kind": "run",
-                "runId": "d71f46bfb92bbbae",
+                "runId": "4def3b0388d0cf4d",
                 "composition": "default",
                 "workerCount": 4,
                 "complete": true,
@@ -1542,18 +1542,18 @@
                     "skipped": 0,
                     "risky": 0,
                     "assertions": 77,
-                    "timeMs": 769.918826,
+                    "timeMs": 995.366783,
                     "expected": 50,
                     "missing": 0
                 },
                 "phases": {
                     "selectionMs": 0,
-                    "discoveryMs": 1.234327,
-                    "planningMs": 0.952958,
-                    "executionMs": 769.941543,
-                    "acquisitionMs": 2039.5377249999997,
-                    "testMs": 93.47571600000002,
-                    "cleanupMs": 4.949978
+                    "discoveryMs": 1.416694,
+                    "planningMs": 1.833082,
+                    "executionMs": 995.398764,
+                    "acquisitionMs": 2996.517382,
+                    "testMs": 139.75678000000002,
+                    "cleanupMs": 8.268906999999997
                 },
                 "planningErrors": [],
                 "runtimeErrors": [],
@@ -1571,44 +1571,44 @@
                 "workers": [
                     {
                         "id": 1,
-                        "pid": 45208,
-                        "cases": 4,
-                        "durationMs": 767.885007,
-                        "busyMs": 517.649708,
-                        "idleMs": 250.23529899999994,
+                        "pid": 51747,
+                        "cases": 13,
+                        "durationMs": 992.77333,
+                        "busyMs": 796.010821,
+                        "idleMs": 196.76250900000002,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
                     },
                     {
                         "id": 2,
-                        "pid": 45209,
-                        "cases": 21,
-                        "durationMs": 742.150312,
-                        "busyMs": 545.635299,
-                        "idleMs": 196.51501299999995,
+                        "pid": 51748,
+                        "cases": 4,
+                        "durationMs": 992.530154,
+                        "busyMs": 760.024515,
+                        "idleMs": 232.5056390000001,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
                     },
                     {
                         "id": 3,
-                        "pid": 45210,
-                        "cases": 17,
-                        "durationMs": 739.746766,
-                        "busyMs": 544.2002669999999,
-                        "idleMs": 195.54649900000004,
+                        "pid": 51749,
+                        "cases": 16,
+                        "durationMs": 990.051165,
+                        "busyMs": 812.376839,
+                        "idleMs": 177.67432599999995,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
                     },
                     {
                         "id": 4,
-                        "pid": 45211,
-                        "cases": 8,
-                        "durationMs": 743.960181,
-                        "busyMs": 549.7846199999999,
-                        "idleMs": 194.17556100000013,
+                        "pid": 51750,
+                        "cases": 17,
+                        "durationMs": 987.593983,
+                        "busyMs": 794.436733,
+                        "idleMs": 193.15724999999998,
                         "status": "completed",
                         "exitCode": 0,
                         "started": true
@@ -1618,20 +1618,20 @@
                     "HeavyWorld\\Infra\\WorldCase": {
                         "scope": "test",
                         "acquisitions": 43,
-                        "acquisitionMs": 2039.04964,
-                        "cleanupMs": 4.748749
+                        "acquisitionMs": 2996.02549,
+                        "cleanupMs": 8.028883
                     },
                     "HeavyWorld\\Infra\\WorldSchema": {
                         "scope": "worker",
                         "acquisitions": 4,
-                        "acquisitionMs": 334.465505,
-                        "cleanupMs": 38.379459
+                        "acquisitionMs": 202.37685,
+                        "cleanupMs": 92.527942
                     },
                     "HeavyWorld\\Infra\\SharedWorld": {
                         "scope": "worker",
                         "acquisitions": 4,
-                        "acquisitionMs": 2030.894931,
-                        "cleanupMs": 1.372161
+                        "acquisitionMs": 2987.037674,
+                        "cleanupMs": 1.11828
                     }
                 },
                 "selection": null,
@@ -1652,14 +1652,14 @@
                             "endLine": 14
                         },
                         "assertions": 2,
-                        "durationMs": 502.340247,
-                        "acquisitionMs": 500.730421,
-                        "testMs": 1.255489,
-                        "cleanupMs": 0.120988,
+                        "durationMs": 755.374606,
+                        "acquisitionMs": 753.4353,
+                        "testMs": 1.501987,
+                        "cleanupMs": 0.184811,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::an active product can be ordered",
@@ -1677,14 +1677,14 @@
                             "endLine": 26
                         },
                         "assertions": 1,
-                        "durationMs": 2.524512,
-                        "acquisitionMs": 0.14039,
-                        "testMs": 2.253552,
-                        "cleanupMs": 0.113596,
+                        "durationMs": 4.384221,
+                        "acquisitionMs": 0.163575,
+                        "testMs": 4.014192,
+                        "cleanupMs": 0.187395,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a deactivated product can no longer be ordered",
@@ -1702,14 +1702,14 @@
                             "endLine": 39
                         },
                         "assertions": 1,
-                        "durationMs": 1.858958,
-                        "acquisitionMs": 0.088238,
-                        "testMs": 1.648172,
-                        "cleanupMs": 0.1079,
+                        "durationMs": 2.88482,
+                        "acquisitionMs": 0.121609,
+                        "testMs": 2.536212,
+                        "cleanupMs": 0.210191,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a SKU must remain unique",
@@ -1727,14 +1727,14 @@
                             "endLine": 44
                         },
                         "assertions": 1,
-                        "durationMs": 0.676006,
-                        "acquisitionMs": 0.10949,
-                        "testMs": 0.478196,
-                        "cleanupMs": 0.077269,
+                        "durationMs": 1.140553,
+                        "acquisitionMs": 0.099415,
+                        "testMs": 0.885451,
+                        "cleanupMs": 0.138698,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::changing the current price does not rewrite order history",
@@ -1752,14 +1752,14 @@
                             "endLine": 52
                         },
                         "assertions": 1,
-                        "durationMs": 509.289479,
-                        "acquisitionMs": 506.826958,
-                        "testMs": 1.759769,
-                        "cleanupMs": 0.184557,
+                        "durationMs": 738.994425,
+                        "acquisitionMs": 736.005704,
+                        "testMs": 2.474089,
+                        "cleanupMs": 0.243046,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a category code must remain unique",
@@ -1777,14 +1777,14 @@
                             "endLine": 57
                         },
                         "assertions": 1,
-                        "durationMs": 0.852299,
-                        "acquisitionMs": 0.111908,
-                        "testMs": 0.579213,
-                        "cleanupMs": 0.144757,
+                        "durationMs": 1.238782,
+                        "acquisitionMs": 0.132732,
+                        "testMs": 0.88216,
+                        "cleanupMs": 0.20304,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a negative product price is rejected before persistence",
@@ -1802,14 +1802,14 @@
                             "endLine": 64
                         },
                         "assertions": 2,
-                        "durationMs": 0.901643,
-                        "acquisitionMs": 0.121894,
-                        "testMs": 0.692452,
-                        "cleanupMs": 0.074945,
+                        "durationMs": 1.402769,
+                        "acquisitionMs": 0.121992,
+                        "testMs": 1.087495,
+                        "cleanupMs": 0.174621,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::deactivating an unknown product fails",
@@ -1827,14 +1827,14 @@
                             "endLine": 69
                         },
                         "assertions": 1,
-                        "durationMs": 0.600712,
-                        "acquisitionMs": 0.062863,
-                        "testMs": 0.436316,
-                        "cleanupMs": 0.088387,
+                        "durationMs": 0.919725,
+                        "acquisitionMs": 0.140655,
+                        "testMs": 0.553382,
+                        "cleanupMs": 0.210993,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a product requires an existing category",
@@ -1852,14 +1852,14 @@
                             "endLine": 74
                         },
                         "assertions": 1,
-                        "durationMs": 529.523527,
-                        "acquisitionMs": 528.080892,
-                        "testMs": 1.084215,
-                        "cleanupMs": 0.109904,
+                        "durationMs": 757.546472,
+                        "acquisitionMs": 755.713145,
+                        "testMs": 1.438847,
+                        "cleanupMs": 0.163344,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::a zero-price product can be ordered with a zero total",
@@ -1877,14 +1877,14 @@
                             "endLine": 88
                         },
                         "assertions": 1,
-                        "durationMs": 3.910122,
-                        "acquisitionMs": 0.138472,
-                        "testMs": 3.590252,
-                        "cleanupMs": 0.161758,
+                        "durationMs": 5.760357,
+                        "acquisitionMs": 0.118634,
+                        "testMs": 5.468954,
+                        "cleanupMs": 0.156094,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::seeded products are distributed deterministically across categories",
@@ -1902,14 +1902,14 @@
                             "endLine": 97
                         },
                         "assertions": 1,
-                        "durationMs": 0.788288,
-                        "acquisitionMs": 0.093599,
-                        "testMs": 0.571506,
-                        "cleanupMs": 0.107433,
+                        "durationMs": 1.052197,
+                        "acquisitionMs": 0.121773,
+                        "testMs": 0.68965,
+                        "cleanupMs": 0.224371,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/catalog.test.php::seeded products are active by default",
@@ -1927,14 +1927,14 @@
                             "endLine": 101
                         },
                         "assertions": 1,
-                        "durationMs": 0.441578,
-                        "acquisitionMs": 0.076845,
-                        "testMs": 0.266175,
-                        "cleanupMs": 0.08839,
+                        "durationMs": 0.713354,
+                        "acquisitionMs": 0.119379,
+                        "testMs": 0.400196,
+                        "cleanupMs": 0.177795,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a reception increases available stock",
@@ -1952,14 +1952,14 @@
                             "endLine": 24
                         },
                         "assertions": 1,
-                        "durationMs": 505.910655,
-                        "acquisitionMs": 499.482624,
-                        "testMs": 5.960299,
-                        "cleanupMs": 0.21783,
+                        "durationMs": 749.985425,
+                        "acquisitionMs": 746.232912,
+                        "testMs": 3.267775,
+                        "cleanupMs": 0.22624,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a reservation decreases available stock",
@@ -1977,14 +1977,14 @@
                             "endLine": 31
                         },
                         "assertions": 1,
-                        "durationMs": 1.951487,
-                        "acquisitionMs": 0.1155,
-                        "testMs": 1.708903,
-                        "cleanupMs": 0.109107,
+                        "durationMs": 2.728241,
+                        "acquisitionMs": 0.123305,
+                        "testMs": 2.406031,
+                        "cleanupMs": 0.178196,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::an excessive reservation is rejected",
@@ -2002,14 +2002,14 @@
                             "endLine": 39
                         },
                         "assertions": 2,
-                        "durationMs": 1.963491,
-                        "acquisitionMs": 0.182231,
-                        "testMs": 1.65928,
-                        "cleanupMs": 0.104172,
+                        "durationMs": 2.07396,
+                        "acquisitionMs": 0.118477,
+                        "testMs": 1.812387,
+                        "cleanupMs": 0.129162,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::releasing a reservation restores availability",
@@ -2027,14 +2027,14 @@
                             "endLine": 47
                         },
                         "assertions": 1,
-                        "durationMs": 2.594157,
-                        "acquisitionMs": 0.094298,
-                        "testMs": 2.387544,
-                        "cleanupMs": 0.097512,
+                        "durationMs": 3.234346,
+                        "acquisitionMs": 0.094235,
+                        "testMs": 2.978234,
+                        "cleanupMs": 0.150674,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 1
+                        "workerId": 2
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a transfer preserves total stock across warehouses",
@@ -2052,14 +2052,14 @@
                             "endLine": 55
                         },
                         "assertions": 1,
-                        "durationMs": 2.208318,
-                        "acquisitionMs": 0.097986,
-                        "testMs": 1.982301,
-                        "cleanupMs": 0.115479,
+                        "durationMs": 4.390335,
+                        "acquisitionMs": 0.144968,
+                        "testMs": 4.039786,
+                        "cleanupMs": 0.190738,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::an invalid transfer leaves no partial movement",
@@ -2077,14 +2077,14 @@
                             "endLine": 62
                         },
                         "assertions": 2,
-                        "durationMs": 1.413771,
-                        "acquisitionMs": 0.11738,
-                        "testMs": 1.142085,
-                        "cleanupMs": 0.141348,
+                        "durationMs": 2.05292,
+                        "acquisitionMs": 0.12036,
+                        "testMs": 1.718863,
+                        "cleanupMs": 0.198125,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a zero reception is rejected without a movement",
@@ -2102,14 +2102,14 @@
                             "endLine": 69
                         },
                         "assertions": 2,
-                        "durationMs": 1.192753,
-                        "acquisitionMs": 0.112507,
-                        "testMs": 0.961569,
-                        "cleanupMs": 0.10744,
+                        "durationMs": 2.210679,
+                        "acquisitionMs": 0.139044,
+                        "testMs": 1.888114,
+                        "cleanupMs": 0.169052,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a negative reception is rejected without a movement",
@@ -2127,14 +2127,14 @@
                             "endLine": 76
                         },
                         "assertions": 2,
-                        "durationMs": 1.139567,
-                        "acquisitionMs": 0.082733,
-                        "testMs": 0.953397,
-                        "cleanupMs": 0.09337,
+                        "durationMs": 2.051276,
+                        "acquisitionMs": 0.127943,
+                        "testMs": 1.732518,
+                        "cleanupMs": 0.177361,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/inventory.test.php::a zero reservation is rejected",
@@ -2152,10 +2152,10 @@
                             "endLine": 83
                         },
                         "assertions": 2,
-                        "durationMs": 1.257392,
-                        "acquisitionMs": 0.154613,
-                        "testMs": 0.997881,
-                        "cleanupMs": 0.091624,
+                        "durationMs": 2.018323,
+                        "acquisitionMs": 0.17315,
+                        "testMs": 1.64984,
+                        "cleanupMs": 0.181259,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -2177,10 +2177,10 @@
                             "endLine": 93
                         },
                         "assertions": 1,
-                        "durationMs": 3.08234,
-                        "acquisitionMs": 0.078521,
-                        "testMs": 2.888685,
-                        "cleanupMs": 0.101877,
+                        "durationMs": 4.658029,
+                        "acquisitionMs": 0.136397,
+                        "testMs": 4.332584,
+                        "cleanupMs": 0.175337,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -2202,10 +2202,10 @@
                             "endLine": 100
                         },
                         "assertions": 2,
-                        "durationMs": 1.253883,
-                        "acquisitionMs": 0.125055,
-                        "testMs": 1.020057,
-                        "cleanupMs": 0.095905,
+                        "durationMs": 1.992788,
+                        "acquisitionMs": 0.169525,
+                        "testMs": 1.581903,
+                        "cleanupMs": 0.227591,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -2227,10 +2227,10 @@
                             "endLine": 111
                         },
                         "assertions": 4,
-                        "durationMs": 2.085502,
-                        "acquisitionMs": 0.08388,
-                        "testMs": 1.87848,
-                        "cleanupMs": 0.109853,
+                        "durationMs": 3.398594,
+                        "acquisitionMs": 0.104635,
+                        "testMs": 3.124749,
+                        "cleanupMs": 0.15558,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
@@ -2252,14 +2252,14 @@
                             "endLine": 123
                         },
                         "assertions": 3,
-                        "durationMs": 1.776497,
-                        "acquisitionMs": 0.150345,
-                        "testMs": 1.502015,
-                        "cleanupMs": 0.111549,
+                        "durationMs": 2.740043,
+                        "acquisitionMs": 0.130541,
+                        "testMs": 2.381568,
+                        "cleanupMs": 0.214653,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::the reference world starts intact",
@@ -2277,14 +2277,14 @@
                             "endLine": 28
                         },
                         "assertions": 2,
-                        "durationMs": 0.827334,
-                        "acquisitionMs": 0.129347,
-                        "testMs": 0.543152,
-                        "cleanupMs": 0.14139,
+                        "durationMs": 1.115373,
+                        "acquisitionMs": 0.135568,
+                        "testMs": 0.689195,
+                        "cleanupMs": 0.269302,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::deleting mutable reference data is isolated",
@@ -2302,12 +2302,12 @@
                             "endLine": 40
                         },
                         "assertions": 2,
-                        "durationMs": 0.9635,
-                        "acquisitionMs": 0.003562,
-                        "testMs": 0.952351,
-                        "cleanupMs": 0.001009,
+                        "durationMs": 1.970851,
+                        "acquisitionMs": 0.004044,
+                        "testMs": 1.95447,
+                        "cleanupMs": 0.002009,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::creating a new order is isolated",
@@ -2325,12 +2325,12 @@
                             "endLine": 59
                         },
                         "assertions": 2,
-                        "durationMs": 2.370529,
-                        "acquisitionMs": 0.002268,
-                        "testMs": 2.36238,
-                        "cleanupMs": 0.001097,
+                        "durationMs": 4.779023,
+                        "acquisitionMs": 0.004392,
+                        "testMs": 4.761838,
+                        "cleanupMs": 0.002198,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a constraint violation can be recovered by case rollback",
@@ -2348,12 +2348,12 @@
                             "endLine": 72
                         },
                         "assertions": 3,
-                        "durationMs": 1.014045,
-                        "acquisitionMs": 0.002251,
-                        "testMs": 1.001687,
-                        "cleanupMs": 0.002115,
+                        "durationMs": 1.56959,
+                        "acquisitionMs": 0.00499,
+                        "testMs": 1.552574,
+                        "cleanupMs": 0.001926,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::transactional service errors do not poison the shared world",
@@ -2371,14 +2371,14 @@
                             "endLine": 80
                         },
                         "assertions": 2,
-                        "durationMs": 1.138434,
-                        "acquisitionMs": 0.160442,
-                        "testMs": 0.87576,
-                        "cleanupMs": 0.090487,
+                        "durationMs": 1.914157,
+                        "acquisitionMs": 0.152704,
+                        "testMs": 1.576853,
+                        "cleanupMs": 0.169611,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::the seeded stock matrix is complete",
@@ -2396,14 +2396,14 @@
                             "endLine": 84
                         },
                         "assertions": 1,
-                        "durationMs": 0.428427,
-                        "acquisitionMs": 0.071062,
-                        "testMs": 0.26206,
-                        "cleanupMs": 0.086407,
+                        "durationMs": 0.707076,
+                        "acquisitionMs": 0.12765,
+                        "testMs": 0.369978,
+                        "cleanupMs": 0.196679,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::seeded orders have the configured number of lines",
@@ -2421,14 +2421,14 @@
                             "endLine": 88
                         },
                         "assertions": 1,
-                        "durationMs": 0.364027,
-                        "acquisitionMs": 0.060905,
-                        "testMs": 0.213532,
-                        "cleanupMs": 0.082508,
+                        "durationMs": 0.709545,
+                        "acquisitionMs": 0.121939,
+                        "testMs": 0.409356,
+                        "cleanupMs": 0.165574,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::the seeded world starts without payments",
@@ -2446,14 +2446,14 @@
                             "endLine": 92
                         },
                         "assertions": 1,
-                        "durationMs": 0.545916,
-                        "acquisitionMs": 0.057769,
-                        "testMs": 0.387568,
-                        "cleanupMs": 0.092386,
+                        "durationMs": 0.873186,
+                        "acquisitionMs": 0.106479,
+                        "testMs": 0.563204,
+                        "cleanupMs": 0.189772,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a product price mutation does not cross the case boundary",
@@ -2471,12 +2471,12 @@
                             "endLine": 105
                         },
                         "assertions": 1,
-                        "durationMs": 1.110744,
-                        "acquisitionMs": 0.0045,
-                        "testMs": 1.094177,
-                        "cleanupMs": 0.00174,
+                        "durationMs": 1.753849,
+                        "acquisitionMs": 0.003838,
+                        "testMs": 1.736798,
+                        "cleanupMs": 0.002187,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a created customer does not cross the case boundary",
@@ -2494,12 +2494,12 @@
                             "endLine": 116
                         },
                         "assertions": 1,
-                        "durationMs": 0.997,
-                        "acquisitionMs": 0.003681,
-                        "testMs": 0.981758,
-                        "cleanupMs": 0.002061,
+                        "durationMs": 1.451072,
+                        "acquisitionMs": 0.004893,
+                        "testMs": 1.434281,
+                        "cleanupMs": 0.001859,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::a stock reservation does not cross the case boundary",
@@ -2517,12 +2517,12 @@
                             "endLine": 133
                         },
                         "assertions": 1,
-                        "durationMs": 2.118152,
-                        "acquisitionMs": 0.005002,
-                        "testMs": 2.10101,
-                        "cleanupMs": 0.001954,
+                        "durationMs": 3.534851,
+                        "acquisitionMs": 0.004374,
+                        "testMs": 3.518046,
+                        "cleanupMs": 0.002171,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/isolation.test.php::an order status mutation does not cross the case boundary",
@@ -2540,12 +2540,12 @@
                             "endLine": 145
                         },
                         "assertions": 1,
-                        "durationMs": 3.741547,
-                        "acquisitionMs": 0.004511,
-                        "testMs": 3.725114,
-                        "cleanupMs": 0.002084,
+                        "durationMs": 5.902354,
+                        "acquisitionMs": 0.00461,
+                        "testMs": 5.885058,
+                        "cleanupMs": 0.002026,
                         "resources": [],
-                        "workerId": 2
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a valid order is created with its total",
@@ -2563,14 +2563,14 @@
                             "endLine": 29
                         },
                         "assertions": 2,
-                        "durationMs": 2.916944,
-                        "acquisitionMs": 0.119626,
-                        "testMs": 2.669123,
-                        "cleanupMs": 0.116619,
+                        "durationMs": 4.13419,
+                        "acquisitionMs": 0.16041,
+                        "testMs": 3.747183,
+                        "cleanupMs": 0.213454,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a multi-line order is atomic when one line is invalid",
@@ -2588,14 +2588,14 @@
                             "endLine": 40
                         },
                         "assertions": 3,
-                        "durationMs": 2.695855,
-                        "acquisitionMs": 0.13628,
-                        "testMs": 2.418908,
-                        "cleanupMs": 0.128992,
+                        "durationMs": 5.255654,
+                        "acquisitionMs": 0.167892,
+                        "testMs": 4.891324,
+                        "cleanupMs": 0.183488,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/orders.test.php::cancelling an order restores reserved stock",
@@ -2613,14 +2613,14 @@
                             "endLine": 53
                         },
                         "assertions": 2,
-                        "durationMs": 4.32899,
-                        "acquisitionMs": 0.102485,
-                        "testMs": 4.045676,
-                        "cleanupMs": 0.166949,
+                        "durationMs": 7.357404,
+                        "acquisitionMs": 0.143804,
+                        "testMs": 7.007231,
+                        "cleanupMs": 0.193244,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/orders.test.php::payment confirmation changes a pending order to paid",
@@ -2638,14 +2638,14 @@
                             "endLine": 65
                         },
                         "assertions": 2,
-                        "durationMs": 4.164898,
-                        "acquisitionMs": 0.141699,
-                        "testMs": 3.885235,
-                        "cleanupMs": 0.124737,
+                        "durationMs": 6.524404,
+                        "acquisitionMs": 0.131744,
+                        "testMs": 6.11242,
+                        "cleanupMs": 0.265777,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 4
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a paid order cannot be paid twice",
@@ -2663,14 +2663,14 @@
                             "endLine": 77
                         },
                         "assertions": 1,
-                        "durationMs": 4.781997,
-                        "acquisitionMs": 0.160431,
-                        "testMs": 4.49028,
-                        "cleanupMs": 0.119445,
+                        "durationMs": 6.311915,
+                        "acquisitionMs": 0.120455,
+                        "testMs": 5.970191,
+                        "cleanupMs": 0.208039,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a failed order does not expose partial lines",
@@ -2688,14 +2688,14 @@
                             "endLine": 89
                         },
                         "assertions": 2,
-                        "durationMs": 3.265737,
-                        "acquisitionMs": 0.08969,
-                        "testMs": 3.070925,
-                        "cleanupMs": 0.094465,
+                        "durationMs": 4.953713,
+                        "acquisitionMs": 0.112725,
+                        "testMs": 4.620382,
+                        "cleanupMs": 0.206863,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/orders.test.php::an empty order is rejected before persistence",
@@ -2713,14 +2713,14 @@
                             "endLine": 96
                         },
                         "assertions": 2,
-                        "durationMs": 1.433315,
-                        "acquisitionMs": 0.116945,
-                        "testMs": 1.191398,
-                        "cleanupMs": 0.113113,
+                        "durationMs": 2.151734,
+                        "acquisitionMs": 0.12236,
+                        "testMs": 1.767615,
+                        "cleanupMs": 0.249071,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/orders.test.php::an order reference must remain unique",
@@ -2738,14 +2738,14 @@
                             "endLine": 104
                         },
                         "assertions": 2,
-                        "durationMs": 3.219458,
-                        "acquisitionMs": 0.066156,
-                        "testMs": 3.029345,
-                        "cleanupMs": 0.112004,
+                        "durationMs": 5.10682,
+                        "acquisitionMs": 0.104561,
+                        "testMs": 4.770844,
+                        "cleanupMs": 0.218093,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 2
+                        "workerId": 1
                     },
                     {
                         "id": "tests/Integration/orders.test.php::cancelling an unknown order fails",
@@ -2763,14 +2763,14 @@
                             "endLine": 109
                         },
                         "assertions": 1,
-                        "durationMs": 0.905864,
-                        "acquisitionMs": 0.207941,
-                        "testMs": 0.576083,
-                        "cleanupMs": 0.108243,
+                        "durationMs": 0.939154,
+                        "acquisitionMs": 0.169626,
+                        "testMs": 0.6168,
+                        "cleanupMs": 0.140249,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a paid order cannot be cancelled",
@@ -2788,14 +2788,14 @@
                             "endLine": 121
                         },
                         "assertions": 1,
-                        "durationMs": 4.383222,
-                        "acquisitionMs": 0.125626,
-                        "testMs": 4.159368,
-                        "cleanupMs": 0.086668,
+                        "durationMs": 6.602285,
+                        "acquisitionMs": 0.135454,
+                        "testMs": 6.268077,
+                        "cleanupMs": 0.184563,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a confirmed payment stores the exact order total",
@@ -2813,14 +2813,14 @@
                             "endLine": 134
                         },
                         "assertions": 1,
-                        "durationMs": 3.362558,
-                        "acquisitionMs": 0.07398,
-                        "testMs": 3.066894,
-                        "cleanupMs": 0.197242,
+                        "durationMs": 5.72563,
+                        "acquisitionMs": 0.112163,
+                        "testMs": 5.404168,
+                        "cleanupMs": 0.195981,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities",
@@ -2838,14 +2838,14 @@
                             "endLine": 147
                         },
                         "assertions": 1,
-                        "durationMs": 3.514874,
-                        "acquisitionMs": 0.082634,
-                        "testMs": 3.330432,
-                        "cleanupMs": 0.09006,
+                        "durationMs": 5.813312,
+                        "acquisitionMs": 0.133197,
+                        "testMs": 5.50779,
+                        "cleanupMs": 0.159182,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 4
+                        "workerId": 3
                     },
                     {
                         "id": "tests/Integration/orders.test.php::orders use the deterministic application time",
@@ -2863,14 +2863,14 @@
                             "endLine": 160
                         },
                         "assertions": 1,
-                        "durationMs": 3.652069,
-                        "acquisitionMs": 0.149289,
-                        "testMs": 3.383697,
-                        "cleanupMs": 0.109253,
+                        "durationMs": 4.101872,
+                        "acquisitionMs": 0.118105,
+                        "testMs": 3.774137,
+                        "cleanupMs": 0.197222,
                         "resources": [
                             "HeavyWorld\\Infra\\WorldCase"
                         ],
-                        "workerId": 3
+                        "workerId": 1
                     }
                 ]
             },
@@ -2878,23 +2878,23 @@
                 "\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities",
                 "\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time",
                 "",
-                "Worker #1 (pid 45208): 4 cases, 767.9 ms (busy 517.6 ms, idle 250.2 ms) [completed]",
-                "Worker #2 (pid 45209): 21 cases, 742.2 ms (busy 545.6 ms, idle 196.5 ms) [completed]",
-                "Worker #3 (pid 45210): 17 cases, 739.7 ms (busy 544.2 ms, idle 195.5 ms) [completed]",
-                "Worker #4 (pid 45211): 8 cases, 744.0 ms (busy 549.8 ms, idle 194.2 ms) [completed]",
+                "Worker #1 (pid 51747): 13 cases, 992.8 ms (busy 796.0 ms, idle 196.8 ms) [completed]",
+                "Worker #2 (pid 51748): 4 cases, 992.5 ms (busy 760.0 ms, idle 232.5 ms) [completed]",
+                "Worker #3 (pid 51749): 16 cases, 990.1 ms (busy 812.4 ms, idle 177.7 ms) [completed]",
+                "Worker #4 (pid 51750): 17 cases, 987.6 ms (busy 794.4 ms, idle 193.2 ms) [completed]",
                 "",
                 "Slowest cases:",
-                "  529.5 ms tests/Integration/catalog.test.php::a product requires an existing category (acquisition 528.1 ms, test 1.1 ms, cleanup 0.1 ms)",
-                "  509.3 ms tests/Integration/catalog.test.php::changing the current price does not rewrite order history (acquisition 506.8 ms, test 1.8 ms, cleanup 0.2 ms)",
-                "  505.9 ms tests/Integration/inventory.test.php::a reception increases available stock (acquisition 499.5 ms, test 6.0 ms, cleanup 0.2 ms)",
-                "  502.3 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 500.7 ms, test 1.3 ms, cleanup 0.1 ms)",
+                "  757.5 ms tests/Integration/catalog.test.php::a product requires an existing category (acquisition 755.7 ms, test 1.4 ms, cleanup 0.2 ms)",
+                "  755.4 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 753.4 ms, test 1.5 ms, cleanup 0.2 ms)",
+                "  750.0 ms tests/Integration/inventory.test.php::a reception increases available stock (acquisition 746.2 ms, test 3.3 ms, cleanup 0.2 ms)",
+                "  739.0 ms tests/Integration/catalog.test.php::changing the current price does not rewrite order history (acquisition 736.0 ms, test 2.5 ms, cleanup 0.2 ms)",
                 "Resource costs:",
-                "  2043.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 2039.0 ms, cleanup 4.7 ms)",
-                "  2032.3 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 4 acquisitions, acquisition 2030.9 ms, cleanup 1.4 ms)",
-                "  372.8 ms HeavyWorld\\Infra\\WorldSchema (worker scope, 4 acquisitions, acquisition 334.5 ms, cleanup 38.4 ms)",
+                "  3004.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 2996.0 ms, cleanup 8.0 ms)",
+                "  2988.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 4 acquisitions, acquisition 2987.0 ms, cleanup 1.1 ms)",
+                "  294.9 ms HeavyWorld\\Infra\\WorldSchema (worker scope, 4 acquisitions, acquisition 202.4 ms, cleanup 92.5 ms)",
                 "",
-                "Tests: 50, passed: 50, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 77, time: 769.9 ms",
-                "Phases: selection 0.0 ms, discovery 1.2 ms, planning 1.0 ms, execution 769.9 ms (acquisition 2039.5 ms, test 93.5 ms, cleanup 4.9 ms)"
+                "Tests: 50, passed: 50, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 77, time: 995.4 ms",
+                "Phases: selection 0.0 ms, discovery 1.4 ms, planning 1.8 ms, execution 995.4 ms (acquisition 2996.5 ms, test 139.8 ms, cleanup 8.3 ms)"
             ]
         }
     ]

@@ -1,4 +1,4 @@
-.PHONY: setup up down test test-a test-b test-c bench lint check
+.PHONY: setup up down test test-a test-b test-c test-committed test-failure-matrix bench bench-check bench-matrix bench-heavy lint analyze check
 
 setup:
 	composer install
@@ -28,6 +28,13 @@ test-failure-matrix:
 
 bench:
 	php bin/benchmark.php --profile=small --workers=1 --strategies=a,b,c
+
+bench-check:
+	php bin/benchmark.php --profile=small --workers=1 --strategies=a,b,c --out=benchmarks/results/ci-benchmark.json
+	php tests/assert-benchmark.php benchmarks/results/ci-benchmark.json
+
+bench-matrix:
+	php bin/benchmark-matrix.php --profile=small --workers=1 --strategies=a,b,c --iterations=3 --out=benchmarks/results/matrix-small-w1.json
 
 bench-heavy:
 	php bin/benchmark.php --profile=heavy --workers=1 --strategies=a,c
