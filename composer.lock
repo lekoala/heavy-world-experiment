@@ -11,13 +11,13 @@
             "version": "dev-devin/1765768800-nested-transactions",
             "source": {
                 "type": "git",
-                "url": "git@github.com:lekoala/kaly-db.git",
-                "reference": "c29cde16ca1f2ae73634da3375a2449ee20e38bd"
+                "url": "https://github.com/lekoala/kaly-db.git",
+                "reference": "92b3f9638b30c7e03bf40c39ff76c92a47dfd6ce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-db/zipball/c29cde16ca1f2ae73634da3375a2449ee20e38bd",
-                "reference": "c29cde16ca1f2ae73634da3375a2449ee20e38bd",
+                "url": "https://api.github.com/repos/lekoala/kaly-db/zipball/92b3f9638b30c7e03bf40c39ff76c92a47dfd6ce",
+                "reference": "92b3f9638b30c7e03bf40c39ff76c92a47dfd6ce",
                 "shasum": ""
             },
             "require": {
@@ -43,7 +43,11 @@
                 "MIT"
             ],
             "description": "A small, strict PDO companion for native SQL and simple CRUD",
-            "time": "2026-12-14T23:34:23+00:00"
+            "support": {
+                "source": "https://github.com/lekoala/kaly-db/tree/devin/1765768800-nested-transactions",
+                "issues": "https://github.com/lekoala/kaly-db/issues"
+            },
+            "time": "2026-12-15T08:24:07+00:00"
         },
         {
             "name": "lekoala/kaly-di",
@@ -305,13 +309,13 @@
             "version": "dev-devin/1765768800-fixture-scope-rule",
             "source": {
                 "type": "git",
-                "url": "git@github.com:lekoala/kaly-mago.git",
-                "reference": "5bf8277c88535093bd4e81a59c169a2dc6ed6315"
+                "url": "https://github.com/lekoala/kaly-mago.git",
+                "reference": "2b6880a24e9e8b782cd748ffa1a6bb4a7ce35bce"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/5bf8277c88535093bd4e81a59c169a2dc6ed6315",
-                "reference": "5bf8277c88535093bd4e81a59c169a2dc6ed6315",
+                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/2b6880a24e9e8b782cd748ffa1a6bb4a7ce35bce",
+                "reference": "2b6880a24e9e8b782cd748ffa1a6bb4a7ce35bce",
                 "shasum": ""
             },
             "require": {
@@ -339,7 +343,11 @@
                 "php",
                 "static analysis"
             ],
-            "time": "2026-12-14T23:43:24+00:00"
+            "support": {
+                "source": "https://github.com/lekoala/kaly-mago/tree/devin/1765768800-fixture-scope-rule",
+                "issues": "https://github.com/lekoala/kaly-mago/issues"
+            },
+            "time": "2026-12-15T08:23:47+00:00"
         },
         {
             "name": "revolt/event-loop",
