@@ -83,6 +83,7 @@ file_put_contents($out, json_encode([
         'os' => php_uname(),
         'opcacheCli' => (bool) ini_get('opcache.enable_cli'),
         'xdebug' => extension_loaded('xdebug'),
+        'dependencies' => lockedDependencies($root),
     ],
     'results' => $results,
 ], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
@@ -105,4 +106,34 @@ function childCpuSeconds(): float
     $usage = getrusage(1); // RUSAGE_CHILDREN
     return (float) $usage['ru_utime.tv_sec'] + ((float) $usage['ru_utime.tv_usec'] / 1000000)
         + (float) $usage['ru_stime.tv_sec'] + ((float) $usage['ru_stime.tv_usec'] / 1000000);
+}
+
+/**
+ * Exact dependency revisions relevant to reproducible evidence.
+ * @return array<string,array{version:string,reference:string}>
+ */
+function lockedDependencies(string $root): array
+{
+    $lock = json_decode((string) file_get_contents($root . '/composer.lock'), true, 512, JSON_THROW_ON_ERROR);
+    $watched = [
+        'carthage-software/mago' => true,
+        'lekoala/kaly-db' => true,
+        'lekoala/kaly-mago' => true,
+        'lekoala/kaly-tests' => true,
+    ];
+    $dependencies = [];
+    foreach (['packages', 'packages-dev'] as $section) {
+        foreach ($lock[$section] ?? [] as $package) {
+            $name = (string) ($package['name'] ?? '');
+            if (!isset($watched[$name])) {
+                continue;
+            }
+            $dependencies[$name] = [
+                'version' => (string) ($package['version'] ?? 'unknown'),
+                'reference' => (string) (($package['source']['reference'] ?? null) ?: 'unknown'),
+            ];
+        }
+    }
+    ksort($dependencies);
+    return $dependencies;
 }

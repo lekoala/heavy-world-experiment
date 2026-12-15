@@ -1,18 +1,18 @@
 {
-    "name": "lekoala/kaly-heavy-world",
-    "description": "Transactional integration testing experiment for the Kaly ecosystem",
+    "name": "lekoala/heavy-world-experiment",
+    "description": "A reproducible experiment on integration testing, fixture lifecycles, transaction boundaries, parallelism and SQL performance — using real services and PostgreSQL, without mocks.",
     "type": "project",
     "license": "MIT",
     "require": {
         "php": "^8.4",
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*",
-        "lekoala/kaly-db": "dev-master",
+        "lekoala/kaly-db": "^0.3",
         "lekoala/kaly-tests": "^0.14"
     },
     "require-dev": {
         "carthage-software/mago": "^1.66.3",
-        "lekoala/kaly-mago": "dev-main"
+        "lekoala/kaly-mago": "^0.5"
     },
     "autoload": {
         "psr-4": {
@@ -31,15 +31,5 @@
         }
     },
     "minimum-stability": "stable",
-    "prefer-stable": true,
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/lekoala/kaly-db.git"
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/lekoala/kaly-mago.git"
-        }
-    ]
+    "prefer-stable": true
 }

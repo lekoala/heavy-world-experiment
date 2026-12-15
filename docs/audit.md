@@ -1,4 +1,4 @@
-# P0 audit — Heavy World lifecycle experiment
+# P0 audit — Heavy World Experiment lifecycle experiment
 
 Reference commits audited on 2026-12-14:
 

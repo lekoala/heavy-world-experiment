@@ -4,20 +4,20 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "a165b2540ed6ea5905165fc33caab500",
+    "content-hash": "431d16578a77867de0b715bb93fe5556",
     "packages": [
         {
             "name": "lekoala/kaly-db",
-            "version": "dev-master",
+            "version": "0.3.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-db.git",
-                "reference": "16a6fbae6ac839266ec4b34e3abc923bf6e725bd"
+                "reference": "a73a1dc687462bdb09287c4a533b183c1b5fcf6b"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-db/zipball/16a6fbae6ac839266ec4b34e3abc923bf6e725bd",
-                "reference": "16a6fbae6ac839266ec4b34e3abc923bf6e725bd",
+                "url": "https://api.github.com/repos/lekoala/kaly-db/zipball/a73a1dc687462bdb09287c4a533b183c1b5fcf6b",
+                "reference": "a73a1dc687462bdb09287c4a533b183c1b5fcf6b",
                 "shasum": ""
             },
             "require": {
@@ -28,27 +28,23 @@
                 "carthage-software/mago": "1.65.1",
                 "lekoala/kaly-tests": "^0.14"
             },
-            "default-branch": true,
             "type": "library",
             "autoload": {
                 "psr-4": {
                     "Kaly\\Db\\": "src/"
                 }
             },
-            "autoload-dev": {
-                "psr-4": {
-                    "Kaly\\Db\\Tests\\": "tests/"
-                }
-            },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
             "description": "A small, strict PDO companion for native SQL and simple CRUD",
             "support": {
-                "source": "https://github.com/lekoala/kaly-db/tree/master",
-                "issues": "https://github.com/lekoala/kaly-db/issues"
+                "issues": "https://github.com/lekoala/kaly-db/issues",
+                "source": "https://github.com/lekoala/kaly-db/tree/0.3.0"
             },
-            "time": "2026-12-15T12:44:07+00:00"
+            "time": "2026-12-15T12:48:47+00:00",
+            "published-time": "2026-12-15T12:55:50+00:00"
         },
         {
             "name": "lekoala/kaly-di",
@@ -307,7 +303,7 @@
         },
         {
             "name": "lekoala/kaly-mago",
-            "version": "dev-main",
+            "version": "0.5.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-mago.git",
@@ -327,13 +323,13 @@
                 "lekoala/kaly-di": "Analyzes explicit kaly-di bindings through the built-in DiPlugin.",
                 "lekoala/kaly-tpl": "Provides the Html/HtmlView vocabulary checked by TplEscapedOutputRule."
             },
-            "default-branch": true,
             "type": "library",
             "autoload": {
                 "psr-4": {
                     "Kaly\\Mago\\": "src/"
                 }
             },
+            "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
@@ -346,10 +342,11 @@
                 "static analysis"
             ],
             "support": {
-                "source": "https://github.com/lekoala/kaly-mago/tree/main",
-                "issues": "https://github.com/lekoala/kaly-mago/issues"
+                "issues": "https://github.com/lekoala/kaly-mago/issues",
+                "source": "https://github.com/lekoala/kaly-mago/tree/0.5.0"
             },
-            "time": "2026-12-15T12:43:48+00:00"
+            "time": "2026-12-15T12:43:48+00:00",
+            "published-time": "2026-12-15T12:55:51+00:00"
         },
         {
             "name": "revolt/event-loop",
@@ -427,10 +424,7 @@
     ],
     "aliases": [],
     "minimum-stability": "stable",
-    "stability-flags": {
-        "lekoala/kaly-db": 20,
-        "lekoala/kaly-mago": 20
-    },
+    "stability-flags": {},
     "prefer-stable": true,
     "prefer-lowest": false,
     "platform": {

@@ -1,81 +1,96 @@
-# Heavy World
+# Heavy World Experiment
 
-Heavy World is a reproducible PostgreSQL integration-testing experiment for the Kaly ecosystem.
+Testing real applications without paying for unnecessary work.
 
-It builds a deterministic commerce/stock reference world through real application services, then compares three fixture lifecycles:
+**36.1×**
+Measured integration test speedup
 
-- **A**: rebuild the world inside every test transaction;
-- **B**: seed one committed shared world without isolation (intentionally incorrect);
-- **C**: seed one shared world inside a worker-owned outer transaction and isolate each case with a savepoint.
+**57 → 1**
+Fixture world constructions
 
-The project is deliberately small. It is not a fixture framework, a scenario DSL or a universal lifecycle engine.
+**50/50**
+Passing integration scenarios
 
-## Requirements
+**0**
+Repository mocks
 
-- PHP 8.4+ with `pdo_pgsql`;
-- a disposable PostgreSQL database;
-- Composer.
+Same database. Same services. Same business invariants. Less unnecessary work.
 
-The Docker Compose file exposes PostgreSQL on `127.0.0.1:55432`:
+Initial experiment — PostgreSQL 18.7, small profile, single worker. Raw reproducible benchmark results are available in [`benchmarks/results/`](benchmarks/results/).
+
+## Purpose
+
+Heavy World Experiment is an empirical laboratory for integration testing architecture. Kaly is the current technical support, not the object being promoted: the questions and measurements should remain useful to teams using Symfony, Laravel, Doctrine or another runtime.
+
+The permanent experimental axes are:
+
+| Experiment | Question studied | Current state |
+|---|---|---|
+| Fixture lifecycle | How much does unnecessary fixture reconstruction cost? | First measured experiment |
+| Parallelism | When do additional workers become counter-productive? | Initial measured evidence |
+| Transaction cost | Which transaction boundaries are really necessary? | Initial measured evidence |
+| Query cost | How can SQL work amplification be detected? | Axis reserved for measured experiments |
+| Query plans | How can data-access strategies be protected? | Axis reserved for measured experiments |
+
+No conclusion is published for an axis without measured artifacts. Results must distinguish measurements from extrapolations, preserve counterexamples and keep business invariants constant across compared strategies.
+
+## Reproduce the first experiment
+
+Requirements: PHP 8.4+ with `pdo_pgsql`, Composer and Docker Compose.
 
 ```sh
+git clone https://github.com/lekoala/heavy-world-experiment.git
+cd heavy-world-experiment
 composer install
 docker compose up -d --wait
+make check
+make bench-check
 ```
 
-Defaults are database `heavy_world_test`, user `heavy` and password `heavy`. Override them for another disposable database:
+`make check` runs lint, static analysis, the transactional integration suite, committed-world probes and failure-injection probes. `make bench-check` runs one small benchmark pass over the three strategies and validates structural invariants rather than arbitrary timing thresholds.
+
+For the published artifacts:
 
 ```sh
-export HEAVY_WORLD_DSN='pgsql:host=127.0.0.1;port=5432;dbname=heavy_world_test'
-export HEAVY_WORLD_USER=heavy
-export HEAVY_WORLD_PASSWORD=heavy
+make bench-matrix    # three iterations, small profile, one worker
+make bench-scale     # single-run standard/heavy strategy-C scale probes
+make bench-parallel  # single-run four-worker A/C comparison
 ```
 
-Never point the experiment at a non-disposable database: every worker creates and drops schemas, while strategy B intentionally mutates committed data.
+The Docker Compose service exposes PostgreSQL on `127.0.0.1:55432` with database `heavy_world_test`, user `heavy` and password `heavy`. Override `HEAVY_WORLD_DSN`, `HEAVY_WORLD_USER` and `HEAVY_WORLD_PASSWORD` for another disposable database. Never point the experiment at a non-disposable database: workers create and drop schemas, and strategy B intentionally mutates committed data.
 
-## Validation
+## Strategies
 
-```sh
-make test-a              # correct but expensive: one world construction per case
-make test-b              # expected to fail: shared committed world without isolation
-make test-c              # correct shared transactional world, 50 scenarios
-make test-committed      # true-commit and multi-connection locking probes
-make test-failure-matrix # setup/seed/case/teardown/final-cleanup failure probes
-make analyze             # Mago, including the permanent fixture-scope probe
-make check               # lint + analysis + all correctness probes
-make bench-check         # one benchmark pass + structural invariants (CI gate)
-```
+- **A**: rebuild the reference world inside every test transaction — correct, but unnecessarily expensive;
+- **B**: seed one committed shared world without isolation — an intentional invalid counterexample;
+- **C**: seed one shared world inside a worker-owned outer transaction and isolate each case with a savepoint.
 
-`test-b` is a counterexample, not a valid implementation target. Its failures are part of the evidence.
+Strategy B is kept because negative evidence matters: it reproducibly fails isolation-sensitive scenarios and must never be presented as a valid fast alternative.
 
-## Benchmarks
+## Evidence
 
-```sh
-make bench        # one small-profile pass over A, B and C with one worker
-make bench-heavy  # heavy-profile entry point (use intentionally; strategy A is very expensive)
-
-php bin/benchmark-matrix.php \
-  --profile=small --workers=1 --strategies=a,b,c \
-  --iterations=3 --out=benchmarks/results/matrix-small-w1.json
-```
-
-Measured results and their exact environment are in `benchmarks/results/`; interpretation is in [docs/report.md](docs/report.md). Raw JSON is the source of truth. Do not compare runs produced with different test suites, profiles, dependency revisions, PostgreSQL versions or worker counts.
+- [experiments/fixture-lifecycle/README.md](experiments/fixture-lifecycle/README.md) — detailed first experiment report;
+- [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
+- [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
+- [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;
+- [benchmarks/results/](benchmarks/results/) — raw measured JSON artifacts;
+- [docs/audit.md](docs/audit.md) — initial upstream capability audit.
 
 ## Lifecycle model
 
 Expensive work has an explicit owner:
 
 1. `WorldSchema` is a worker resource and owns one physical schema/connection pair;
-2. `SharedWorld` is a worker resource and owns the reference-world construction;
+2. `SharedWorld` is a worker resource and owns reference-world construction;
 3. `WorldCase` is a test resource and owns only per-case isolation;
-4. committed multi-connection probes use a separate `CommittedWorld` resource and do not participate in the shared transactional isolation model.
+4. committed multi-connection probes use a separate `CommittedWorld` resource and do not participate in shared transactional isolation.
 
-This is why the frequency of world construction matches the frequency at which its inputs change: once per worker for the reference scenarios, once per test only when the test itself chooses strategy A.
+The frequency of world construction therefore matches the frequency at which its inputs change: once per worker for reference scenarios, once per test only when a strategy explicitly chooses per-test reconstruction.
 
 ## Static prevention
 
 `mago.toml` activates the opt-in `kaly/fixture-scope` diagnostic for `WorldSeeder::seed`. `static/fixture-scope-probe.php` contains an intentionally wrong per-test placement with a scoped `@mago-expect`; if the analyzer stops recognizing that placement, the unfulfilled expectation fails `make analyze`.
 
-## Parallelism
+## License
 
-Worker scope means what it says: each worker owns its own schema and reference world. Parallelism is correct because schemas and connections are independent, but it multiplies seed work. For cheap per-case tests, adding workers can therefore be neutral or slower even when the suite remains correct. See [docs/report.md](docs/report.md) for measurements and scheduling implications.
+MIT — see [LICENSE](LICENSE).

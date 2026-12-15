@@ -1,4 +1,4 @@
-.PHONY: setup up down test test-a test-b test-c test-committed test-failure-matrix bench bench-check bench-matrix bench-heavy lint analyze check
+.PHONY: setup up down test test-a test-b test-c test-committed test-failure-matrix bench bench-check bench-matrix bench-heavy bench-scale bench-parallel lint analyze check
 
 setup:
 	composer install
@@ -38,6 +38,13 @@ bench-matrix:
 
 bench-heavy:
 	php bin/benchmark.php --profile=heavy --workers=1 --strategies=a,c
+
+bench-scale:
+	php bin/benchmark.php --profile=standard --workers=1 --strategies=c --out=benchmarks/results/scale-standard-c.json
+	php bin/benchmark.php --profile=heavy --workers=1 --strategies=c --out=benchmarks/results/scale-heavy-c.json
+
+bench-parallel:
+	php bin/benchmark.php --profile=small --workers=4 --strategies=a,c --out=benchmarks/results/benchmark-small-w4.json
 
 lint:
 	find src fixtures tests bin static -name '*.php' -print0 | xargs -0 -n1 php -l

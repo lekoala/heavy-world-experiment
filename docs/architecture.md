@@ -1,0 +1,46 @@
+# Architecture
+
+Heavy World Experiment is deliberately small: the application model exists to make fixture and transaction costs measurable, not to demonstrate a reusable framework.
+
+## Domain and fixture construction
+
+The reference world is a deterministic commerce/stock model built through real services. Fixture construction uses the same transactional boundaries and business invariants as the scenarios. There are no repository mocks, SQL fixture dumps or snapshot substitutions.
+
+Monetary amounts use integer minor units. Generated references are deterministic so equivalent runs can be compared structurally.
+
+## Resource ownership
+
+The lifecycle is expressed with the existing kaly-tests resource model:
+
+| Resource | Scope | Owns |
+|---|---|---|
+| `WorldSchema` | Worker | One physical PostgreSQL schema, connection and outer transaction lifecycle |
+| `SharedWorld` | Worker | Construction of the deterministic reference world |
+| `WorldCase` | Test | Savepoint isolation and rollback for one case |
+| `CommittedWorld` | Worker | Separate committed data for visibility and locking probes |
+
+This separation is the central architectural constraint: expensive work executes when its inputs change, not once per test by habit. Worker resources are reused inside one worker; test resources never share mutable state accidentally.
+
+## Strategies
+
+| Strategy | Lifecycle | Expected verdict |
+|---|---|---|
+| A | Rebuild the world inside every test transaction | Correct but expensive |
+| B | Share one committed world without isolation | Invalid counterexample; failures are evidence |
+| C | Share one worker-owned uncommitted world and isolate cases with savepoints | Correct with predictable structural cost |
+
+Strategy C depends on explicit nested transaction ownership from `Kaly\Db\TransactionManager`. Services can keep their production transaction boundaries while the test harness owns the outer transaction.
+
+## Instrumentation
+
+`MeteredPdo` counts transaction-control statements at the driver boundary. `SqlMetrics` observes application SQL through kaly-db. Benchmark artifacts record structural counts separately from environment-dependent timings.
+
+The instrumentation intentionally does not become a general kaly-db or kaly-tests API. Heavy World experiments must first demonstrate which facts are needed before upstream abstractions are proposed.
+
+## Static prevention
+
+The `kaly/fixture-scope` Mago rule is configured for `WorldSeeder::seed`. `static/fixture-scope-probe.php` is a permanent negative probe: it places the operation in a per-test lifecycle and suppresses the expected warning precisely. If the rule stops detecting that placement, analysis fails through the unfulfilled expectation.
+
+## Parallelism
+
+Each worker owns an independent schema, connection and reference world. Parallel correctness therefore does not depend on shared mutable state. The cost model is explicit: more workers can reduce wall time only when per-case work amortizes duplicated worker-scope seed work.
