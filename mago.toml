@@ -1,0 +1,22 @@
+[source]
+paths = ["src", "fixtures", "tests", "static"]
+includes = [
+  "vendor/lekoala/kaly-db/src",
+  "vendor/lekoala/kaly-tests/src",
+]
+
+[extension-hosts.kaly]
+command = ["php", ".mago/worker.php"]
+
+[analyzer]
+# The executable experiment validates behavior through integration tests. Keep
+# Mago's native dynamic test-data diagnostics out of this gate so the lifecycle
+# extension remains the enforced structural invariant.
+ignore = [
+  "mixed-argument",
+  "mixed-assignment",
+  "mixed-operand",
+  "possibly-false-operand",
+  "possibly-null-array-access",
+  "less-specific-nested-argument-type",
+]

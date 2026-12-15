@@ -1,0 +1,1314 @@
+{
+    "schemaVersion": 1,
+    "kind": "run",
+    "runId": "11340843ec3ea0da",
+    "composition": "default",
+    "workerCount": 1,
+    "complete": true,
+    "successful": true,
+    "totals": {
+        "passed": 50,
+        "failed": 0,
+        "error": 0,
+        "skipped": 0,
+        "risky": 0,
+        "assertions": 77,
+        "timeMs": 25959.048451,
+        "expected": 50,
+        "missing": 0
+    },
+    "phases": {
+        "selectionMs": 0,
+        "discoveryMs": 1.36088,
+        "planningMs": 1.050518,
+        "executionMs": 25959.49332,
+        "acquisitionMs": 25796.82454700001,
+        "testMs": 145.096362,
+        "cleanupMs": 4.542236999999998
+    },
+    "planningErrors": [],
+    "runtimeErrors": [],
+    "missing": [],
+    "emptyReason": null,
+    "scope": {
+        "selection": "full",
+        "inventoryRestricted": true,
+        "filtered": false
+    },
+    "workerResources": [
+        "HeavyWorld\\Infra\\WorldSchema",
+        "HeavyWorld\\Infra\\SharedWorld"
+    ],
+    "workers": [
+        {
+            "id": 1,
+            "pid": 45228,
+            "cases": 50,
+            "durationMs": 25959.048451,
+            "busyMs": 25959.048451,
+            "idleMs": 0,
+            "status": "completed",
+            "exitCode": 0,
+            "started": true
+        }
+    ],
+    "resourceStats": {
+        "HeavyWorld\\Infra\\WorldCase": {
+            "scope": "test",
+            "acquisitions": 43,
+            "acquisitionMs": 25796.464309000003,
+            "cleanupMs": 4.370676999999999
+        },
+        "HeavyWorld\\Infra\\WorldSchema": {
+            "scope": "worker",
+            "acquisitions": 1,
+            "acquisitionMs": 73.750752,
+            "cleanupMs": 9.162297
+        },
+        "HeavyWorld\\Infra\\SharedWorld": {
+            "scope": "worker",
+            "acquisitions": 1,
+            "acquisitionMs": 25792.606224,
+            "cleanupMs": 0.755983
+        }
+    },
+    "selection": null,
+    "tests": [
+        {
+            "id": "tests/Integration/catalog.test.php::the reference catalog has the expected categories and products",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 11
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 11,
+                "endLine": 14
+            },
+            "assertions": 2,
+            "durationMs": 25795.75176,
+            "acquisitionMs": 25793.816162,
+            "testMs": 1.578425,
+            "cleanupMs": 0.12333,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::an active product can be ordered",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 16
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 16,
+                "endLine": 26
+            },
+            "assertions": 1,
+            "durationMs": 2.698033,
+            "acquisitionMs": 0.103568,
+            "testMs": 2.465621,
+            "cleanupMs": 0.111052,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::a deactivated product can no longer be ordered",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 28
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 28,
+                "endLine": 39
+            },
+            "assertions": 1,
+            "durationMs": 1.688228,
+            "acquisitionMs": 0.075069,
+            "testMs": 1.505772,
+            "cleanupMs": 0.093791,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::a SKU must remain unique",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 41
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 41,
+                "endLine": 44
+            },
+            "assertions": 1,
+            "durationMs": 0.706363,
+            "acquisitionMs": 0.082646,
+            "testMs": 0.520312,
+            "cleanupMs": 0.091815,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::changing the current price does not rewrite order history",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 46
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 46,
+                "endLine": 52
+            },
+            "assertions": 1,
+            "durationMs": 1.213481,
+            "acquisitionMs": 0.068083,
+            "testMs": 1.024494,
+            "cleanupMs": 0.109576,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::a category code must remain unique",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 54
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 54,
+                "endLine": 57
+            },
+            "assertions": 1,
+            "durationMs": 0.628682,
+            "acquisitionMs": 0.077473,
+            "testMs": 0.454794,
+            "cleanupMs": 0.086824,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::a negative product price is rejected before persistence",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 59
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 59,
+                "endLine": 64
+            },
+            "assertions": 2,
+            "durationMs": 1.185706,
+            "acquisitionMs": 0.062688,
+            "testMs": 1.023291,
+            "cleanupMs": 0.089959,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::deactivating an unknown product fails",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 66
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 66,
+                "endLine": 69
+            },
+            "assertions": 1,
+            "durationMs": 0.500294,
+            "acquisitionMs": 0.063566,
+            "testMs": 0.353479,
+            "cleanupMs": 0.074778,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::a product requires an existing category",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 71
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 71,
+                "endLine": 74
+            },
+            "assertions": 1,
+            "durationMs": 0.621873,
+            "acquisitionMs": 0.054783,
+            "testMs": 0.480072,
+            "cleanupMs": 0.078264,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::a zero-price product can be ordered with a zero total",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 76
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 76,
+                "endLine": 88
+            },
+            "assertions": 1,
+            "durationMs": 3.197149,
+            "acquisitionMs": 0.057831,
+            "testMs": 3.007223,
+            "cleanupMs": 0.121383,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::seeded products are distributed deterministically across categories",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 90
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 90,
+                "endLine": 97
+            },
+            "assertions": 1,
+            "durationMs": 0.827184,
+            "acquisitionMs": 0.072833,
+            "testMs": 0.640127,
+            "cleanupMs": 0.102877,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/catalog.test.php::seeded products are active by default",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "line": 99
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/catalog.test.php",
+                "startLine": 99,
+                "endLine": 101
+            },
+            "assertions": 1,
+            "durationMs": 0.704079,
+            "acquisitionMs": 0.077072,
+            "testMs": 0.520552,
+            "cleanupMs": 0.096988,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::a reception increases available stock",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 19
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 19,
+                "endLine": 24
+            },
+            "assertions": 1,
+            "durationMs": 1.745112,
+            "acquisitionMs": 0.06006,
+            "testMs": 1.570064,
+            "cleanupMs": 0.10494,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::a reservation decreases available stock",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 26
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 26,
+                "endLine": 31
+            },
+            "assertions": 1,
+            "durationMs": 1.525308,
+            "acquisitionMs": 0.0693,
+            "testMs": 1.35214,
+            "cleanupMs": 0.093512,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::an excessive reservation is rejected",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 33
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 33,
+                "endLine": 39
+            },
+            "assertions": 2,
+            "durationMs": 1.297486,
+            "acquisitionMs": 0.074978,
+            "testMs": 1.127441,
+            "cleanupMs": 0.085534,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::releasing a reservation restores availability",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 41
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 41,
+                "endLine": 47
+            },
+            "assertions": 1,
+            "durationMs": 1.973396,
+            "acquisitionMs": 0.060246,
+            "testMs": 1.809604,
+            "cleanupMs": 0.093816,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::a transfer preserves total stock across warehouses",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 49
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 49,
+                "endLine": 55
+            },
+            "assertions": 1,
+            "durationMs": 2.439632,
+            "acquisitionMs": 0.100532,
+            "testMs": 2.2267,
+            "cleanupMs": 0.10165,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::an invalid transfer leaves no partial movement",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 57
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 57,
+                "endLine": 62
+            },
+            "assertions": 2,
+            "durationMs": 6.298356,
+            "acquisitionMs": 0.067379,
+            "testMs": 6.086237,
+            "cleanupMs": 0.132592,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::a zero reception is rejected without a movement",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 64
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 64,
+                "endLine": 69
+            },
+            "assertions": 2,
+            "durationMs": 5.438915,
+            "acquisitionMs": 0.063406,
+            "testMs": 5.250057,
+            "cleanupMs": 0.114083,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::a negative reception is rejected without a movement",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 71
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 71,
+                "endLine": 76
+            },
+            "assertions": 2,
+            "durationMs": 5.354643,
+            "acquisitionMs": 0.078194,
+            "testMs": 5.133306,
+            "cleanupMs": 0.130912,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::a zero reservation is rejected",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 78
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 78,
+                "endLine": 83
+            },
+            "assertions": 2,
+            "durationMs": 5.46708,
+            "acquisitionMs": 0.075321,
+            "testMs": 5.256014,
+            "cleanupMs": 0.122587,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::releasing more than the reserved quantity is rejected",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 85
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 85,
+                "endLine": 93
+            },
+            "assertions": 1,
+            "durationMs": 2.670578,
+            "acquisitionMs": 0.070561,
+            "testMs": 2.496466,
+            "cleanupMs": 0.093144,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::a transfer to the same warehouse is invalid",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 95
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 95,
+                "endLine": 100
+            },
+            "assertions": 2,
+            "durationMs": 5.350943,
+            "acquisitionMs": 0.07706,
+            "testMs": 5.124721,
+            "cleanupMs": 0.136434,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::an excessive transfer leaves source and destination unchanged",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 102
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 102,
+                "endLine": 111
+            },
+            "assertions": 4,
+            "durationMs": 6.383953,
+            "acquisitionMs": 0.077505,
+            "testMs": 6.161873,
+            "cleanupMs": 0.131279,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/inventory.test.php::stock movements keep their reason reference and deterministic time",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "line": 113
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/inventory.test.php",
+                "startLine": 113,
+                "endLine": 123
+            },
+            "assertions": 3,
+            "durationMs": 6.020686,
+            "acquisitionMs": 0.072303,
+            "testMs": 5.812778,
+            "cleanupMs": 0.122944,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::the reference world starts intact",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 25
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 25,
+                "endLine": 28
+            },
+            "assertions": 2,
+            "durationMs": 2.043838,
+            "acquisitionMs": 0.068731,
+            "testMs": 1.857109,
+            "cleanupMs": 0.106925,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::deleting mutable reference data is isolated",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 30
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 30,
+                "endLine": 40
+            },
+            "assertions": 2,
+            "durationMs": 27.460482,
+            "acquisitionMs": 0.003514,
+            "testMs": 27.442524,
+            "cleanupMs": 0.002824,
+            "resources": [],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::creating a new order is isolated",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 42
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 42,
+                "endLine": 59
+            },
+            "assertions": 2,
+            "durationMs": 3.013365,
+            "acquisitionMs": 0.006531,
+            "testMs": 2.992603,
+            "cleanupMs": 0.001826,
+            "resources": [],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::a constraint violation can be recovered by case rollback",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 61
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 61,
+                "endLine": 72
+            },
+            "assertions": 3,
+            "durationMs": 1.102093,
+            "acquisitionMs": 0.005891,
+            "testMs": 1.084507,
+            "cleanupMs": 0.001893,
+            "resources": [],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::transactional service errors do not poison the shared world",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 74
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 74,
+                "endLine": 80
+            },
+            "assertions": 2,
+            "durationMs": 2.34266,
+            "acquisitionMs": 0.07424,
+            "testMs": 2.139659,
+            "cleanupMs": 0.115796,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::the seeded stock matrix is complete",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 82
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 82,
+                "endLine": 84
+            },
+            "assertions": 1,
+            "durationMs": 4.7908,
+            "acquisitionMs": 0.07462,
+            "testMs": 4.578127,
+            "cleanupMs": 0.126045,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::seeded orders have the configured number of lines",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 86
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 86,
+                "endLine": 88
+            },
+            "assertions": 1,
+            "durationMs": 1.834766,
+            "acquisitionMs": 0.071929,
+            "testMs": 1.634568,
+            "cleanupMs": 0.117006,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::the seeded world starts without payments",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 90
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 90,
+                "endLine": 92
+            },
+            "assertions": 1,
+            "durationMs": 0.629332,
+            "acquisitionMs": 0.069204,
+            "testMs": 0.439981,
+            "cleanupMs": 0.110011,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::a product price mutation does not cross the case boundary",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 94
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 94,
+                "endLine": 105
+            },
+            "assertions": 1,
+            "durationMs": 0.987433,
+            "acquisitionMs": 0.002784,
+            "testMs": 0.975298,
+            "cleanupMs": 0.001481,
+            "resources": [],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::a created customer does not cross the case boundary",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 107
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 107,
+                "endLine": 116
+            },
+            "assertions": 1,
+            "durationMs": 0.809838,
+            "acquisitionMs": 0.003398,
+            "testMs": 0.797499,
+            "cleanupMs": 0.001453,
+            "resources": [],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::a stock reservation does not cross the case boundary",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 118
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 118,
+                "endLine": 133
+            },
+            "assertions": 1,
+            "durationMs": 1.972258,
+            "acquisitionMs": 0.003487,
+            "testMs": 1.959424,
+            "cleanupMs": 0.001715,
+            "resources": [],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/isolation.test.php::an order status mutation does not cross the case boundary",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "line": 135
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/isolation.test.php",
+                "startLine": 135,
+                "endLine": 145
+            },
+            "assertions": 1,
+            "durationMs": 2.956669,
+            "acquisitionMs": 0.003726,
+            "testMs": 2.943209,
+            "cleanupMs": 0.00159,
+            "resources": [],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::a valid order is created with its total",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 19
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 19,
+                "endLine": 29
+            },
+            "assertions": 2,
+            "durationMs": 2.28334,
+            "acquisitionMs": 0.066309,
+            "testMs": 2.104157,
+            "cleanupMs": 0.102249,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::a multi-line order is atomic when one line is invalid",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 31
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 31,
+                "endLine": 40
+            },
+            "assertions": 3,
+            "durationMs": 2.740141,
+            "acquisitionMs": 0.067678,
+            "testMs": 2.56593,
+            "cleanupMs": 0.095435,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::cancelling an order restores reserved stock",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 42
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 42,
+                "endLine": 53
+            },
+            "assertions": 2,
+            "durationMs": 3.859614,
+            "acquisitionMs": 0.066368,
+            "testMs": 3.676635,
+            "cleanupMs": 0.105115,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::payment confirmation changes a pending order to paid",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 55
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 55,
+                "endLine": 65
+            },
+            "assertions": 2,
+            "durationMs": 3.510013,
+            "acquisitionMs": 0.069415,
+            "testMs": 3.317532,
+            "cleanupMs": 0.111161,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::a paid order cannot be paid twice",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 67
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 67,
+                "endLine": 77
+            },
+            "assertions": 1,
+            "durationMs": 3.334436,
+            "acquisitionMs": 0.070326,
+            "testMs": 3.154133,
+            "cleanupMs": 0.098994,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::a failed order does not expose partial lines",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 79
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 79,
+                "endLine": 89
+            },
+            "assertions": 2,
+            "durationMs": 3.092755,
+            "acquisitionMs": 0.07478,
+            "testMs": 2.893697,
+            "cleanupMs": 0.112054,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::an empty order is rejected before persistence",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 91
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 91,
+                "endLine": 96
+            },
+            "assertions": 2,
+            "durationMs": 1.076458,
+            "acquisitionMs": 0.069701,
+            "testMs": 0.901322,
+            "cleanupMs": 0.095392,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::an order reference must remain unique",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 98
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 98,
+                "endLine": 104
+            },
+            "assertions": 2,
+            "durationMs": 2.85508,
+            "acquisitionMs": 0.060939,
+            "testMs": 2.681191,
+            "cleanupMs": 0.102351,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::cancelling an unknown order fails",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 106
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 106,
+                "endLine": 109
+            },
+            "assertions": 1,
+            "durationMs": 0.489418,
+            "acquisitionMs": 0.066553,
+            "testMs": 0.336938,
+            "cleanupMs": 0.076859,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::a paid order cannot be cancelled",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 111
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 111,
+                "endLine": 121
+            },
+            "assertions": 1,
+            "durationMs": 3.144894,
+            "acquisitionMs": 0.057486,
+            "testMs": 2.983834,
+            "cleanupMs": 0.094208,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::a confirmed payment stores the exact order total",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 123
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 123,
+                "endLine": 134
+            },
+            "assertions": 1,
+            "durationMs": 3.359685,
+            "acquisitionMs": 0.067458,
+            "testMs": 3.17443,
+            "cleanupMs": 0.106748,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 136
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 136,
+                "endLine": 147
+            },
+            "assertions": 1,
+            "durationMs": 3.497654,
+            "acquisitionMs": 0.070973,
+            "testMs": 3.309423,
+            "cleanupMs": 0.105814,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        },
+        {
+            "id": "tests/Integration/orders.test.php::orders use the deterministic application time",
+            "status": "passed",
+            "message": "",
+            "location": null,
+            "failureKind": null,
+            "definitionLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "line": 149
+            },
+            "callbackLocation": {
+                "file": "tests/Integration/orders.test.php",
+                "startLine": 149,
+                "endLine": 160
+            },
+            "assertions": 1,
+            "durationMs": 2.354875,
+            "acquisitionMs": 0.069887,
+            "testMs": 2.171069,
+            "cleanupMs": 0.103228,
+            "resources": [
+                "HeavyWorld\\Infra\\WorldCase"
+            ],
+            "workerId": 1
+        }
+    ]
+}

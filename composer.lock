@@ -1,0 +1,433 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "84681af61bd8b59c47f30cb761fccda5",
+    "packages": [
+        {
+            "name": "lekoala/kaly-db",
+            "version": "dev-devin/1765768800-nested-transactions",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:lekoala/kaly-db.git",
+                "reference": "c29cde16ca1f2ae73634da3375a2449ee20e38bd"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-db/zipball/c29cde16ca1f2ae73634da3375a2449ee20e38bd",
+                "reference": "c29cde16ca1f2ae73634da3375a2449ee20e38bd",
+                "shasum": ""
+            },
+            "require": {
+                "ext-pdo": "*",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "carthage-software/mago": "1.65.1",
+                "lekoala/kaly-tests": "^0.14"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Db\\": "src/"
+                }
+            },
+            "autoload-dev": {
+                "psr-4": {
+                    "Kaly\\Db\\Tests\\": "tests/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "A small, strict PDO companion for native SQL and simple CRUD",
+            "time": "2026-12-14T23:34:23+00:00"
+        },
+        {
+            "name": "lekoala/kaly-di",
+            "version": "0.7.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly-di.git",
+                "reference": "aa6e088bb3eb7cde6bff104415e7b05375629f57"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/aa6e088bb3eb7cde6bff104415e7b05375629f57",
+                "reference": "aa6e088bb3eb7cde6bff104415e7b05375629f57",
+                "shasum": ""
+            },
+            "require": {
+                "ext-filter": "*",
+                "php": "^8.3",
+                "psr/container": "^1.1.2|^2.0.2"
+            },
+            "provide": {
+                "psr/container-implementation": "1.0.0"
+            },
+            "require-dev": {
+                "carthage-software/mago": "^1.63",
+                "infection/infection": "^0.35.8",
+                "phpstan/phpstan": "^2.2",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Di\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "Small PSR-11 autowiring container for PHP 8.3+",
+            "keywords": [
+                "Autowiring",
+                "PSR-11",
+                "container",
+                "dependency-injection",
+                "di"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly-di/issues",
+                "source": "https://github.com/lekoala/kaly-di/tree/0.7.1"
+            },
+            "time": "2026-12-14T20:43:13+00:00",
+            "published-time": "2026-12-14T20:43:38+00:00"
+        },
+        {
+            "name": "lekoala/kaly-tests",
+            "version": "0.14.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly-tests.git",
+                "reference": "c9897e53de2b63f5d72689ae66c6f9a3e4a1071c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/c9897e53de2b63f5d72689ae66c6f9a3e4a1071c",
+                "reference": "c9897e53de2b63f5d72689ae66c6f9a3e4a1071c",
+                "shasum": ""
+            },
+            "require": {
+                "lekoala/kaly-di": "^0.7",
+                "php": "^8.3"
+            },
+            "require-dev": {
+                "carthage-software/mago": "1.63.2",
+                "masterminds/html5": "^2.8",
+                "nyholm/psr7": "^1.8",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "symfony/browser-kit": "^7.4 || ^8.0",
+                "symfony/css-selector": "^7.4 || ^8.0",
+                "symfony/dom-crawler": "^7.4 || ^8.0"
+            },
+            "suggest": {
+                "psr/http-factory": "Required only when using the semantic web client",
+                "psr/http-message": "Required only when using expectResponse() with PSR-7 responses or the semantic web client",
+                "psr/http-server-handler": "Required only when using the semantic web client",
+                "symfony/browser-kit": "Required only when using the semantic web client",
+                "symfony/css-selector": "Required only when using CSS selectors with the semantic web client",
+                "symfony/dom-crawler": "Required only when using the semantic web client"
+            },
+            "bin": [
+                "bin/kaly-tests"
+            ],
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "src/functions.php",
+                    "src/Assertion/functions.php"
+                ],
+                "psr-4": {
+                    "Kaly\\Tests\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "Dependency-driven testing for PHP: compose real components, isolate with explicit resources, select from the workspace, explore without test debt.",
+            "keywords": [
+                "dependency-injection",
+                "php",
+                "test-runner",
+                "testing",
+                "workspace"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly-tests/issues",
+                "source": "https://github.com/lekoala/kaly-tests/tree/0.14.0"
+            },
+            "time": "2026-12-13T17:46:13+00:00",
+            "published-time": "2026-12-13T17:51:22+00:00"
+        },
+        {
+            "name": "psr/container",
+            "version": "2.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/container.git",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Container\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common Container Interface (PHP FIG PSR-11)",
+            "homepage": "https://github.com/php-fig/container",
+            "keywords": [
+                "PSR-11",
+                "container",
+                "container-interface",
+                "container-interop",
+                "psr"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/container/issues",
+                "source": "https://github.com/php-fig/container/tree/2.0.2"
+            },
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
+        }
+    ],
+    "packages-dev": [
+        {
+            "name": "carthage-software/mago",
+            "version": "1.66.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/carthage-software/mago.git",
+                "reference": "022001f1602c17c78972b5346422b4772cda8638"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/carthage-software/mago/zipball/022001f1602c17c78972b5346422b4772cda8638",
+                "reference": "022001f1602c17c78972b5346422b4772cda8638",
+                "shasum": ""
+            },
+            "require": {
+                "php": "~8.1 || ~8.2 || ~8.3 || ~8.4 || ~8.5 || ~8.6",
+                "revolt/event-loop": "^1.0.9"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^10.5",
+                "twig/twig": "^3.30"
+            },
+            "suggest": {
+                "ext-curl": "To show binary download progress"
+            },
+            "bin": [
+                "composer/bin/mago"
+            ],
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "composer/src/functions.php",
+                    "composer/src/internal.php"
+                ],
+                "psr-4": {
+                    "Mago\\": "composer/src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT OR Apache-2.0"
+            ],
+            "authors": [
+                {
+                    "name": "Seifeddine Gmati",
+                    "email": "azjezz@carthage.software"
+                }
+            ],
+            "description": "Mago is a toolchain for PHP that aims to provide a set of tools to help developers write better code.",
+            "keywords": [
+                "dev"
+            ],
+            "support": {
+                "issues": "https://github.com/carthage-software/mago/issues",
+                "source": "https://github.com/carthage-software/mago/tree/1.66.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/azjezz",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-14T02:20:34+00:00",
+            "published-time": "2026-12-14T02:45:51+00:00"
+        },
+        {
+            "name": "lekoala/kaly-mago",
+            "version": "dev-devin/1765768800-fixture-scope-rule",
+            "source": {
+                "type": "git",
+                "url": "git@github.com:lekoala/kaly-mago.git",
+                "reference": "5bf8277c88535093bd4e81a59c169a2dc6ed6315"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-mago/zipball/5bf8277c88535093bd4e81a59c169a2dc6ed6315",
+                "reference": "5bf8277c88535093bd4e81a59c169a2dc6ed6315",
+                "shasum": ""
+            },
+            "require": {
+                "carthage-software/mago": "^1.66.3",
+                "php": "^8.3"
+            },
+            "suggest": {
+                "lekoala/kaly-di": "Analyzes explicit kaly-di bindings through the built-in DiPlugin.",
+                "lekoala/kaly-tpl": "Provides the Html/HtmlView vocabulary checked by TplEscapedOutputRule."
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Mago\\": "src/"
+                }
+            },
+            "license": [
+                "MIT"
+            ],
+            "description": "Mago extension with architectural contracts, deterministic-code rules, native capability guidance and first-class Kaly integrations",
+            "keywords": [
+                "kaly",
+                "lint",
+                "mago",
+                "php",
+                "static analysis"
+            ],
+            "time": "2026-12-14T23:43:24+00:00"
+        },
+        {
+            "name": "revolt/event-loop",
+            "version": "v1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/revoltphp/event-loop.git",
+                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/revoltphp/event-loop/zipball/93999a4ffca70aaa3890c553001e9f8313a1895c",
+                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.1"
+            },
+            "require-dev": {
+                "ext-json": "*",
+                "jetbrains/phpstorm-stubs": "^2019.3",
+                "phpunit/phpunit": "^9",
+                "psalm/phar": "6.20.*"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Revolt\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Aaron Piotrowski",
+                    "email": "aaron@trowski.com"
+                },
+                {
+                    "name": "Cees-Jan Kiewiet",
+                    "email": "ceesjank@gmail.com"
+                },
+                {
+                    "name": "Christian Lück",
+                    "email": "christian@clue.engineering"
+                },
+                {
+                    "name": "Niklas Keller",
+                    "email": "me@kelunik.com"
+                }
+            ],
+            "description": "Rock-solid event loop for concurrent PHP applications.",
+            "keywords": [
+                "async",
+                "asynchronous",
+                "concurrency",
+                "event",
+                "event-loop",
+                "non-blocking",
+                "scheduler"
+            ],
+            "support": {
+                "issues": "https://github.com/revoltphp/event-loop/issues",
+                "source": "https://github.com/revoltphp/event-loop/tree/v1.1.0"
+            },
+            "time": "2026-11-14T19:05:53+00:00",
+            "published-time": "2026-11-19T18:36:08+00:00"
+        }
+    ],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {
+        "lekoala/kaly-db": 20,
+        "lekoala/kaly-mago": 20
+    },
+    "prefer-stable": true,
+    "prefer-lowest": false,
+    "platform": {
+        "php": "^8.4",
+        "ext-pdo": "*",
+        "ext-pdo_pgsql": "*"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "strategy": "c",
+  "workers": 1,
+  "environment": {
+    "php": "8.4.15",
+    "postgresql": "14.25",
+    "note": "single-run scale probes, not medians"
+  },
+  "results": [
+    {
+      "profile": "standard",
+      "runner": {
+        "passed": 50,
+        "failed": 0,
+        "timeMs": 4501.694035
+      },
+      "metrics": {
+        "worldBuildCount": 1,
+        "seedSqlCount": 19735,
+        "testSqlCount": 322,
+        "transactionSqlCount": 14814,
+        "connectionCount": 2,
+        "seedDurationMs": 2839.858,
+        "testDurationMs": 59.045,
+        "peakMemoryBytes": 4194304,
+        "strategy": "c",
+        "profile": "standard",
+        "worker": 1,
+        "run": "c4783e204848d217"
+      }
+    },
+    {
+      "profile": "heavy",
+      "runner": {
+        "passed": 50,
+        "failed": 0,
+        "timeMs": 25959.048451
+      },
+      "metrics": {
+        "worldBuildCount": 1,
+        "seedSqlCount": 113110,
+        "testSqlCount": 322,
+        "transactionSqlCount": 86564,
+        "connectionCount": 2,
+        "seedDurationMs": 17009.417,
+        "testDurationMs": 119.596,
+        "peakMemoryBytes": 4194304,
+        "strategy": "c",
+        "profile": "heavy",
+        "worker": 1,
+        "run": "11340843ec3ea0da"
+      }
+    }
+  ]
+}

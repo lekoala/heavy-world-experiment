@@ -1,0 +1,6 @@
+/vendor/
+/benchmarks/results/raw/
+/benchmarks/results/kaly-tests-*.json
+/benchmarks/results/matrix-iteration-*.json
+/benchmarks/results/benchmark.json
+/benchmarks/results/local-*.json
