@@ -1,0 +1,15 @@
+{
+    "schemaVersion": 1,
+    "experiment": "cross-process-isolation",
+    "iterations": 100,
+    "operation": "UPDATE stock_levels SET reserved = reserved WHERE product_id = 1 AND warehouse_id = 1",
+    "php": "8.4.15",
+    "results": {
+        "firstMutationWithTriggerMs": 29.649,
+        "firstMutationWithoutTriggerMs": 26.152,
+        "firstMutationOverheadPerStatementMs": 0.03497,
+        "alreadyDirtyWithTriggerMs": 26.981,
+        "alreadyDirtyWithoutTriggerMs": 25.651,
+        "alreadyDirtyOverheadPerStatementMs": 0.0133
+    }
+}

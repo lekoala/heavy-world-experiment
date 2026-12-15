@@ -49,3 +49,11 @@ CI should enforce structural invariants, such as expected world-build counts and
 ## Artifact policy
 
 Raw JSON artifacts in `benchmarks/results/` are the source of truth. Reports may summarize them, but must identify the artifact, profile, worker count, dependency state, database version and whether each figure is a median, a single run or an extrapolation.
+
+## Cross-process isolation matrix
+
+The cross-process matrix uses a fixed scenario shape for every mutation ratio: three read-only application HTTP requests, with mutating scenarios adding one order-creation request. Ratios are exact because the scenario count is divisible by four. HTTP-level and browser-level artifacts are separate so browser startup and interaction cost cannot obscure database lifecycle cost.
+
+The primary structural counters are world builds, actual restorations, skipped restorations, dirty checks, application HTTP requests, SQL statements and transaction-control statements. Timings include initial construction, snapshot creation, restoration, dirty checks, mutation-tracking overhead, HTTP execution, browser startup/context/interactions, wall time and child-process CPU time where available. Published comparisons use repeated cells and medians; single-run browser probes remain probes unless repeated.
+
+The SQL assertion gate validates deterministic counters only. It intentionally does not impose wall-time thresholds.

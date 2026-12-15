@@ -39,3 +39,19 @@ jobs:
 
       - name: Structural benchmark gate
         run: make bench-check
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - name: Install browser test dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Cross-process correctness gates
+        run: make test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering
+
+      - name: Cross-process structural benchmark gate
+        run: make bench-cross-ci

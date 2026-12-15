@@ -1,0 +1,1657 @@
+{
+  "schemaVersion": 1,
+  "experiment": "cross-process-isolation",
+  "level": "browser",
+  "protocol": {
+    "profile": "probe",
+    "iterations": 1,
+    "scenarioCount": 4,
+    "mutationRatios": [
+      0,
+      25,
+      50,
+      75,
+      100
+    ],
+    "strategies": [
+      "e1",
+      "e2",
+      "e3",
+      "e4",
+      "e5"
+    ],
+    "scenarioShape": "browser navigations for products/history/stock; mutating scenarios use the HTML create-order form",
+    "browser": "chromium headless, one browser process per matrix cell and one isolated context per scenario"
+  },
+  "environment": {
+    "node": "v24.11.1",
+    "playwright": "1.66.0"
+  },
+  "cells": [
+    {
+      "iteration": 1,
+      "strategy": "e1",
+      "mutationRatio": 0,
+      "scenarioCount": 4,
+      "mutatingCount": 0,
+      "failed": null,
+      "wallMs": 489.612,
+      "browserStartupMs": 39.563,
+      "childCpuMs": 170,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.04,
+      "interactionMsMedian": 60.399,
+      "ensureMsMedian": 35.3,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 39.664,
+          "contextMs": 28.214,
+          "interactionMs": 61.495
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 35.071,
+          "contextMs": 21.392,
+          "interactionMs": 61.119
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 35.399,
+          "contextMs": 22.549,
+          "interactionMs": 59.679
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 35.201,
+          "contextMs": 21.531,
+          "interactionMs": 59.023
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 4,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 12,
+        "sqlCount": 76,
+        "transactionSqlCount": 80,
+        "worldBuildMs": 90.724,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 18.192
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e2",
+      "mutationRatio": 0,
+      "scenarioCount": 4,
+      "mutatingCount": 0,
+      "failed": null,
+      "wallMs": 499.957,
+      "browserStartupMs": 38.408,
+      "childCpuMs": 170,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.828,
+      "interactionMsMedian": 59.018,
+      "ensureMsMedian": 36.698,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 51.057,
+          "contextMs": 23.175,
+          "interactionMs": 70.221
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 36.374,
+          "contextMs": 22.506,
+          "interactionMs": 59.177
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 34.989,
+          "contextMs": 20.943,
+          "interactionMs": 58.859
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 37.022,
+          "contextMs": 21.149,
+          "interactionMs": 57.107
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 12,
+        "sqlCount": 250,
+        "transactionSqlCount": 26,
+        "worldBuildMs": 21.999,
+        "snapshotCreationMs": 56.641,
+        "restorationMs": 110.044,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 29.487
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e3",
+      "mutationRatio": 0,
+      "scenarioCount": 4,
+      "mutatingCount": 0,
+      "failed": null,
+      "wallMs": 1055.794,
+      "browserStartupMs": 27.288,
+      "childCpuMs": 170,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 25.594,
+      "interactionMsMedian": 60.409,
+      "ensureMsMedian": 160.659,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 226.807,
+          "contextMs": 27.804,
+          "interactionMs": 62.889
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 159.569,
+          "contextMs": 23.384,
+          "interactionMs": 60.269
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 161.748,
+          "contextMs": 23.054,
+          "interactionMs": 60.548
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 156.105,
+          "contextMs": 27.898,
+          "interactionMs": 58.508
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 12,
+        "sqlCount": 38,
+        "transactionSqlCount": 18,
+        "worldBuildMs": 23.17,
+        "snapshotCreationMs": 33.066,
+        "restorationMs": 653.709,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 19.944
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e4",
+      "mutationRatio": 0,
+      "scenarioCount": 4,
+      "mutatingCount": 0,
+      "failed": null,
+      "wallMs": 407.924,
+      "browserStartupMs": 28.178,
+      "childCpuMs": 160,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.022,
+      "interactionMsMedian": 56.144,
+      "ensureMsMedian": 23.099,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": false,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 23.997,
+          "contextMs": 21.748,
+          "interactionMs": 59.957
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 20.786,
+          "contextMs": 21.288,
+          "interactionMs": 54.294
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 22.733,
+          "contextMs": 19.716,
+          "interactionMs": 55.217
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 23.464,
+          "contextMs": 20.755,
+          "interactionMs": 57.071
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 0,
+        "skippedRestorations": 4,
+        "dirtyChecks": 4,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 12,
+        "sqlCount": 98,
+        "transactionSqlCount": 18,
+        "worldBuildMs": 19.858,
+        "snapshotCreationMs": 46.271,
+        "restorationMs": 0,
+        "dirtyCheckMs": 42.322,
+        "httpExecutionMs": 15.559
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e5",
+      "mutationRatio": 0,
+      "scenarioCount": 4,
+      "mutatingCount": 0,
+      "failed": null,
+      "wallMs": 365.706,
+      "browserStartupMs": 27.72,
+      "childCpuMs": 140,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.153,
+      "interactionMsMedian": 56.597,
+      "ensureMsMedian": 11.569,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.915,
+          "contextMs": 22.306,
+          "interactionMs": 59.888
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.531,
+          "contextMs": 20.621,
+          "interactionMs": 56.965
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.406,
+          "contextMs": 20.034,
+          "interactionMs": 56.228
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.606,
+          "contextMs": 21.685,
+          "interactionMs": 54.946
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 12,
+        "sqlCount": 27,
+        "transactionSqlCount": 18,
+        "worldBuildMs": 23.204,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 17.499
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e1",
+      "mutationRatio": 25,
+      "scenarioCount": 4,
+      "mutatingCount": 1,
+      "failed": null,
+      "wallMs": 632.143,
+      "browserStartupMs": 27.593,
+      "childCpuMs": 190,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.973,
+      "interactionMsMedian": 68.201,
+      "ensureMsMedian": 40.082,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 37.476,
+          "contextMs": 23.434,
+          "interactionMs": 183.24
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 36.249,
+          "contextMs": 21.447,
+          "interactionMs": 59.869
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 43.174,
+          "contextMs": 22.499,
+          "interactionMs": 76.532
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 42.687,
+          "contextMs": 21.407,
+          "interactionMs": 57.553
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 4,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 14,
+        "sqlCount": 82,
+        "transactionSqlCount": 84,
+        "worldBuildMs": 106.921,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 30.114
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e2",
+      "mutationRatio": 25,
+      "scenarioCount": 4,
+      "mutatingCount": 1,
+      "failed": null,
+      "wallMs": 604.581,
+      "browserStartupMs": 30.352,
+      "childCpuMs": 180,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.732,
+      "interactionMsMedian": 56.02,
+      "ensureMsMedian": 38.448,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 33.381,
+          "contextMs": 22.803,
+          "interactionMs": 174.351
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 38.371,
+          "contextMs": 20.2,
+          "interactionMs": 53.537
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 42.648,
+          "contextMs": 20.66,
+          "interactionMs": 55.912
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 38.525,
+          "contextMs": 41.345,
+          "interactionMs": 56.127
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 14,
+        "sqlCount": 256,
+        "transactionSqlCount": 30,
+        "worldBuildMs": 20.477,
+        "snapshotCreationMs": 35.544,
+        "restorationMs": 103.222,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 23.474
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e3",
+      "mutationRatio": 25,
+      "scenarioCount": 4,
+      "mutatingCount": 1,
+      "failed": null,
+      "wallMs": 1209.544,
+      "browserStartupMs": 26.743,
+      "childCpuMs": 210,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 23.565,
+      "interactionMsMedian": 68.909,
+      "ensureMsMedian": 179.592,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 211.327,
+          "contextMs": 23.522,
+          "interactionMs": 180.019
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 197.416,
+          "contextMs": 22.568,
+          "interactionMs": 62.835
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 161.768,
+          "contextMs": 23.724,
+          "interactionMs": 74.983
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 159.733,
+          "contextMs": 23.607,
+          "interactionMs": 60.615
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 14,
+        "sqlCount": 44,
+        "transactionSqlCount": 22,
+        "worldBuildMs": 20.144,
+        "snapshotCreationMs": 35.391,
+        "restorationMs": 681.11,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 32.141
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e4",
+      "mutationRatio": 25,
+      "scenarioCount": 4,
+      "mutatingCount": 1,
+      "failed": null,
+      "wallMs": 603.637,
+      "browserStartupMs": 30.902,
+      "childCpuMs": 200,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.286,
+      "interactionMsMedian": 67.06,
+      "ensureMsMedian": 22.135,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 23.397,
+          "contextMs": 23.043,
+          "interactionMs": 196.225
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 53.282,
+          "contextMs": 22.704,
+          "interactionMs": 58.464
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 20.872,
+          "contextMs": 21.508,
+          "interactionMs": 68.258
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 20.804,
+          "contextMs": 21.867,
+          "interactionMs": 65.862
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 1,
+        "skippedRestorations": 3,
+        "dirtyChecks": 4,
+        "dirtyChecksDirty": 1,
+        "httpRequests": 14,
+        "sqlCount": 143,
+        "transactionSqlCount": 24,
+        "worldBuildMs": 23.018,
+        "snapshotCreationMs": 43.64,
+        "restorationMs": 28.441,
+        "dirtyCheckMs": 36.393,
+        "httpExecutionMs": 23.893
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e5",
+      "mutationRatio": 25,
+      "scenarioCount": 4,
+      "mutatingCount": 1,
+      "failed": null,
+      "wallMs": 505.496,
+      "browserStartupMs": 30.967,
+      "childCpuMs": 180,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.287,
+      "interactionMsMedian": 58.025,
+      "ensureMsMedian": 11.835,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 24.29,
+          "contextMs": 24.461,
+          "interactionMs": 176.805
+        },
+        {
+          "index": 1,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.713,
+          "contextMs": 21.385,
+          "interactionMs": 57.863
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.517,
+          "contextMs": 21.018,
+          "interactionMs": 57.811
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.957,
+          "contextMs": 21.188,
+          "interactionMs": 58.187
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 14,
+        "sqlCount": 33,
+        "transactionSqlCount": 22,
+        "worldBuildMs": 21.051,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 26.132
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e1",
+      "mutationRatio": 50,
+      "scenarioCount": 4,
+      "mutatingCount": 2,
+      "failed": null,
+      "wallMs": 743.004,
+      "browserStartupMs": 28.626,
+      "childCpuMs": 240,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.197,
+      "interactionMsMedian": 119.738,
+      "ensureMsMedian": 36.623,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 52.093,
+          "contextMs": 24.42,
+          "interactionMs": 177.381
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 36.234,
+          "contextMs": 22.551,
+          "interactionMs": 188.237
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 33.534,
+          "contextMs": 21.494,
+          "interactionMs": 62.094
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 37.011,
+          "contextMs": 21.844,
+          "interactionMs": 58.911
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 4,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 16,
+        "sqlCount": 88,
+        "transactionSqlCount": 88,
+        "worldBuildMs": 90.308,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 29.18
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e2",
+      "mutationRatio": 50,
+      "scenarioCount": 4,
+      "mutatingCount": 2,
+      "failed": null,
+      "wallMs": 786.636,
+      "browserStartupMs": 27.563,
+      "childCpuMs": 250,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.73,
+      "interactionMsMedian": 136.7,
+      "ensureMsMedian": 37.856,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 38.847,
+          "contextMs": 25.098,
+          "interactionMs": 188.868
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 42.926,
+          "contextMs": 23.392,
+          "interactionMs": 198.613
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 36.864,
+          "contextMs": 22.068,
+          "interactionMs": 59.253
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 36.687,
+          "contextMs": 22.064,
+          "interactionMs": 84.531
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 16,
+        "sqlCount": 262,
+        "transactionSqlCount": 34,
+        "worldBuildMs": 20.503,
+        "snapshotCreationMs": 37.882,
+        "restorationMs": 103.287,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 34.548
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e3",
+      "mutationRatio": 50,
+      "scenarioCount": 4,
+      "mutatingCount": 2,
+      "failed": null,
+      "wallMs": 1334.951,
+      "browserStartupMs": 27.013,
+      "childCpuMs": 210,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 24.349,
+      "interactionMsMedian": 126.586,
+      "ensureMsMedian": 188.004,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 200.627,
+          "contextMs": 23.284,
+          "interactionMs": 180.204
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 162.723,
+          "contextMs": 24.042,
+          "interactionMs": 179.208
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 194.062,
+          "contextMs": 25.41,
+          "interactionMs": 57.299
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 181.946,
+          "contextMs": 24.656,
+          "interactionMs": 73.964
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 16,
+        "sqlCount": 50,
+        "transactionSqlCount": 26,
+        "worldBuildMs": 22.432,
+        "snapshotCreationMs": 67.587,
+        "restorationMs": 686.995,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 34.88
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e4",
+      "mutationRatio": 50,
+      "scenarioCount": 4,
+      "mutatingCount": 2,
+      "failed": null,
+      "wallMs": 739.741,
+      "browserStartupMs": 30.535,
+      "childCpuMs": 220,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.021,
+      "interactionMsMedian": 125.278,
+      "ensureMsMedian": 35.523,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 22.364,
+          "contextMs": 22.267,
+          "interactionMs": 188.852
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 48.475,
+          "contextMs": 21.775,
+          "interactionMs": 178.55
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 49.513,
+          "contextMs": 24.866,
+          "interactionMs": 59.257
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 22.57,
+          "contextMs": 21.39,
+          "interactionMs": 72.006
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 2,
+        "skippedRestorations": 2,
+        "dirtyChecks": 4,
+        "dirtyChecksDirty": 2,
+        "httpRequests": 16,
+        "sqlCount": 188,
+        "transactionSqlCount": 30,
+        "worldBuildMs": 22.834,
+        "snapshotCreationMs": 40.596,
+        "restorationMs": 55.385,
+        "dirtyCheckMs": 37.988,
+        "httpExecutionMs": 33.233
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e5",
+      "mutationRatio": 50,
+      "scenarioCount": 4,
+      "mutatingCount": 2,
+      "failed": null,
+      "wallMs": 632.853,
+      "browserStartupMs": 28.972,
+      "childCpuMs": 190,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.864,
+      "interactionMsMedian": 119.265,
+      "ensureMsMedian": 11.999,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 12.862,
+          "contextMs": 25.638,
+          "interactionMs": 191.92
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 12.159,
+          "contextMs": 20.59,
+          "interactionMs": 179.232
+        },
+        {
+          "index": 2,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.807,
+          "contextMs": 22.147,
+          "interactionMs": 56.856
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.839,
+          "contextMs": 21.58,
+          "interactionMs": 59.297
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 16,
+        "sqlCount": 39,
+        "transactionSqlCount": 26,
+        "worldBuildMs": 25.36,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 31.716
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e1",
+      "mutationRatio": 75,
+      "scenarioCount": 4,
+      "mutatingCount": 3,
+      "failed": null,
+      "wallMs": 854.189,
+      "browserStartupMs": 29.13,
+      "childCpuMs": 240,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 23.289,
+      "interactionMsMedian": 182.626,
+      "ensureMsMedian": 35.428,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 38.91,
+          "contextMs": 25.8,
+          "interactionMs": 188.955
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 34.822,
+          "contextMs": 24.42,
+          "interactionMs": 185.306
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 32.042,
+          "contextMs": 21.781,
+          "interactionMs": 179.945
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 36.034,
+          "contextMs": 22.158,
+          "interactionMs": 55.625
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 4,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 18,
+        "sqlCount": 94,
+        "transactionSqlCount": 92,
+        "worldBuildMs": 90.19,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 34.995
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e2",
+      "mutationRatio": 75,
+      "scenarioCount": 4,
+      "mutatingCount": 3,
+      "failed": null,
+      "wallMs": 880.161,
+      "browserStartupMs": 27.939,
+      "childCpuMs": 230,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.137,
+      "interactionMsMedian": 175.314,
+      "ensureMsMedian": 42.263,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 42.517,
+          "contextMs": 22.211,
+          "interactionMs": 186.824
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 42.008,
+          "contextMs": 22.063,
+          "interactionMs": 170.639
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 37.337,
+          "contextMs": 20.718,
+          "interactionMs": 179.988
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 63.587,
+          "contextMs": 24.938,
+          "interactionMs": 59.864
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 18,
+        "sqlCount": 268,
+        "transactionSqlCount": 38,
+        "worldBuildMs": 24.761,
+        "snapshotCreationMs": 44.48,
+        "restorationMs": 129.934,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 54.99
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e3",
+      "mutationRatio": 75,
+      "scenarioCount": 4,
+      "mutatingCount": 3,
+      "failed": null,
+      "wallMs": 1409.944,
+      "browserStartupMs": 27.289,
+      "childCpuMs": 230,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.888,
+      "interactionMsMedian": 181.418,
+      "ensureMsMedian": 165.942,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 198.791,
+          "contextMs": 23.083,
+          "interactionMs": 191.575
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 168.497,
+          "contextMs": 23.818,
+          "interactionMs": 187.066
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 163.386,
+          "contextMs": 22.693,
+          "interactionMs": 175.77
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 163.359,
+          "contextMs": 22.251,
+          "interactionMs": 58.46
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 18,
+        "sqlCount": 56,
+        "transactionSqlCount": 30,
+        "worldBuildMs": 30.032,
+        "snapshotCreationMs": 36.685,
+        "restorationMs": 643.168,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 41.604
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e4",
+      "mutationRatio": 75,
+      "scenarioCount": 4,
+      "mutatingCount": 3,
+      "failed": null,
+      "wallMs": 868.298,
+      "browserStartupMs": 27.409,
+      "childCpuMs": 240,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 21.811,
+      "interactionMsMedian": 181.421,
+      "ensureMsMedian": 45.195,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 21.137,
+          "contextMs": 23.867,
+          "interactionMs": 192.588
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 44.572,
+          "contextMs": 22.098,
+          "interactionMs": 180.231
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 48.02,
+          "contextMs": 21.509,
+          "interactionMs": 182.612
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 45.818,
+          "contextMs": 21.524,
+          "interactionMs": 56.687
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 3,
+        "skippedRestorations": 1,
+        "dirtyChecks": 4,
+        "dirtyChecksDirty": 3,
+        "httpRequests": 18,
+        "sqlCount": 233,
+        "transactionSqlCount": 36,
+        "worldBuildMs": 24.818,
+        "snapshotCreationMs": 42.759,
+        "restorationMs": 74.694,
+        "dirtyCheckMs": 35.417,
+        "httpExecutionMs": 41.37
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e5",
+      "mutationRatio": 75,
+      "scenarioCount": 4,
+      "mutatingCount": 3,
+      "failed": null,
+      "wallMs": 774.457,
+      "browserStartupMs": 26.801,
+      "childCpuMs": 190,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.382,
+      "interactionMsMedian": 185.139,
+      "ensureMsMedian": 11.702,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.562,
+          "contextMs": 22.627,
+          "interactionMs": 186.868
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.842,
+          "contextMs": 34.565,
+          "interactionMs": 183.41
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 11.414,
+          "contextMs": 21.259,
+          "interactionMs": 187.074
+        },
+        {
+          "index": 3,
+          "mutating": false,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 13.698,
+          "contextMs": 22.137,
+          "interactionMs": 60.668
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 18,
+        "sqlCount": 45,
+        "transactionSqlCount": 30,
+        "worldBuildMs": 21.242,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 40.61
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e1",
+      "mutationRatio": 100,
+      "scenarioCount": 4,
+      "mutatingCount": 4,
+      "failed": null,
+      "wallMs": 954.604,
+      "browserStartupMs": 27.716,
+      "childCpuMs": 240,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.571,
+      "interactionMsMedian": 178.079,
+      "ensureMsMedian": 36.71,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 33.746,
+          "contextMs": 23.173,
+          "interactionMs": 178.243
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 33.224,
+          "contextMs": 21.091,
+          "interactionMs": 177.914
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 39.673,
+          "contextMs": 21.968,
+          "interactionMs": 167.03
+        },
+        {
+          "index": 3,
+          "mutating": true,
+          "ensureAction": "rebuild-through-services",
+          "ensureMs": 42.077,
+          "contextMs": 25.263,
+          "interactionMs": 183.847
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 4,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 20,
+        "sqlCount": 100,
+        "transactionSqlCount": 96,
+        "worldBuildMs": 99.218,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 44.439
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e2",
+      "mutationRatio": 100,
+      "scenarioCount": 4,
+      "mutatingCount": 4,
+      "failed": null,
+      "wallMs": 962.713,
+      "browserStartupMs": 36.713,
+      "childCpuMs": 250,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.263,
+      "interactionMsMedian": 181.372,
+      "ensureMsMedian": 35.823,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 35.556,
+          "contextMs": 22.049,
+          "interactionMs": 181.365
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 37.821,
+          "contextMs": 21.738,
+          "interactionMs": 184.091
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 36.091,
+          "contextMs": 22.851,
+          "interactionMs": 175.038
+        },
+        {
+          "index": 3,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 34.061,
+          "contextMs": 22.477,
+          "interactionMs": 181.379
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 20,
+        "sqlCount": 274,
+        "transactionSqlCount": 42,
+        "worldBuildMs": 26.791,
+        "snapshotCreationMs": 108.995,
+        "restorationMs": 93.165,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 51.369
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e3",
+      "mutationRatio": 100,
+      "scenarioCount": 4,
+      "mutatingCount": 4,
+      "failed": null,
+      "wallMs": 1571.443,
+      "browserStartupMs": 28.279,
+      "childCpuMs": 250,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.743,
+      "interactionMsMedian": 190.156,
+      "ensureMsMedian": 162.955,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 217.809,
+          "contextMs": 23.832,
+          "interactionMs": 201.747
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 164.809,
+          "contextMs": 22.583,
+          "interactionMs": 212.402
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 158.263,
+          "contextMs": 22.128,
+          "interactionMs": 178.565
+        },
+        {
+          "index": 3,
+          "mutating": true,
+          "ensureAction": "restore-database-template",
+          "ensureMs": 161.101,
+          "contextMs": 22.903,
+          "interactionMs": 177.491
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 4,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 20,
+        "sqlCount": 62,
+        "transactionSqlCount": 34,
+        "worldBuildMs": 28.096,
+        "snapshotCreationMs": 32.712,
+        "restorationMs": 650.812,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 78.443
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e4",
+      "mutationRatio": 100,
+      "scenarioCount": 4,
+      "mutatingCount": 4,
+      "failed": null,
+      "wallMs": 1020.828,
+      "browserStartupMs": 28.206,
+      "childCpuMs": 290,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.194,
+      "interactionMsMedian": 187.938,
+      "ensureMsMedian": 47.451,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "skip-clean-world",
+          "ensureMs": 26.641,
+          "contextMs": 22.226,
+          "interactionMs": 185.764
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 46.295,
+          "contextMs": 21.596,
+          "interactionMs": 178.057
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 48.608,
+          "contextMs": 22.162,
+          "interactionMs": 193.758
+        },
+        {
+          "index": 3,
+          "mutating": true,
+          "ensureAction": "restore-insert-select",
+          "ensureMs": 55.346,
+          "contextMs": 22.482,
+          "interactionMs": 190.111
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 1,
+        "restorations": 3,
+        "skippedRestorations": 1,
+        "dirtyChecks": 4,
+        "dirtyChecksDirty": 3,
+        "httpRequests": 20,
+        "sqlCount": 239,
+        "transactionSqlCount": 40,
+        "worldBuildMs": 22.885,
+        "snapshotCreationMs": 45.523,
+        "restorationMs": 84.05,
+        "dirtyCheckMs": 40.135,
+        "httpExecutionMs": 47.894
+      }
+    },
+    {
+      "iteration": 1,
+      "strategy": "e5",
+      "mutationRatio": 100,
+      "scenarioCount": 4,
+      "mutatingCount": 4,
+      "failed": null,
+      "wallMs": 882.25,
+      "browserStartupMs": 27.647,
+      "childCpuMs": 230,
+      "childCpuScope": "php-server-process; browser CPU is outside this counter",
+      "contextMsMedian": 22.81,
+      "interactionMsMedian": 180.854,
+      "ensureMsMedian": 12.939,
+      "scenarios": [
+        {
+          "index": 0,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 12.892,
+          "contextMs": 24.431,
+          "interactionMs": 190.668
+        },
+        {
+          "index": 1,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 12.986,
+          "contextMs": 22.96,
+          "interactionMs": 177.666
+        },
+        {
+          "index": 2,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 12.865,
+          "contextMs": 22.66,
+          "interactionMs": 179.638
+        },
+        {
+          "index": 3,
+          "mutating": true,
+          "ensureAction": "shared-negative-control",
+          "ensureMs": 13.117,
+          "contextMs": 21.879,
+          "interactionMs": 182.07
+        }
+      ],
+      "metrics": {
+        "worldBuilds": 1,
+        "snapshotCreations": 0,
+        "restorations": 0,
+        "skippedRestorations": 0,
+        "dirtyChecks": 0,
+        "dirtyChecksDirty": 0,
+        "httpRequests": 20,
+        "sqlCount": 51,
+        "transactionSqlCount": 34,
+        "worldBuildMs": 19.932,
+        "snapshotCreationMs": 0,
+        "restorationMs": 0,
+        "dirtyCheckMs": 0,
+        "httpExecutionMs": 52.247
+      }
+    }
+  ]
+}

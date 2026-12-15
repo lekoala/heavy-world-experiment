@@ -56,4 +56,13 @@ final readonly class ProductCatalog
         }
         return $row;
     }
+
+    /** @return list<array<string,mixed>> */
+    public function activeProducts(int $limit = 20): array
+    {
+        return $this->db->fetchAll(
+            'SELECT id, sku, name, price_minor FROM products WHERE active = TRUE ORDER BY id LIMIT ?',
+            [$limit],
+        );
+    }
 }

@@ -1,0 +1,18 @@
+{
+  "name": "heavy-world-experiment",
+  "private": true,
+  "description": "Browser validation for the cross-process fixture isolation experiment.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test:browser": "playwright test tests/browser/cross-process.spec.mjs",
+    "test:browser:shuffle": "playwright test tests/browser/cross-process.spec.mjs --shuffle",
+    "test:browser:negative": "HWXP_STRATEGY=e5 playwright test tests/browser/negative-control.spec.mjs",
+    "test:browser:retry": "HWXP_RETRY_PROBE=1 playwright test tests/browser/worker-retry.spec.mjs --retries=1",
+    "bench:cross:http": "node benchmarks/cross-process/http-matrix.mjs",
+    "bench:cross:browser": "node benchmarks/cross-process/browser-matrix.mjs"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0"
+  }
+}

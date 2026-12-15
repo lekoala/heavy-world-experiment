@@ -26,6 +26,21 @@ With four workers, strategy C remained correct but did not become faster in this
 
 The shared transactional strategy makes its isolation cost visible in transaction-control SQL rather than hiding it in fixture reconstruction. For the small single-worker matrix, strategy C executed 1,508 transaction statements versus 1,313 for the invalid committed-world counterexample. The difference is the measured cost of correct per-case isolation in this suite.
 
+
+## Cross-process isolation — measured experiment
+
+Source: [../experiments/cross-process-isolation/README.md](../experiments/cross-process-isolation/README.md) and `benchmarks/results/cross-process-http-matrix.json`.
+
+On PostgreSQL 18.7, PHP 8.4.15, small profile, one server process and 12 scenarios per cell (three iterations):
+
+- restoring through schema-local reference tables was 4.0×-5.4× faster in median wall time than rebuilding the committed world through services;
+- PostgreSQL template-database cloning was correct but about 1.8×-2.3× slower than schema-local `INSERT ... SELECT` restoration in this topology;
+- dirty-only restoration cost 63% of unconditional restoration at 0% mutations and 75% at 25%, but 97% at 100%;
+- mutation-heavy suites therefore favor simple unconditional restoration or gain little from dirty tracking, while read-mostly suites benefit from skipping restoration;
+- the unisolated committed world remained the fastest invalid control and reproducibly contaminated the following scenario.
+
+The appropriate lifecycle is workload-dependent: unconditional SQL restoration is the simple default when mutation is frequent; dirty-only restoration is useful when many consecutive scenarios are read-only and its false-positive/negative contract is acceptable.
+
 ## Query cost and query plans
 
 No comparative conclusion is published yet for these axes. They are permanent experiment directions, not evidence-free claims.
