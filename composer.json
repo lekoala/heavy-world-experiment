@@ -7,12 +7,12 @@
         "php": "^8.4",
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*",
-        "lekoala/kaly-db": "dev-devin/1765768800-nested-transactions",
+        "lekoala/kaly-db": "dev-master",
         "lekoala/kaly-tests": "^0.14"
     },
     "require-dev": {
         "carthage-software/mago": "^1.66.3",
-        "lekoala/kaly-mago": "dev-devin/1765768800-fixture-scope-rule"
+        "lekoala/kaly-mago": "dev-main"
     },
     "autoload": {
         "psr-4": {
