@@ -44,45 +44,57 @@ reference is visible in the customer's rendered order history**.
 | B4 | HTTP-only verification — proves the data is in the HTML; proves nothing about DOM behavior, JavaScript or interaction |
 
 Same restoration strategy (E4 dirty tracking) across variants, so fixture
-performance does not obscure the preparation comparison. Phase timers per
-repetition: restoration, HTTP preparation, browser context creation,
-navigations (time and count), time-to-screen, behavior-under-test time,
-assertion time, total. 5 repetitions per variant, medians.
+performance does not obscure the preparation comparison. The harness fixture
+normally auto-restores the world once per test outside any measurement; this
+experiment neutralizes that automatic restoration and restores explicitly at
+the start of every repetition, inside the timer. Phase timers per repetition:
+restoration, HTTP preparation, browser context creation, navigations (time
+and count — form submissions count as navigations), preparation (everything
+before the behavior under test starts), behavior-under-test time, assertion
+time, browser cleanup (`context.close()`), total. 5 repetitions per variant;
+raw repetitions are preserved in the artifact, ratios are computed per
+repetition before being aggregated — never ratio of medians.
 Artifact: `benchmarks/results/e2e-preparation.json`.
 
 ## Measured results
 
 Playwright/Chromium, probe profile, strategy E4. Milliseconds, medians of 5.
 
-| Variant | Restoration | Navigations | Time to screen | Execution (behavior+assert) | Prep/execution ratio | Total |
-| --- | --- | --- | --- | --- | --- | --- |
-| B1 full navigation | 48 | 6 | 466 | 95 | 4.9 | 585 |
-| B2 direct navigation | 48 | 2 | 209 | 44 | 4.8 | 266 |
-| B3 HTTP prep + browser | 45 | 1 | 100 | 47 | 2.1 | 154 |
-| B4 HTTP only | 41 | 0 | 62 | 16 | 4.0 | 78 |
+| Variant | Restoration | Navigations | Preparation | Execution (behavior+assert) | Prep/execution ratio | Cleanup | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 full navigation | 71 | 7 | 603 | 119 | 5.5 | 33 | 746 |
+| B2 direct navigation | 44 | 3 | 223 | 50 | 4.5 | 12 | 284 |
+| B3 HTTP prep + browser | 48 | 1 | 104 | 50 | 2.1 | 10 | 166 |
+| B4 HTTP only | 52 | 0 | 75 | 18 | 4.2 | 0 | 93 |
 
 Findings:
 
 1. **Preparation dominates every variant** — even the cheapest browser
    variant spends 2–5× its execution time before the behavior under test
    begins. Full navigation is the most expensive preparation shape: B1 pays
-   4.7× the click-path cost of B3 for identical correctness evidence.
-2. **Navigation is a measurable tax, not noise**: moving from full navigation
-   to direct navigation halves the scenario cost (585 → 266 ms) without
-   changing anything the scenario proves.
-3. **HTTP preparation is the largest single saving**: B3 versus B2 removes
-   the UI-driven precondition entirely (266 → 154 ms). The browser then
+   5.8× the preparation cost of B3 for identical correctness evidence.
+2. **Removing click-through preparation is the largest single saving in
+   this artifact**: moving from full navigation to direct navigation saves
+   462 ms per scenario (746 → 284 ms), more than half the total cost. Note
+   that B1 and B2 do not prove exactly the same thing: they verify the same
+   business objective, but B1 additionally exercises the navigation path
+   itself — which is only worth paying when navigation IS the contract.
+3. **HTTP preparation is the second saving**: B3 versus B2 removes the
+   UI-driven precondition entirely (284 → 166 ms, −118 ms). The browser then
    verifies exactly one thing — what it alone can verify.
 4. **B4 is cheapest but proves something different**: HTTP-only verification
    confirms the reference string is present in the rendered HTML. It proves
    nothing about DOM visibility, JavaScript or interaction — the roadmap's
-   boundary is real and must be stated per layer. What each layer proves:
+   boundary is real and must be stated per layer. Browser assertions target
+   the rendered history row with `toBeVisible()`, not merely `body` text
+   presence. What each layer proves:
    - B4: the data reaches the HTML response;
-   - B3/B2/B1: the data is actually visible to a user in a real browser;
+   - B3/B2: the data is actually visible to a user in a real browser;
    - B1 additionally: the navigation path itself works (which is only worth
      paying when navigation IS the contract).
-5. **Restoration is a shared floor, not a differentiator**: ~45 ms per
-   scenario in every variant. At this application size the database
+5. **Restoration is a shared floor, not a differentiator**: ~44–71 ms per
+   scenario in every variant. Browser cleanup is cheap but not free (10–33 ms
+   per scenario, 4–12% of browser-variant totals). At this application size the database
    restoration measured in P0/P1 is a minority of scenario cost — browser
    context creation and navigation dominate preparation. The
    preparation-to-execution ratio is therefore application-shape-dependent:

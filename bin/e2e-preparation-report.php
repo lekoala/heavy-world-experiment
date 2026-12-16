@@ -4,7 +4,8 @@ declare(strict_types=1);
 
 /**
  * Aggregates the per-repetition JSON lines produced by the Playwright
- * e2e-preparation spec into the published artifact.
+ * e2e-preparation spec into the published artifact. Raw repetitions are
+ * preserved; ratios are computed per repetition before being aggregated.
  */
 
 $options = getopt('', ['in::', 'out::']);
@@ -29,7 +30,7 @@ $median = static function (array $values): float {
     return $n === 0 ? 0.0 : round((float) $values[(int) (($n - 1) / 2)], 2);
 };
 
-$phases = ['restorationMs', 'httpPreparationMs', 'browserContextMs', 'navigationMs', 'prepUiMs', 'behaviorMs', 'assertionMs', 'timeToScreenMs', 'totalMs'];
+$phases = ['restorationMs', 'httpPreparationMs', 'browserContextMs', 'navigationMs', 'behaviorMs', 'assertionMs', 'cleanupMs', 'preparationMs', 'totalMs'];
 $variants = [];
 foreach ($reps as $variant => $rows) {
     $cell = ['reps' => count($rows)];
@@ -37,11 +38,22 @@ foreach ($reps as $variant => $rows) {
         $cell[$phase] = $median(array_map(static fn (array $r): float => (float) ($r[$phase] ?? 0), $rows));
     }
     $cell['navigationCount'] = $median(array_map(static fn (array $r): float => (float) ($r['navigationCount'] ?? 0), $rows));
-    // Preparation/execution decomposition: everything before the screen under
-    // test starts loading is preparation; behavior + assertion is execution.
-    $cell['preparationMs'] = $cell['timeToScreenMs'];
-    $cell['executionMs'] = round($cell['behaviorMs'] + $cell['assertionMs'], 2);
-    $cell['preparationRatio'] = $cell['executionMs'] > 0 ? round($cell['preparationMs'] / $cell['executionMs'], 2) : null;
+    // Per-repetition decomposition: preparation is everything before the
+    // behavior under test starts; execution is behavior + assertion. Ratios
+    // are computed per repetition, then aggregated — never ratio of medians.
+    $perRepExecution = array_map(
+        static fn (array $r): float => (float) ($r['behaviorMs'] ?? 0) + (float) ($r['assertionMs'] ?? 0),
+        $rows,
+    );
+    $cell['executionMs'] = $median($perRepExecution);
+    $perRepRatios = [];
+    foreach ($rows as $i => $r) {
+        if ($perRepExecution[$i] > 0) {
+            $perRepRatios[] = (float) ($r['preparationMs'] ?? 0) / $perRepExecution[$i];
+        }
+    }
+    $cell['preparationRatio'] = $perRepRatios === [] ? null : round($median($perRepRatios), 2);
+    $cell['raw'] = $rows;
     $variants[$variant] = $cell;
 }
 

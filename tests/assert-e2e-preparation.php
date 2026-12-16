@@ -39,12 +39,12 @@ $num = static function (string $variant, string $key) use ($cells): float {
 };
 
 // Full navigation reaches the screen under test later than direct navigation.
-e2e($num('b1', 'timeToScreenMs') > $num('b2', 'timeToScreenMs') * 1.3, 'b1 time-to-screen exceeds b2 by a clear margin', $failures);
+e2e($num('b1', 'preparationMs') > $num('b2', 'preparationMs') * 1.3, 'b1 preparation exceeds b2 by a clear margin', $failures);
 e2e($num('b1', 'navigationCount') > $num('b2', 'navigationCount'), 'b1 performs more navigations than b2', $failures);
 
 // HTTP preparation removes browser navigation work from preparation entirely.
 e2e($num('b3', 'navigationCount') < $num('b2', 'navigationCount'), 'b3 navigates less than b2', $failures);
-e2e($num('b3', 'timeToScreenMs') < $num('b2', 'timeToScreenMs'), 'b3 reaches the screen faster than b2', $failures);
+e2e($num('b3', 'preparationMs') < $num('b2', 'preparationMs'), 'b3 prepares faster than b2', $failures);
 
 // HTTP-only verification is the cheapest total, but it is the only variant
 // that proves nothing about the browser.
