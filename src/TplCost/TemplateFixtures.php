@@ -24,31 +24,35 @@ final class TemplateFixtures
     /**
      * @return array{dir: string, sections: int, data: array<string, mixed>}
      */
-    public static function generate(string $baseDir, int $sections): array
+    public static function generate(string $baseDir, int $sections, string $workload = 'structural'): array
     {
-        $dir = $baseDir . '/tpl' . $sections;
-        self::writeNative($dir . '/native', $sections);
-        self::writeKaly($dir . '/kaly', $sections);
-        self::writeTwig($dir . '/twig', $sections);
+        $dir = $baseDir . '/tpl' . $sections . '-' . $workload;
+        $presentation = $workload === 'presentation';
+        self::writeNative($dir . '/native', $sections, $presentation);
+        self::writeNativeDirect($dir . '/nativedirect', $sections, $presentation);
+        self::writeFunctions($dir . '/functions', $sections, $presentation);
+        self::writeKaly($dir . '/kaly', $sections, $presentation);
+        self::writeTwig($dir . '/twig', $sections, $presentation);
         return ['dir' => $dir, 'sections' => $sections, 'data' => self::buildData($sections)];
     }
 
     /**
      * @return array<string, mixed>
      */
-    public static function buildData(int $sections): array
+    public static function buildData(int $sections, int $seed = 0): array
     {
-        $out = ['pageTitle' => 'Heavy World <Catalog> & "Products"', 'sections' => []];
+        $out = ['pageTitle' => "Heavy World <Catalog> & \"Products\" v$seed", 'sections' => []];
         for ($s = 1; $s <= $sections; $s++) {
             $items = [];
             for ($i = 1; $i <= self::ITEMS_PER_SECTION; $i++) {
                 $items[] = [
-                    'name' => "Item $s-$i <b>&amp;</b> \"quoted\"",
-                    'price' => $s * 1000 + $i * 37,
-                    'note' => "Note's <tag> & symbols $s.$i",
+                    'name' => "Item $s-$i <b>&amp;</b> \"quoted\" r$seed",
+                    'price' => $s * 1000 + $i * 37 + $seed,
+                    'note' => "Note's <tag> & symbols $s.$i.$seed",
+                    'ts' => 1766000000 + $s * 1000 + $i * 61 + $seed,
                 ];
             }
-            $out['sections'][] = ['title' => "Section <s$s> & co", 'items' => $items];
+            $out['sections'][] = ['title' => "Section <s$s> & co r$seed", 'items' => $items];
         }
         return $out;
     }
@@ -61,7 +65,7 @@ final class TemplateFixtures
         file_put_contents($dir . '/' . $name, $content);
     }
 
-    private static function writeNative(string $dir, int $sections): void
+    private static function writeNative(string $dir, int $sections, bool $presentation = false)
     {
         $esc = static fn(string $expr): string => "htmlspecialchars((string) ($expr), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')";
 
@@ -70,14 +74,14 @@ final class TemplateFixtures
         $loop = '<?php' . "\n" . '$content = "";' . "\n";
         for ($i = 1; $i <= $sections; $i++) {
             $loop .= '$section = $sections[' . ($i - 1) . '];' . "\n"
-                . 'ob_start();' . "\n"
-                . 'require __DIR__ . \'/section_' . $i . '.php\';' . "\n"
+                . 'ob_start(); \\HeavyWorld\\TplCost\\IncludeCounter::$buffers++;' . "\n"
+                . '\\HeavyWorld\\TplCost\\IncludeCounter::$includes++; require __DIR__ . \'/section_' . $i . '.php\';' . "\n"
                 . '$content .= ob_get_clean();' . "\n";
         }
-        $loop .= 'ob_start();' . "\n" . 'require __DIR__ . \'/layout.php\';' . "\n" . 'echo ob_get_clean();' . "\n";
+        $loop .= 'ob_start(); \\HeavyWorld\\TplCost\\IncludeCounter::$buffers++;' . "\n" . '\\HeavyWorld\\TplCost\\IncludeCounter::$includes++; require __DIR__ . \'/layout.php\';' . "\n" . 'echo ob_get_clean();' . "\n";
         self::put($dir, 'page.php', $loop);
 
-        $itemLoop = '<?php foreach ($section[\'items\'] as $item) { ob_start(); require __DIR__ . \'/item.php\'; echo ob_get_clean(); } ?>';
+        $itemLoop = '<?php foreach ($section[\'items\'] as $item) { ob_start(); \\HeavyWorld\\TplCost\\IncludeCounter::$buffers++; \\HeavyWorld\\TplCost\\IncludeCounter::$includes++; require __DIR__ . \'/item.php\'; echo ob_get_clean(); } ?>';
         for ($i = 1; $i <= $sections; $i++) {
             self::put(
                 $dir,
@@ -88,11 +92,110 @@ final class TemplateFixtures
         self::put(
             $dir,
             'item.php',
-            '<li><span><?= ' . $esc('$item[\'name\']') . ' ?></span><b><?= ' . $esc('$item[\'price\']') . ' ?></b><i><?= ' . $esc('$item[\'note\']') . ' ?></i></li>'
+            '<li><span><?= ' . $esc('$item[\'name\']') . ' ?></span><b><?= ' . $esc('$item[\'price\']') . ' ?></b><i><?= ' . $esc('$item[\'note\']') . ' ?></i>'
+                . ($presentation ? '<em><?= ' . $esc('number_format($item[\'price\'] / 100, 2, \',\', \' \')') . ' ?>|<?= gmdate(\'Y-m-d H:i\', $item[\'ts\']) ?></em>' : '')
+                . '</li>'
         );
     }
 
-    private static function writeKaly(string $dir, int $sections): void
+    /**
+     * T0b: direct includes, one single output buffer for the whole page.
+     * Isolates the cost of the include machinery from the cost of creating
+     * an output buffer per partial.
+     */
+    /**
+     * T0b: direct includes, one single output buffer for the whole page.
+     * Isolates the cost of the include machinery from the cost of creating
+     * an output buffer per partial.
+     */
+    private static function writeNativeDirect(string $dir, int $sections, bool $presentation = false)
+    {
+        $esc = static fn(string $expr): string => "htmlspecialchars((string) ($expr), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')";
+
+        // Layout is split into header and footer: direct rendering streams
+        // header, sections, footer inside one single buffer.
+        self::put($dir, 'layout_head.php', '<!DOCTYPE html><html><head><title><?= ' . $esc('$pageTitle') . ' ?></title></head><body><main>');
+        self::put($dir, 'layout_foot.php', '</main></body></html>');
+
+        $loop = '<?php' . "\n" . 'ob_start(); \HeavyWorld\TplCost\IncludeCounter::$buffers++;' . "\n";
+        $loop .= '\HeavyWorld\TplCost\IncludeCounter::$includes++; require __DIR__ . \'/layout_head.php\';' . "\n";
+        for ($i = 1; $i <= $sections; $i++) {
+            $loop .= '$section = $sections[' . ($i - 1) . '];' . "\n"
+                . '\HeavyWorld\TplCost\IncludeCounter::$includes++; require __DIR__ . \'/section_' . $i . '.php\';' . "\n";
+        }
+        $loop .= '\HeavyWorld\TplCost\IncludeCounter::$includes++; require __DIR__ . \'/layout_foot.php\';' . "\n";
+        $loop .= 'echo ob_get_clean();' . "\n";
+        self::put($dir, 'page.php', $loop);
+
+        $itemLoop = '<?php foreach ($section[\'items\'] as $item) { \HeavyWorld\TplCost\IncludeCounter::$includes++; require __DIR__ . \'/item.php\'; } ?>';
+        for ($i = 1; $i <= $sections; $i++) {
+            self::put(
+                $dir,
+                'section_' . $i . '.php',
+                '<section><h2><?= ' . $esc('$section[\'title\']') . ' ?></h2><ul>' . $itemLoop . '</ul></section>'
+            );
+        }
+        self::put(
+            $dir,
+            'item.php',
+            '<li><span><?= ' . $esc('$item[\'name\']') . ' ?></span><b><?= ' . $esc('$item[\'price\']') . ' ?></b><i><?= ' . $esc('$item[\'note\']') . ' ?></i>'
+                . ($presentation ? '<em><?= ' . $esc('number_format($item[\'price\'] / 100, 2, \',\', \' \')') . ' ?>|<?= gmdate(\'Y-m-d H:i\', $item[\'ts\']) ?></em>' : '')
+                . '</li>'
+        );
+    }
+
+    /**
+     * T0c: render functions loaded once per process — the manual equivalent
+     * of a compiled template. One require per process, then pure function
+     * calls per render. Isolates what compilation actually buys: not a
+     * better language, but loaded-once execution.
+     */
+    private static function writeFunctions(string $dir, int $sections, bool $presentation = false)
+    {
+        $esc = static fn(string $expr): string => "htmlspecialchars((string) ($expr), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')";
+
+        // Inline-HTML function bodies: no quoting, exact same output shape.
+        $src = '<?php' . "\n";
+        $src .= 'function renderItemT(array $item): void {' . "\n"
+            . '    \HeavyWorld\TplCost\IncludeCounter::$calls++;' . "\n"
+            . '    ?>' . "\n"
+            . '<li><span><?= ' . $esc('$item[\'name\']') . ' ?></span><b><?= ' . $esc('$item[\'price\']') . ' ?></b><i><?= ' . $esc('$item[\'note\']') . ' ?></i>'
+            . ($presentation ? '<em><?= ' . $esc('number_format($item[\'price\'] / 100, 2, \',\', \' \')') . ' ?>|<?= gmdate(\'Y-m-d H:i\', $item[\'ts\']) ?></em>' : '')
+            . '</li>' . "\n"
+            . '<?php' . "\n"
+            . '}' . "\n";
+        for ($i = 1; $i <= $sections; $i++) {
+            $src .= 'function renderSectionT' . $i . '(array $section): void {' . "\n"
+                . '    \HeavyWorld\TplCost\IncludeCounter::$calls++;' . "\n"
+                . '    ?>' . "\n"
+                . '<section><h2><?= ' . $esc('$section[\'title\']') . ' ?></h2><ul>' . "\n"
+                . '<?php' . "\n"
+                . '    foreach ($section[\'items\'] as $item) {' . "\n"
+                . '        renderItemT($item);' . "\n"
+                . '    }' . "\n"
+                . '    ?>' . "\n"
+                . '</ul></section>' . "\n"
+                . '<?php' . "\n"
+                . '}' . "\n";
+        }
+        $src .= 'function renderPageT(array $data): string {' . "\n"
+            . '    \HeavyWorld\TplCost\IncludeCounter::$calls++;' . "\n"
+            . '    ob_start(); \HeavyWorld\TplCost\IncludeCounter::$buffers++;' . "\n"
+            . '    ?>' . "\n"
+            . '<!DOCTYPE html><html><head><title><?= ' . $esc('$data[\'pageTitle\']') . ' ?></title></head><body><main>' . "\n"
+            . '<?php' . "\n";
+        for ($i = 1; $i <= $sections; $i++) {
+            $src .= '    renderSectionT' . $i . '($data[\'sections\'][' . ($i - 1) . ']);' . "\n";
+        }
+        $src .= '    ?>' . "\n"
+            . '</main></body></html>' . "\n"
+            . '<?php' . "\n"
+            . '    return (string) ob_get_clean();' . "\n"
+            . '}' . "\n";
+        self::put($dir, 'renderers.php', $src);
+    }
+
+    private static function writeKaly(string $dir, int $sections, bool $presentation = false)
     {
         self::put($dir, 'layout.phtml', '<!DOCTYPE html><html><head><title><?= $v->e($pageTitle) ?></title></head><body><main><?= $v->content() ?></main></body></html>');
 
@@ -112,11 +215,13 @@ final class TemplateFixtures
         self::put(
             $dir,
             'item.phtml',
-            '<li><span><?= $v->e($item[\'name\']) ?></span><b><?= $v->e($item[\'price\']) ?></b><i><?= $v->e($item[\'note\']) ?></i></li>'
+            '<li><span><?= $v->e($item[\'name\']) ?></span><b><?= $v->e($item[\'price\']) ?></b><i><?= $v->e($item[\'note\']) ?></i>'
+                . ($presentation ? '<em><?= $v->e(number_format($item[\'price\'] / 100, 2, \',\', \' \')) ?>|<?= gmdate(\'Y-m-d H:i\', $item[\'ts\']) ?></em>' : '')
+                . '</li>'
         );
     }
 
-    private static function writeTwig(string $dir, int $sections): void
+    private static function writeTwig(string $dir, int $sections, bool $presentation = false)
     {
         self::put($dir, 'layout.twig', '<!DOCTYPE html><html><head><title>{{ pageTitle }}</title></head><body><main>{% block content %}{% endblock %}</main></body></html>');
 
@@ -136,7 +241,9 @@ final class TemplateFixtures
         self::put(
             $dir,
             'item.twig',
-            '<li><span>{{ item.name }}</span><b>{{ item.price }}</b><i>{{ item.note }}</i></li>'
+            '<li><span>{{ item.name }}</span><b>{{ item.price }}</b><i>{{ item.note }}</i>'
+                . ($presentation ? '<em>{{ (item.price / 100)|number_format(2, \',\', \' \') }}|{{ item.ts|date(\'Y-m-d H:i\', \'UTC\') }}</em>' : '')
+                . '</li>'
         );
     }
 }

@@ -1,57 +1,77 @@
 # Template rendering cost (C3)
 
-Does template compilation pay off, and when? Unlike shared services — resolved once per request — templates execute repeatedly, and partials execute per item. The amortization profile is therefore different from dependency injection, and it is the object of this experiment: the same logical page rendered by raw PHP includes, kaly-tpl (native `.phtml` with a runtime, no compiler) and Twig (a compiler), measured across the complete per-request lifecycle in independent PHP processes.
+Does template compilation pay off, and when? Unlike shared services — resolved once per request — templates execute repeatedly, and partials execute per item. This experiment renders the same logical page with raw PHP includes, two optimized native strategies, kaly-tpl (native `.phtml` with a runtime, no compiler) and Twig (a compiler), measured across the complete per-request lifecycle in independent PHP processes, **with and without OPcache** — because the answer turns out to depend on it entirely.
 
-Reference artifact: `benchmarks/results/template-cost.json` (PHP 8.4.15 — static build, **OPcache unavailable**, see C2 for the same limitation; kaly-tpl 0.7.x, twig 3.x, exact versions in the artifact). Structural gate: `tests/assert-template-cost.php`. Timings are medians of three fresh processes per cell on one machine: evidence for shapes and ratios, not portable constants.
+Reference artifact: `benchmarks/results/template-cost.json` (host PHP 8.4.15 static build without OPcache; OPcache environment: official `php:8.4-cli` image, PHP 8.4.28, `opcache.enable_cli=1`; kaly-tpl 0.7.x, twig 3.x — exact versions in the artifact). Structural gate: `tests/assert-template-cost.php`. Timings are medians of fresh processes per cell: evidence for shapes and rankings within each environment, not portable constants.
 
 ## Measurement model
 
-Every variant runs in a fresh `php` process: bootstrap, engine setup, first render (cold — template/class loading), then repeated warm renders of the same page. The fixture is one logical page generated in three dialects: a layout shell, N distinct section templates, each looping over 10 items rendered through a shared item partial — the hot reuse path of real applications. Data values deliberately require escaping. Dimensions: page weight (5/20/50 sections, i.e. 7/22/52 distinct templates, 50/200/500 item partial executions per render) × renders per request (1/10).
+Every variant runs in a fresh PHP process: bootstrap, engine setup, first render (cold), then repeated warm renders of the same page — **each render with distinct data**, so a cache serving stale output cannot pass. Correctness is per-render cross-engine output equivalence, recomputed from raw hashes in the gate. Mechanism costs (includes, output buffers, render-function calls) are instrumented in the generated fixtures, not estimated.
 
-Variants: **T0** raw PHP includes with manual `htmlspecialchars` / **T1** kaly-tpl / **T2** Twig with an empty cache per process (compile inside the measured request — the cache-miss or fresh-deploy case) / **T3** Twig with a pre-compiled cache (the steady state). Compilation happens once per size in a fresh child process, timed as upfront cost with its artifact size.
+The fixture is one logical page generated in three dialects: layout shell, N distinct section templates, each looping over 10 items through a shared item partial. Two workloads: **W0 structural** (HTML composition + escaping — the engine-intrinsic cost) and **W1 presentation** (adds per-item money and date formatting — realistic data treatment). Dimensions: page weight (5/20/50 sections = 7/22/53 distinct templates, up to 500 item-partial executions per render) × renders per process (1/2/3/5/10 — the amortization transition measured, not projected).
 
-**Correctness is semantic output equivalence**: all four variants must produce byte-identical output for the same data after whitespace normalization — contracted in CI per cell. One escaping difference surfaced and is canonicalized, see finding 5.
+Variants:
 
-## Results (per fresh process, ms)
+| | strategy |
+| --- | --- |
+| T0 | raw PHP includes, one output buffer per partial |
+| T0b | raw PHP includes, direct output, single buffer |
+| T0c | PHP render functions loaded once per process — the manual equivalent of a compiled template |
+| T1 | kaly-tpl |
+| T2 | Twig, compilation inside the measured request (cold cache / fresh deploy) |
+| T3 | Twig, pre-compiled cache (steady state) |
 
-First render / warm render:
+## Results — warm render cost per environment (structural, 50 sections, ms)
 
-| sections × renders | T0 native | T1 kaly-tpl | T2 twig cold-cache | T3 twig warm-cache |
-| --- | --- | --- | --- | --- |
-| 5 × 1 | 0.9 / — | 2.2 / — | 18.4 / — | 2.8 / — |
-| 5 × 10 | 0.8 / 0.76 | 2.2 / 0.99 | 18.1 / 0.29 | 2.4 / 0.29 |
-| 20 × 1 | 3.5 / — | 5.8 / — | 33.5 / — | 7.4 / — |
-| 20 × 10 | 3.4 / 3.23 | 7.5 / 4.03 | 39.9 / 1.21 | 7.5 / 1.15 |
-| 50 × 1 | 8.2 / — | 12.4 / — | 63.2 / — | 14.2 / — |
-| 50 × 10 | 9.6 / 7.94 | 11.6 / 10.64 | 59.9 / 3.02 | 11.9 / 3.06 |
+| variant | without OPcache | with OPcache |
+| --- | ---: | ---: |
+| T0 native | 7.8 | **0.51** |
+| T0b direct | 8.6 | 0.41 |
+| T0c functions | 0.48 | **0.34** |
+| T1 kaly-tpl | 15.9 | 2.4 |
+| T2 twig cold-cache | 2.9 (after in-request compile) | 2.1 |
+| T3 twig warm-cache | **2.9** | 2.2 |
 
-Upfront compilation (once per deployment): 21.8 ms / 24 kB at 7 templates, 33.6 ms / 82 kB at 22, 69.8 ms / 200 kB at 52. Engine setup per request: 0 (native), 1.7–1.9 ms (kaly-tpl ViewEngine), 4.4–5.5 ms (Twig Environment). Total rendering work per process at 50 sections × 10 renders: native 86 ms, kaly-tpl 112 ms, twig-cold 95 ms, **twig-warm 47 ms**.
+Total process cost at 50 sections × 10 renders, without OPcache: T0c 25 ms < T3 twig-warm 52 ms < T0 native 99 ms < T1 kaly-tpl 194 ms. **With OPcache: T0c 16 ms ≈ T0 native 19 ms < T1 45 ms < T3 twig-warm 60 ms.**
+
+The amortization transition without OPcache (total process cost, 50 sections): Twig warm-cache overtakes native between 2 and 3 renders per process; T0c is ahead at every render count including the first.
 
 ## Findings
 
-1. **Compilation inverts the cost ranking exactly where repetition lives — and the reviewer's prediction is measured.** At one render per request raw PHP always wins (11.1 ms total rendering work at 50 sections vs 22.1 for warm-cache Twig: loading 200 kB of compiled classes without OPcache costs more than the render it prepares). At ten renders per request the ranking inverts: **warm-compiled Twig renders the same page 2.6–2.7× faster than native PHP** (3.0 vs 7.9 ms per warm render at 50 sections) and its total process cost is nearly half of native (47 vs 86 ms). The cross-over in this fixture sits between one and two renders per request. Templates are not services: their cost model is dominated by repetition, and repetition is exactly what compilation monetizes.
+1. **The compilation ranking inverts with OPcache — the initial conclusion does not generalize.** Without OPcache, warm-compiled Twig renders 2.7× faster than native includes (2.9 vs 7.8 ms at 50 sections): the compiler eliminates the per-use include machinery — 551 instrumented includes per render, re-executed every render. **With OPcache the same native render drops 15× to 0.5 ms**, because includes stop recompiling the same bytecode — and warm-compiled Twig, roughly unchanged at 2.1–2.2 ms, becomes 4× *slower* than native. OPcache does not benefit one side of the comparison; it rewrites what the comparison is. Any verdict about template compilation that does not state the OPcache environment is meaningless.
 
-2. **What compilation eliminates is the include machinery, not "interpretation".** kaly-tpl has no interpreter — `.phtml` *is* PHP — yet native-style rendering pays one `require` per template execution: at 50 sections that is 550 file includes per render (50 sections + 500 item partials), re-executed on every one of the 10 renders. Twig compiles the same logic into PHP classes loaded once per process; a warm render is pure execution with zero includes. This is why the naive expectation "native PHP templates cannot be beaten by a compiler" fails: the compiler's win is structural — it deletes per-use file inclusion, the same cost the manual/`Compiled` lower bound exposed in C2.
+2. **What compilation buys is loaded-once execution — and you do not need a compiler to get it.** T0c (plain PHP render functions, one `require` per process) is the fastest or joint-fastest variant in every environment and at every render count: 0.48 ms warm renders without OPcache, 0.34 with — beating compiled Twig itself (2.9 / 2.2). The file-based template model — `.phtml` included per execution — is where the cost lives, not in "interpretation" (there is none) and not in PHP itself. This is the measured version of the reviewer's hypothesis: **a callable template is the intermediate strategy**, and it does not require a template language, a parser or a compiler.
 
-3. **kaly-tpl's runtime cost over raw includes is measurable and small**: roughly +30% per warm render (10.6 vs 7.9 ms at 50 sections) plus a fixed 1.7 ms engine setup per request — the price of isolated scopes, the typed `$v` runtime, correct escaping and layout machinery. Its profile is flat: no compilation cliff, no artifact loading, first render ≈ warm render. Whether the runtime premium is worth paying is a product question; the experiment's contribution is that the premium is bounded, constant and small compared to what compilation can save under repetition.
+3. **Output buffers are a second-order cost.** Direct includes with a single buffer (T0b) barely differ from per-partial buffering (T0) — buffer creation is cheap next to includes. Both collapse together under OPcache. The include machinery dominates the file-based model, not the buffering strategy.
 
-4. **Cold-cache compilation inside the request is the worst strategy at every size** — 60 ms first render at 50 sections, worse than native even amortized over 10 renders (95 vs 86 ms total). Compilation must happen at deployment, never lazily in production: a measured confirmation of the standard practice, and the same lifecycle lesson as C2 — what the process cannot retain must be paid for upfront or per request, never "automatically".
+4. **kaly-tpl's runtime premium is small without OPcache but becomes the dominant term with it.** Warm renders: +2× over native without OPcache (15.9 vs 7.8), but +4.7× with OPcache (2.4 vs 0.5) — once includes stop costing, the per-render machinery of isolated scopes, path resolution, context and buffer creation in `inc()`/`each()` *is* the remaining cost. That is precisely the investigation list the reviewer proposed for kaly-tpl (path resolution, output buffers, context creation, intermediate allocations) — now ordered by measured importance. kaly-tpl keeps its flat profile everywhere: no compilation cliff, no artifact loading, no invalidation contract.
 
-5. **Escaping output is not byte-portable across engines.** Correctness required canonicalization: kaly-tpl emits the XML-style `&apos;` where `htmlspecialchars()` emits `&#039;` — both correct HTML for the same character. Byte-level output comparison across engines is meaningless without such normalization; semantic equivalence is the contract that matters, and it holds everywhere in the matrix.
+5. **Cold-cache compilation inside the request is the worst strategy at every size, in every environment** — up to 63 ms first render at 50 sections, and total process cost worse than native even at 10 renders. Compile at deployment, never lazily in production.
 
-6. **Memory follows the artifact**: compiled Twig costs 4.2–6.3 MB per process vs 2.1 MB for the native family at 50 sections — the compiled classes are resident. Small in absolute terms, part of the amortization ledger.
+6. **Compilation is a correctness contract, not only a speed.** Measured invalidation behavior: a warm production cache (`auto_reload=false`) serves the **stale** template after source mutation — by design, silently — and renders the correct version only after recompilation (verified in a fresh process, since compiled class names cannot be reloaded in-process). File-based engines track the source immediately. *A compiled template cache stores code; correctness requires the rebuild to happen.*
+
+7. **Real data treatment compresses the engine choice — the boundary of this experiment.** In the presentation workload at 50 sections × 10 renders without OPcache, per-item money+date formatting adds ~2.3 ms of engine-independent work per render: native warm renders go 7.8 → 10.1 ms while the ratios between engines shrink proportionally. The more real work templates contain, the less the engine matters in proportion of the total — and the more a fragment cache or a prepared view model (which avoid the treatment itself) dominate the optimization space. That is C5's territory; C3 isolates the engine cost and cannot answer it.
+
+8. **Escaping output is not byte-portable across engines** — kaly-tpl emits `&apos;` where `htmlspecialchars()` emits `&#039;`. Semantic equivalence is the correctness contract; it holds per render across all cells.
+
+## Environment validity
+
+The OPcache measurements run inside the official `php:8.4-cli` container (`opcache.enable_cli=1`): within-process repetition is genuinely cached, but CLI opcache does not persist across processes — the PHP-FPM hot-cache environment (shared bytecode across requests) is approximated, not reproduced, and absolute numbers carry docker volume I/O noise. Cross-environment absolute comparisons are indicative; **within-environment rankings are the evidence**. The host PHP build cannot load OPcache at all (static build, dynamic loading unsupported) — the `opcacheActive` flag is measured inside every child process, not hardcoded.
 
 ## Limitations
 
-- **No OPcache** (static PHP build): artifact loading costs are the pessimistic bound; with OPcache warm-cache Twig's first render would drop further, widening its advantage — the inversion finding is conservative.
-- Synthetic templates render and escape; they do not format, call helpers or perform logic — real templates narrow relative differences because execution content grows.
-- One item type, one layout; compilation cost scales with template count, render cost with page weight — the matrix conflates them deliberately (real pages do).
-- The compile-time measurement includes loading the Twig compiler itself (fresh process): honest as deployment cost, pessimistic as marginal cost.
+- Synthetic templates render, escape and format; they do not translate, resolve permissions or call application helpers — see finding 7 for how treatment compresses the conclusion.
+- One item type, one layout; compile cost scales with template count, render cost with page weight.
+- Compile-time measurement includes loading the Twig compiler itself (fresh process): honest as deployment cost.
+- T0c is hand-written PHP; what a real application would need is a discipline or a small tooling layer for writing templates as functions — the measurement says nothing about ergonomics.
 
 ## Protocol
 
 ```
-php bin/template-cost.php                 # full matrix, fresh processes
+php bin/template-cost.php --environments=local,docker-opcache   # full matrix
+php bin/template-cost.php                                       # host only (CI)
 php tests/assert-template-cost.php
 make bench-template-cost / bench-template-cost-ci
 ```
+
+The docker-opcache environment requires the `php:8.4-cli` image; the host-only default is what CI gates on.
