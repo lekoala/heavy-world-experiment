@@ -49,8 +49,13 @@ while (true) {
             $read[$id] = $pipe['in'];
         }
         if ($pipe['queue'] !== []) {
-            $due = $pipe['queue'][0][0] + $delay;
+            $due = $pipe['queue'][0]['t'] + $delay;
             $nextDue = $nextDue === null ? $due : min($nextDue, $due);
+            // Watch writability whenever data is due or a partial write is
+            // pending: non-blocking fwrite() may accept only part of a chunk.
+            if ($pipe['queue'][0]['off'] > 0 || $due <= microtime(true)) {
+                $write['w' . $id] = $pipe['out'];
+            }
         }
     }
     $timeoutUs = 100000;
@@ -92,22 +97,29 @@ while (true) {
             }
             continue;
         }
-        $pipes[$id]['queue'][] = [microtime(true), $data];
+        $pipes[$id]['queue'][] = ['t' => microtime(true), 'data' => $data, 'off' => 0];
         $counts[$pipes[$id]['key']]++;
     }
 
-    // Forward due chunks in timestamp order.
+    // Forward due chunks in timestamp order, handling partial writes: the
+    // unwritten remainder stays at the head of the queue until the socket
+    // accepts it.
     $now = microtime(true);
     foreach ($pipes as $id => $pipe) {
-        while ($pipe['queue'] !== [] && $pipe['queue'][0][0] + $delay <= $now) {
-            [, $bytes] = array_shift($pipes[$id]['queue']);
-            $written = @fwrite($pipes[$id]['out'], $bytes);
+        while (isset($pipes[$id]) && $pipes[$id]['queue'] !== [] && $pipes[$id]['queue'][0]['t'] + $delay <= $now) {
+            $head = $pipes[$id]['queue'][0];
+            $written = @fwrite($pipes[$id]['out'], substr($head['data'], $head['off']));
             if ($written === false) {
                 closePipe($id);
                 break;
             }
-            $pipe = $pipes[$id] ?? null;
-            if ($pipe === null) {
+            if ($written === 0) {
+                break;
+            }
+            $pipes[$id]['queue'][0]['off'] += $written;
+            if ($pipes[$id]['queue'][0]['off'] >= strlen($head['data'])) {
+                array_shift($pipes[$id]['queue']);
+            } else {
                 break;
             }
         }

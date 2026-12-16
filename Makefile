@@ -110,7 +110,7 @@ bench-query-cost-ci:
 	php tests/assert-query-cost.php benchmarks/results/ci-query-cost.json
 
 bench-infra-sensitivity-ci:
-	php bin/infra-sensitivity.php --scale=15 --reps=2 --out=benchmarks/results/ci-infra-sensitivity.json
+	php bin/infra-sensitivity.php --scale=30 --reps=2 --out=benchmarks/results/ci-infra-sensitivity.json
 	php tests/assert-infra-sensitivity.php benchmarks/results/ci-infra-sensitivity.json
 
 bench-infra-sensitivity:

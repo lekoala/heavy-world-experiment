@@ -51,7 +51,7 @@ if ($failures !== []) {
 // reliably would invalidate the comparison.
 $previous = 0.0;
 foreach (['proxy-0ms', 'proxy-0.5ms', 'proxy-1ms', 'proxy-2ms', 'proxy-5ms'] as $label) {
-    $rtt = isnum($levels[$label], 'roundTrip.reusedPreparedMedianMs');
+    $rtt = isnum($levels[$label], 'operationCost.pdoReusedPrepareMedianMs');
     isv($rtt > $previous, 'measured round trip strictly increases at ' . $label . ' (' . $rtt . ' vs ' . $previous . ')', $failures);
     $previous = $rtt;
 }
@@ -78,10 +78,23 @@ isv($highRatio > $baselineRatio * 1.5, 'q1/q0 wall-time ratio widens with latenc
 $q4highRatio = isnum($high, 'q4.wallMedianMs') / max(0.001, isnum($high, 'q0.wallMedianMs'));
 isv($q4highRatio < $highRatio / 3, 'q4 stays much closer to q0 than q1 under latency', $failures);
 
+// Chunk attribution sanity: the N+1 workload must relay far more chunks per
+// connection than the constant-count one, and no workload connection may
+// carry fewer chunks than the empty connection control.
+$chunksHigh = $levels['proxy-1ms']['workloads'] ?? [];
+isv(isnum($levels['proxy-1ms'], 'workloads.q1.proxyChunksMedian') > isnum($levels['proxy-1ms'], 'workloads.q0.proxyChunksMedian') * 3, 'q1 connection relays far more chunks than q0', $failures);
+isv(isnum($levels['proxy-1ms'], 'emptyConnectionChunks') > 0, 'empty connection chunk control measured', $failures);
+isv(isnum($levels['proxy-1ms'], 'workloads.q0.proxyChunksMedian') >= isnum($levels['proxy-1ms'], 'emptyConnectionChunks'), 'q0 connection chunks are at least the empty-connection cost', $failures);
+
+// Mechanism validation: the echo probe through the proxy must cost
+// approximately 2 x nominal one-way more than the direct echo.
+$mv = $artifact['mechanismValidation'] ?? [];
+isv(isnum($mv, 'echoProxiedMedianMs') > isnum($mv, 'echoDirectMedianMs') + 1.5 && isnum($mv, 'echoProxiedMedianMs') < isnum($mv, 'echoDirectMedianMs') + 4.0, 'echo validation: proxied round trip within expectation for nominal 1ms one-way', $failures);
+
 // Protocol evidence: the reused prepared statement must cost measurably less
 // per execution than a freshly prepared one under latency — statement count
 // is not round-trip count.
-isv(isnum($levels['proxy-2ms'], 'roundTrip.reusedPreparedMedianMs') < isnum($levels['proxy-2ms'], 'roundTrip.preparedMedianMs') * 0.8, 'reused prepared statement is cheaper than fresh prepare+execute under latency', $failures);
+isv(isnum($levels['proxy-2ms'], 'operationCost.pdoReusedPrepareMedianMs') < isnum($levels['proxy-2ms'], 'operationCost.pdoFreshPrepareMedianMs') * 0.8, 'reused prepared statement is cheaper than fresh prepare+execute under latency', $failures);
 
 if ($failures !== []) {
     foreach ($failures as $failure) {

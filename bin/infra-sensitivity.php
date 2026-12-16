@@ -16,22 +16,35 @@ require dirname(__DIR__) . '/vendor/autoload.php';
 
 $options = getopt('', ['scale::', 'reps::', 'out::']);
 $scale = max(5, (int) ($options['scale'] ?? 50));
-$reps = max(1, (int) ($options['reps'] ?? 5));
+$reps = max(1, (int) ($options['reps'] ?? 3));
 $out = (string) ($options['out'] ?? 'benchmarks/results/infra-sensitivity.json');
 $started = microtime(true);
-
-$schemaName = 'is_' . bin2hex(random_bytes(4));
-$recorder = new TransactionTaxRecorder();
-$schema = TransactionCostSchema::create($schemaName, $recorder);
 
 $dsn = getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
 $user = getenv('HEAVY_WORLD_USER') ?: 'heavy';
 $password = getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy';
 
+// Parse the effective Heavy World DSN. Only loopback PostgreSQL topologies are
+// supported: the proxy forwards to a fixed loopback target and anything else
+// would silently measure the wrong path, so refuse it explicitly.
+if (!preg_match('/^pgsql:host=([^;]+);port=(\d+);dbname=([^;]+)/', $dsn, $m)) {
+    fwrite(STDERR, 'unsupported DSN shape for infra-sensitivity: ' . $dsn . PHP_EOL);
+    exit(2);
+}
+[, $dsnHost, $dsnPort, $dsnDb] = [$m[0], $m[1], (int) $m[2], $m[3]];
+if (!in_array($dsnHost, ['127.0.0.1', 'localhost', '::1'], true)) {
+    fwrite(STDERR, 'infra-sensitivity requires a loopback PostgreSQL host, got: ' . $dsnHost . PHP_EOL);
+    exit(2);
+}
+
+$schemaName = 'is_' . bin2hex(random_bytes(4));
+$recorder = new TransactionTaxRecorder();
+$schema = TransactionCostSchema::create($schemaName, $recorder);
+
 // Nominal one-way delay levels of the proxy, in milliseconds. The baseline is
 // a direct connection. What matters for interpretation is the MEASURED
-// round-trip latency per level, recorded below — nominal values are only the
-// mechanism input.
+// per-operation duration per level — nominal values are only the mechanism
+// input.
 $nominalLevels = [0.0, 0.5, 1.0, 2.0, 5.0];
 
 $artifact = [
@@ -45,12 +58,25 @@ $artifact = [
     'protocol' => [
         'scale' => $scale,
         'reps' => $reps,
+        'target' => $dsnHost . ':' . $dsnPort . '/' . $dsnDb,
         'variants' => 'P2 variants reused unchanged: q0 constant-count, q1 N+1, q4 batched chunks of 25',
-        'mechanism' => 'experiment-local PHP stream_select TCP proxy delaying each network flight by the nominal one-way latency; microsecond-resolution event loop, reads never blocked behind sleeps, bursts pipeline per flight; no host-wide network settings',
-        'roundTripMeasurement' => 'median wall time of repeated SELECT 1 (simple protocol) and prepared parameterized SELECT measured before each benchmark group',
-        'protocolChunks' => 'client+server TCP chunks relayed per workload connection; approximate protocol evidence only, TCP segmentation does not map exactly to PostgreSQL messages',
+        'mechanism' => 'experiment-local PHP stream_select TCP proxy delaying each network flight by the nominal one-way latency; microsecond-resolution event loop, reads never blocked behind sleeps, bursts pipeline per flight, partial writes re-queued; no host-wide network settings',
+        'operationCostMeasurement' => 'median duration of a single PDO operation repeated 30 times per protocol shape before each benchmark group — these are PDO operation durations, not network RTTs and not PostgreSQL protocol exchange counts',
+        'protocolChunks' => 'client+server TCP chunks relayed per workload connection, attribution by strict sequential connection ordering with per-connection lifecycle release; approximate protocol evidence only, TCP segmentation does not map exactly to PostgreSQL messages',
     ],
 ];
+
+$waitLines = static function (string $file, int $count, float $timeoutS = 3.0): bool {
+    $deadline = microtime(true) + $timeoutS;
+    do {
+        $lines = is_file($file) ? count(file($file) ?: []) : 0;
+        if ($lines >= $count) {
+            return true;
+        }
+        usleep(30000);
+    } while (microtime(true) < $deadline);
+    return false;
+};
 
 try {
     // Fixture construction through the real services on the direct connection.
@@ -67,9 +93,32 @@ try {
     }
     $artifact['fixture'] = ['scaleCustomer' => $customerId];
 
-    $measureEndpoint = static function (int $port, ?string $statsFile) use ($user, $password, $scale, $reps, $customerId, $schemaName): array {
-        $dsnP = 'pgsql:host=127.0.0.1;port=' . $port . ';dbname=heavy_world_test';
-        // Round-trip characterization before the benchmark group.
+    // One workload repetition inside a scope that owns every reference to the
+    // connection: when the closure returns, PDO, Database, recorder and variant
+    // instances are all released and the connection actually closes.
+    $runWorkload = static function (int $port, string $variant) use ($user, $password, $customerId, $schemaName, $dsnDb): array {
+        $pdo = new PDO('pgsql:host=127.0.0.1;port=' . $port . ';dbname=' . $dsnDb, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+        $pdo->exec('SET search_path TO ' . $schemaName);
+        $queryRecorder = new QueryRecorder();
+        $db = new Database($pdo, observer: $queryRecorder->record(...), parameterFingerprints: true);
+        $instance = match ($variant) {
+            'q0' => new Q0EfficientOrderHistory($db),
+            'q1' => new Q1NPlusOneOrderHistory($db),
+            default => new Q4BatchedOrderHistory($db),
+        };
+        $t = microtime(true);
+        $report = $queryRecorder->capture(static function () use ($instance, $customerId): void {
+            $instance->history($customerId);
+        });
+        $wall = (microtime(true) - $t) * 1000;
+        return ['wallMs' => $wall, 'queryCount' => $report->queryCount()];
+    };
+
+    $measureEndpoint = static function (int $port, ?string $statsFile) use ($user, $password, $reps, $runWorkload, $waitLines, $dsnDb): array {
+        $dsnP = 'pgsql:host=127.0.0.1;port=' . $port . ';dbname=' . $dsnDb;
+
+        // Per-operation PDO cost characterization before the benchmark group —
+        // operation durations, not network RTTs.
         $probe = new PDO($dsnP, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         $simple = [];
         for ($i = 0; $i < 30; $i++) {
@@ -85,8 +134,6 @@ try {
             $st->fetchAll();
             $prepared[] = (microtime(true) - $t) * 1000;
         }
-        sort($simple);
-        sort($prepared);
         $reused = [];
         $st2 = $probe->prepare('SELECT 1 WHERE 1 = ?');
         for ($i = 0; $i < 30; $i++) {
@@ -95,26 +142,22 @@ try {
             $st2->fetchAll();
             $reused[] = (microtime(true) - $t) * 1000;
         }
-        sort($reused);
+        // Every statement reference must be released: a PDOStatement keeps the
+        // connection alive, which would defer its close (and its accumulated
+        // chunk statistics) past the workload measurements.
+        $st = null;
+        $st2 = null;
         $probe = null;
-        $roundTrip = [
-            'simpleMedianMs' => round($simple[15], 4),
-            'simpleP90Ms' => round($simple[27], 4),
-            'preparedMedianMs' => round($prepared[15], 4),
-            'preparedP90Ms' => round($prepared[27], 4),
-            'reusedPreparedMedianMs' => round($reused[15], 4),
-            'note' => 'simple=pdo->query simple protocol, prepared=fresh prepare+execute per iteration, reusedPrepared=statement prepared once and re-executed; diverging costs are protocol-round-trip evidence, not SQL statement count',
+        sort($simple);
+        sort($prepared);
+        sort($reused);
+        $operationCost = [
+            'pdoSimpleMedianMs' => round($simple[15], 4),
+            'pdoFreshPrepareMedianMs' => round($prepared[15], 4),
+            'pdoReusedPrepareMedianMs' => round($reused[15], 4),
+            'note' => 'duration of one PDO operation in each protocol shape; not a network RTT and not a protocol exchange count',
         ];
 
-        // Protocol cost of connection setup alone: one empty connection.
-        if ($statsFile !== null) {
-            $c = new PDO($dsnP, $user, $password);
-            $c = null;
-            usleep(200000);
-        }
-
-        // Workloads: one fresh connection per repetition of each variant, so the
-        // proxy chunk statistics close with the connection.
         $readTotals = static function (string $file): array {
             $series = [];
             if (is_file($file)) {
@@ -127,51 +170,42 @@ try {
             }
             return $series;
         };
+
+        // Protocol cost of connection setup alone: one empty connection, its
+        // lifecycle fully released before reading the stats.
         $emptyChunks = null;
+        if ($statsFile !== null) {
+            // The probe connection is closed above; its stats line must land
+            // first so it is never attributed to a workload connection.
+            $preLines = is_file($statsFile) ? count(file($statsFile) ?: []) : 0;
+            $waitLines($statsFile, $preLines + 1);
+            $baseTotals = $readTotals($statsFile);
+            (static function () use ($dsnP, $user, $password): void {
+                $c = new PDO($dsnP, $user, $password);
+            })();
+            if ($waitLines($statsFile, count($baseTotals) + 1)) {
+                $totals = $readTotals($statsFile);
+                $emptyChunks = end($totals) - (end($baseTotals) ?: 0);
+            }
+        }
+
         $workloads = [];
         foreach (['q0', 'q1', 'q4'] as $variant) {
             $wall = [];
             $queryCounts = [];
             $chunks = [];
-            $baseTotals = $statsFile !== null ? $readTotals($statsFile) : [];
             for ($rep = 0; $rep < $reps; $rep++) {
-                $pdo = new PDO($dsnP, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-                $pdo->exec('SET search_path TO ' . $schemaName);
-                $queryRecorder = new QueryRecorder();
-                $db = new Database($pdo, observer: $queryRecorder->record(...), parameterFingerprints: true);
-                $instance = match ($variant) {
-                    'q0' => new Q0EfficientOrderHistory($db),
-                    'q1' => new Q1NPlusOneOrderHistory($db),
-                    default => new Q4BatchedOrderHistory($db),
-                };
-                $t = microtime(true);
-                $report = $queryRecorder->capture(static function () use ($instance, $customerId): void {
-                    $instance->history($customerId);
-                });
-                $wall[] = (microtime(true) - $t) * 1000;
-                $queryCounts[] = $report->queryCount();
-                $pdo = null;
-                usleep(100000);
-            }
-            // Per-connection protocol chunks: the proxy appends a cumulative
-            // snapshot when a connection closes. The connections of this variant
-            // are those appended after the variant started; successive deltas
-            // approximate the cost of one connection each.
-            if ($statsFile !== null) {
-                usleep(300000);
-                $totals = $readTotals($statsFile);
-                $newTotals = array_slice($totals, count($baseTotals));
-                $previous = end($baseTotals) ?: 0;
-                foreach ($newTotals as $total) {
-                    $chunks[] = $total - $previous;
-                    $previous = $total;
-                }
-                // The empty setup connection is the second line of the level.
-                if (count($totals) >= 2) {
-                    $emptyChunks = $totals[1] - $totals[0];
+                $baseTotals = $statsFile !== null ? $readTotals($statsFile) : [];
+                $result = $runWorkload($port, $variant);
+                $wall[] = $result['wallMs'];
+                $queryCounts[] = $result['queryCount'];
+                if ($statsFile !== null && $waitLines($statsFile, count($baseTotals) + 1)) {
+                    $totals = $readTotals($statsFile);
+                    $chunks[] = end($totals) - (end($baseTotals) ?: 0);
                 }
             }
             sort($wall);
+            sort($chunks);
             $workloads[$variant] = [
                 'wallMedianMs' => round($wall[(int) (($reps - 1) / 2)], 3),
                 'wallMinMs' => round($wall[0], 3),
@@ -179,27 +213,52 @@ try {
                 'wallAllMs' => array_map(static fn (float $v): float => round($v, 3), $wall),
                 'queryCount' => $queryCounts[0],
                 'proxyChunksPerConnection' => $chunks,
-                'proxyChunksMedian' => $chunks === [] ? null : (static function (array $c): int {
-                    sort($c);
-                    return $c[(int) ((count($c) - 1) / 2)];
-                })($chunks),
+                'proxyChunksMedian' => $chunks === [] ? null : $chunks[(int) ((count($chunks) - 1) / 2)],
             ];
         }
-        return ['roundTrip' => $roundTrip, 'emptyConnectionChunks' => $emptyChunks, 'workloads' => $workloads];
+        return ['operationCost' => $operationCost, 'emptyConnectionChunks' => $emptyChunks, 'workloads' => $workloads];
     };
 
     $levels = [];
 
     // Baseline: direct connection, no proxy.
-    $levels[] = ['label' => 'baseline-direct', 'nominalOneWayMs' => null] + $measureEndpoint(55432, null);
+    $levels[] = ['label' => 'baseline-direct', 'nominalOneWayMs' => null] + $measureEndpoint($dsnPort, null);
 
-    // Proxied levels. port0 is a control measuring proxy overhead at zero delay.
+    // Mechanism validation: raw echo server + echo-targeted proxy at the mid
+    // level. A correct proxy adds exactly 2 x nominal one-way delay to a
+    // single request/response exchange. This validates the mechanism itself,
+    // independent of PostgreSQL protocol behavior.
     $proxyBin = dirname(__DIR__) . '/benchmarks/infra/latency-proxy.php';
-    foreach ([0.0, ...array_filter($nominalLevels, static fn (float $v): bool => $v > 0)] as $delay) {
+    $echoBin = dirname(__DIR__) . '/benchmarks/infra/echo-probe.php';
+    $echoPort = 55991;
+    $echoProxyPort = 55990;
+    $echoServer = proc_open(PHP_BINARY . ' ' . escapeshellarg($echoBin) . ' server ' . $echoPort . ' >/dev/null 2>&1', [], $p1);
+    $echoProxy = proc_open(PHP_BINARY . ' ' . escapeshellarg($proxyBin) . ' ' . $echoProxyPort . ' ' . $echoPort . ' 1 ' . escapeshellarg(sys_get_temp_dir() . '/echo-stats.jsonl') . ' >/dev/null 2>&1', [], $p2);
+    usleep(600000);
+    if (is_resource($echoServer) && is_resource($echoProxy)) {
+        $direct = json_decode((string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($echoBin) . ' client ' . $echoPort), true);
+        $proxied = json_decode((string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($echoBin) . ' client ' . $echoProxyPort), true);
+        $artifact['mechanismValidation'] = [
+            'nominalOneWayMs' => 1.0,
+            'echoDirectMedianMs' => is_array($direct) ? $direct['echoMedianMs'] : null,
+            'echoProxiedMedianMs' => is_array($proxied) ? $proxied['echoMedianMs'] : null,
+            'expectation' => 'proxied echo round trip ≈ direct + 2 × nominal one-way delay',
+        ];
+    }
+    foreach ([$echoServer, $echoProxy] as $proc) {
+        if (is_resource($proc)) {
+            proc_terminate($proc);
+            proc_close($proc);
+        }
+    }
+
+    // Proxied latency levels. The 0 ms level is the control measuring proxy
+    // overhead itself.
+    foreach ($nominalLevels as $delay) {
         $statsFile = sys_get_temp_dir() . '/is-stats-' . getmypid() . '-' . str_replace('.', '_', (string) $delay) . '.jsonl';
         @unlink($statsFile);
         $port = 56000 + (int) ($delay * 1000) + random_int(0, 50);
-        $cmd = PHP_BINARY . ' ' . escapeshellarg($proxyBin) . ' ' . $port . ' 55432 ' . $delay . ' ' . escapeshellarg($statsFile) . ' >/dev/null 2>&1';
+        $cmd = PHP_BINARY . ' ' . escapeshellarg($proxyBin) . ' ' . $port . ' ' . $dsnPort . ' ' . $delay . ' ' . escapeshellarg($statsFile) . ' >/dev/null 2>&1';
         $proc = proc_open($cmd, [], $pipes);
         if (!is_resource($proc)) {
             throw new RuntimeException('failed to start latency proxy');
