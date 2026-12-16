@@ -3,6 +3,14 @@ paths = ["src", "fixtures", "tests", "static"]
 includes = [
   "vendor/lekoala/kaly-db/src",
   "vendor/lekoala/kaly-tests/src",
+  "vendor/doctrine/orm/src",
+  "vendor/doctrine/dbal/src",
+  "vendor/doctrine/collections/src",
+  "vendor/doctrine/inflector/src",
+  "vendor/doctrine/event-manager/src",
+  "vendor/doctrine/instantiator/src",
+  "vendor/psr/cache/src",
+  "vendor/symfony/cache",
 ]
 
 [extension-hosts.kaly]

@@ -1,0 +1,731 @@
+{
+    "suite": "doctrine-uow-correctness",
+    "generatedAt": "2026-12-16T10:21:32+00:00",
+    "probes": {
+        "equivalence": {
+            "variants": {
+                "d1": {
+                    "operations": {
+                        "place-1": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.101,
+                                "COMMIT": 0.896
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.997,
+                            "statementCount": 11,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 4.016,
+                            "wallMs": 20.508
+                        },
+                        "cancel": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.603,
+                                "COMMIT": 0.436
+                            },
+                            "controlCount": 2,
+                            "controlMs": 1.038,
+                            "statementCount": 6,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 3.348,
+                            "wallMs": 11.143
+                        },
+                        "place-2": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.142,
+                                "COMMIT": 0.349
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.491,
+                            "statementCount": 7,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 2.285,
+                            "wallMs": 2.622
+                        },
+                        "pay": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.648,
+                                "COMMIT": 1.42
+                            },
+                            "controlCount": 2,
+                            "controlMs": 2.068,
+                            "statementCount": 2,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 3.896,
+                            "wallMs": 4.989
+                        }
+                    },
+                    "digest": {
+                        "orders": 3,
+                        "orderLines": 5,
+                        "payments": 1,
+                        "stockMovements": 9,
+                        "reservedTotal": 3,
+                        "orderTotal": 2574
+                    }
+                },
+                "d2": {
+                    "operations": {
+                        "place-1": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "SAVEPOINT": 1,
+                                "RELEASE SAVEPOINT": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.313,
+                                "SAVEPOINT": 0,
+                                "RELEASE SAVEPOINT": 0,
+                                "COMMIT": 0.401
+                            },
+                            "controlCount": 4,
+                            "controlMs": 0.714,
+                            "statementCount": 13,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 6.591,
+                            "wallMs": 6.918
+                        },
+                        "cancel": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.064,
+                                "COMMIT": 0.339
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.404,
+                            "statementCount": 6,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.19,
+                            "wallMs": 1.802
+                        },
+                        "place-2": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "SAVEPOINT": 1,
+                                "RELEASE SAVEPOINT": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.046,
+                                "SAVEPOINT": 0,
+                                "RELEASE SAVEPOINT": 0,
+                                "COMMIT": 0.21
+                            },
+                            "controlCount": 4,
+                            "controlMs": 0.256,
+                            "statementCount": 9,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.903,
+                            "wallMs": 1.955
+                        },
+                        "pay": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.068,
+                                "COMMIT": 0.351
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.419,
+                            "statementCount": 2,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.02,
+                            "wallMs": 1.402
+                        }
+                    },
+                    "digest": {
+                        "orders": 3,
+                        "orderLines": 5,
+                        "payments": 1,
+                        "stockMovements": 9,
+                        "reservedTotal": 3,
+                        "orderTotal": 2574
+                    }
+                },
+                "d3": {
+                    "operations": {
+                        "place-1": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "SAVEPOINT": 5,
+                                "RELEASE SAVEPOINT": 5,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.167,
+                                "SAVEPOINT": 0.001,
+                                "RELEASE SAVEPOINT": 0.001,
+                                "COMMIT": 0.651
+                            },
+                            "controlCount": 12,
+                            "controlMs": 0.82,
+                            "statementCount": 22,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 7.546,
+                            "wallMs": 7.728
+                        },
+                        "cancel": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.218,
+                                "COMMIT": 0.627
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.845,
+                            "statementCount": 6,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.382,
+                            "wallMs": 2.359
+                        },
+                        "place-2": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "SAVEPOINT": 5,
+                                "RELEASE SAVEPOINT": 5,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.052,
+                                "SAVEPOINT": 0.001,
+                                "RELEASE SAVEPOINT": 0.001,
+                                "COMMIT": 0.198
+                            },
+                            "controlCount": 12,
+                            "controlMs": 0.251,
+                            "statementCount": 18,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 3.03,
+                            "wallMs": 3.086
+                        },
+                        "pay": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.484,
+                                "COMMIT": 0.363
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.847,
+                            "statementCount": 2,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.954,
+                            "wallMs": 2.751
+                        }
+                    },
+                    "digest": {
+                        "orders": 3,
+                        "orderLines": 5,
+                        "payments": 1,
+                        "stockMovements": 9,
+                        "reservedTotal": 3,
+                        "orderTotal": 2574
+                    }
+                },
+                "d4": {
+                    "operations": {
+                        "place-1": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "SAVEPOINT": 1,
+                                "RELEASE SAVEPOINT": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.155,
+                                "SAVEPOINT": 0,
+                                "RELEASE SAVEPOINT": 0,
+                                "COMMIT": 0.387
+                            },
+                            "controlCount": 4,
+                            "controlMs": 0.542,
+                            "statementCount": 11,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 5.794,
+                            "wallMs": 5.964
+                        },
+                        "cancel": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "SAVEPOINT": 1,
+                                "RELEASE SAVEPOINT": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.041,
+                                "SAVEPOINT": 0,
+                                "RELEASE SAVEPOINT": 0,
+                                "COMMIT": 0.317
+                            },
+                            "controlCount": 4,
+                            "controlMs": 0.358,
+                            "statementCount": 8,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.489,
+                            "wallMs": 1.534
+                        },
+                        "place-2": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "SAVEPOINT": 1,
+                                "RELEASE SAVEPOINT": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.041,
+                                "SAVEPOINT": 0,
+                                "RELEASE SAVEPOINT": 0,
+                                "COMMIT": 0.161
+                            },
+                            "controlCount": 4,
+                            "controlMs": 0.202,
+                            "statementCount": 9,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.352,
+                            "wallMs": 1.396
+                        },
+                        "pay": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.291,
+                                "COMMIT": 0.33
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.62,
+                            "statementCount": 2,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 0.957,
+                            "wallMs": 1.517
+                        }
+                    },
+                    "digest": {
+                        "orders": 3,
+                        "orderLines": 5,
+                        "payments": 1,
+                        "stockMovements": 9,
+                        "reservedTotal": 3,
+                        "orderTotal": 2574
+                    }
+                },
+                "d5": {
+                    "operations": {
+                        "place-1": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.058,
+                                "COMMIT": 0.355
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.413,
+                            "statementCount": 11,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 3.319,
+                            "wallMs": 6.656
+                        },
+                        "cancel": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.09,
+                                "COMMIT": 0.33
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.42,
+                            "statementCount": 6,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.384,
+                            "wallMs": 2.446
+                        },
+                        "place-2": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.062,
+                                "COMMIT": 0.288
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.35,
+                            "statementCount": 7,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 1.926,
+                            "wallMs": 2.144
+                        },
+                        "pay": {
+                            "categories": {
+                                "BEGIN": 1,
+                                "COMMIT": 1
+                            },
+                            "categoryMs": {
+                                "BEGIN": 0.273,
+                                "COMMIT": 0.547
+                            },
+                            "controlCount": 2,
+                            "controlMs": 0.82,
+                            "statementCount": 2,
+                            "explicitTransactionCount": 1,
+                            "explicitTransactionMs": 2.729,
+                            "wallMs": 3.346
+                        }
+                    },
+                    "digest": {
+                        "orders": 3,
+                        "orderLines": 5,
+                        "payments": 1,
+                        "stockMovements": 9,
+                        "reservedTotal": 3,
+                        "orderTotal": 2574
+                    }
+                }
+            },
+            "digests": {
+                "d1": {
+                    "orders": 3,
+                    "orderLines": 5,
+                    "payments": 1,
+                    "stockMovements": 9,
+                    "reservedTotal": 3,
+                    "orderTotal": 2574
+                },
+                "d2": {
+                    "orders": 3,
+                    "orderLines": 5,
+                    "payments": 1,
+                    "stockMovements": 9,
+                    "reservedTotal": 3,
+                    "orderTotal": 2574
+                },
+                "d3": {
+                    "orders": 3,
+                    "orderLines": 5,
+                    "payments": 1,
+                    "stockMovements": 9,
+                    "reservedTotal": 3,
+                    "orderTotal": 2574
+                },
+                "d4": {
+                    "orders": 3,
+                    "orderLines": 5,
+                    "payments": 1,
+                    "stockMovements": 9,
+                    "reservedTotal": 3,
+                    "orderTotal": 2574
+                },
+                "d5": {
+                    "orders": 3,
+                    "orderLines": 5,
+                    "payments": 1,
+                    "stockMovements": 9,
+                    "reservedTotal": 3,
+                    "orderTotal": 2574
+                }
+            },
+            "identical": true
+        },
+        "flush-no-changes": {
+            "control": {
+                "categories": [],
+                "categoryMs": [],
+                "controlCount": 0,
+                "controlMs": 0,
+                "statementCount": 0,
+                "explicitTransactionCount": 0,
+                "explicitTransactionMs": 0
+            }
+        },
+        "business-validation-failure": {
+            "d1": {
+                "error": "Product not found",
+                "emOpen": true,
+                "pendingInsertions": 3,
+                "control": {
+                    "categories": [],
+                    "categoryMs": [],
+                    "controlCount": 0,
+                    "controlMs": 0,
+                    "statementCount": 3,
+                    "explicitTransactionCount": 0,
+                    "explicitTransactionMs": 0
+                },
+                "ordersRows": 0,
+                "stockMovementRows": 0,
+                "reservedTotal": 1
+            },
+            "d2": {
+                "error": "Product not found",
+                "emOpen": false,
+                "pendingInsertions": null,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.216,
+                        "ROLLBACK": 0.081
+                    },
+                    "controlCount": 2,
+                    "controlMs": 0.296,
+                    "statementCount": 3,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 2.983
+                },
+                "ordersRows": 0,
+                "stockMovementRows": 0,
+                "reservedTotal": 1
+            },
+            "d3": {
+                "error": "Product not found",
+                "emOpen": false,
+                "pendingInsertions": null,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "SAVEPOINT": 2,
+                        "RELEASE SAVEPOINT": 2,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.299,
+                        "SAVEPOINT": 0.001,
+                        "RELEASE SAVEPOINT": 0.001,
+                        "ROLLBACK": 0.093
+                    },
+                    "controlCount": 6,
+                    "controlMs": 0.393,
+                    "statementCount": 10,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 5.879
+                },
+                "ordersRows": 0,
+                "stockMovementRows": 0,
+                "reservedTotal": 1
+            },
+            "d4": {
+                "error": "Product not found",
+                "emOpen": true,
+                "pendingInsertions": 2,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.106,
+                        "ROLLBACK": 0.085
+                    },
+                    "controlCount": 2,
+                    "controlMs": 0.191,
+                    "statementCount": 4,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 3.45
+                },
+                "ordersRows": 0,
+                "stockMovementRows": 0,
+                "reservedTotal": 1
+            },
+            "d5": {
+                "error": "Product not found",
+                "emOpen": false,
+                "pendingInsertions": null,
+                "control": {
+                    "categories": [],
+                    "categoryMs": [],
+                    "controlCount": 0,
+                    "controlMs": 0,
+                    "statementCount": 3,
+                    "explicitTransactionCount": 0,
+                    "explicitTransactionMs": 0
+                },
+                "ordersRows": 0,
+                "stockMovementRows": 0,
+                "reservedTotal": 1
+            },
+            "d6": {
+                "error": "Product not found",
+                "emOpen": true,
+                "pendingInsertions": 2,
+                "control": {
+                    "categories": [],
+                    "categoryMs": [],
+                    "controlCount": 0,
+                    "controlMs": 0,
+                    "statementCount": 4,
+                    "explicitTransactionCount": 0,
+                    "explicitTransactionMs": 0
+                },
+                "ordersRows": 0,
+                "stockMovementRows": 1,
+                "reservedTotal": 2
+            }
+        },
+        "flush-time-duplicate-reference": {
+            "d1": {
+                "error": "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException",
+                "emOpen": false,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.133,
+                        "ROLLBACK": 0.095
+                    },
+                    "controlCount": 2,
+                    "controlMs": 0.229,
+                    "statementCount": 3,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 1.292
+                },
+                "reservedTotal": 1,
+                "duplicateOrders": 1
+            },
+            "d2": {
+                "error": "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException",
+                "emOpen": false,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "SAVEPOINT": 1,
+                        "ROLLBACK TO SAVEPOINT": 1,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.123,
+                        "SAVEPOINT": 0,
+                        "ROLLBACK TO SAVEPOINT": 0.001,
+                        "ROLLBACK": 0.286
+                    },
+                    "controlCount": 4,
+                    "controlMs": 0.41,
+                    "statementCount": 5,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 4.767
+                },
+                "reservedTotal": 1,
+                "duplicateOrders": 1
+            },
+            "d4": {
+                "error": "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException",
+                "emOpen": false,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "SAVEPOINT": 1,
+                        "ROLLBACK TO SAVEPOINT": 1,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.086,
+                        "SAVEPOINT": 0,
+                        "ROLLBACK TO SAVEPOINT": 0.001,
+                        "ROLLBACK": 0.079
+                    },
+                    "controlCount": 4,
+                    "controlMs": 0.166,
+                    "statementCount": 6,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 3.635
+                },
+                "reservedTotal": 1,
+                "duplicateOrders": 1
+            },
+            "d5": {
+                "error": "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException",
+                "emOpen": false,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.153,
+                        "ROLLBACK": 0.119
+                    },
+                    "controlCount": 2,
+                    "controlMs": 0.272,
+                    "statementCount": 3,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 0.893
+                },
+                "reservedTotal": 1,
+                "duplicateOrders": 1
+            },
+            "d6": {
+                "error": "Doctrine\\DBAL\\Exception\\UniqueConstraintViolationException",
+                "emOpen": false,
+                "control": {
+                    "categories": {
+                        "BEGIN": 1,
+                        "ROLLBACK": 1
+                    },
+                    "categoryMs": {
+                        "BEGIN": 0.088,
+                        "ROLLBACK": 0.08
+                    },
+                    "controlCount": 2,
+                    "controlMs": 0.168,
+                    "statementCount": 4,
+                    "explicitTransactionCount": 1,
+                    "explicitTransactionMs": 0.519
+                },
+                "reservedTotal": 2,
+                "duplicateOrders": 1
+            }
+        },
+        "naive-lost-update": {
+            "reservedBefore": 1,
+            "reportedSuccesses": 2,
+            "reservedAfter": 2,
+            "lostReservation": true
+        },
+        "conditional-accounting": {
+            "reservedBefore": 2,
+            "reportedSuccesses": 2,
+            "reservedAfter": 4,
+            "lostReservation": false
+        }
+    },
+    "wallMs": 1377.7,
+    "environment": {
+        "php": "8.4.15",
+        "doctrineOrm": "3.8.0.0",
+        "doctrineDbal": "4.6.0.0"
+    }
+}

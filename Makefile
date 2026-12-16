@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-sequences test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -99,6 +99,16 @@ bench-cross-check: bench-cross-http
 bench-cross-ci:
 	node benchmarks/cross-process/http-matrix.mjs --iterations=1 --scenarios=4 --profile=probe --out=benchmarks/results/ci-cross-process-http-matrix.json
 	php tests/assert-cross-benchmark.php benchmarks/results/ci-cross-process-http-matrix.json
+
+bench-doctrine-uow-ci:
+	php bin/doctrine-uow-bench.php --profiles=probe --cycles=1 --orders=2
+	php bin/doctrine-uow.php
+	php tests/assert-doctrine-uow.php
+
+bench-doctrine-uow:
+	php bin/doctrine-uow-bench.php --profiles=small,standard --cycles=5
+	php bin/doctrine-uow.php
+	php tests/assert-doctrine-uow.php
 
 bench-transaction-cost-ci:
 	php bin/transaction-cost.php --profiles=probe --cycles=1 --orders=2 --import-rows=10 --out=benchmarks/results/ci-transaction-cost.json

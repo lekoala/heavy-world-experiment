@@ -38,6 +38,20 @@ On PostgreSQL 18.7, PHP 8.4.15, five cycles per cell:
 
 No upstream Kaly API change is currently justified.
 
+## Doctrine unit of work — measured experiment
+
+Source: [../experiments/doctrine-unit-of-work/README.md](../experiments/doctrine-unit-of-work/README.md), `benchmarks/results/doctrine-uow-correctness.json` and `benchmarks/results/doctrine-uow-benchmark.json`.
+
+On PostgreSQL 18.7, PHP 8.4.15, Doctrine ORM 3.8 / DBAL 4.6, committed environment, five cycles per variant:
+
+- the full order workflow (place/cancel/place/pay) reaches the identical state digest under every corrective variant d1-d5: the variants are structurally different but semantically equivalent on success paths;
+- a single flush is already atomic: the pure unit-of-work variant issues exactly `BEGIN`+`COMMIT` per two-line order, and a flush without changes opens no transaction at all;
+- `wrapInTransaction()` around a single flush adds exactly one savepoint pair per order (DBAL 4 always nests with savepoints) for zero additional atomicity, and extends measured transaction lifetime by about 50-65% because the transaction spans business reads rather than only the flush;
+- nested transactional services multiply the cost to five savepoint pairs and double the application statement count (22 vs 11) per order, because each nested automatic flush writes the pending unit of work in pieces;
+- the operational hazard of the pure unit of work is memory, not atomicity: a business exception before the flush leaves the EntityManager open and dirty, and a later flush would silently write the abandoned work;
+- the experimental d5 boundary (automatic flush plus close-on-error, no SQL transaction) closes that hazard while keeping the minimal d1 control shape, at the price of requiring a fresh EntityManager for recovery;
+- mixed immediate conditional writes without an enclosing transaction (negative control d6) show the same control shape as d1 while leaking stock on failure: control-statement counts cannot detect autocommit writes;
+- naive unit-of-work read-modify-write stock reservation demonstrably loses concurrent updates even with PostgreSQL's `reserved <= on_hand` check constraint, because both writers compute the same final value; conditional guarded writes account for every unit.
 
 ## Cross-process isolation — measured experiment
 
