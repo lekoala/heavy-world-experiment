@@ -1,0 +1,80 @@
+{
+    "suite": "e2e-preparation",
+    "generatedAt": "2026-12-16T13:53:40+00:00",
+    "environment": {
+        "php": "8.4.15"
+    },
+    "scenario": "a newly created order reference is visible in the customer rendered order history",
+    "variants": {
+        "b1": "full navigation for everything: preconditions and screen under test reached by clicking through the rendered application",
+        "b2": "direct navigation: same browser interactions, no click-through path",
+        "b3": "HTTP-based preparation followed by browser interaction limited to the behavior under test",
+        "b4": "HTTP-only verification; proves the data is in the HTML, nothing about DOM or interaction"
+    },
+    "cells": {
+        "b1": {
+            "reps": 5,
+            "restorationMs": 47.5,
+            "httpPreparationMs": 0,
+            "browserContextMs": 30.22,
+            "navigationMs": 358.22,
+            "prepUiMs": 113.05,
+            "behaviorMs": 76.92,
+            "assertionMs": 18.04,
+            "timeToScreenMs": 465.56,
+            "totalMs": 585.47,
+            "navigationCount": 6,
+            "preparationMs": 465.56,
+            "executionMs": 94.96,
+            "preparationRatio": 4.9
+        },
+        "b2": {
+            "reps": 5,
+            "restorationMs": 47.66,
+            "httpPreparationMs": 0,
+            "browserContextMs": 28.22,
+            "navigationMs": 55.4,
+            "prepUiMs": 101.99,
+            "behaviorMs": 26.75,
+            "assertionMs": 17.01,
+            "timeToScreenMs": 209.14,
+            "totalMs": 266.06,
+            "navigationCount": 2,
+            "preparationMs": 209.14,
+            "executionMs": 43.76,
+            "preparationRatio": 4.78
+        },
+        "b3": {
+            "reps": 5,
+            "restorationMs": 44.6,
+            "httpPreparationMs": 23.96,
+            "browserContextMs": 27.68,
+            "navigationMs": 28.41,
+            "prepUiMs": 0,
+            "behaviorMs": 28.41,
+            "assertionMs": 18.96,
+            "timeToScreenMs": 99.56,
+            "totalMs": 154.07,
+            "navigationCount": 1,
+            "preparationMs": 99.56,
+            "executionMs": 47.37,
+            "preparationRatio": 2.1
+        },
+        "b4": {
+            "reps": 5,
+            "restorationMs": 40.64,
+            "httpPreparationMs": 21.55,
+            "browserContextMs": 0,
+            "navigationMs": 0,
+            "prepUiMs": 0,
+            "behaviorMs": 15.11,
+            "assertionMs": 0.64,
+            "timeToScreenMs": 62.21,
+            "totalMs": 78.21,
+            "navigationCount": 0,
+            "preparationMs": 62.21,
+            "executionMs": 15.75,
+            "preparationRatio": 3.95
+        }
+    }
+}

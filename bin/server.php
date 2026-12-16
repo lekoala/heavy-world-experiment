@@ -61,6 +61,7 @@ function route(string $path, string $method, CrossProcessManager $manager, array
 <title>Heavy World cross-process experiment</title>
 <h1>Heavy World</h1>
 <nav>
+  <a href="/ui/customers">Customers</a> |
   <a href="/api/products">Product catalogue</a> |
   <a href="/api/customer-orders?customerId=1">Customer order history</a> |
   <a href="/api/stock?productId=1&warehouseId=1">Stock availability</a>
@@ -71,6 +72,13 @@ function route(string $path, string $method, CrossProcessManager $manager, array
 <form method="post" action="/ui/cancel-order"><button name="cancel" value="1">Cancel order 1</button></form>
 <p><a href="/api/get-mutation">Mutation through GET</a></p>
 HTML;
+    }
+
+    if ($path === '/ui/customers' && $method === 'GET') {
+        return uiCustomers($services);
+    }
+    if ($path === '/ui/customer' && $method === 'GET') {
+        return uiCustomer($services);
     }
 
     return match (true) {
@@ -150,4 +158,32 @@ function positiveInt(mixed $value, string $name): int
         throw new RuntimeException($name . ' must be positive');
     }
     return $number;
+}
+
+/** @param array{customers:HeavyWorld\Domain\CustomerRegistry} $services */
+function uiCustomers(array $services): string
+{
+    $rows = '';
+    foreach ($services['customers']->all() as $customer) {
+        $id = (int) $customer['id'];
+        $rows .= '<li><a href="/ui/customer?id=' . $id . '">Customer ' . $id . '</a> '
+            . htmlspecialchars((string) $customer['email'], ENT_QUOTES) . '</li>';
+    }
+    return '<!doctype html><title>Customers</title><h1>Customers</h1><ul>' . $rows . '</ul><p><a href="/">Home</a></p>';
+}
+
+/** @param array{orders:HeavyWorld\Domain\OrderService} $services */
+function uiCustomer(array $services): string
+{
+    $customerId = positiveInt($_GET['id'] ?? 1, 'id');
+    $rows = '';
+    foreach ($services['orders']->ordersForCustomer($customerId) as $order) {
+        $rows .= '<tr><td>' . htmlspecialchars((string) $order['reference'], ENT_QUOTES) . '</td><td>'
+            . htmlspecialchars((string) $order['status'], ENT_QUOTES) . '</td></tr>';
+    }
+    return '<!doctype html><title>Customer ' . $customerId . '</title>'
+        . '<h1>Customer ' . $customerId . '</h1>'
+        . '<h2>Order history</h2><table><tbody>' . $rows . '</tbody></table>'
+        . '<h2>Create order</h2><form method="post" action="/ui/create-order"><button name="create" value="1">Create order</button></form>'
+        . '<p><a href="/ui/customers">All customers</a></p>';
 }

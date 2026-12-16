@@ -38,7 +38,7 @@ jobs:
         run: make check
 
       - name: Structural benchmark gate
-        run: make bench-check bench-transaction-cost-ci bench-doctrine-uow-ci bench-query-cost-ci bench-query-plans-ci bench-infra-sensitivity-ci
+        run: make bench-check bench-transaction-cost-ci bench-doctrine-uow-ci bench-query-cost-ci bench-query-plans-ci bench-infra-sensitivity-ci bench-e2e-preparation-ci
 
       - uses: actions/setup-node@v4
         with:
