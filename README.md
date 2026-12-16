@@ -29,6 +29,7 @@ The permanent experimental axes are:
 | Fixture lifecycle | How much does unnecessary fixture reconstruction cost? | First measured experiment |
 | Parallelism | When do additional workers become counter-productive? | Initial measured evidence |
 | Transaction cost | Which transaction boundaries are really necessary? | Initial measured evidence |
+| Cross-process isolation | Which committed-world restoration lifecycle fits each mutation workload? | Measured experiment |
 | Query cost | How can SQL work amplification be detected? | Axis reserved for measured experiments |
 | Query plans | How can data-access strategies be protected? | Axis reserved for measured experiments |
 
@@ -57,6 +58,18 @@ make bench-scale     # single-run standard/heavy strategy-C scale probes
 make bench-parallel  # single-run four-worker A/C comparison
 ```
 
+The cross-process experiment is optional for the PHP-only suite. It requires Node.js and Chromium:
+
+```sh
+make setup-js
+make check-cross       # PHP checks plus Playwright correctness, shuffle, negative-control and retry probes
+make bench-cross-check # repeated HTTP matrix plus deterministic structural assertions
+make bench-cross-browser
+make bench-cross-dirty
+```
+
+The PHP-only `make check` does not install or require Playwright.
+
 The Docker Compose service exposes PostgreSQL on `127.0.0.1:55432` with database `heavy_world_test`, user `heavy` and password `heavy`. Override `HEAVY_WORLD_DSN`, `HEAVY_WORLD_USER` and `HEAVY_WORLD_PASSWORD` for another disposable database. Never point the experiment at a non-disposable database: workers create and drop schemas, and strategy B intentionally mutates committed data.
 
 ## Strategies
@@ -70,6 +83,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 ## Evidence
 
 - [experiments/fixture-lifecycle/README.md](experiments/fixture-lifecycle/README.md) — detailed first experiment report;
+- [experiments/cross-process-isolation/README.md](experiments/cross-process-isolation/README.md) — committed-world restoration across HTTP and process boundaries;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;

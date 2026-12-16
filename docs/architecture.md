@@ -44,3 +44,19 @@ The `kaly/fixture-scope` Mago rule is configured for `WorldSeeder::seed`. `stati
 ## Parallelism
 
 Each worker owns an independent schema, connection and reference world. Parallel correctness therefore does not depend on shared mutable state. The cost model is explicit: more workers can reduce wall time only when per-case work amortizes duplicated worker-scope seed work.
+
+## Cross-process isolation experiment
+
+The cross-process experiment reuses the same schema, domain services, profiles and seeder. It does not add a second application model. Its additional ownership boundaries are deliberately explicit:
+
+| Resource | Owner | Owns |
+|---|---|---|
+| PHP HTTP server | One Playwright worker fixture or benchmark cell | Independent PostgreSQL connections outside the test runner |
+| Committed reference world | `CrossProcessManager` during worker setup | Initial service-built world |
+| Reference snapshot | `CrossProcessManager` | Hard-coded mutable-table copies or a PostgreSQL template database |
+| Clean-world request | Playwright test fixture or benchmark scenario | One explicit restoration decision before a scenario |
+| Browser state | Native Playwright browser contexts | Per-scenario cookies, storage and document state |
+
+The mutable SQL perimeter is fixed to the nine commerce tables in `schema.sql`. `world_dirty`, `world_reference_sequences` and `ref_*` tables are metadata and never part of the mutable snapshot. Statement-level dirty triggers cover insert, update, delete and truncate. They are suppressed only inside the atomic restoration transaction through a transaction-local setting. Writers take a shared transaction-scoped advisory lock in the trigger; dirty checks and restoration take the exclusive form so an active marked writer cannot be treated as invisible clean state.
+
+PostgreSQL sequences have an explicit contract: increments caused by rolled-back transactions are outside the isolation contract because they are not transactional and cannot be tracked by a transactional data marker. Every successful SQL restoration nevertheless resets sequence state from the reference metadata so restored worlds remain deterministic when restoration does occur.

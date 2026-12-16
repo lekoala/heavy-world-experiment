@@ -1,7 +1,11 @@
-.PHONY: setup up down test test-a test-b test-c test-committed test-failure-matrix bench bench-check bench-matrix bench-heavy bench-scale bench-parallel lint analyze check
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci lint analyze check check-cross
 
 setup:
 	composer install
+
+setup-js:
+	npm ci
+	npx playwright install --with-deps chromium
 
 up:
 	docker compose up -d --wait
@@ -26,6 +30,28 @@ test-committed:
 test-failure-matrix:
 	php tests/failure-matrix.php
 
+test-cross-dirty:
+	php tests/cross-process-dirty-matrix.php
+
+test-cross-browser:
+	npm run test:browser
+
+test-cross-browser-strategies:
+	for strategy in e1 e2 e3 e4; do HWXP_STRATEGY=$$strategy npx playwright test tests/browser/cross-process.spec.mjs || exit 1; done
+
+test-cross-browser-shuffle:
+	npm run test:browser:shuffle
+
+test-cross-negative:
+	npm run test:browser:negative
+
+test-cross-retry:
+	rm -f runtime/retry-probe.marker
+	npm run test:browser:retry
+
+test-cross-ordering:
+	node scripts/check-ordering.mjs
+
 bench:
 	php bin/benchmark.php --profile=small --workers=1 --strategies=a,b,c
 
@@ -46,10 +72,28 @@ bench-scale:
 bench-parallel:
 	php bin/benchmark.php --profile=small --workers=4 --strategies=a,c --out=benchmarks/results/benchmark-small-w4.json
 
+bench-cross-http:
+	node benchmarks/cross-process/http-matrix.mjs --iterations=3 --scenarios=12 --profile=small --out=benchmarks/results/cross-process-http-matrix.json
+
+bench-cross-check: bench-cross-http
+	php tests/assert-cross-benchmark.php benchmarks/results/cross-process-http-matrix.json
+
+bench-cross-ci:
+	node benchmarks/cross-process/http-matrix.mjs --iterations=1 --scenarios=4 --profile=probe --out=benchmarks/results/ci-cross-process-http-matrix.json
+	php tests/assert-cross-benchmark.php benchmarks/results/ci-cross-process-http-matrix.json
+
+bench-cross-browser:
+	node benchmarks/cross-process/browser-matrix.mjs --iterations=3 --scenarios=4 --profile=probe --out=benchmarks/results/cross-process-browser-matrix.json
+
+bench-cross-dirty:
+	php bin/dirty-overhead.php --out=benchmarks/results/cross-process-dirty-overhead.json
+
 lint:
 	find src fixtures tests bin static -name '*.php' -print0 | xargs -0 -n1 php -l
 
 analyze:
 	php vendor/bin/mago analyze --minimum-fail-level warning
 
-check: lint analyze test-c test-committed test-failure-matrix
+check: lint analyze test-c test-committed test-failure-matrix test-cross-dirty
+
+check-cross: check test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering

@@ -5,3 +5,8 @@
 /benchmarks/results/benchmark.json
 /benchmarks/results/local-*.json
 /benchmarks/results/ci-benchmark.json
+/node_modules/
+/runtime/
+/test-results/
+/playwright-report/
+/benchmarks/results/ci-cross-process-http-matrix.json

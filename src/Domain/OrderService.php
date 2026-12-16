@@ -99,4 +99,13 @@ final readonly class OrderService
         }
         return $row;
     }
+
+    /** @return list<array<string,mixed>> */
+    public function ordersForCustomer(int $customerId, int $limit = 20): array
+    {
+        return $this->db->fetchAll(
+            'SELECT id, reference, status, total_minor, created_at FROM orders WHERE customer_id = ? ORDER BY id LIMIT ?',
+            [$customerId, $limit],
+        );
+    }
 }

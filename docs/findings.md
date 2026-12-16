@@ -26,6 +26,23 @@ With four workers, strategy C remained correct but did not become faster in this
 
 The shared transactional strategy makes its isolation cost visible in transaction-control SQL rather than hiding it in fixture reconstruction. For the small single-worker matrix, strategy C executed 1,508 transaction statements versus 1,313 for the invalid committed-world counterexample. The difference is the measured cost of correct per-case isolation in this suite.
 
+
+## Cross-process isolation — measured experiment
+
+Source: [../experiments/cross-process-isolation/README.md](../experiments/cross-process-isolation/README.md) and `benchmarks/results/cross-process-http-matrix.json`.
+
+On PostgreSQL 18.7, PHP 8.4.15, small profile, one server process and 12 scenarios per cell (three iterations):
+
+- schema-local reference-table restoration cost 0.556-0.651 s per cell versus 5.18-5.63 s for service reconstruction, making restoration 8.4×-9.6× cheaper at the lifecycle mechanism level;
+- total cell wall compresses that difference because initialization, HTTP execution and orchestration are included: E2 total wall was 36%-41% of E1;
+- PostgreSQL template-database cloning was correct but its restoration time was 2.9×-3.5× the schema-local `INSERT ... SELECT` restoration time in this topology;
+- E4 dirty checks plus actual restoration cost 21% of E2 restoration time at 0% mutations, 44% at 25%, 63% at 50%, 85% at 75% and 87% at 100%;
+- full cell-wall benefit is smaller after fixed setup costs and showed visible machine dispersion, so structural timers and counters are the stronger evidence;
+- mutation-heavy suites therefore favor simple unconditional restoration or gain little from dirty tracking, while read-mostly suites benefit from skipping restoration;
+- the unisolated committed world remained the fastest invalid control and reproducibly contaminated the following scenario.
+
+The appropriate lifecycle is workload-dependent: unconditional SQL restoration is the simple default when mutation is frequent; dirty-only restoration is useful when many consecutive scenarios are read-only and its false-positive/negative contract is acceptable.
+
 ## Query cost and query plans
 
 No comparative conclusion is published yet for these axes. They are permanent experiment directions, not evidence-free claims.
