@@ -37,9 +37,15 @@ final readonly class M4ComposedConsumersHistory extends AbstractMemoizationHisto
         $linesByOrder = $this->lineRows($orderIds);
         $paymentByOrder = $this->paymentRows($orderIds);
         $this->audit->verify($customerId, $orders);
+        // Cross-consumer consistency invariant: the label derived from the
+        // contact consumer's own independent read must agree with the header
+        // consumer's customer row. A scoped cache serving a stale row to one
+        // consumer and a fresh row to another would fail here — the label is
+        // a real input to an observable verification.
         $label = $this->label->label($customerId);
-        if ($label === '') {
-            throw new \RuntimeException('Empty customer label');
+        $expected = $customer['name'] . ' <' . $customer['email'] . '>';
+        if ($label !== $expected) {
+            throw new \RuntimeException('Inconsistent customer data across consumers');
         }
         return self::assemble($customer, $orders, $linesByOrder, $paymentByOrder);
     }

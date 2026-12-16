@@ -64,6 +64,19 @@ $sqlOf = static function (array $call) use ($cint): int {
 $memoOf = static function (array $call, string $key) use ($cint): int {
     return $cint($call['memo'][$key] ?? null);
 };
+$shapeSignature = static function (array $call) use ($cint): string {
+    $parts = [];
+    $shapes = $call['sql']['shapes'] ?? [];
+    if (is_array($shapes)) {
+        foreach ($shapes as $shape) {
+            if (is_array($shape)) {
+                $parts[] = (string) ($shape['sql'] ?? '') . '#' . $cint($shape['executions'] ?? null);
+            }
+        }
+    }
+    sort($parts);
+    return implode('|', $parts);
+};
 
 // Matrix completeness: no silently missing cell.
 foreach ($variants as $variant) {
@@ -74,11 +87,29 @@ foreach ($variants as $variant) {
 
 // Correctness: identical observable results across variants.
 $correctnessList = $artifact['correctness'] ?? [];
+mc(is_array($correctnessList) && $correctnessList !== [], 'correctness matrix present', $failures);
+foreach ($scales as $scale) {
+    mc(isset($correctnessList[$scale]) || isset($correctnessList[(string) $scale]), 'correctness evidence required at scale ' . $scale, $failures);
+}
 if (is_array($correctnessList)) {
     foreach ($correctnessList as $scale => $result) {
         mc(is_array($result) && ($result['identical'] ?? false) === true, 'correctness identical at scale ' . $scale, $failures);
     }
 }
+
+// Warm invocation results must be identical to cold results inside every cell.
+if (is_array($cellList)) {
+    foreach ($cellList as $cell) {
+        if (is_array($cell) && isset($cell['variant'], $cell['scale'])) {
+            mc(($cell['warmResultIdentical'] ?? false) === true, 'warm result identical: ' . $cell['variant'] . ' x' . $cell['scale'], $failures);
+        }
+    }
+}
+
+// Cardinality probe: entries grow with distinct keys, not demand volume.
+$probe = $artifact['cardinalityProbe'] ?? [];
+mc(is_array($probe) && $cint($probe['entries'] ?? null) === $cint($probe['distinctCustomers'] ?? null), 'cardinality probe: entries equal distinct customers', $failures);
+mc(is_array($probe) && $cint($probe['hits'] ?? null) === $cint($probe['distinctCustomers'] ?? null), 'cardinality probe: one hit per repeated distinct customer', $failures);
 
 foreach ($scales as $scale) {
     if (!isset($cells['m0'][$scale], $cells['m1'][$scale], $cells['m2'][$scale], $cells['m3'][$scale], $cells['m4plain'][$scale], $cells['m4memo'][$scale])) {
@@ -97,6 +128,11 @@ foreach ($scales as $scale) {
     $sqlM3 = $sqlOf($callOf($cells['m3'][$scale], 'cold'));
     mc($sqlM2 === $sqlM0, 'scale ' . $scale . ': m2 cold sql equals m0 — memoization hides demand from SQL', $failures);
     mc($sqlM3 === $sqlM0, 'scale ' . $scale . ': m3 cold sql equals m0', $failures);
+
+    // Shape-level concealment: not only counts but the executed SQL shapes
+    // and their multiplicities are indistinguishable.
+    mc($shapeSignature($callOf($cells['m2'][$scale], 'cold')) === $shapeSignature($callOf($cells['m0'][$scale], 'cold')), 'scale ' . $scale . ': m2/m0 cold shape signature identical', $failures);
+    mc($shapeSignature($callOf($cells['m3'][$scale], 'cold')) === $shapeSignature($callOf($cells['m0'][$scale], 'cold')), 'scale ' . $scale . ': m3/m0 cold shape signature identical', $failures);
 
     // Demand-level observation can distinguish them whenever redundancy exists.
     $demandM2 = $demandOf($m2cold);

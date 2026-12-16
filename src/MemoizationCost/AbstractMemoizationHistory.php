@@ -27,12 +27,12 @@ abstract readonly class AbstractMemoizationHistory implements OrderHistory
         return $this->customers->read($customerId);
     }
 
-    /** @return list<array{id:int,reference:string,status:string,total_minor:int}> */
+    /** @return list<array{id:int,customer_id:int,reference:string,status:string,total_minor:int}> */
     protected function orderRows(int $customerId): array
     {
         $this->demand->request('orders');
-        /** @var list<array{id:int,reference:string,status:string,total_minor:int}> */
-        return $this->db->fetchAll('SELECT id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id', [$customerId]);
+        /** @var list<array{id:int,customer_id:int,reference:string,status:string,total_minor:int}> */
+        return $this->db->fetchAll('SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id', [$customerId]);
     }
 
     /**
@@ -79,8 +79,25 @@ abstract readonly class AbstractMemoizationHistory implements OrderHistory
     }
 
     /**
+     * Real ownership invariant: every returned order must belong to the
+     * customer row used for the check. Consumes the iterated order, so the
+     * guard is a genuine verification rather than a synthetic read.
+     *
      * @param array{id:int,email:string,name:string} $customer
-     * @param list<array{id:int,reference:string,status:string,total_minor:int}> $orders
+     * @param list<array{id:int,customer_id:int,reference:string,status:string,total_minor:int}> $orders
+     */
+    protected static function verifyOwnership(array $customer, array $orders): void
+    {
+        foreach ($orders as $order) {
+            if ((int) $order['customer_id'] !== $customer['id']) {
+                throw new \RuntimeException('Order ownership mismatch');
+            }
+        }
+    }
+
+    /**
+     * @param array{id:int,email:string,name:string} $customer
+     * @param list<array{id:int,customer_id:int,reference:string,status:string,total_minor:int}> $orders
      * @param array<int,list<array{productId:int,productName:string,quantity:int,unitPriceMinor:int}>> $linesByOrder
      * @param array<int,string> $paymentByOrder
      * @return array<string,mixed>

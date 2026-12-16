@@ -18,11 +18,12 @@ final readonly class M1RedundantHistory extends AbstractMemoizationHistory
         $orderIds = array_map(static fn (array $order): int => (int) $order['id'], $orders);
         $linesByOrder = $this->lineRows($orderIds);
         $paymentByOrder = $this->paymentRows($orderIds);
-        // Plausible defensive ownership check repeated per order instead of
-        // being hoisted: identical demand with identical parameters.
+        // Defensive ownership check repeated per order instead of being
+        // hoisted: the customer row is re-read for every order, then the real
+        // invariant is verified against the iterated order.
         foreach ($orders as $order) {
             $guard = $this->customer($customerId);
-            if ($guard['id'] !== $customer['id']) {
+            if ((int) $order['customer_id'] !== $guard['id']) {
                 throw new \RuntimeException('Order ownership mismatch');
             }
         }

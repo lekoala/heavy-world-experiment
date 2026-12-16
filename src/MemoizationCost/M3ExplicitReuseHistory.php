@@ -18,14 +18,10 @@ final readonly class M3ExplicitReuseHistory extends AbstractMemoizationHistory
         $orderIds = array_map(static fn (array $order): int => (int) $order['id'], $orders);
         $linesByOrder = $this->lineRows($orderIds);
         $paymentByOrder = $this->paymentRows($orderIds);
-        // Same ownership contract as the redundant implementation, satisfied
-        // by explicit reuse of the already available customer row: no repeated
-        // read demand exists to be memoized.
-        foreach ($orders as $order) {
-            if ($customer['id'] !== $customerId) {
-                throw new \RuntimeException('Order ownership mismatch');
-            }
-        }
+        // Same real ownership invariant as the redundant implementation,
+        // satisfied by explicit reuse of the already available customer row:
+        // no repeated read demand exists to be memoized.
+        self::verifyOwnership($customer, $orders);
         return self::assemble($customer, $orders, $linesByOrder, $paymentByOrder);
     }
 }

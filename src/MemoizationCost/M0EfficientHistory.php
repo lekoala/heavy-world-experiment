@@ -15,6 +15,7 @@ final readonly class M0EfficientHistory extends AbstractMemoizationHistory
         $customer = $this->customer($customerId);
         $orders = $this->orderRows($customerId);
         $orderIds = array_map(static fn (array $order): int => (int) $order['id'], $orders);
+        self::verifyOwnership($customer, $orders);
         return self::assemble($customer, $orders, $this->lineRows($orderIds), $this->paymentRows($orderIds));
     }
 }

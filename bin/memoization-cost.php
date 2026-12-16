@@ -124,9 +124,11 @@ try {
                 $demand->reset();
                 $memoBefore = $memoizer?->stats() ?? ['lookups' => 0, 'hits' => 0, 'misses' => 0, 'entries' => 0];
                 $wallStart = microtime(true);
-                $report = $queryRecorder->capture(static function () use ($variant, $customerId): void {
-                    $variant->history($customerId);
+                $result = null;
+                $report = $queryRecorder->capture(static function () use ($variant, $customerId, &$result): void {
+                    $result = $variant->history($customerId);
                 });
+                $resultHash = md5((string) json_encode($result));
                 $wallMs = (microtime(true) - $wallStart) * 1000;
                 $memoAfter = $memoizer?->stats() ?? ['lookups' => 0, 'hits' => 0, 'misses' => 0, 'entries' => 0];
                 $memoDelta = [
@@ -136,6 +138,7 @@ try {
                 ];
                 $calls[] = [
                     'position' => $position,
+                    'resultHash' => $resultHash,
                     'demand' => $demand->snapshot(),
                     'memo' => $memoDelta,
                     'sql' => exportReportFacts($report),
@@ -148,12 +151,31 @@ try {
                 'customerId' => $customerId,
                 'memoized' => $memoized,
                 'entriesRetained' => $memoizer?->stats()['entries'] ?? 0,
-                'peakMemoryBytes' => memory_get_peak_usage(true),
+                'warmResultIdentical' => count(array_unique(array_column($calls, 'resultHash'))) === 1,
                 'calls' => $calls,
             ];
         }
     }
     $artifact['cells'] = $cells;
+
+    // Cardinality probe: entries grow with distinct keys, not demand volume.
+    // One memoized scope reads each distinct scale customer twice; entries
+    // must equal the number of distinct customers.
+    $probeDemand = new DemandRecorder();
+    $probeMemo = new ScopedMemoizer();
+    $probeGateway = new CustomerGateway($db, $probeDemand, $probeMemo);
+    foreach (array_values($scaleCustomers) as $probeCustomer) {
+        $probeGateway->read($probeCustomer);
+        $probeGateway->read($probeCustomer);
+    }
+    $probeStats = $probeMemo->stats();
+    $artifact['cardinalityProbe'] = [
+        'distinctCustomers' => count($scaleCustomers),
+        'reads' => 2 * count($scaleCustomers),
+        'entries' => $probeStats['entries'],
+        'hits' => $probeStats['hits'],
+        'misses' => $probeStats['misses'],
+    ];
 } finally {
     $schema->drop();
 }
