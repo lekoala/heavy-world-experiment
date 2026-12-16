@@ -165,9 +165,15 @@ try {
     ];
 
     // Observation boundary: transaction control and native PDO bypass the recorder.
-    $boundary = $queryRecorder->capture(static function () use ($schema, $pdo): void {
-        $schema->transactions->begin();
-        $schema->transactions->commit();
+    // The transaction manager is wired to the SAME measured Database, so the probe
+    // is meaningful: its BEGIN/COMMIT/savepoint SQL runs through native PDO calls
+    // underneath the instrumented layer rather than through Database::execute.
+    $measuredTransactions = new \Kaly\Db\TransactionManager($db);
+    $boundary = $queryRecorder->capture(static function () use ($measuredTransactions, $pdo): void {
+        $measuredTransactions->begin();
+        $measuredTransactions->createSavepoint('qc_probe');
+        $measuredTransactions->releaseSavepoint('qc_probe');
+        $measuredTransactions->commit();
         $pdo->query('SELECT 42');
     });
     $controlShapes = 0;
@@ -253,7 +259,7 @@ function exportCell(string $variant, int $scale, QueryReport $report, int $custo
 /** @return array<string,mixed> */
 function measureRequestScope(string $schemaName, int $customerId, string $dsn, string $user, string $password): array
 {
-    $port = 18923;
+    $port = findFreePort();
     $server = implode(' ', [
         'QC_SCHEMA=' . escapeshellarg($schemaName),
         'QC_DSN=' . escapeshellarg($dsn),
@@ -261,30 +267,51 @@ function measureRequestScope(string $schemaName, int $customerId, string $dsn, s
         'QC_PASSWORD=' . escapeshellarg($password),
         'php -S 127.0.0.1:' . $port,
         escapeshellarg(dirname(__FILE__) . '/query-cost-server.php'),
-        '> /tmp/qc-server.log 2>&1 &',
+        '> /tmp/qc-server.log 2>&1 & echo $!',
     ]);
-    exec($server);
-    $headers = null;
-    $body = null;
-    for ($attempt = 0; $attempt < 30; $attempt++) {
-        usleep(100_000);
-        $context = stream_context_create(['http' => ['timeout' => 2.0]]);
-        $body = @file_get_contents('http://127.0.0.1:' . $port . '/history?customer=' . $customerId . '&variant=q1', false, $context);
-        if ($body !== false) {
-            $headers = [];
-            foreach (($http_response_header ?? []) as $line) {
-                if (str_starts_with(strtolower($line), 'x-query-')) {
-                    [$key, $value] = array_map('trim', explode(':', $line, 2));
-                    $headers[$key] = $value;
+    $pid = (int) exec($server);
+    try {
+        $headers = null;
+        $body = null;
+        for ($attempt = 0; $attempt < 30; $attempt++) {
+            usleep(100_000);
+            $context = stream_context_create(['http' => ['timeout' => 2.0]]);
+            $body = @file_get_contents('http://127.0.0.1:' . $port . '/history?customer=' . $customerId . '&variant=q1', false, $context);
+            if ($body !== false) {
+                $headers = [];
+                foreach (($http_response_header ?? []) as $line) {
+                    if (str_starts_with(strtolower($line), 'x-query-')) {
+                        [$key, $value] = array_map('trim', explode(':', $line, 2));
+                        $headers[$key] = $value;
+                    }
                 }
+                break;
             }
-            break;
+        }
+        return [
+            'responded' => $body !== false,
+            'headers' => $headers ?? [],
+            'customer' => $customerId,
+        ];
+    } finally {
+        // Stop exactly the process owned by this experiment — never a pattern
+        // kill that could hit another agent's server.
+        if ($pid > 0) {
+            exec('kill ' . $pid . ' 2>/dev/null');
         }
     }
-    exec('pkill -f "query-cost-server.php" 2>/dev/null');
-    return [
-        'responded' => $body !== false,
-        'headers' => $headers ?? [],
-        'customer' => $customerId,
-    ];
+}
+
+function findFreePort(): int
+{
+    $socket = stream_socket_server('tcp://127.0.0.1:0');
+    if ($socket === false) {
+        throw new RuntimeException('Could not allocate a probe port');
+    }
+    $name = stream_socket_get_name($socket, false);
+    fclose($socket);
+    if (!is_string($name) || !str_contains($name, ':')) {
+        throw new RuntimeException('Could not determine the probe port');
+    }
+    return (int) substr($name, (int) strrpos($name, ':') + 1);
 }

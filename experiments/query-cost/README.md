@@ -46,7 +46,9 @@ Findings:
    all five return identical data at every scale. Only structural measurement
    distinguishes them, which is the premise of the experiment.
 2. **Query-count growth classification separates the variants cleanly**:
-   constant (q0), linear (q1/q2/q3), stepwise sub-linear (q4). The structural
+   constant (q0), linear (q1/q2/q3), stepwise (q4: two extra queries per chunk
+   of 25 orders — asymptotically still linear, merely with a much smaller
+   slope). The structural
    assertions classify growth shape rather than imposing a universal constant
    query-count requirement — q4 must remain allowed.
 3. **The repeated-read and duplicate-read diagnostics discriminate correctly**:
@@ -104,7 +106,12 @@ implementation pass. The contracts are ordinary PHP assertions over
 `QueryReport` facts — no global query guard, no new DSL. The two
 caveats that must travel with any adoption: exact-SQL shape aggregation is
 defeated by per-execution SQL annotations, and the recorder sees neither
-transaction control nor native-PDO traffic.
+transaction control nor native-PDO traffic. The design lesson for future
+instrumentation: observability metadata should travel in the observation
+events rather than inside the SQL text — annotating the observed object
+changes its identity and blinds the observer. A generic SQL comment stripper
+is deliberately **not** recommended: comments can carry engine-specific
+directives, so the limitation must be documented rather than normalized away.
 
 ## Limitations
 
