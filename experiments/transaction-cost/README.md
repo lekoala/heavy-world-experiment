@@ -89,7 +89,7 @@ Atomicity means the required writes succeed or fail together. Isolation and dura
 | T3 — native SQL atomicity | T2 plus direct execution for a narrow whitelist of operations already proven to be one atomic SQL statement. Inventory receive/reserve/release use one data-modifying CTE that performs the stock write and required movement insert together. Multi-statement orders and stock transfers remain transactional. |
 | T4 — tolerant/resumable workflow | Independent catalogue imports only: individual operations without explicit transaction control, one enclosing transaction, batches of 10 or 50 rows, and idempotent resumable inserts using `INSERT ... ON CONFLICT DO NOTHING`. |
 
-T3 is deliberately narrow. It does not rewrite multi-statement order placement or stock transfer into sophisticated SQL merely to improve a benchmark.
+T3 is deliberately narrow. It does not rewrite multi-statement order placement or stock transfer into sophisticated SQL merely to improve a benchmark. Its operation-name whitelist and the native-SQL flag in `Inventory` are two sides of one experimental assumption; if they ever diverge, the guarantee breaks silently, which is precisely why this design stays local to the experiment.
 
 ## Correctness and failure matrix
 
@@ -275,7 +275,7 @@ No concrete upstream change is justified yet. The experiment was expressible loc
 - Autocommit transaction lifetime and implicit commit cost cannot be attributed by application-visible `BEGIN`/`COMMIT` instrumentation; only total wall/CPU and SQL work are comparable there.
 - Result-state comparison in the benchmark uses counts and sums. Full row-content equivalence is verified on the probe workflow in the correctness matrix.
 - PostgreSQL sequences are not transactional business rows; rollback may consume sequence values. They are outside the row-state equivalence contract here.
-- The T3 whitelist is local evidence for the listed operations only. It is not a general rule that every service method should bypass explicit transaction ownership.
+- The T3 whitelist is local evidence for the listed operations only, and it is coupled by convention to the separate native-SQL configuration of `Inventory`. If an implementation later gains a second statement without the whitelist being updated, the operation would silently lose its atomicity guarantee. This coupling is acceptable in the laboratory because both sides are reviewed together in one small experiment; it would be dangerous as a generic mechanism and must not be turned into an upstream feature. It is not a general rule that any service method should bypass explicit transaction ownership.
 - T4 applies only to independent catalogue records. It must not be used as evidence for partial success in order creation, payment confirmation or stock transfer.
 
 ## Conclusion

@@ -10,6 +10,10 @@ use Kaly\Db\TransactionManager;
 /**
  * T3 behavior: operations proven to be one atomic SQL statement avoid explicit transaction control;
  * other operations retain T2 ownership rules.
+ *
+ * Laboratory-only construct: this whitelist is coupled by convention to the native-SQL
+ * flag in Inventory. If an implementation gains statements without this list being
+ * updated, atomicity is silently lost. Do not generalize this mechanism upstream.
  */
 final readonly class NativeSqlTransactionBoundary implements TransactionBoundary
 {
