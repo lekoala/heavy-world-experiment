@@ -1,6 +1,27 @@
 # Findings
 
-This file is the concise cross-experiment index. Detailed protocol, raw artifacts and limitations live with each experiment.
+This file is the concise cross-experiment index and the verified-conclusion knowledge base of the laboratory. Detailed protocol, raw artifacts and limitations live with each experiment.
+
+## Conclusions index
+
+Directly consumable verified conclusions. Before proposing a new measurement for one of these questions, check the conclusion, verify that your application satisfies the essential validity conditions, and read the linked report for evidence, limitations and the exact reproduction commands. A conclusion applies only inside its stated conditions; transposing it beyond them requires new evidence.
+
+| Question | Verified conclusion | Essential validity condition | Evidence |
+| --- | --- | --- | --- |
+| Must fixtures be rebuilt before every test? | No — transaction-scoped sharing or committed-state restoration preserves isolation at a small fraction of the reconstruction cost | Controlled isolation perimeter; restoration equivalence verified by exhaustive comparison | [fixture-lifecycle](../experiments/fixture-lifecycle/README.md), [cross-process](../experiments/cross-process-isolation/README.md) |
+| Should tests be parallelized systematically? | No — duplicating expensive fixture construction per worker can cancel the parallelism gain | High per-worker preparation cost relative to case cost | [parallelism section](#parallelism--initial-measured-evidence) |
+| Is conditional (dirty-tracked) restoration worth it? | Workload-dependent — read-mostly suites benefit; mutation-heavy suites favor simple unconditional restoration | Mutation rate and false-positive contract measured for the suite | [cross-process](../experiments/cross-process-isolation/README.md) |
+| Is PostgreSQL template-database cloning a cheap restoration mechanism? | Correct but 2.9×–3.5× the cost of schema-local restoration in the measured topology | Same-host single-database topology | [cross-process](../experiments/cross-process-isolation/README.md) |
+| Is bounded TRUNCATE the fastest correct restoration? | Yes in the measured lifecycle, but only for quiescent writers or an external scheduler; otherwise use the lock-ordered DELETE variant | Writers quiesced during restoration; sequence contract explicit | [cross-process](../experiments/cross-process-isolation/README.md) |
+| Should every service own a savepoint/scoped transaction? | No — use-case-owned transactions preserve the measured invariants with 60% less transaction control | No need to catch an inner PostgreSQL error and continue in the same transaction (`25P02` boundary) | [transaction-cost](../experiments/transaction-cost/README.md) |
+| Is autocommit more economical than explicit transactions? | Not necessarily — grouped writes reduce commit cost and are faster at the measured import sizes; per-row resumability trades probes for duplicate avoidance | Committed independent operations | [transaction-cost](../experiments/transaction-cost/README.md) |
+| Must a Doctrine flush be wrapped in an explicit transaction? | Not for atomicity alone — a single flush is already atomic, and the wrapper only adds a savepoint pair plus longer lock hold time | Writes exclusively deferred through the ORM unit of work | [doctrine-unit-of-work](../experiments/doctrine-unit-of-work/README.md) |
+| Are nested transactional services harmless in Doctrine? | No — each nesting level multiplies savepoints, and intermediate flushes fragment the unit of work's writes | Same ORM version family (DBAL 4 unconditional savepoint nesting) | [doctrine-unit-of-work](../experiments/doctrine-unit-of-work/README.md) |
+| Is a business exception before `flush()` harmless? | No — the EntityManager stays open and dirty; a later flush would silently write the abandoned work. Close it (the d5 boundary) or discard it | Pure unit-of-work style without an enclosing boundary | [doctrine-unit-of-work](../experiments/doctrine-unit-of-work/README.md) |
+| Does a `CHECK` constraint protect against lost updates? | No — a read followed by an absolute-value write stays vulnerable when both writers compute the same final value; use conditional guarded writes | Concurrent writers on the same row | [doctrine-unit-of-work](../experiments/doctrine-unit-of-work/README.md) |
+| Do transaction-control counts prove atomicity? | No — autocommit writes are invisible to them (demonstrated by negative control); pair shape analysis with semantic review | Mixed immediate and deferred writes | [doctrine-unit-of-work](../experiments/doctrine-unit-of-work/README.md) |
+
+How to consume this index: a question already studied here does not need a new benchmark — verify that the application respects the validity conditions instead. Produce a new experiment only when a significant uncertainty remains, and follow the same contract: comparable implementations, explicit invariants, negative controls, structural measurements, limitations and a reproduction command.
 
 ## Fixture lifecycle — first measured experiment
 

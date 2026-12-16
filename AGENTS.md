@@ -2,6 +2,15 @@
 
 Heavy World Experiment is an empirical laboratory, not a reusable fixture framework and not a showcase whose purpose is to confirm Kaly decisions. Keep abstractions local until an experiment demonstrates a real upstream need.
 
+## Knowledge-base role
+
+This repository is a verified architectural knowledge base, not only a benchmark collection. `docs/findings.md` opens with a conclusions index mapping architectural questions to verified conclusions, their essential validity conditions and the linking evidence.
+
+- Before designing a new experiment or benchmark, consult the conclusions index. If the question is already studied, reuse the conclusion inside its validity perimeter instead of re-measuring.
+- Verify the validity conditions before transposing a conclusion to a new context; a conclusion does not generalize beyond the implementation variants, invariants and environment it was measured under.
+- Produce a new experiment only when a significant uncertainty remains. Every new conclusion must state its essential validity conditions and be added to the index with its evidence link.
+- Never use this repository's conclusions to avoid measuring when the application's actual behavior is uncertain and materially different from the studied implementations.
+
 - PostgreSQL is the reference database. Do not substitute SQLite semantics for transaction or concurrency evidence.
 - Build fixture data through real services; do not use SQL dumps or snapshots for the reference world.
 - Keep monetary amounts in integer minor units and generated references deterministic.
