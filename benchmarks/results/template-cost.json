@@ -1,0 +1,402 @@
+{
+    "suite": "template-cost",
+    "php": "8.4.15",
+    "opcache": false,
+    "versions": {
+        "lekoala\/kaly-tpl": "0.7.0",
+        "twig\/twig": "v3.31.1"
+    },
+    "cycles": 3,
+    "cells": [
+        {
+            "sections": 5,
+            "rendersPerRequest": 1,
+            "distinctTemplates": 7,
+            "compilation": {
+                "upfrontMs": 21.828,
+                "bytes": 24813
+            },
+            "variants": {
+                "t0native": {
+                    "bootstrapMs": 2.8233,
+                    "setupMs": 0,
+                    "firstRenderMs": 0.8528,
+                    "warmMedianMs": 0,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 122,
+                    "cpuSysMs": 19,
+                    "coldCompiledBytes": 0
+                },
+                "t1kalytpl": {
+                    "bootstrapMs": 2.799,
+                    "setupMs": 1.6532,
+                    "firstRenderMs": 2.1935,
+                    "warmMedianMs": 0,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 121,
+                    "cpuSysMs": 26,
+                    "coldCompiledBytes": 0
+                },
+                "t2twigCold": {
+                    "bootstrapMs": 2.8213,
+                    "setupMs": 4.4039,
+                    "firstRenderMs": 18.3911,
+                    "warmMedianMs": 0,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 141,
+                    "cpuSysMs": 30,
+                    "coldCompiledBytes": 27270
+                },
+                "t3twigWarm": {
+                    "bootstrapMs": 2.9097,
+                    "setupMs": 4.3929,
+                    "firstRenderMs": 2.792,
+                    "warmMedianMs": 0,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 135,
+                    "cpuSysMs": 23,
+                    "coldCompiledBytes": 0
+                }
+            },
+            "outputEquivalent": true,
+            "itemCountCorrect": true
+        },
+        {
+            "sections": 5,
+            "rendersPerRequest": 10,
+            "distinctTemplates": 7,
+            "compilation": {
+                "upfrontMs": 21.828,
+                "bytes": 24813
+            },
+            "variants": {
+                "t0native": {
+                    "bootstrapMs": 2.7626,
+                    "setupMs": 0,
+                    "firstRenderMs": 0.8334,
+                    "warmMedianMs": 0.7601,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 126,
+                    "cpuSysMs": 23,
+                    "coldCompiledBytes": 0
+                },
+                "t1kalytpl": {
+                    "bootstrapMs": 2.8031,
+                    "setupMs": 1.621,
+                    "firstRenderMs": 2.2155,
+                    "warmMedianMs": 0.9932,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 135,
+                    "cpuSysMs": 19,
+                    "coldCompiledBytes": 0
+                },
+                "t2twigCold": {
+                    "bootstrapMs": 2.7964,
+                    "setupMs": 4.5242,
+                    "firstRenderMs": 18.1317,
+                    "warmMedianMs": 0.2879,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 142,
+                    "cpuSysMs": 22,
+                    "coldCompiledBytes": 27270
+                },
+                "t3twigWarm": {
+                    "bootstrapMs": 2.7584,
+                    "setupMs": 4.4181,
+                    "firstRenderMs": 2.4319,
+                    "warmMedianMs": 0.285,
+                    "outputHash": "9106cadb5680724cd2e685b6830ebf50",
+                    "outputBytes": 7316,
+                    "itemCount": 50,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 134,
+                    "cpuSysMs": 32,
+                    "coldCompiledBytes": 0
+                }
+            },
+            "outputEquivalent": true,
+            "itemCountCorrect": true
+        },
+        {
+            "sections": 20,
+            "rendersPerRequest": 1,
+            "distinctTemplates": 22,
+            "compilation": {
+                "upfrontMs": 33.599,
+                "bytes": 84832
+            },
+            "variants": {
+                "t0native": {
+                    "bootstrapMs": 2.8788,
+                    "setupMs": 0,
+                    "firstRenderMs": 3.4734,
+                    "warmMedianMs": 0,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 124,
+                    "cpuSysMs": 21,
+                    "coldCompiledBytes": 0
+                },
+                "t1kalytpl": {
+                    "bootstrapMs": 3.6769,
+                    "setupMs": 1.9463,
+                    "firstRenderMs": 5.832,
+                    "warmMedianMs": 0,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 147,
+                    "cpuSysMs": 31,
+                    "coldCompiledBytes": 0
+                },
+                "t2twigCold": {
+                    "bootstrapMs": 2.989,
+                    "setupMs": 4.9889,
+                    "firstRenderMs": 33.5057,
+                    "warmMedianMs": 0,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 6291456,
+                    "cpuUserMs": 170,
+                    "cpuSysMs": 31,
+                    "coldCompiledBytes": 87289
+                },
+                "t3twigWarm": {
+                    "bootstrapMs": 3.8932,
+                    "setupMs": 5.5275,
+                    "firstRenderMs": 7.4362,
+                    "warmMedianMs": 0,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 217,
+                    "cpuSysMs": 44,
+                    "coldCompiledBytes": 0
+                }
+            },
+            "outputEquivalent": true,
+            "itemCountCorrect": true
+        },
+        {
+            "sections": 20,
+            "rendersPerRequest": 10,
+            "distinctTemplates": 22,
+            "compilation": {
+                "upfrontMs": 33.599,
+                "bytes": 84832
+            },
+            "variants": {
+                "t0native": {
+                    "bootstrapMs": 3.2144,
+                    "setupMs": 0,
+                    "firstRenderMs": 3.3918,
+                    "warmMedianMs": 3.2277,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 226,
+                    "cpuSysMs": 51,
+                    "coldCompiledBytes": 0
+                },
+                "t1kalytpl": {
+                    "bootstrapMs": 3.0545,
+                    "setupMs": 1.7598,
+                    "firstRenderMs": 7.5418,
+                    "warmMedianMs": 4.0249,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 172,
+                    "cpuSysMs": 38,
+                    "coldCompiledBytes": 0
+                },
+                "t2twigCold": {
+                    "bootstrapMs": 2.9107,
+                    "setupMs": 4.8088,
+                    "firstRenderMs": 39.8731,
+                    "warmMedianMs": 1.2095,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 6291456,
+                    "cpuUserMs": 233,
+                    "cpuSysMs": 38,
+                    "coldCompiledBytes": 87289
+                },
+                "t3twigWarm": {
+                    "bootstrapMs": 3.1009,
+                    "setupMs": 5.4028,
+                    "firstRenderMs": 7.4674,
+                    "warmMedianMs": 1.1467,
+                    "outputHash": "6ca523de64db38b4e7c65927e950065e",
+                    "outputBytes": 29197,
+                    "itemCount": 200,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 170,
+                    "cpuSysMs": 34,
+                    "coldCompiledBytes": 0
+                }
+            },
+            "outputEquivalent": true,
+            "itemCountCorrect": true
+        },
+        {
+            "sections": 50,
+            "rendersPerRequest": 1,
+            "distinctTemplates": 52,
+            "compilation": {
+                "upfrontMs": 69.776,
+                "bytes": 204952
+            },
+            "variants": {
+                "t0native": {
+                    "bootstrapMs": 2.9053,
+                    "setupMs": 0,
+                    "firstRenderMs": 8.168,
+                    "warmMedianMs": 0,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 129,
+                    "cpuSysMs": 32,
+                    "coldCompiledBytes": 0
+                },
+                "t1kalytpl": {
+                    "bootstrapMs": 3.3442,
+                    "setupMs": 1.7552,
+                    "firstRenderMs": 12.3516,
+                    "warmMedianMs": 0,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 139,
+                    "cpuSysMs": 27,
+                    "coldCompiledBytes": 0
+                },
+                "t2twigCold": {
+                    "bootstrapMs": 3.0642,
+                    "setupMs": 5.1012,
+                    "firstRenderMs": 63.1704,
+                    "warmMedianMs": 0,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 6291456,
+                    "cpuUserMs": 184,
+                    "cpuSysMs": 39,
+                    "coldCompiledBytes": 207409
+                },
+                "t3twigWarm": {
+                    "bootstrapMs": 3.016,
+                    "setupMs": 4.9177,
+                    "firstRenderMs": 14.1704,
+                    "warmMedianMs": 0,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 142,
+                    "cpuSysMs": 31,
+                    "coldCompiledBytes": 0
+                }
+            },
+            "outputEquivalent": true,
+            "itemCountCorrect": true
+        },
+        {
+            "sections": 50,
+            "rendersPerRequest": 10,
+            "distinctTemplates": 52,
+            "compilation": {
+                "upfrontMs": 69.776,
+                "bytes": 204952
+            },
+            "variants": {
+                "t0native": {
+                    "bootstrapMs": 4.9058,
+                    "setupMs": 0,
+                    "firstRenderMs": 9.551,
+                    "warmMedianMs": 7.9347,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 2097152,
+                    "cpuUserMs": 189,
+                    "cpuSysMs": 48,
+                    "coldCompiledBytes": 0
+                },
+                "t1kalytpl": {
+                    "bootstrapMs": 2.9797,
+                    "setupMs": 1.7976,
+                    "firstRenderMs": 11.563,
+                    "warmMedianMs": 10.6434,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 222,
+                    "cpuSysMs": 45,
+                    "coldCompiledBytes": 0
+                },
+                "t2twigCold": {
+                    "bootstrapMs": 3.2292,
+                    "setupMs": 4.5666,
+                    "firstRenderMs": 59.8828,
+                    "warmMedianMs": 3.0201,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 6291456,
+                    "cpuUserMs": 221,
+                    "cpuSysMs": 31,
+                    "coldCompiledBytes": 207409
+                },
+                "t3twigWarm": {
+                    "bootstrapMs": 3.0463,
+                    "setupMs": 4.8482,
+                    "firstRenderMs": 11.9398,
+                    "warmMedianMs": 3.0569,
+                    "outputHash": "35f50f8435fab1129c887366acd7c742",
+                    "outputBytes": 73207,
+                    "itemCount": 500,
+                    "memoryPeakBytes": 4194304,
+                    "cpuUserMs": 173,
+                    "cpuSysMs": 33,
+                    "coldCompiledBytes": 0
+                }
+            },
+            "outputEquivalent": true,
+            "itemCountCorrect": true
+        }
+    ]
+}
