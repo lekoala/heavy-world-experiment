@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -108,6 +108,18 @@ bench-doctrine-uow-ci:
 bench-query-cost-ci:
 	php bin/query-cost.php --scales=1,25,50 --out=benchmarks/results/ci-query-cost.json
 	php tests/assert-query-cost.php benchmarks/results/ci-query-cost.json
+
+bench-e2e-preparation-ci:
+	rm -f benchmarks/results/ci-e2e-preparation.jsonl
+	HWXP_E2E_PREP_OUT=benchmarks/results/ci-e2e-preparation.jsonl HWXP_E2E_REPS=2 npx playwright test tests/browser/e2e-preparation.spec.mjs --workers=1
+	php bin/e2e-preparation-report.php --in=benchmarks/results/ci-e2e-preparation.jsonl --out=benchmarks/results/ci-e2e-preparation.json
+	php tests/assert-e2e-preparation.php benchmarks/results/ci-e2e-preparation.json
+
+bench-e2e-preparation:
+	rm -f benchmarks/results/e2e-preparation.jsonl
+	HWXP_E2E_PREP_OUT=benchmarks/results/e2e-preparation.jsonl HWXP_E2E_REPS=5 npx playwright test tests/browser/e2e-preparation.spec.mjs --workers=1
+	php bin/e2e-preparation-report.php --in=benchmarks/results/e2e-preparation.jsonl
+	php tests/assert-e2e-preparation.php
 
 bench-infra-sensitivity-ci:
 	php bin/infra-sensitivity.php --scale=30 --reps=2 --out=benchmarks/results/ci-infra-sensitivity.json

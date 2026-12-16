@@ -24,6 +24,12 @@ final readonly class CustomerRegistry
         });
     }
 
+    /** @return list<array<string,mixed>> */
+    public function all(): array
+    {
+        return $this->db->fetchAll('SELECT id, email, name FROM customers ORDER BY id');
+    }
+
     public function idByEmail(string $email): int
     {
         $id = $this->db->fetchOne('SELECT id FROM customers WHERE email = ?', [$email]);

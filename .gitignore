@@ -14,3 +14,6 @@
 /benchmarks/results/ci-query-cost.json
 /benchmarks/results/ci-query-plans.json
 /benchmarks/results/ci-infra-sensitivity.json
+/benchmarks/results/ci-e2e-preparation.json
+/benchmarks/results/ci-e2e-preparation.jsonl
+/benchmarks/results/e2e-preparation.jsonl
