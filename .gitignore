@@ -17,3 +17,4 @@
 /benchmarks/results/ci-e2e-preparation.json
 /benchmarks/results/ci-e2e-preparation.jsonl
 /benchmarks/results/e2e-preparation.jsonl
+benchmarks/results/ci-parallel-e2e.json
