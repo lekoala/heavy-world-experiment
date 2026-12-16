@@ -1,0 +1,3587 @@
+{
+    "suite": "memoization-cost",
+    "generatedAt": "2026-12-16T17:32:42+00:00",
+    "environment": {
+        "php": "8.4.15",
+        "kalyDb": "0.3.0.0",
+        "kalyTests": "0.14.0.0"
+    },
+    "scales": [
+        1,
+        10,
+        25,
+        50,
+        100
+    ],
+    "fixture": {
+        "scaleCustomers": {
+            "1": 21,
+            "10": 22,
+            "25": 23,
+            "50": 24,
+            "100": 25
+        }
+    },
+    "correctness": {
+        "1": {
+            "identical": true,
+            "mismatches": []
+        },
+        "10": {
+            "identical": true,
+            "mismatches": []
+        },
+        "25": {
+            "identical": true,
+            "mismatches": []
+        },
+        "50": {
+            "identical": true,
+            "mismatches": []
+        },
+        "100": {
+            "identical": true,
+            "mismatches": []
+        }
+    },
+    "cells": [
+        {
+            "variant": "m0",
+            "scale": 1,
+            "customerId": 21,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.7085,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2418
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1702
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1581
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1385
+                            }
+                        ]
+                    },
+                    "wallMs": 1.446
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.7864,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2447
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2255
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1763
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.14
+                            }
+                        ]
+                    },
+                    "wallMs": 1.02
+                }
+            ]
+        },
+        {
+            "variant": "m0",
+            "scale": 10,
+            "customerId": 22,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.7426,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2461
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1797
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1703
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1465
+                            }
+                        ]
+                    },
+                    "wallMs": 0.989
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.7179,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.238
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1715
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1694
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.139
+                            }
+                        ]
+                    },
+                    "wallMs": 0.969
+                }
+            ]
+        },
+        {
+            "variant": "m0",
+            "scale": 25,
+            "customerId": 23,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.8566,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2891
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2192
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2049
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1435
+                            }
+                        ]
+                    },
+                    "wallMs": 1.138
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.7498,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2542
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1826
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1604
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1525
+                            }
+                        ]
+                    },
+                    "wallMs": 1
+                }
+            ]
+        },
+        {
+            "variant": "m0",
+            "scale": 50,
+            "customerId": 24,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.5585,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.8957
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3611
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1629
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1388
+                            }
+                        ]
+                    },
+                    "wallMs": 2.329
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.1793,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4547
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3357
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2086
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1804
+                            }
+                        ]
+                    },
+                    "wallMs": 1.531
+                }
+            ]
+        },
+        {
+            "variant": "m0",
+            "scale": 100,
+            "customerId": 25,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 3.1561,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 1.2196
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 1.079
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4801
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3773
+                            }
+                        ]
+                    },
+                    "wallMs": 4.142
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 2.9365,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 1.1876
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.6444
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5836
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5209
+                            }
+                        ]
+                    },
+                    "wallMs": 3.692
+                }
+            ]
+        },
+        {
+            "variant": "m1",
+            "scale": 1,
+            "customerId": 21,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 5,
+                        "byOperation": {
+                            "customer": 2,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 5,
+                        "readCount": 5,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.3972,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 2,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 1,
+                                "durationMs": 0.7921
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2356
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2203
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1491
+                            }
+                        ]
+                    },
+                    "wallMs": 1.69
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 5,
+                        "byOperation": {
+                            "customer": 2,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 5,
+                        "readCount": 5,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 0.7179,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 2,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 1,
+                                "durationMs": 0.2555
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1864
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1441
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1319
+                            }
+                        ]
+                    },
+                    "wallMs": 0.974
+                }
+            ]
+        },
+        {
+            "variant": "m1",
+            "scale": 10,
+            "customerId": 22,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 14,
+                        "byOperation": {
+                            "customer": 11,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 14,
+                        "readCount": 14,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 4.0104,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 11,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 10,
+                                "durationMs": 3.4521
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2267
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1733
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1582
+                            }
+                        ]
+                    },
+                    "wallMs": 7.397
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 14,
+                        "byOperation": {
+                            "customer": 11,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 14,
+                        "readCount": 14,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 2.354,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 11,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 10,
+                                "durationMs": 1.6893
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2815
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2047
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1785
+                            }
+                        ]
+                    },
+                    "wallMs": 3.196
+                }
+            ]
+        },
+        {
+            "variant": "m1",
+            "scale": 25,
+            "customerId": 23,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 29,
+                        "byOperation": {
+                            "customer": 26,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 29,
+                        "readCount": 29,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 4.6558,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 26,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 25,
+                                "durationMs": 3.9968
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2864
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1922
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1805
+                            }
+                        ]
+                    },
+                    "wallMs": 6.481
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 29,
+                        "byOperation": {
+                            "customer": 26,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 29,
+                        "readCount": 29,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 3.5475,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 26,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 25,
+                                "durationMs": 2.8578
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3204
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1943
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.175
+                            }
+                        ]
+                    },
+                    "wallMs": 4.868
+                }
+            ]
+        },
+        {
+            "variant": "m1",
+            "scale": 50,
+            "customerId": 24,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 54,
+                        "byOperation": {
+                            "customer": 51,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 54,
+                        "readCount": 54,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 6.6233,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 51,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 50,
+                                "durationMs": 5.8322
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3716
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2663
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1532
+                            }
+                        ]
+                    },
+                    "wallMs": 9.245
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 54,
+                        "byOperation": {
+                            "customer": 51,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 54,
+                        "readCount": 54,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 6.48,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 51,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 50,
+                                "durationMs": 5.7358
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3549
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2245
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1648
+                            }
+                        ]
+                    },
+                    "wallMs": 9.094
+                }
+            ]
+        },
+        {
+            "variant": "m1",
+            "scale": 100,
+            "customerId": 25,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 104,
+                        "byOperation": {
+                            "customer": 101,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 104,
+                        "readCount": 104,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 23.2923,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 101,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 100,
+                                "durationMs": 21.8349
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.866
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.39
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2013
+                            }
+                        ]
+                    },
+                    "wallMs": 32.314
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 104,
+                        "byOperation": {
+                            "customer": 101,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 104,
+                        "readCount": 104,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 17.6743,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 101,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 100,
+                                "durationMs": 15.7007
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.9011
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.756
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3164
+                            }
+                        ]
+                    },
+                    "wallMs": 24.089
+                }
+            ]
+        },
+        {
+            "variant": "m2",
+            "scale": 1,
+            "customerId": 21,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 5,
+                        "byOperation": {
+                            "customer": 2,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 2,
+                        "hits": 1,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.9971,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3328
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2502
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2374
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1767
+                            }
+                        ]
+                    },
+                    "wallMs": 1.316
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 5,
+                        "byOperation": {
+                            "customer": 2,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 2,
+                        "hits": 2,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.6765,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2793
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2196
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1776
+                            }
+                        ]
+                    },
+                    "wallMs": 0.913
+                }
+            ]
+        },
+        {
+            "variant": "m2",
+            "scale": 10,
+            "customerId": 22,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 14,
+                        "byOperation": {
+                            "customer": 11,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 11,
+                        "hits": 10,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.0624,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3868
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2799
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2128
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1828
+                            }
+                        ]
+                    },
+                    "wallMs": 1.376
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 14,
+                        "byOperation": {
+                            "customer": 11,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 11,
+                        "hits": 11,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.3897,
+                        "shapes": [
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.8334
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3309
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2254
+                            }
+                        ]
+                    },
+                    "wallMs": 1.73
+                }
+            ]
+        },
+        {
+            "variant": "m2",
+            "scale": 25,
+            "customerId": 23,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 29,
+                        "byOperation": {
+                            "customer": 26,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 26,
+                        "hits": 25,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.2976,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4442
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3242
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2731
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2561
+                            }
+                        ]
+                    },
+                    "wallMs": 1.707
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 29,
+                        "byOperation": {
+                            "customer": 26,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 26,
+                        "hits": 26,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.955,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4201
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2757
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2591
+                            }
+                        ]
+                    },
+                    "wallMs": 1.257
+                }
+            ]
+        },
+        {
+            "variant": "m2",
+            "scale": 50,
+            "customerId": 24,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 54,
+                        "byOperation": {
+                            "customer": 51,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 51,
+                        "hits": 50,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.3016,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5276
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3502
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2418
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1821
+                            }
+                        ]
+                    },
+                    "wallMs": 1.726
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 54,
+                        "byOperation": {
+                            "customer": 51,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 51,
+                        "hits": 51,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.1006,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5049
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3528
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2429
+                            }
+                        ]
+                    },
+                    "wallMs": 1.454
+                }
+            ]
+        },
+        {
+            "variant": "m2",
+            "scale": 100,
+            "customerId": 25,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 104,
+                        "byOperation": {
+                            "customer": 101,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 101,
+                        "hits": 100,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.6581,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.7023
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4673
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2963
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1922
+                            }
+                        ]
+                    },
+                    "wallMs": 2.226
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 104,
+                        "byOperation": {
+                            "customer": 101,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 101,
+                        "hits": 101,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.4159,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.6143
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4704
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3311
+                            }
+                        ]
+                    },
+                    "wallMs": 1.879
+                }
+            ]
+        },
+        {
+            "variant": "m3",
+            "scale": 1,
+            "customerId": 21,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.8578,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2757
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2099
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2026
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1697
+                            }
+                        ]
+                    },
+                    "wallMs": 1.128
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.9659,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2833
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2505
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2492
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1829
+                            }
+                        ]
+                    },
+                    "wallMs": 1.261
+                }
+            ]
+        },
+        {
+            "variant": "m3",
+            "scale": 10,
+            "customerId": 22,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.9375,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3304
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2147
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2137
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1787
+                            }
+                        ]
+                    },
+                    "wallMs": 1.239
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.9302,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3332
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2103
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2052
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1815
+                            }
+                        ]
+                    },
+                    "wallMs": 1.225
+                }
+            ]
+        },
+        {
+            "variant": "m3",
+            "scale": 25,
+            "customerId": 23,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.0489,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3675
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2525
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2262
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2027
+                            }
+                        ]
+                    },
+                    "wallMs": 1.388
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.0539,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3793
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2607
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2282
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1857
+                            }
+                        ]
+                    },
+                    "wallMs": 1.384
+                }
+            ]
+        },
+        {
+            "variant": "m3",
+            "scale": 50,
+            "customerId": 24,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.3076,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5214
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3832
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2267
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1763
+                            }
+                        ]
+                    },
+                    "wallMs": 1.711
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.3539,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5402
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3786
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2381
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.197
+                            }
+                        ]
+                    },
+                    "wallMs": 1.76
+                }
+            ]
+        },
+        {
+            "variant": "m3",
+            "scale": 100,
+            "customerId": 25,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.7727,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.6728
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5424
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3077
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2497
+                            }
+                        ]
+                    },
+                    "wallMs": 2.288
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 4,
+                        "byOperation": {
+                            "customer": 1,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.6176,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.6549
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5012
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2631
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1984
+                            }
+                        ]
+                    },
+                    "wallMs": 2.099
+                }
+            ]
+        },
+        {
+            "variant": "m4plain",
+            "scale": 1,
+            "customerId": 21,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.1461,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.4973
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2795
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2024
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1668
+                            }
+                        ]
+                    },
+                    "wallMs": 1.521
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.1251,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.5019
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2607
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1907
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1718
+                            }
+                        ]
+                    },
+                    "wallMs": 1.504
+                }
+            ]
+        },
+        {
+            "variant": "m4plain",
+            "scale": 10,
+            "customerId": 22,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.2342,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.4912
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.329
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.21
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.204
+                            }
+                        ]
+                    },
+                    "wallMs": 1.657
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.9218,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 1.0871
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3796
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2309
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2243
+                            }
+                        ]
+                    },
+                    "wallMs": 2.386
+                }
+            ]
+        },
+        {
+            "variant": "m4plain",
+            "scale": 25,
+            "customerId": 23,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.4962,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.533
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4264
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3137
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.223
+                            }
+                        ]
+                    },
+                    "wallMs": 2.028
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.3753,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.5157
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3695
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.267
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2231
+                            }
+                        ]
+                    },
+                    "wallMs": 1.83
+                }
+            ]
+        },
+        {
+            "variant": "m4plain",
+            "scale": 50,
+            "customerId": 24,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.6929,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.5173
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5646
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3615
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2494
+                            }
+                        ]
+                    },
+                    "wallMs": 2.216
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.6516,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.492
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5298
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3891
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2407
+                            }
+                        ]
+                    },
+                    "wallMs": 2.163
+                }
+            ]
+        },
+        {
+            "variant": "m4plain",
+            "scale": 100,
+            "customerId": 25,
+            "memoized": false,
+            "entriesRetained": 0,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.9589,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.5327
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.7343
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4086
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2832
+                            }
+                        ]
+                    },
+                    "wallMs": 2.605
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 0,
+                        "hits": 0,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 6,
+                        "readCount": 6,
+                        "duplicateReadShapeCount": 1,
+                        "durationMs": 1.7116,
+                        "shapes": [
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 3,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 2,
+                                "durationMs": 0.488
+                            },
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5599
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4341
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2295
+                            }
+                        ]
+                    },
+                    "wallMs": 2.264
+                }
+            ]
+        },
+        {
+            "variant": "m4memo",
+            "scale": 1,
+            "customerId": 21,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 2,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.7814,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.247
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2012
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1669
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1663
+                            }
+                        ]
+                    },
+                    "wallMs": 1.055
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "ace9517f04c5e5936b282a957a69bab8",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 3,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.5991,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2504
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1878
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1609
+                            }
+                        ]
+                    },
+                    "wallMs": 0.816
+                }
+            ]
+        },
+        {
+            "variant": "m4memo",
+            "scale": 10,
+            "customerId": 22,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 2,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.8077,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2771
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1926
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1797
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1582
+                            }
+                        ]
+                    },
+                    "wallMs": 1.146
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "7185bb536cc9ce0fc1ab9598cf3ac611",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 3,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.6777,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2971
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1906
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.19
+                            }
+                        ]
+                    },
+                    "wallMs": 0.901
+                }
+            ]
+        },
+        {
+            "variant": "m4memo",
+            "scale": 25,
+            "customerId": 23,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 2,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.9764,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3422
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2528
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2121
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.1692
+                            }
+                        ]
+                    },
+                    "wallMs": 1.322
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "59fe774ec9aa99a7fd2b5fa07401e957",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 3,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 0.8316,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3297
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2698
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2321
+                            }
+                        ]
+                    },
+                    "wallMs": 1.136
+                }
+            ]
+        },
+        {
+            "variant": "m4memo",
+            "scale": 50,
+            "customerId": 24,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 2,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.4371,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.555
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3863
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2699
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2259
+                            }
+                        ]
+                    },
+                    "wallMs": 1.888
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "02046644c34eb4882bae24db9f39d479",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 3,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.1756,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5249
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3798
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.2709
+                            }
+                        ]
+                    },
+                    "wallMs": 1.54
+                }
+            ]
+        },
+        {
+            "variant": "m4memo",
+            "scale": 100,
+            "customerId": 25,
+            "memoized": true,
+            "entriesRetained": 1,
+            "warmResultIdentical": true,
+            "calls": [
+                {
+                    "position": "cold",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 2,
+                        "misses": 1
+                    },
+                    "sql": {
+                        "queryCount": 4,
+                        "readCount": 4,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.6975,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.6873
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.4955
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3217
+                            },
+                            {
+                                "sql": "SELECT id, email, name FROM customers WHERE id = ?",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.193
+                            }
+                        ]
+                    },
+                    "wallMs": 2.273
+                },
+                {
+                    "position": "repeated",
+                    "resultHash": "29787c1836dfdf76df1ef03295a1356a",
+                    "demand": {
+                        "total": 6,
+                        "byOperation": {
+                            "customer": 3,
+                            "orders": 1,
+                            "lines": 1,
+                            "payments": 1
+                        }
+                    },
+                    "memo": {
+                        "lookups": 3,
+                        "hits": 3,
+                        "misses": 0
+                    },
+                    "sql": {
+                        "queryCount": 3,
+                        "readCount": 3,
+                        "duplicateReadShapeCount": 0,
+                        "durationMs": 1.4824,
+                        "shapes": [
+                            {
+                                "sql": "SELECT l.order_id, l.product_id, l.quantity, l.unit_price_minor, p.name AS product_name FROM order_lines l ...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.6297
+                            },
+                            {
+                                "sql": "SELECT order_id, status FROM payments WHERE order_id IN (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,...",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.5342
+                            },
+                            {
+                                "sql": "SELECT id, customer_id, reference, status, total_minor FROM orders WHERE customer_id = ? ORDER BY id",
+                                "executions": 1,
+                                "distinctParameterSets": 1,
+                                "duplicateExecutions": 0,
+                                "durationMs": 0.3185
+                            }
+                        ]
+                    },
+                    "wallMs": 1.955
+                }
+            ]
+        }
+    ],
+    "cardinalityProbe": {
+        "distinctCustomers": 5,
+        "reads": 10,
+        "entries": 5,
+        "hits": 5,
+        "misses": 5
+    },
+    "wallMs": 1378
+}
