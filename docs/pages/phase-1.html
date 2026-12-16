@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heavy World — Phase I: the fixture lifecycle</title>
+<style>
+:root{color-scheme:light;--bg:#f4f6f7;--paper:#fff;--ink:#1b2935;--muted:#586875;--line:#dce4e8;--accent:#176c60;--soft:#eef5f3;--track:#edf1f3}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:970px;margin:auto;padding:42px 32px 64px}header{padding:24px 0 25px;border-bottom:1px solid var(--line);margin-bottom:28px}.eyebrow{font-size:.77rem;letter-spacing:.15em;font-weight:700;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2rem,4.6vw,3.35rem);line-height:1.12;letter-spacing:-.045em;margin:12px 0}h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.25;letter-spacing:-.025em;margin:0 0 18px}h3{font-size:1.16rem;line-height:1.35;margin:25px 0 12px}p{margin:0 0 15px}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration:none}code{background:var(--track);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere}section{margin:38px 0;padding-top:26px;border-top:1px solid var(--line);scroll-margin-top:18px}.subtitle{font-size:1.25rem;color:var(--muted);font-style:italic}.card{padding:22px 24px;border:1px solid var(--line);background:var(--paper);border-radius:12px;margin:20px 0;break-inside:avoid}.card h3{margin:0 0 5px;font-size:1.12rem}.caption,small,.source{font-size:.86rem;color:var(--muted)}.caption{margin-bottom:13px}.source{margin-top:16px}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}.metric{display:flex;flex-direction:column;gap:3px}.metric strong{font-size:clamp(1.55rem,4vw,2.1rem);letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--accent)}.metric small{line-height:1.4}.foot{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;font-size:.84rem;color:var(--muted)}.bars{display:grid;gap:14px;margin:18px 0}.bar-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;line-height:1.4;font-size:.94rem;margin-bottom:6px}.bar-label strong{white-space:nowrap;font-variant-numeric:tabular-nums}.track{height:23px;background:var(--track);border-radius:5px;overflow:hidden}.bar,.stack{height:100%;border-radius:5px;overflow:hidden}.stack{display:flex}.bar-row small{display:block;margin-top:3px}.legend{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:.83rem;color:var(--muted);margin:10px 0}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}.plot{display:block;width:100%;height:auto}.plot text{fill:var(--muted);font-size:13px;font-family:inherit}.gridline{stroke:var(--line);stroke-width:1}.lesson{font-weight:600;margin-top:20px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}.dots i{aspect-ratio:1;border-radius:2px;background:#dce4e8}.dots i.hit{background:#258575}.nested{border:1px solid var(--line);padding:14px;border-radius:8px;margin-top:10px}.nested:last-child{margin-bottom:0}.nested p{margin:3px 0;font-size:.89rem;color:var(--muted)}.nested .nested .nested{background:var(--soft)}.switch{display:flex;gap:5px;background:var(--track);padding:4px;border-radius:8px;margin:14px 0;flex-wrap:wrap;width:fit-content}.switch button{border:0;border-radius:5px;background:transparent;color:var(--muted);padding:9px 13px;font:inherit;font-size:.85rem;cursor:pointer}.switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #0002}.switch button:focus-visible{outline:2px solid var(--accent)}.pair{display:grid;grid-template-columns:70px 1fr;gap:12px;margin:14px 0;align-items:center}.pair .track{height:16px}.pairline{display:grid;grid-template-columns:1fr 65px;align-items:center;gap:10px;font-size:.84rem;font-variant-numeric:tabular-nums}.pairline+.pairline{margin-top:4px}.pairline b{text-align:right}.cpu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center;padding:18px 0 0}.cpu-pair{display:flex;align-items:flex-end;justify-content:center;height:155px;gap:8px;border-bottom:1px solid var(--line)}.cpu-bar{width:35%;position:relative;min-width:24px;border-radius:4px 4px 0 0}.cpu-bar span{position:absolute;top:-23px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.78rem;color:var(--ink);font-variant-numeric:tabular-nums}.dimension{display:grid;grid-template-columns:37px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.dimension:last-child{border:0}.dimension .num{color:var(--accent);font-weight:700;font-size:.83rem}.dimension p{font-size:.9rem;margin:3px 0 0;color:var(--muted)}.dimension small{font-weight:700}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.8rem;color:var(--muted);font-weight:700}td:first-child{width:39%;font-weight:600}ol.method{padding-left:24px;margin:0}ol.method li{padding:5px 0 12px 6px}ol.method p{font-size:.9rem;color:var(--muted);margin:2px 0}blockquote{font-size:1.2rem;line-height:1.55;border-left:3px solid var(--accent);margin:22px 0;padding:4px 0 4px 20px;font-style:italic}nav.toc{display:flex;gap:6px 12px;flex-wrap:wrap;margin:15px 0 26px;font-size:.82rem}nav.toc a{padding:4px 9px;border:1px solid var(--line);border-radius:5px;text-decoration:none;background:var(--paper)}footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}ul{padding-left:24px}li{margin:5px 0}.tag{display:inline-block;color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;margin-bottom:6px} @media(max-width:600px){main{padding:22px 16px 40px}.card{padding:16px}.metric-grid,.two{gap:16px}.metric strong{font-size:1.55rem}.bar-label{font-size:.84rem}.plot text{font-size:16px}.cpu{gap:8px}.pair{grid-template-columns:55px 1fr}.pairline{grid-template-columns:1fr 54px}.dimension{grid-template-columns:26px 1fr auto}} @media print{body{background:white;font-size:11pt}main{max-width:none;padding:0}nav,.switch{display:none}header{padding-top:0}section{margin:18px 0;padding-top:12px}h2,h3{break-after:avoid}.card{box-shadow:none;padding:14px;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}a{text-decoration:none}.source a{color:var(--muted)}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="eyebrow">Heavy World · Research review · Phase I</div>
+<h1>Phase I: what the fixture lifecycle costs</h1>
+<small>Review of the fixture-lifecycle and cross-process isolation experiments · December 2026</small>
+<nav class="toc">
+<a href="#strategies">A/B/C strategies</a>
+<a href="#scale">Scale</a>
+<a href="#parallelism">Parallelism</a>
+<a href="#cross">Cross-process</a>
+<a href="#upstream">Upstream</a>
+<a href="#conclusion">Conclusion</a>
+</nav>
+</header>
+<section class="intro">
+<p>Heavy World started with a simple observation: integration tests against a real PostgreSQL database were slow, and the usual suspect — the database itself — had never been measured. Phase I asked a narrower question: <strong>what does it cost to give every test a correct, isolated world?</strong></p>
+<p>The experiment built a reference world through real transactional domain services — no dumps, no mocks, no SQLite substitution — and compared three lifecycle strategies for 50 meaningful integration scenarios.</p>
+</section>
+
+<div class="metric-grid six">
+<div class="metric"><small>Wall time — rebuild per case vs shared</small><strong>36.1×</strong><small>Same 50 scenarios, same verdict</small></div>
+<div class="metric"><small>Child CPU ratio A vs C</small><strong>21.9×</strong><small>Measured across the process tree</small></div>
+<div class="metric"><small>World builds</small><strong>57 → 1</strong><small>For the small benchmark suite</small></div>
+<div class="metric"><small>Seed SQL statements</small><strong>95,874 → 1,682</strong><small>Exactly 57×, matching build count</small></div>
+<div class="metric"><small>Heavy world test SQL</small><strong>177.6 ms</strong><small>After one explicitly owned 27.3 s build</small></div>
+<div class="metric"><small>Restoration vs rebuild</small><strong>8.4–9.6×</strong><small>Cross-process, cheaper at the mechanism level</small></div>
+</div>
+<p class="foot">Results from distinct experiments, in their respective environments. These gains are not cumulative.</p>
+
+<section id="strategies">
+<h2>1. Three ways to give a test its world</h2>
+<p>The same 50 scenarios were run under three fixture lifecycle strategies, against real services and real constraints:</p>
+<ul>
+<li><strong>A — rebuild per case.</strong> Every test case builds its own world from scratch. Simple, perfectly isolated, and ruinously expensive.</li>
+<li><strong>B — committed, unisolated.</strong> One shared committed world, no isolation. A deliberately invalid counterexample.</li>
+<li><strong>C — shared world + savepoints.</strong> The world is built once per worker, kept uncommitted in an outer transaction, and each case is isolated with a savepoint.</li>
+</ul>
+<div class="card">
+<h3>Median wall time, small benchmark (3 iterations, 1 worker)</h3>
+<div class="caption">Same 50 scenarios — lower is better</div>
+<div class="pair"><small>A — rebuild per case</small><div><div class="pairline"><div class="track"><div class="bar" style="width:100%;background:#b04a3a"></div></div><b>38.81 s</b></div></div></div>
+<div class="pair"><small>B — committed, unisolated</small><div><div class="pairline"><div class="track"><div class="bar" style="width:4.1%;background:#9a9a9a"></div></div><b>1.60 s</b></div></div></div>
+<div class="pair"><small>C — shared + savepoints</small><div><div class="pairline"><div class="track"><div class="bar" style="width:2.8%;background:#258575"></div></div><b>1.07 s</b></div></div></div>
+<div class="foot">Strategy A has 57 rather than 50 world builds because seven isolation scenarios deliberately open a second independent case. Each opened case is counted honestly.</div>
+</div>
+<p>The striking fact is not that C is fast. It is that <strong>B is invalid despite being fast</strong>: the unisolated committed world reproducibly fails 12 of the 50 scenarios through contamination. Speed without isolation is not a strategy — it is a measurement of the wrong thing. This negative result is preserved as a permanent counterexample.</p>
+<p>C is not free either: it adds 195 transaction statements over B in this suite — the visible cost of per-case savepoint isolation. The guarantee has a price; the experiment makes the price explicit instead of hiding it.</p>
+<div class="card">
+<h3>Structural counters are exact, timings are not</h3>
+<p>Wall time spread reached 24.7% across three Docker runs for strategy A. But structural counters were stable across all runs: A executes exactly 57× the seed statements of C, matching the world-build count. <strong>Counts are facts; timings are evidence.</strong></p>
+</div>
+<p class="lesson">Lesson: the fastest correct lifecycle is the one that pays for exactly the isolation the tests need — no more, no less.</p>
+<p><a href="https://github.com/lekoala/heavy-world-experiment/tree/main/experiments/fixture-lifecycle">Experimental report — Fixture lifecycle ↗</a></p>
+</section>
+
+<section id="scale">
+<h2>2. The cost of the world grows; the cost of the tests does not</h2>
+<p>Two larger profiles probe how the lifecycle cost scales with the world itself:</p>
+<div class="card">
+<h3>Scale probes — strategy C, single-run</h3>
+<div class="caption">Seed SQL time versus test SQL time</div>
+<div class="pair"><small>Standard — 30 categories, 500 products, 1,000 orders</small><div>
+<div class="pairline"><div class="track"><div class="bar" style="width:96.9%;background:#bc7132"></div></div><b>4,634 ms seed</b></div>
+<div class="pairline"><div class="track"><div class="bar" style="width:3.1%;background:#258575"></div></div><b>148 ms test</b></div>
+</div></div>
+<div class="pair"><small>Heavy — 100 categories, 2,000 products, 5,000 orders</small><div>
+<div class="pairline"><div class="track"><div class="bar" style="width:99.4%;background:#bc7132"></div></div><b>27,283 ms seed</b></div>
+<div class="pairline"><div class="track"><div class="bar" style="width:0.6%;background:#258575"></div></div><b>178 ms test</b></div>
+</div></div>
+<div class="foot">Single-run probes, labelled as such. Rebuilding the heavy world per case would multiply the 27.3-second seed cost by 57 case lifecycles — arithmetic, not measurement, and therefore not presented as a result.</div>
+</div>
+<p>The heavy profile is the important lifecycle result: after one expensive, explicitly owned build, the 50 shared-world scenarios execute only <strong>177.6 ms</strong> of test SQL. The cost of the world and the cost of the tests are independent variables — a suite can afford a much richer world if it is built once.</p>
+<p class="lesson">Lesson: the price of realism is paid once or never — never per test.</p>
+</section>
+
+<section id="parallelism">
+<h2>3. Parallelism does not reward the same strategies</h2>
+<p>A four-worker comparison produced a result that Phase II would later confirm at scale:</p>
+<div class="card">
+<h3>Wall time with 4 workers, small benchmark</h3>
+<div class="pair"><small>A — rebuild per case</small><div><div class="pairline"><div class="track"><div class="bar" style="width:100%;background:#b04a3a"></div></div><b>12.14 s</b></div></div></div>
+<div class="pair"><small>C — shared + savepoints</small><div><div class="pairline"><div class="track"><div class="bar" style="width:7.5%;background:#258575"></div></div><b>0.91 s</b></div></div></div>
+<div class="foot">Strategy A benefits in wall time because world construction is duplicated per case anyway — its work is embarrassingly parallel. Strategy C does not benefit: four workers duplicate a world whose inputs did not change, while the 50 cases are too cheap to amortize four seeds.</div>
+</div>
+<p>Parallelism is correct — each worker owns a separate schema, connection and outer transaction — but it redistributes work; it does not remove it. An inefficient suite can show attractive parallel speedups precisely because it has more waste to overlap.</p>
+<p class="lesson">Lesson: scheduler locality is a property of the lifecycle. This evidence was documented rather than turned into a premature framework feature.</p>
+</section>
+
+<section id="cross">
+<h2>4. When tests cross process boundaries</h2>
+<p>The shared-transaction trick stops working when scenarios execute in a different process — an HTTP server, a browser driver. The cross-process isolation experiment compared five lifecycle strategies over a matrix of mutation ratios, 12 scenarios per cell, three iterations per cell:</p>
+<ul>
+<li><strong>E1</strong> — rebuild the world through services for every scenario (the honest baseline).</li>
+<li><strong>E2</strong> — restore mutable rows from reference tables with <code>INSERT SELECT</code>.</li>
+<li><strong>E3</strong> — clone a template database per scenario.</li>
+<li><strong>E4</strong> — like E2, but skip restoration when dirty tracking proves nothing was mutated.</li>
+<li><strong>E5</strong> — shared world, no isolation. An invalid negative control.</li>
+</ul>
+<div class="card">
+<h3>Median total cell wall time, small profile (ms)</h3>
+<div class="caption">Includes world initialization, server startup, scenarios and cleanup</div>
+<table class="matrix">
+<thead><tr><th>Mutating scenarios</th><th>E1 rebuild</th><th>E2 restore</th><th>E3 clone</th><th>E4 dirty-only</th><th>E5 invalid</th></tr></thead>
+<tbody>
+<tr><td>0%</td><td>6,915</td><td>2,489</td><td>3,929</td><td>2,201</td><td>2,008</td></tr>
+<tr><td>25%</td><td>7,010</td><td>2,708</td><td>4,047</td><td>2,445</td><td>1,917</td></tr>
+<tr><td>50%</td><td>6,530</td><td>2,510</td><td>4,000</td><td>2,486</td><td>1,991</td></tr>
+<tr><td>75%</td><td>6,878</td><td>2,818</td><td>4,156</td><td>2,558</td><td>2,136</td></tr>
+<tr><td>100%</td><td>6,954</td><td>2,878</td><td>4,134</td><td>2,875</td><td>2,283</td></tr>
+</tbody>
+</table>
+<div class="foot">E5 is fastest precisely because it does nothing — its negative-control suite demonstrates contamination: a committed order created in one scenario remains visible in the next. It is not a valid lifecycle despite the timing.</div>
+</div>
+<p>At the mechanism level, median service reconstruction cost 5.18–5.63 s of world-build time per cell against 0.556–0.651 s of E2 restoration: <strong>restoration was 8.4–9.6× cheaper than reconstruction</strong>. E1 rebuilt the world 12 times per cell and executed about 20.2k observed SQL statements, versus once and roughly 1.8–2.3k for the snapshot strategies.</p>
+<p>Two qualifications matter as much as the headline:</p>
+<ul>
+<li><strong>E3 teaches a measurement lesson.</strong> Observed SQL count is not a cost ranking for database cloning, because the work moves into PostgreSQL file operations outside application SQL. Counting statements alone would have made cloning look free.</li>
+<li><strong>E4 is conditional, not universal.</strong> Dirty-only restoration pays off mainly for read-mostly workloads: 21% of the E2 restoration cost at 0% mutations, but 87% at 100%. When restoration is expected nearly every scenario, E2 is simpler. The optimization must know when it does not apply.</li>
+</ul>
+<p class="lesson">Lesson: isolation across processes is possible and cheap — but the restoration mechanism, not the test runner, is where the cost lives.</p>
+<p><a href="https://github.com/lekoala/heavy-world-experiment/tree/main/experiments/cross-process-isolation">Experimental report — Cross-process isolation ↗</a></p>
+</section>
+
+<section id="upstream">
+<h2>5. Experiments that change the tools themselves</h2>
+<p>Heavy World is not only a measurement laboratory. When an experiment demonstrates a real need, the fix lands upstream:</p>
+<div class="card">
+<h3>Upstream outcomes</h3>
+<ul>
+<li><strong>kaly-db — TransactionManager</strong> (<a href="https://github.com/lekoala/kaly-db/pull/13">PR #13</a>, merged, released in 0.3.0). Services composing inside each other need owned nested transaction scopes: strict LIFO ownership, generated savepoints, PostgreSQL aborted-transaction recovery, explicit failure semantics. Without it, the same services cannot run unchanged inside a shared test transaction.</li>
+<li><strong>kaly-mago — FixtureScopeRule</strong> (<a href="https://github.com/lekoala/kaly-mago/pull/15">PR #15</a>, merged, released in 0.5.0). An opt-in analyzer reporting expensive fixture operations performed per-test instead of per-worker — the regression this experiment makes visible, caught statically.</li>
+<li><strong>kaly-tests — deliberately unchanged.</strong> The existing Worker/Test resource model already expresses the lifecycle. No fixture framework, no new hooks, no suite scope: the experiment documented scheduler locality instead of inventing an API.</li>
+</ul>
+</div>
+<p class="lesson">Lesson: an experiment earns an upstream change only when it demonstrates the need. Absence of change is also a result.</p>
+</section>
+
+<section id="conclusion">
+<h2>Conclusion — the question Phase I left open</h2>
+<p>Phase I established that fixture lifecycles dominate the cost of integration testing, that correctness and speed are independent axes, and that the right isolation is cheaper than the wrong one by an order of magnitude.</p>
+<p>But it left a wider question unanswered: once the fixtures stop being the bottleneck, <strong>where does the remaining cost live?</strong> In transactions? In queries? In the database engine? In the network? In the tests themselves?</p>
+<p>That is the question of <a href="phase-2.html">Phase II — an anatomy of software cost</a>.</p>
+<p class="foot">This synthesis uses the consolidated repository reports and artifacts. Structural counters are exact; timings are medians or single-run probes as labelled in each section.</p>
+<p class="foot"><a href="https://github.com/lekoala/heavy-world-experiment">Visit the Heavy World Experiment repository ↗</a></p>
+</section>
+</main>
+</body>
+</html>
