@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-query-plans bench-query-plans-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -108,6 +108,14 @@ bench-doctrine-uow-ci:
 bench-query-cost-ci:
 	php bin/query-cost.php --scales=1,25,50 --out=benchmarks/results/ci-query-cost.json
 	php tests/assert-query-cost.php benchmarks/results/ci-query-cost.json
+
+bench-infra-sensitivity-ci:
+	php bin/infra-sensitivity.php --scale=15 --reps=2 --out=benchmarks/results/ci-infra-sensitivity.json
+	php tests/assert-infra-sensitivity.php benchmarks/results/ci-infra-sensitivity.json
+
+bench-infra-sensitivity:
+	php bin/infra-sensitivity.php
+	php tests/assert-infra-sensitivity.php
 
 bench-query-plans-ci:
 	php bin/query-plans.php --out=benchmarks/results/ci-query-plans.json
