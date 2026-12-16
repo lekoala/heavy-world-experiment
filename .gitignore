@@ -12,3 +12,4 @@
 /benchmarks/results/ci-cross-process-http-matrix.json
 /benchmarks/results/ci-transaction-cost.json
 /benchmarks/results/ci-query-cost.json
+/benchmarks/results/ci-query-plans.json

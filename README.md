@@ -94,6 +94,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 - [experiments/transaction-cost/README.md](experiments/transaction-cost/README.md) — transaction ownership, savepoint recovery, native SQL atomicity and tolerant imports;
 - [experiments/doctrine-unit-of-work/README.md](experiments/doctrine-unit-of-work/README.md) — Doctrine unit-of-work atomicity, the `wrapInTransaction` savepoint tax, nested-service costs and the experimental close-on-error boundary;
 - [experiments/query-cost/README.md](experiments/query-cost/README.md) — structural query-work regression contracts, growth classification and diagnostic validation;
+- [experiments/query-plans/README.md](experiments/query-plans/README.md) — planner access-strategy contracts, legitimate sequential scans and index inadequacy;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;
