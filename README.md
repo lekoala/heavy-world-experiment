@@ -97,6 +97,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 - [experiments/query-plans/README.md](experiments/query-plans/README.md) — planner access-strategy contracts, legitimate sequential scans and index inadequacy;
 - [experiments/infra-sensitivity/README.md](experiments/infra-sensitivity/README.md) — infrastructure latency as a transversal sensitivity dimension;
 - [experiments/e2e-preparation/README.md](experiments/e2e-preparation/README.md) — the preparation tax of end-to-end scenarios, navigation depth and HTTP preparation;
+- [experiments/parallel-e2e/README.md](experiments/parallel-e2e/README.md) — parallelization speedup versus suite quality, fixture-cost multiplication and latency overlap;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;

@@ -42,6 +42,23 @@ export const test = base.extend({
     const profile = process.env.HWXP_PROFILE || 'probe';
     const run = `pw${workerInfo.workerIndex}${Math.random().toString(36).slice(2, 9)}`.replace(/[^a-z0-9]/g, '').toLowerCase();
     const runtimeFile = path.join(root, 'runtime', `${run}.json`);
+    // Optional one-way latency injection (P6): every PostgreSQL connection of
+    // this worker — world construction included — goes through a per-worker
+    // latency proxy reusing the validated P4 mechanism.
+    const latencyMs = Number.parseFloat(process.env.HWXP_LATENCY_MS || '0');
+    let proxy = null;
+    let dsnEnv = {};
+    if (latencyMs > 0) {
+      const proxyPort = await freePort();
+      const statsFile = path.join(root, 'runtime', `${run}-proxy-stats.jsonl`);
+      proxy = spawn(php, [
+        'benchmarks/infra/latency-proxy.php',
+        String(proxyPort), '55432', String(latencyMs), statsFile,
+      ], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      dsnEnv = { HEAVY_WORLD_DSN: `pgsql:host=127.0.0.1;port=${proxyPort};dbname=heavy_world_test` };
+    }
+    const initStart = performance.now();
     execFileSync(php, [
       'bin/cross-process.php',
       `--runtime=${runtimeFile}`,
@@ -49,12 +66,13 @@ export const test = base.extend({
       `--run=${run}`,
       `--strategy=${strategy}`,
       `--profile=${profile}`,
-    ], { cwd: root, stdio: 'pipe' });
+    ], { cwd: root, stdio: 'pipe', env: { ...process.env, ...dsnEnv } });
+    const worldInitMs = performance.now() - initStart;
 
     const port = await freePort();
     const child = spawn(php, ['-S', `127.0.0.1:${port}`, 'bin/server.php'], {
       cwd: root,
-      env: { ...process.env, HWXP_RUNTIME: runtimeFile },
+      env: { ...process.env, ...dsnEnv, HWXP_RUNTIME: runtimeFile },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let serverOutput = '';
@@ -63,9 +81,10 @@ export const test = base.extend({
     const baseUrl = `http://127.0.0.1:${port}`;
     await waitForServer(baseUrl);
 
-    await use({ baseUrl, runtimeFile, strategy, profile, run });
+    await use({ baseUrl, runtimeFile, strategy, profile, run, worldInitMs, latencyMs });
 
     child.kill('SIGTERM');
+    if (proxy) proxy.kill('SIGTERM');
     try {
       execFileSync(php, ['bin/cross-process.php', `--runtime=${runtimeFile}`, '--action=drop'], { cwd: root, stdio: 'pipe' });
     } catch (error) {
