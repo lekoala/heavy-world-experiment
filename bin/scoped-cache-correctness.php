@@ -172,6 +172,52 @@ try {
         ];
     };
 
+
+    // read by email → update by id → read by email: alias invalidation.
+    $scenarios['aliasUpdateRead'] = static function (array $ctx): array {
+        $store = $ctx['store'];
+        $email = $ctx['unique']() . '@example.com';
+        $id = $store->createCustomer($email, 'Before');
+        $store->customerByEmail($email);
+        $store->renameCustomer($id, 'After');
+        $read = $store->customerByEmail($email);
+        return [
+            'verdict' => $read !== null && $read['name'] === 'After' ? 'pass' : 'fail',
+            'detail' => ['staleAlias' => $read !== null && $read['name'] !== 'After'],
+        ];
+    };
+
+    // read by email → delete by id → read by email: alias invalidation on delete.
+    $scenarios['aliasDeleteRead'] = static function (array $ctx): array {
+        $store = $ctx['store'];
+        $email = $ctx['unique']() . '@example.com';
+        $id = $store->createCustomer($email, 'Gone');
+        $store->customerByEmail($email);
+        $store->deleteCustomer($id);
+        $read = $store->customerByEmail($email);
+        return [
+            'verdict' => $read === null ? 'pass' : 'fail',
+            'detail' => ['staleAliasPositive' => $read !== null],
+        ];
+    };
+
+    // negative read by id → explicit-id creation → read by id: negative ids are cacheable.
+    $scenarios['missingIdCreateRead'] = static function (array $ctx): array {
+        $store = $ctx['store'];
+        $probeId = 900000 + random_int(0, 99999);
+        // Skip the id if a previous cell happened to use it.
+        while ($ctx['truth']('SELECT id FROM customers WHERE id = ?', [$probeId]) !== null) {
+            $probeId++;
+        }
+        $before = $store->customer($probeId);
+        $store->createCustomerWithId($probeId, $ctx['unique']() . '@example.com', 'Imported');
+        $after = $store->customer($probeId);
+        return [
+            'verdict' => $before === null && $after !== null ? 'pass' : 'fail',
+            'detail' => ['staleNegativeById' => $after === null],
+        ];
+    };
+
     // 7. write → cached read → rollback → read: abandoned transactional state.
     $scenarios['writeRollbackRead'] = static function (array $ctx): array {
         $store = $ctx['store'];
@@ -192,12 +238,17 @@ try {
         $truth = $ctx['truth']('SELECT name FROM customers WHERE id = ?', [$id]);
         $correct = $final !== null && $truth !== null && $final['name'] === (string) $truth['name'];
         $reflectsRolledBack = $final !== null && $final['name'] === 'RolledBack';
+        // Two distinct correctness questions: does the in-transaction read see
+        // the transaction's own writes (read-your-writes inside the boundary),
+        // and does the post-rollback read reflect committed truth.
+        $insideTxCorrect = $insideTx !== null && $insideTx['name'] === 'RolledBack';
         return [
             'verdict' => $correct && !$reflectsRolledBack ? 'pass' : 'fail',
             'detail' => [
                 'reflectsRolledBackState' => $reflectsRolledBack,
                 'entriesDiscardedOnRollback' => $discarded,
                 'insideTxValue' => $insideTx['name'] ?? null,
+                'insideTxCorrect' => $insideTxCorrect,
             ],
         ];
     };
@@ -214,7 +265,7 @@ try {
         try {
             $transactions->createSavepoint('sp1');
             $store->renameCustomer($id, 'NestedRolledBack');
-            $store->customer($id);
+            $insideTx = $store->customer($id);
             $transactions->rollbackToSavepoint('sp1');
             // Conservative wiring: a partial rollback must also dispose, because
             // entries populated after the savepoint reflect abandoned state.
@@ -235,6 +286,8 @@ try {
             'detail' => [
                 'reflectsRolledBackState' => $reflectsRolledBack,
                 'entriesDiscardedOnRollback' => $discarded,
+                'insideTxValue' => $insideTx['name'] ?? null,
+                'insideTxCorrect' => ($insideTx['name'] ?? null) === 'NestedRolledBack',
             ],
         ];
     };
@@ -274,7 +327,11 @@ try {
         $leak = $readB !== null && $readB['name'] === 'ScopeA';
         return [
             'verdict' => 'info',
-            'detail' => ['leakedStaleValue' => $leak, 'shared' => $ctx['shareCache']],
+            'detail' => [
+                'leakedStaleValue' => $leak,
+                'seesCommittedValue' => $readB !== null && $readB['name'] === 'Committed',
+                'shared' => $ctx['shareCache'],
+            ],
         ];
     };
 
@@ -363,11 +420,43 @@ try {
     $third = $em->find(Customer::class, $probeId);
     $freshAfterClear = $third instanceof Customer && $third->name === 'ExternalChange';
     $newInstanceAfterClear = $third !== null && $third !== $first;
+    // refresh() keeps the PHP identity while reloading the data — the middle
+    // line of the identity/freshness matrix.
+    $externalPdo->exec('UPDATE customers SET name = ' . $externalPdo->quote('Refreshed') . ' WHERE id = ' . $probeId);
+    $beforeRefresh = $third;
+    $em->refresh($beforeRefresh);
+    $refreshKeepsIdentity = $beforeRefresh === $third;
+    $refreshUpdatesData = $beforeRefresh->name === 'Refreshed';
+
+    // Memoized-entity divergence: a Doctrine entity stored in an additional
+    // scoped cache survives clear() of the EntityManager — the two lifecycles
+    // diverge, and the cached copy keeps serving detached, possibly stale state.
+    $externalPdo->exec('UPDATE customers SET name = ' . $externalPdo->quote('PostClear') . ' WHERE id = ' . $probeId);
+    $memoCache = new ScopedCache();
+    $detachedKey = 'entity:customer:' . $probeId;
+    $hit = $memoCache->lookup($detachedKey);
+    if (!$hit['found']) {
+        $memoCache->put($detachedKey, $beforeRefresh);
+    }
+    $em->clear();
+    $freshInstance = $em->find(Customer::class, $probeId);
+    $servedFromCache = $memoCache->lookup($detachedKey);
+    $cachedEntity = is_array($servedFromCache) ? $servedFromCache['value'] : null;
+    $divergence = [
+        'emRefetchesFreshAfterClear' => $freshInstance instanceof Customer && $freshInstance->name === 'PostClear',
+        'cacheServesOriginalInstance' => $cachedEntity === $beforeRefresh,
+        'cachedInstanceIsDetached' => $cachedEntity instanceof Customer && !$em->contains($cachedEntity),
+        'cachedInstanceHoldsStaleName' => $cachedEntity instanceof Customer && $cachedEntity->name !== 'PostClear',
+    ];
+
     $artifact['doctrineIdentityMapProbe'] = [
         'sameInstanceAcrossReads' => $sameInstance,
         'staleAfterExternalCommit' => $staleInsideEm,
         'freshAfterClear' => $freshAfterClear,
         'newInstanceAfterClear' => $newInstanceAfterClear,
+        'refreshKeepsIdentity' => $refreshKeepsIdentity,
+        'refreshUpdatesData' => $refreshUpdatesData,
+        'memoizedEntityDivergence' => $divergence,
     ];
     $doctrineWorld->connection->close();
 

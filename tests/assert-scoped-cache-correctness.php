@@ -51,10 +51,12 @@ $passScenarios = [
     'readRead', 'missingCreateRead', 'readUpdateRead', 'readDeleteRead',
     'listInsertList', 'countMutationCount', 'writeRollbackRead', 'savepointRollbackRead',
     'staleAuthorization', 'stableFactReuse',
+    'aliasUpdateRead', 'aliasDeleteRead', 'missingIdCreateRead',
 ];
 $mutationScenarios = [
     'missingCreateRead', 'readUpdateRead', 'readDeleteRead',
     'listInsertList', 'countMutationCount', 'staleAuthorization',
+    'aliasUpdateRead', 'aliasDeleteRead', 'missingIdCreateRead',
 ];
 $rollbackScenarios = ['writeRollbackRead', 'savepointRollbackRead'];
 $infoScenarios = ['concurrentExternalCommit', 'crossScopeLeakage'];
@@ -74,8 +76,32 @@ foreach ($passScenarios as $scenario) {
 
 // S1 negative control: without invalidation every mutation scenario must fail.
 // If S1 ever passes these, the scenarios are not exercising staleness at all.
+// The detail flags are the staleness evidence itself and are contracted too.
+$s1Flags = [
+    'missingCreateRead' => 'staleNegative',
+    'readUpdateRead' => 'staleValue',
+    'readDeleteRead' => 'stalePositive',
+    'listInsertList' => 'staleMembership',
+    'countMutationCount' => 'staleDerived',
+    'staleAuthorization' => 'incorrectDecision',
+    'aliasUpdateRead' => 'staleAlias',
+    'aliasDeleteRead' => 'staleAliasPositive',
+    'missingIdCreateRead' => 'staleNegativeById',
+];
 foreach ($mutationScenarios as $scenario) {
     sc(($cells['s1'][$scenario]['isolated']['verdict'] ?? null) === 'fail', "s1-negative-control-fails-$scenario", $failures);
+    $flag = $s1Flags[$scenario];
+    sc(!empty($cells['s1'][$scenario]['isolated']['detail'][$flag]), "s1-$scenario-evidence-$flag", $failures);
+}
+
+// S1 rollback blindness: the inside-transaction read must be incorrect
+// (it never observes the write) even though the post-rollback verdict passes.
+// The two correctness questions stay distinct.
+sc(($cells['s1']['writeRollbackRead']['isolated']['detail']['insideTxCorrect'] ?? true) === false, 's1-blind-inside-transaction', $failures);
+sc(($cells['s1']['writeRollbackRead']['isolated']['verdict'] ?? null) === 'pass', 's1-passes-post-rollback-by-blindness', $failures);
+// Invalidating policies see their own writes inside the transaction.
+foreach (['s3', 's4', 's5'] as $policy) {
+    sc(!empty($cells[$policy]['writeRollbackRead']['isolated']['detail']['insideTxCorrect']), "$policy-read-your-writes-inside-transaction", $failures);
 }
 
 // S2 correct-by-abstention: passes everything but caches nothing mutable —
@@ -128,6 +154,10 @@ sc(
 foreach (['s1', 's3', 's4', 's5'] as $policy) {
     sc(empty($cells[$policy]['crossScopeLeakage']['isolated']['detail']['leakedStaleValue']), "$policy-isolated-scopes-do-not-leak", $failures);
     sc(!empty($cells[$policy]['crossScopeLeakage']['shared']['detail']['leakedStaleValue']), "$policy-shared-cache-leaks", $failures);
+    // Positive verification: isolated scope B must serve the committed value
+    // itself, not merely something different from the stale one.
+    sc(!empty($cells[$policy]['crossScopeLeakage']['isolated']['detail']['seesCommittedValue']), "$policy-isolated-sees-committed-value", $failures);
+    sc(empty($cells[$policy]['crossScopeLeakage']['shared']['detail']['seesCommittedValue']), "$policy-shared-misses-committed-value", $failures);
 }
 
 // Freshness observation: uncached reads see external commits, cached ones do not.
@@ -139,6 +169,13 @@ $probe = $artifact['doctrineIdentityMapProbe'] ?? [];
 sc(is_array($probe) && !empty($probe['sameInstanceAcrossReads']), 'doctrine-identity-map-serves-same-instance', $failures);
 sc(is_array($probe) && !empty($probe['staleAfterExternalCommit']), 'doctrine-identity-map-stale-after-external-commit', $failures);
 sc(is_array($probe) && !empty($probe['freshAfterClear']), 'doctrine-clear-refreshes', $failures);
+sc(is_array($probe) && !empty($probe['refreshKeepsIdentity']), 'doctrine-refresh-keeps-identity', $failures);
+sc(is_array($probe) && !empty($probe['refreshUpdatesData']), 'doctrine-refresh-updates-data', $failures);
+$divergence = is_array($probe) && is_array($probe['memoizedEntityDivergence'] ?? null) ? $probe['memoizedEntityDivergence'] : [];
+sc(!empty($divergence['cacheServesOriginalInstance']), 'memoized-entity-survives-clear', $failures);
+sc(!empty($divergence['cachedInstanceIsDetached']), 'memoized-entity-is-detached', $failures);
+sc(!empty($divergence['cachedInstanceHoldsStaleName']), 'memoized-entity-holds-stale-state', $failures);
+sc(!empty($divergence['emRefetchesFreshAfterClear']), 'em-refetches-fresh-after-clear', $failures);
 
 if ($failures !== []) {
     foreach ($failures as $failure) {

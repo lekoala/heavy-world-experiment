@@ -1,6 +1,6 @@
 # Scoped cache correctness (C1)
 
-Does limiting a cache to a request or execution scope provide sufficient consistency guarantees? This experiment runs twelve correctness scenarios against six invalidation policies on the same catalog/customer domain, measuring not only whether each policy is correct but what its correctness costs.
+Does limiting a cache to a request or execution scope provide sufficient consistency guarantees? This experiment runs thirteen correctness scenarios against six invalidation policies on the same catalog/customer domain, measuring not only whether each policy is correct but what its correctness costs. The central architectural distinction it establishes: **the lifetime of a cache and the validity duration of its data are two different things** — scope bounds the first and says nothing about the second.
 
 Reference artifact: `benchmarks/results/scoped-cache-correctness.json`. Structural gate: `php tests/assert-scoped-cache-correctness.php` — the verdict matrix is itself the contract.
 
@@ -30,9 +30,12 @@ The store is cache-aside with negative results cached through an explicit sentin
 | write → cached read → rollback → read | pass | pass¹ | pass | **fail** | **fail** | pass |
 | savepoint → write → read → rollback to savepoint | pass | pass¹ | pass | **fail** | **fail** | pass |
 | permission → membership change → permission | pass | **fail** | pass | pass | pass | pass |
+| read by email → update by id → read by email (alias) | pass | **fail** | pass | pass | pass | pass |
+| read by email → delete by id → read by email (alias) | pass | **fail** | pass | pass | pass | pass |
+| negative read by id → explicit-id creation → read by id | pass | **fail** | pass | pass | pass | pass |
 | stable fact reuse | pass | pass | pass | pass | pass | pass |
 
-¹ S1 passes the rollback scenarios by accident, not by correctness: since writes never invalidate, the cache never observes the transactional write at all, so rollback has nothing to contradict. The same mechanism fails every committed-mutation scenario. A policy cannot be repaired by being blind.
+¹ S1 passes the post-rollback check by accident, not by correctness: since writes never invalidate, the cache never observes the transactional write at all, so rollback has nothing to contradict. But the two correctness questions are distinct, and the artifact keeps them separate (`insideTxCorrect`): inside the transaction, S1 serves the pre-write value — it fails read-your-writes within the boundary even where it passes after it. S3/S4/S5 all see their own writes inside the transaction; only their post-rollback behavior differs. A policy cannot be repaired by being blind.
 
 Informational rows (freshness observations, not pass/fail contracts):
 
@@ -49,9 +52,11 @@ Informational rows (freshness observations, not pass/fail contracts):
 
 4. **S2 is correct because it does almost nothing.** Zero cache hits on mutable reads, hits only on stable facts. This is not a criticism but the precise statement of what correctness-by-abstention buys: the only safe scoped cache without invalidation is one that never caches mutable data. The honest version of S1 in real applications is usually exactly this — plus the parts where developers forgot which data is mutable.
 
-5. **Negative results are entries.** `missing → create → read` fails under S1 and requires `createCustomer` to invalidate the negative email key — creation is a mutation of a negative cached fact. Write paths that enumerate only positive keys silently keep serving "does not exist" for things that now do.
+5. **Invalidation must follow the semantic dependencies of the data, not the keys of the writing method.** The same customer is cached under two paths — `customer:42` and `customerByEmail:alice@example.com` — and a first version of this experiment invalidated only the key the writing method itself used. Every supposedly correct policy then served stale data through the alias path, *including the transaction-aware one, with no transaction involved*. The fix is structural, not local: the write path discovers every alias it affects (`UPDATE ... RETURNING email`), because the set of affected keys is a property of the data, not of the writing method's convenience. This is the concrete cost hidden inside "targeted invalidation": correctness requires knowing every read path that can materialize the mutated fact. The three alias scenarios (`aliasUpdateRead`, `aliasDeleteRead`, `missingIdCreateRead`) are now first-class matrix rows, and the negative-id case demonstrates the symmetrical trap: an explicit-id insert (imports, migrations) can collide with a negative entry cached before creation — sequence-generated ids cannot, which is an accident of key allocation, not a guarantee.
 
-6. **Authorization decisions are derived data.** The permission check (`canPurchase` derived from `products.active`) goes stale exactly like a count or a list. Nothing about a boolean decision makes it more cacheable than the rows it derives from.
+6. **Negative results are entries.** `missing → create → read` fails under S1 and requires `createCustomer` to invalidate the negative email key — creation is a mutation of a negative cached fact. Write paths that enumerate only positive keys silently keep serving "does not exist" for things that now do.
+
+7. **Authorization decisions are derived data.** The permission check (`canPurchase` derived from `products.active`) goes stale exactly like a count or a list. Nothing about a boolean decision makes it more cacheable than the rows it derives from.
 
 ## The Doctrine identity map is itself an S1-like scoped cache
 
@@ -61,7 +66,19 @@ The probe (`doctrineIdentityMapProbe` in the artifact) attaches an EntityManager
 - the entity reflects the **stale** pre-mutation state after the external commit (`staleAfterExternalCommit: true`);
 - only `$em->clear()` produces a fresh read, in a **new instance** (`freshAfterClear`, `newInstanceAfterClear`).
 
-Two consequences. First, the identity map behaves exactly like S1 within its lifetime: correct under the assumption that nothing mutates the row outside the manager's knowledge. Second — and this is the measurement discipline the experiment requires — read-your-writes correctness inside a Doctrine unit of work must not be attributed to any additional cache: the ORM already provides it through identity, and any layered cache inherits both that guarantee and that blindness.
+The identity/freshness matrix is completed by `refresh()`:
+
+| Operation | PHP identity | Data refreshed |
+| --- | :-: | :-: |
+| repeated `find()` | kept | no |
+| `refresh($entity)` | kept | yes |
+| `clear()` then `find()` | new instance | yes |
+
+All three rows are measured in the artifact. Note the precision this buys: the identity map is not equivalent to S1 — it also guarantees object identity and tracks managed modifications through the unit of work. What it shares with S1 is exactly one behavior: **staleness toward external writes**. Within its lifetime it is correct under the assumption that nothing mutates rows outside the manager's knowledge.
+
+The divergence probe demonstrates why the two mechanisms must not be conflated: a Doctrine entity stored in an *additional* scoped cache survives `clear()` of the EntityManager — the cache keeps serving the original instance, now detached (`cachedInstanceIsDetached: true`) and holding a stale name, while the manager itself would re-fetch fresh state in a new instance. Two cache lifecycles layered on the same data diverge independently; each has its own invalidation contract, and neither knows the other exists. This is the measured argument against multiplying independent cache layers over managed entities.
+
+Second — and this is the measurement discipline the experiment requires — read-your-writes correctness inside a Doctrine unit of work must not be attributed to any additional cache: the ORM already provides it through identity, and any layered cache inherits both that guarantee and that blindness.
 
 ## The five-layer observation model, applied
 

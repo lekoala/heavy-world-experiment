@@ -60,7 +60,7 @@ final class ScopedCache
         if (!$affected) {
             $this->unaffectedDiscarded++;
         }
-        unset($this->entries[$key]);
+        unset($this->entries[$key], $this->affected[$key]);
     }
 
     /** Discard every entry; entries not affected by the mutation count as unaffected discards. */
@@ -73,6 +73,9 @@ final class ScopedCache
             }
         }
         $this->entries = [];
+        // Affected marks describe one mutation event. Once the flush has
+        // consumed them they must not classify later, unrelated discards.
+        $this->affected = [];
     }
 
     /** Discard everything without accounting: rollback disposal is safety, not invalidation. */

@@ -79,24 +79,46 @@ final class CachedStore
 
     public function renameCustomer(int $id, string $name): void
     {
-        $this->db->execute('UPDATE customers SET name = ? WHERE id = ?', [$name, $id]);
-        $this->mutated(['customer:' . $id]);
+        // Invalidation must follow the semantic dependencies of the data, not
+        // only the key of the writing method: the same customer is cached under
+        // its id and under its email alias. RETURNING lets the write path
+        // discover every alias it affects.
+        $row = $this->db->fetchOne('UPDATE customers SET name = ? WHERE id = ? RETURNING email', [$name, $id]);
+        $keys = ['customer:' . $id];
+        if (is_array($row)) {
+            $keys[] = 'customerByEmail:' . (string) $row['email'];
+        }
+        $this->mutated($keys);
     }
 
     public function createCustomer(string $email, string $name): int
     {
         $id = (int) $this->db->fetchValue('INSERT INTO customers (email, name) VALUES (?, ?) RETURNING id', [$email, $name]);
         // A negative entry cached before creation becomes stale the moment the
-        // row exists: creation must invalidate the negative key. The positive
-        // id key cannot have been read before, so it is not affected.
+        // row exists: creation must invalidate the negative key.
         $this->mutated(['customerByEmail:' . $email]);
         return $id;
     }
 
     public function deleteCustomer(int $id): void
     {
-        $this->db->execute('DELETE FROM customers WHERE id = ?', [$id]);
-        $this->mutated(['customer:' . $id]);
+        $row = $this->db->fetchOne('DELETE FROM customers WHERE id = ? RETURNING email', [$id]);
+        $keys = ['customer:' . $id];
+        if (is_array($row)) {
+            $keys[] = 'customerByEmail:' . (string) $row['email'];
+        }
+        $this->mutated($keys);
+    }
+
+    /**
+     * Explicit-id creation, as imports and migrations perform. A negative entry
+     * may already exist for this id: unlike sequence-generated ids, explicit
+     * ids are knowable — and therefore cacheable — before creation.
+     */
+    public function createCustomerWithId(int $id, string $email, string $name): void
+    {
+        $this->db->execute('INSERT INTO customers (id, email, name) OVERRIDING SYSTEM VALUE VALUES (?, ?, ?)', [$id, $email, $name]);
+        $this->mutated(['customerByEmail:' . $email, 'customer:' . $id]);
     }
 
     public function createProduct(string $sku, string $name, int $categoryId, int $priceMinor): int
