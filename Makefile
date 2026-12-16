@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-semantic bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -148,6 +148,19 @@ bench-memoization-cost-ci:
 bench-memoization-cost:
 	php bin/memoization-cost.php
 	php tests/assert-memoization-cost.php
+
+bench-di-semantic:
+	php bin/di-semantic-cost.php
+	php tests/assert-di-semantic-cost.php
+
+bench-di-cost-ci:
+	php -d memory_limit=2G bin/di-resolution-cost.php --sizes=10,50 --cycles=3 --out=benchmarks/results/ci-di-resolution-cost.json
+	php tests/assert-di-resolution-cost.php benchmarks/results/ci-di-resolution-cost.json
+	php bin/di-semantic-cost.php
+
+bench-di-cost:
+	php -d memory_limit=2G bin/di-resolution-cost.php
+	php tests/assert-di-resolution-cost.php
 
 bench-scoped-cache-ci: bench-scoped-cache
 

@@ -1,0 +1,52 @@
+{
+    "suite": "di-semantic-cost",
+    "generatedAt": "2026-12-16T21:14:07+00:00",
+    "fixture": "interface bindings, scalar parameters, factory-built private constructors, transient candidates",
+    "variants": {
+        "kaly": {
+            "bootstrapMs": 0.0335,
+            "definitionsMs": 1.8586,
+            "buildMs": 0.509,
+            "loadCompiledMs": 0,
+            "resolutionMs": 1.3231,
+            "resolutionAgainMs": 0.0005,
+            "memoryPeakBytes": 2097152,
+            "rootClassOk": true,
+            "sharedRootSameInstance": true,
+            "transientDistinctInstances": true,
+            "transientModel": "injector-fresh-instance",
+            "instantiations": 16,
+            "secondResolutionNewInstantiations": 0
+        },
+        "phpdi": {
+            "bootstrapMs": 0.0334,
+            "definitionsMs": 0.6339,
+            "buildMs": 1.3989,
+            "loadCompiledMs": 0,
+            "resolutionMs": 2.3166,
+            "resolutionAgainMs": 0.0005,
+            "memoryPeakBytes": 2097152,
+            "rootClassOk": true,
+            "sharedRootSameInstance": true,
+            "transientDistinctInstances": false,
+            "transientModel": "shared-result",
+            "instantiations": 16,
+            "secondResolutionNewInstantiations": 0
+        },
+        "symfony": {
+            "bootstrapMs": 0.0329,
+            "definitionsMs": 25.982,
+            "buildMs": 0,
+            "loadCompiledMs": 0.1204,
+            "resolutionMs": 0.024,
+            "resolutionAgainMs": 0.0005,
+            "memoryPeakBytes": 6291456,
+            "rootClassOk": true,
+            "sharedRootSameInstance": true,
+            "transientDistinctInstances": true,
+            "transientModel": "shared-false",
+            "instantiations": 18,
+            "secondResolutionNewInstantiations": 0
+        }
+    }
+}
