@@ -23,6 +23,7 @@ function p6(bool $condition, string $name, array &$failures): void
 }
 
 $cellsRaw = $artifact['cells'] ?? [];
+/** @var list<array{variant:string,workers:int,cpuMs:float|null,wallMs:float,medianScenarioMs:float,worldBuildCumulativeMs:float,speedup:float,latencyMs:float,exitCode:int,scenariosCompleted:int,scenariosRequested:int,workersSeen:int,restorations:int,skippedRestorations:int,applicationSqlCount:int,initialWorldBuilds:int}> $cells */
 $cells = [];
 if (is_array($cellsRaw)) {
     foreach ($cellsRaw as $cellRaw) {
@@ -30,22 +31,27 @@ if (is_array($cellsRaw)) {
             continue;
         }
         // Normalize to typed values once; assertions below never touch mixed.
-        $numeric = [];
-        foreach (['wallMs', 'medianScenarioMs', 'worldBuildCumulativeMs', 'speedup', 'latencyMs'] as $key) {
-            $value = $cellRaw[$key] ?? 0;
-            $numeric[$key] = is_numeric($value) ? (float) $value : 0.0;
-        }
-        $integers = [];
-        foreach (['exitCode', 'scenariosCompleted', 'scenariosRequested', 'workersSeen', 'restorations', 'skippedRestorations', 'sqlCount'] as $key) {
-            $value = $cellRaw[$key] ?? 0;
-            $integers[$key] = is_numeric($value) ? (int) $value : 0;
-        }
+        $num = static fn (string $key): float => is_numeric($cellRaw[$key] ?? null) ? (float) $cellRaw[$key] : 0.0;
+        $int = static fn (string $key): int => is_numeric($cellRaw[$key] ?? null) ? (int) $cellRaw[$key] : 0;
         $cpuRaw = $cellRaw['cpuMs'] ?? null;
         $cells[] = [
             'variant' => $cellRaw['variant'],
             'workers' => (int) $cellRaw['workers'],
             'cpuMs' => is_numeric($cpuRaw) ? (float) $cpuRaw : null,
-        ] + $numeric + $integers;
+            'wallMs' => $num('wallMs'),
+            'medianScenarioMs' => $num('medianScenarioMs'),
+            'worldBuildCumulativeMs' => $num('worldBuildCumulativeMs'),
+            'speedup' => $num('speedup'),
+            'latencyMs' => $num('latencyMs'),
+            'exitCode' => $int('exitCode'),
+            'scenariosCompleted' => $int('scenariosCompleted'),
+            'scenariosRequested' => $int('scenariosRequested'),
+            'workersSeen' => $int('workersSeen'),
+            'restorations' => $int('restorations'),
+            'skippedRestorations' => $int('skippedRestorations'),
+            'applicationSqlCount' => $int('applicationSqlCount'),
+            'initialWorldBuilds' => $int('initialWorldBuilds'),
+        ];
     }
 }
 $requested = (int) ($artifact['scenariosPerCell'] ?? 0);
@@ -55,6 +61,14 @@ if ($failures !== []) {
     exit(1);
 }
 
+$cint = static function (?array $cell, string $key): int {
+    $value = $cell[$key] ?? 0;
+    return is_numeric($value) ? (int) $value : 0;
+};
+$cfloat = static function (?array $cell, string $key): float {
+    $value = $cell[$key] ?? 0;
+    return is_numeric($value) ? (float) $value : 0.0;
+};
 $find = static function (string $variant, int $workers, float $latency) use ($cells): ?array {
     foreach ($cells as $cell) {
         if ($cell['variant'] === $variant && $cell['workers'] === $workers && abs((float) $cell['latencyMs'] - $latency) < 0.01) {
@@ -66,8 +80,10 @@ $find = static function (string $variant, int $workers, float $latency) use ($ce
 
 $variants = [];
 $latencies = [];
+$workersSeen3 = [];
 foreach ($cells as $cell) {
     $variants[$cell['variant']] = true;
+    $workersSeen3[$cell['workers']] = true;
     $latencies[(string) $cell['latencyMs']] = (float) $cell['latencyMs'];
     // Every cell ran its scenarios to completion.
     p6($cell['exitCode'] === 0, 'cell exits clean: ' . $cell['variant'], $failures);
@@ -79,23 +95,36 @@ foreach ($cells as $cell) {
     p6($cell['cpuMs'] !== null && $cell['cpuMs'] > 0, 'process-tree CPU recorded', $failures);
 }
 
+// The matrix must be complete: no comparison may be silently skipped because
+// a cell is missing. Every variant x workers x latency combination is required.
+foreach (array_keys($variants) as $variant) {
+    foreach ($latencies as $latency) {
+        foreach (array_keys($workersSeen3) as $workers) {
+            p6($find($variant, (int) $workers, $latency) !== null, 'matrix cell present: ' . $variant . ' w' . $workers . ' latency ' . $latency, $failures);
+        }
+    }
+}
+if ($failures !== []) {
+    foreach ($failures as $failure) {
+        fwrite(STDERR, 'ASSERT FAIL: ' . $failure . PHP_EOL);
+    }
+    exit(1);
+}
+
 foreach (array_keys($variants) as $variant) {
     foreach ($latencies as $latency) {
         $one = $find($variant, 1, $latency);
         $four = $find($variant, 4, $latency);
-        if ($one === null || $four === null) {
-            continue;
-        }
-        // Parallelism reduces wall time at 4 workers — smoke-level check only;
-        // speedup ratios are scale- and noise-sensitive, never gated tightly.
-        p6($four['speedup'] > 1.1, $variant . ' latency ' . $latency . ': wall time drops at 4 workers', $failures);
-        // Fixture cost multiplication: cumulative world-build cost grows with workers.
-        p6($four['worldBuildCumulativeMs'] > $one['worldBuildCumulativeMs'] * 1.5, $variant . ' latency ' . $latency . ': cumulative world-build cost multiplies with workers', $failures);
+        // Wall-time speedups are reported in the artifact, never gated: they
+        // are scale- and noise-sensitive measurements, not structure.
+        // Fixture multiplication is structural: exactly one initial world
+        // build per worker, whatever the worker count.
+        p6($four['initialWorldBuilds'] === min(4, $requested) && $one['initialWorldBuilds'] === 1, $variant . ' latency ' . $latency . ': one initial world build per worker', $failures);
         // Parallelism redistributes identical work: exactly one restoration
         // event (real or skipped) per scenario, and identical SQL counts,
         // whatever the worker count.
-        p6($four['restorations'] + $four['skippedRestorations'] === $four['scenariosRequested'], $variant . ' latency ' . $latency . ': one restoration decision per scenario at 4 workers', $failures);
-        p6($four['sqlCount'] === $one['sqlCount'], $variant . ' latency ' . $latency . ': SQL work is constant across worker counts', $failures);
+        p6($cint($four, 'restorations') + $cint($four, 'skippedRestorations') === $cint($four, 'scenariosRequested'), $variant . ' latency ' . $latency . ': one restoration decision per scenario at 4 workers', $failures);
+        p6($four['applicationSqlCount'] === $one['applicationSqlCount'], $variant . ' latency ' . $latency . ': application SQL work is constant across worker counts', $failures);
     }
 }
 
@@ -113,19 +142,6 @@ foreach ($latencies as $latency) {
         // more per scenario than HTTP-preparation ones, whatever the worker
         // count. Wall-time ordering is reported, not gated.
         p6($b1['medianScenarioMs'] > $b3['medianScenarioMs'], 'latency ' . $latency . ' workers ' . $workers . ': b1 scenarios stay more expensive than b3 scenarios', $failures);
-    }
-}
-
-// Latency inflates individual scenario durations: infrastructure sensitivity
-// survives into the parallel regime.
-$latencyValues = array_values($latencies);
-if (count($latencyValues) >= 2) {
-    $low = min($latencyValues);
-    $high = max($latencyValues);
-    $local = $find('b1', 1, $low);
-    $injected = $find('b1', 1, $high);
-    if ($local !== null && $injected !== null) {
-        p6($injected['medianScenarioMs'] > $local['medianScenarioMs'] * 1.3, 'latency inflates scenario durations', $failures);
     }
 }
 

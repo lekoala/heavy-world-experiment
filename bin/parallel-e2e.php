@@ -17,10 +17,13 @@ declare(strict_types=1);
  * Usage: php bin/parallel-e2e.php [--scenarios=12] [--latency-ms=2] [--out=path] [--cells=b1:1:0,...]
  */
 
-$options = getopt('', ['scenarios::', 'latency-ms::', 'out::', 'cells::']);
+$options = getopt('', ['scenarios::', 'latency-ms::', 'out::', 'cells::', 'replications::']);
 $scenarios = max(1, (int) ($options['scenarios'] ?? 12));
 $latencyMs = (float) ($options['latency-ms'] ?? 2);
 $out = (string) ($options['out'] ?? 'benchmarks/results/parallel-e2e.json');
+// Independent repetitions of the headline cells: the N scenarios of a cell
+// are not N independent measurements of the suite speedup.
+$replications = max(0, (int) ($options['replications'] ?? 0));
 
 $cells = [];
 if (isset($options['cells'])) {
@@ -37,12 +40,23 @@ if (isset($options['cells'])) {
         }
     }
 }
+// Replication cells run locally only: the headline speedup comparison.
+for ($rep = 1; $rep <= $replications; $rep++) {
+    foreach (['b1', 'b3'] as $variant) {
+        foreach ([1, 4] as $workers) {
+            $cells[] = ['variant' => $variant, 'workers' => $workers, 'latency' => 0.0, 'replication' => $rep];
+        }
+    }
+}
 
 $root = dirname(__DIR__);
 $results = [];
 
 foreach ($cells as $cell) {
     $tag = sprintf('%s-w%d-l%s', $cell['variant'], $cell['workers'], str_replace('.', 'p', (string) $cell['latency']));
+    if (isset($cell['replication'])) {
+        $tag .= '-rep' . $cell['replication'];
+    }
     $dir = sys_get_temp_dir() . '/p6-' . $tag . '-' . bin2hex(random_bytes(4));
     @mkdir($dir, 0777, true);
     $scenariosFile = $dir . '/scenarios.jsonl';
@@ -115,7 +129,8 @@ foreach ($cells as $cell) {
     $restorations = 0;
     $skippedRestorations = 0;
     $restorationMs = 0.0;
-    $sqlCount = 0;
+    $applicationSqlCount = 0;
+    $initialWorldBuilds = 0;
     $httpExecutionMs = 0.0;
     $restorationDurations = [];
     foreach (glob($dir . '/worker-*.json') ?: [] as $workerFile) {
@@ -132,6 +147,9 @@ foreach ($cells as $cell) {
                 continue;
             }
             $duration = (float) ($event['durationMs'] ?? 0);
+            if (($event['type'] ?? '') === 'world_build' && ($event['reason'] ?? null) === 'initial') {
+                $initialWorldBuilds++;
+            }
             if (($event['type'] ?? '') === 'restoration_skipped') {
                 $skippedRestorations++;
             }
@@ -141,7 +159,7 @@ foreach ($cells as $cell) {
                 $restorationDurations[] = $duration;
             }
             if (($event['type'] ?? '') === 'http_execution') {
-                $sqlCount += (int) ($event['sqlCount'] ?? 0);
+                $applicationSqlCount += (int) ($event['sqlCount'] ?? 0);
                 $httpExecutionMs += $duration;
             }
         }
@@ -158,6 +176,7 @@ foreach ($cells as $cell) {
         'variant' => $cell['variant'],
         'workers' => $cell['workers'],
         'latencyMs' => $cell['latency'],
+        'replication' => $cell['replication'] ?? null,
         'scenariosRequested' => $scenarios,
         'scenariosCompleted' => count($rows),
         'exitCode' => $exitCode,
@@ -170,7 +189,11 @@ foreach ($cells as $cell) {
         'skippedRestorations' => $skippedRestorations,
         'restorationTotalMs' => round($restorationMs, 1),
         'medianRestorationMs' => round($medianRestorationMs, 1),
-        'sqlCount' => $sqlCount,
+        // Scope: HTTP application execution only — excludes fixture seeding,
+        // restoration and transaction control inside /control endpoints,
+        // which the server's test-phase instrumentation never sees.
+        'applicationSqlCount' => $applicationSqlCount,
+        'initialWorldBuilds' => $initialWorldBuilds,
         'httpExecutionMs' => round($httpExecutionMs, 1),
         'scenarioTotalsMs' => array_map(static fn (float $v): float => round($v, 1), $scenarioTotals),
     ];
@@ -183,7 +206,11 @@ foreach ($cells as $cell) {
 // variant and latency. Relative speedup is NOT suite quality — the artifact
 // keeps absolute wall and cumulative costs beside it for exactly that reason.
 foreach ($results as $tag => &$cell) {
-    $baseTag = sprintf('%s-w1-l%s', $cell['variant'], str_replace('.', 'p', (string) $cell['latencyMs']));
+    if (($cell['replication'] ?? null) !== null) {
+        $baseTag = sprintf('%s-w1-l0-rep%d', $cell['variant'], $cell['replication']);
+    } else {
+        $baseTag = sprintf('%s-w1-l%s', $cell['variant'], str_replace('.', 'p', (string) $cell['latencyMs']));
+    }
     $base = $results[$baseTag] ?? null;
     if ($base !== null && $base['wallMs'] > 0) {
         $cell['speedup'] = round($base['wallMs'] / $cell['wallMs'], 2);
@@ -192,6 +219,25 @@ foreach ($results as $tag => &$cell) {
 }
 unset($cell);
 
+// Replication summary: per-repetition speedups of the headline cells, so the
+// report can distinguish a repeatable effect from a single-run artifact.
+$replicationSummary = [];
+foreach ($results as $cell) {
+    $rep = $cell['replication'] ?? null;
+    if ($rep === null || $cell['workers'] !== 4 || !isset($cell['speedup'])) {
+        continue;
+    }
+    $replicationSummary[$cell['variant']][] = $cell['speedup'];
+}
+foreach ($replicationSummary as $variant => $speedups) {
+    sort($speedups);
+    $replicationSummary[$variant] = [
+        'speedups' => $speedups,
+        'median' => round($speedups[(int) ((count($speedups) - 1) / 2)], 2),
+        'replications' => count($speedups),
+    ];
+}
+
 $artifact = [
     'suite' => 'parallel-e2e',
     'generatedAt' => gmdate('c'),
@@ -199,6 +245,7 @@ $artifact = [
     'matrix' => 'variant(b1,b3) x workers(1,2,4) x infrastructure(local, injected latency); independent world per worker',
     'hypothesis' => 'an inefficient suite can show better relative parallelization gains than an optimized one while remaining more expensive in absolute terms',
     'scenariosPerCell' => $scenarios,
+    'replicationSummary' => $replicationSummary,
     'cells' => $results,
 ];
 @mkdir(dirname($out), 0777, true);

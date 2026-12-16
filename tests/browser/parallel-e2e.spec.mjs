@@ -90,7 +90,14 @@ async function runScenario(browser, request, server, index) {
       await submitForm(page.getByRole('button', { name: 'Create order' }));
       await expect(page.locator('body')).toContainText('orderId');
       reference = (await page.locator('body').textContent()).match(/"reference":\s*"([^"]+)"/)[1];
-      await verifyInBrowser();
+      // Same scenario as P5 B1: the screen under test is reached again
+      // through the full click-through path, never by direct URL.
+      await nav(() => page.goto(`${server.baseUrl}/`));
+      await nav(() => page.getByRole('link', { name: 'Customers' }).click());
+      behaviorStart = performance.now();
+      await nav(() => page.getByRole('link', { name: 'Customer 1' }).click());
+      row.behaviorMs = performance.now() - behaviorStart;
+      await assertVisible();
     } else {
       const created = await request.post(`${server.baseUrl}/api/orders`, {
         data: { customerId: 1, productId: 1, warehouseId: 1, quantity: 1 },

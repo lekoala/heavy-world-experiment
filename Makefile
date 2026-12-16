@@ -183,5 +183,5 @@ bench-parallel-e2e-ci:
 	php tests/assert-parallel-e2e.php benchmarks/results/ci-parallel-e2e.json
 
 bench-parallel-e2e:
-	php bin/parallel-e2e.php --scenarios=12 --out=benchmarks/results/parallel-e2e.json
+	php bin/parallel-e2e.php --scenarios=12 --replications=3 --out=benchmarks/results/parallel-e2e.json
 	php tests/assert-parallel-e2e.php benchmarks/results/parallel-e2e.json

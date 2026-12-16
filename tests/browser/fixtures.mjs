@@ -49,14 +49,20 @@ export const test = base.extend({
     let proxy = null;
     let dsnEnv = {};
     if (latencyMs > 0) {
+      // Never hardcode the target topology: parse the reference DSN exactly
+      // like the P4 harness, then rewrite host/port through the proxy.
+      const referenceDsn = process.env.HEAVY_WORLD_DSN || 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
+      const dsnMatch = referenceDsn.match(/^pgsql:host=([^;]+);port=(\d+);dbname=([^;]+)/);
+      if (!dsnMatch) throw new Error(`unsupported HEAVY_WORLD_DSN for latency injection: ${referenceDsn}`);
+      const [, targetHost, targetPort, dbname] = dsnMatch;
       const proxyPort = await freePort();
       const statsFile = path.join(root, 'runtime', `${run}-proxy-stats.jsonl`);
       proxy = spawn(php, [
         'benchmarks/infra/latency-proxy.php',
-        String(proxyPort), '55432', String(latencyMs), statsFile,
+        String(proxyPort), targetPort, String(latencyMs), statsFile,
       ], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
       await new Promise((resolve) => setTimeout(resolve, 150));
-      dsnEnv = { HEAVY_WORLD_DSN: `pgsql:host=127.0.0.1;port=${proxyPort};dbname=heavy_world_test` };
+      dsnEnv = { HEAVY_WORLD_DSN: `pgsql:host=127.0.0.1;port=${proxyPort};dbname=${dbname}` };
     }
     const initStart = performance.now();
     execFileSync(php, [
