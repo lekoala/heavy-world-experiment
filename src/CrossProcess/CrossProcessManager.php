@@ -11,6 +11,7 @@ use HeavyWorld\Domain\ProductCatalog;
 use HeavyWorld\Fixtures\WorldProfile;
 use HeavyWorld\Fixtures\WorldSeeder;
 use HeavyWorld\Infra\MeteredPdo;
+use HeavyWorld\Infra\NestedTransactionBoundary;
 use HeavyWorld\Infra\SqlMetrics;
 use Kaly\Db\Database;
 use Kaly\Db\TransactionManager;
@@ -694,12 +695,13 @@ final class CrossProcessManager
     /** @return array{catalog:ProductCatalog,customers:CustomerRegistry,inventory:Inventory,orders:OrderService} */
     public function services(Database $db, TransactionManager $transactions): array
     {
-        $inventory = new Inventory($db, $transactions);
+        $boundary = new NestedTransactionBoundary($transactions);
+        $inventory = new Inventory($db, $boundary);
         return [
-            'catalog' => new ProductCatalog($db, $transactions),
-            'customers' => new CustomerRegistry($db, $transactions),
+            'catalog' => new ProductCatalog($db, $boundary),
+            'customers' => new CustomerRegistry($db, $boundary),
             'inventory' => $inventory,
-            'orders' => new OrderService($db, $transactions, $inventory),
+            'orders' => new OrderService($db, $boundary, $inventory),
         ];
     }
 

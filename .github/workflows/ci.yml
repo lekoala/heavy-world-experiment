@@ -6,7 +6,7 @@ on:
 
 jobs:
   heavy-world:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     services:
       postgres:
@@ -38,7 +38,7 @@ jobs:
         run: make check
 
       - name: Structural benchmark gate
-        run: make bench-check
+        run: make bench-check bench-transaction-cost-ci
 
       - uses: actions/setup-node@v4
         with:

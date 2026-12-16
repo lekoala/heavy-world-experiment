@@ -23,10 +23,11 @@ final class WorldCase
     ) {
         $schema = $world->schema;
         $this->db = $schema->db;
-        $this->catalog = new ProductCatalog($schema->db, $schema->transactions);
-        $this->customers = new CustomerRegistry($schema->db, $schema->transactions);
-        $this->inventory = new Inventory($schema->db, $schema->transactions);
-        $this->orders = new OrderService($schema->db, $schema->transactions, $this->inventory);
+        $boundary = new NestedTransactionBoundary($schema->transactions);
+        $this->catalog = new ProductCatalog($schema->db, $boundary);
+        $this->customers = new CustomerRegistry($schema->db, $boundary);
+        $this->inventory = new Inventory($schema->db, $boundary);
+        $this->orders = new OrderService($schema->db, $boundary, $this->inventory);
     }
 
     public static function open(SharedWorld $world): self

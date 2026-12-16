@@ -22,9 +22,21 @@ Source: `benchmarks/results/benchmark-small-w4.json`.
 
 With four workers, strategy C remained correct but did not become faster in this small suite: every worker built its own reference world, so total seed SQL multiplied by four while the 50 cases were too cheap to amortize that work. Parallelism is correct because schemas and connections are independent; it is not automatically beneficial.
 
-## Transaction cost — initial measured evidence
+## Transaction cost — measured experiment
 
-The shared transactional strategy makes its isolation cost visible in transaction-control SQL rather than hiding it in fixture reconstruction. For the small single-worker matrix, strategy C executed 1,508 transaction statements versus 1,313 for the invalid committed-world counterexample. The difference is the measured cost of correct per-case isolation in this suite.
+Source: [../experiments/transaction-cost/README.md](../experiments/transaction-cost/README.md), `benchmarks/results/transaction-cost.json` and `benchmarks/results/transaction-cost-correctness.json`.
+
+On PostgreSQL 18.7, PHP 8.4.15, five cycles per cell:
+
+- use-case-owned transactions preserve the measured order invariants while removing nested inventory savepoints: committed order-workload transaction-control statements fall by 60% on both Small and Standard;
+- native single-statement atomicity does not reduce order-use-case transaction count further, but reduces order-workload application SQL by 20% by combining inventory writes with their required movement inserts;
+- committed fixture construction shows the largest structural difference on Standard: 14,470 transaction-control statements for transactional services (T1), 8,470 for use-case ownership (T2) and 2,000 for selective native atomicity (T3), while seed SQL falls from 19,735 to 14,235 in T3;
+- in the shared-world harness, T2/T3 business operations emit no transaction control because they participate in the ambient worker transaction; the harness case savepoint remains a separate isolation cost;
+- savepoints remain necessary for one narrower contract: intentionally catching an inner PostgreSQL error and continuing in the same outer transaction. T1 recovers in the matrix; T2/T3 hit `25P02` as expected;
+- concurrent oversubscription probes preserve stock correctness in every variant, and a lock probe observes a PostgreSQL `Lock`/`transactionid` wait followed by clean completion;
+- for committed independent catalogue imports, grouped transactions are faster than individual autocommit at the measured 100/250-row sizes; the fastest mode is 50-row batches on Small and one transaction per cycle on Standard, batches of 10 are intermediate in cost and failure granularity, and idempotent resumability prevents duplicates but retries still probe every row.
+
+No upstream Kaly API change is currently justified.
 
 
 ## Cross-process isolation — measured experiment

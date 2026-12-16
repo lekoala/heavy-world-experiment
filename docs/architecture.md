@@ -31,9 +31,18 @@ This separation is the central architectural constraint: expensive work executes
 
 Strategy C depends on explicit nested transaction ownership from `Kaly\Db\TransactionManager`. Services can keep their production transaction boundaries while the test harness owns the outer transaction.
 
+## Transaction ownership experiment
+
+Application services depend on the local `TransactionBoundary` contract rather than directly naming the transaction manager. This is an experimental composition point, not a new upstream abstraction. `NestedTransactionBoundary` preserves the reference behavior: every service boundary enters the transaction manager and nested scopes use savepoints. The transaction-cost experiment adds two local alternatives:
+
+- `ParticipatingTransactionBoundary` (T2): nested participants join an existing transaction without a savepoint, while depth-zero public operations still start one;
+- `NativeSqlTransactionBoundary` (T3): a narrow whitelist of operations proven to be one atomic SQL statement executes without explicit transaction control, while all other operations use T2 ownership.
+
+The existing application suites still construct services through the T1 boundary, so their reference behavior remains unchanged unless an experiment explicitly selects another variant.
+
 ## Instrumentation
 
-`MeteredPdo` counts transaction-control statements at the driver boundary. `SqlMetrics` observes application SQL through kaly-db. Benchmark artifacts record structural counts separately from environment-dependent timings.
+`MeteredPdo` counts and categorizes transaction-control statements at the driver boundary. `SqlMetrics` observes application SQL through kaly-db. `TransactionTaxRecorder` attributes transaction control to fixture construction, test isolation and business operation paths, records control duration, explicit transaction lifetime and savepoint scope lifetime. Benchmark artifacts record structural counts separately from environment-dependent timings.
 
 The instrumentation intentionally does not become a general kaly-db or kaly-tests API. Heavy World experiments must first demonstrate which facts are needed before upstream abstractions are proposed.
 

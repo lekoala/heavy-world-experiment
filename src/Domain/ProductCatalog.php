@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace HeavyWorld\Domain;
 
-use Kaly\Db\TransactionManager;
 use Kaly\Db\Database;
 use RuntimeException;
 
@@ -12,12 +11,12 @@ final readonly class ProductCatalog
 {
     public function __construct(
         private Database $db,
-        private TransactionManager $transactions,
+        private TransactionBoundary $transactions,
     ) {}
 
     public function createCategory(string $code, string $name): int
     {
-        return $this->transactions->transactional(function () use ($code, $name): int {
+        return $this->transactions->transactional('catalog.createCategory', function () use ($code, $name): int {
             return (int) $this->db->fetchValue(
                 'INSERT INTO categories (code, name) VALUES (?, ?) RETURNING id',
                 [$code, $name],
@@ -27,7 +26,7 @@ final readonly class ProductCatalog
 
     public function createProduct(string $sku, string $name, int $categoryId, int $priceMinor): int
     {
-        return $this->transactions->transactional(function () use ($sku, $name, $categoryId, $priceMinor): int {
+        return $this->transactions->transactional('catalog.createProduct', function () use ($sku, $name, $categoryId, $priceMinor): int {
             if ($priceMinor < 0) {
                 throw new RuntimeException('Price cannot be negative');
             }
@@ -40,7 +39,7 @@ final readonly class ProductCatalog
 
     public function deactivateProduct(int $productId): void
     {
-        $this->transactions->transactional(function () use ($productId): void {
+        $this->transactions->transactional('catalog.deactivateProduct', function () use ($productId): void {
             if ($this->db->execute('UPDATE products SET active = FALSE WHERE id = ?', [$productId]) !== 1) {
                 throw new RuntimeException('Product not found');
             }

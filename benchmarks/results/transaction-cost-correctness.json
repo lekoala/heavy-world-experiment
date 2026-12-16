@@ -1,0 +1,251 @@
+{
+    "schemaVersion": 1,
+    "experiment": "transaction-cost-correctness",
+    "checks": {
+        "functionalEquivalence": {
+            "t1": {
+                "categories": 1,
+                "products": 2,
+                "warehouses": 1,
+                "stock_levels": 2,
+                "customers": 1,
+                "orders": 3,
+                "order_lines": 4,
+                "stock_movements": 8,
+                "payments": 1,
+                "reservedTotal": 2,
+                "onHandTotal": 2001,
+                "orderTotalMinor": 2574,
+                "paymentTotalMinor": 500,
+                "categoriesContentHash": "35637a4b5cf1be34954f2d3ee6f8be00b40fa6471017ed9f31d4891f613b2a9c",
+                "productsContentHash": "161aa2db35d42eddd045a206857b4b5fce3ec5506a80335ce9a81ef7eccd9809",
+                "warehousesContentHash": "d93b8a26080504ebd02681683cc57bd559efc68b3f661c46da0cbc2cf924c2d9",
+                "stock_levelsContentHash": "ea4176f2fd35f0fe869de4d83dffba1f44b88333a04b41e619a9db438edebbd8",
+                "customersContentHash": "7c820415adf7fbee0855677abaa2e93476b966e161c945f71de9379c6bf4a7c2",
+                "ordersContentHash": "24dafe10c9703b96f373c959648643dfbbe1c7aa924b8919eb9ddc52f5d25c4e",
+                "order_linesContentHash": "fd994b468956112bae6d57b8b38aecb1fe8b276fb91cd49093534cf8ba115512",
+                "stock_movementsContentHash": "2ae974f2323d068029bdc44b7b0c6c6a240414a3cc5ec5bad9e914d32649df44",
+                "paymentsContentHash": "7ae7227a12e8c1ed4fcc9d6f6c0f00e943db89e507acc91d54bf8238e1029fac"
+            },
+            "t2": {
+                "categories": 1,
+                "products": 2,
+                "warehouses": 1,
+                "stock_levels": 2,
+                "customers": 1,
+                "orders": 3,
+                "order_lines": 4,
+                "stock_movements": 8,
+                "payments": 1,
+                "reservedTotal": 2,
+                "onHandTotal": 2001,
+                "orderTotalMinor": 2574,
+                "paymentTotalMinor": 500,
+                "categoriesContentHash": "35637a4b5cf1be34954f2d3ee6f8be00b40fa6471017ed9f31d4891f613b2a9c",
+                "productsContentHash": "161aa2db35d42eddd045a206857b4b5fce3ec5506a80335ce9a81ef7eccd9809",
+                "warehousesContentHash": "d93b8a26080504ebd02681683cc57bd559efc68b3f661c46da0cbc2cf924c2d9",
+                "stock_levelsContentHash": "ea4176f2fd35f0fe869de4d83dffba1f44b88333a04b41e619a9db438edebbd8",
+                "customersContentHash": "7c820415adf7fbee0855677abaa2e93476b966e161c945f71de9379c6bf4a7c2",
+                "ordersContentHash": "24dafe10c9703b96f373c959648643dfbbe1c7aa924b8919eb9ddc52f5d25c4e",
+                "order_linesContentHash": "fd994b468956112bae6d57b8b38aecb1fe8b276fb91cd49093534cf8ba115512",
+                "stock_movementsContentHash": "2ae974f2323d068029bdc44b7b0c6c6a240414a3cc5ec5bad9e914d32649df44",
+                "paymentsContentHash": "7ae7227a12e8c1ed4fcc9d6f6c0f00e943db89e507acc91d54bf8238e1029fac"
+            },
+            "t3": {
+                "categories": 1,
+                "products": 2,
+                "warehouses": 1,
+                "stock_levels": 2,
+                "customers": 1,
+                "orders": 3,
+                "order_lines": 4,
+                "stock_movements": 8,
+                "payments": 1,
+                "reservedTotal": 2,
+                "onHandTotal": 2001,
+                "orderTotalMinor": 2574,
+                "paymentTotalMinor": 500,
+                "categoriesContentHash": "35637a4b5cf1be34954f2d3ee6f8be00b40fa6471017ed9f31d4891f613b2a9c",
+                "productsContentHash": "161aa2db35d42eddd045a206857b4b5fce3ec5506a80335ce9a81ef7eccd9809",
+                "warehousesContentHash": "d93b8a26080504ebd02681683cc57bd559efc68b3f661c46da0cbc2cf924c2d9",
+                "stock_levelsContentHash": "ea4176f2fd35f0fe869de4d83dffba1f44b88333a04b41e619a9db438edebbd8",
+                "customersContentHash": "7c820415adf7fbee0855677abaa2e93476b966e161c945f71de9379c6bf4a7c2",
+                "ordersContentHash": "24dafe10c9703b96f373c959648643dfbbe1c7aa924b8919eb9ddc52f5d25c4e",
+                "order_linesContentHash": "fd994b468956112bae6d57b8b38aecb1fe8b276fb91cd49093534cf8ba115512",
+                "stock_movementsContentHash": "2ae974f2323d068029bdc44b7b0c6c6a240414a3cc5ec5bad9e914d32649df44",
+                "paymentsContentHash": "7ae7227a12e8c1ed4fcc9d6f6c0f00e943db89e507acc91d54bf8238e1029fac"
+            }
+        },
+        "atomicFailureMatrix": {
+            "t1": {
+                "invalidOrderError": "Product is not orderable",
+                "emptyOrderRejected": true,
+                "zeroReservationRejected": true,
+                "zeroReleaseRejected": true,
+                "missingWarehouseTransferRejected": true,
+                "duplicateError": "23505"
+            },
+            "t2": {
+                "invalidOrderError": "Product is not orderable",
+                "emptyOrderRejected": true,
+                "zeroReservationRejected": true,
+                "zeroReleaseRejected": true,
+                "missingWarehouseTransferRejected": true,
+                "duplicateError": "23505"
+            },
+            "t3": {
+                "invalidOrderError": "Product is not orderable",
+                "emptyOrderRejected": true,
+                "zeroReservationRejected": true,
+                "zeroReleaseRejected": true,
+                "missingWarehouseTransferRejected": true,
+                "duplicateError": "23505"
+            }
+        },
+        "instrumentationCanary": {
+            "t1": {
+                "placeOrder": {
+                    "BEGIN": 1,
+                    "SAVEPOINT": 2,
+                    "RELEASE SAVEPOINT": 2,
+                    "COMMIT": 1
+                },
+                "independentReserve": {
+                    "BEGIN": 1,
+                    "COMMIT": 1
+                }
+            },
+            "t2": {
+                "placeOrder": {
+                    "BEGIN": 1,
+                    "COMMIT": 1
+                },
+                "independentReserve": {
+                    "BEGIN": 1,
+                    "COMMIT": 1
+                }
+            },
+            "t3": {
+                "placeOrder": {
+                    "BEGIN": 1,
+                    "COMMIT": 1
+                },
+                "independentReserve": []
+            }
+        },
+        "savepointRecovery": {
+            "t1": {
+                "innerSqlstate": "23505",
+                "outerError": null,
+                "recoveryProductExists": true,
+                "businessValidationError": null,
+                "businessValidationRecoveryExists": true
+            },
+            "t2": {
+                "innerSqlstate": "23505",
+                "outerError": "SQLSTATE[25P02]: In failed sql transaction: 7 ERROR:  current transaction is aborted, commands ignored until end of transaction block",
+                "recoveryProductExists": false,
+                "businessValidationError": null,
+                "businessValidationRecoveryExists": true
+            },
+            "t3": {
+                "innerSqlstate": "23505",
+                "outerError": "SQLSTATE[25P02]: In failed sql transaction: 7 ERROR:  current transaction is aborted, commands ignored until end of transaction block",
+                "recoveryProductExists": false,
+                "businessValidationError": null,
+                "businessValidationRecoveryExists": true
+            }
+        },
+        "catalogImportFailureModes": {
+            "individual": {
+                "insertedRowCount": 11,
+                "errors": 1,
+                "visibleRowsIncludingDuplicate": 12
+            },
+            "single": {
+                "insertedRowCount": 0,
+                "errors": 1,
+                "visibleRowsIncludingDuplicate": 1
+            },
+            "batch": {
+                "insertedRowCount": 5,
+                "errors": 1,
+                "visibleRowsIncludingDuplicate": 6
+            },
+            "resumable": {
+                "insertedRowCount": 11,
+                "errors": 0,
+                "visibleRowsIncludingDuplicate": 12
+            }
+        },
+        "resumableImport": {
+            "processedBeforeInterruption": 5,
+            "retryInserted": 3,
+            "secondRetryInserted": 0,
+            "visibleRows": 8,
+            "distinctSkus": 8
+        },
+        "concurrentReservations": {
+            "t1": {
+                "outcomes": {
+                    "first": {
+                        "outcome": "error",
+                        "message": "Insufficient available stock",
+                        "class": "RuntimeException"
+                    },
+                    "second": {
+                        "outcome": "reserved",
+                        "durationMs": 2.927
+                    }
+                },
+                "successes": 1,
+                "insufficientStockFailures": 1,
+                "availableAfter": 0
+            },
+            "t2": {
+                "outcomes": {
+                    "first": {
+                        "outcome": "reserved",
+                        "durationMs": 3.104
+                    },
+                    "second": {
+                        "outcome": "error",
+                        "message": "Insufficient available stock",
+                        "class": "RuntimeException"
+                    }
+                },
+                "successes": 1,
+                "insufficientStockFailures": 1,
+                "availableAfter": 0
+            },
+            "t3": {
+                "outcomes": {
+                    "first": {
+                        "outcome": "reserved",
+                        "durationMs": 3.269
+                    },
+                    "second": {
+                        "outcome": "error",
+                        "message": "Insufficient available stock",
+                        "class": "RuntimeException"
+                    }
+                },
+                "successes": 1,
+                "insufficientStockFailures": 1,
+                "availableAfter": 0
+            }
+        },
+        "stockLockWait": {
+            "backendObservation": {
+                "state": "active",
+                "wait_event_type": "Lock",
+                "wait_event": "transactionid"
+            },
+            "writerOutcome": {
+                "outcome": "reserved",
+                "durationMs": 213.039
+            },
+            "availableAfter": 99
+        }
+    }
+}

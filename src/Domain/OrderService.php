@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace HeavyWorld\Domain;
 
-use Kaly\Db\TransactionManager;
 use Kaly\Db\Database;
 use RuntimeException;
 
@@ -12,7 +11,7 @@ final readonly class OrderService
 {
     public function __construct(
         private Database $db,
-        private TransactionManager $transactions,
+        private TransactionBoundary $transactions,
         private Inventory $inventory,
     ) {}
 
@@ -21,7 +20,7 @@ final readonly class OrderService
      */
     public function placeOrder(string $reference, int $customerId, array $lines): int
     {
-        return $this->transactions->transactional(function () use ($reference, $customerId, $lines): int {
+        return $this->transactions->transactional('order.place', function () use ($reference, $customerId, $lines): int {
             if ($lines === []) {
                 throw new RuntimeException('An order requires at least one line');
             }
@@ -51,7 +50,7 @@ final readonly class OrderService
 
     public function cancelOrder(int $orderId): void
     {
-        $this->transactions->transactional(function () use ($orderId): void {
+        $this->transactions->transactional('order.cancel', function () use ($orderId): void {
             $order = $this->db->fetchOne('SELECT reference, status FROM orders WHERE id = ?', [$orderId]);
             if ($order === null) {
                 throw new RuntimeException('Order not found');
@@ -74,7 +73,7 @@ final readonly class OrderService
 
     public function confirmPayment(int $orderId): void
     {
-        $this->transactions->transactional(function () use ($orderId): void {
+        $this->transactions->transactional('order.confirmPayment', function () use ($orderId): void {
             $order = $this->db->fetchOne('SELECT status, total_minor FROM orders WHERE id = ?', [$orderId]);
             if ($order === null) {
                 throw new RuntimeException('Order not found');
