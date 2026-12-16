@@ -1,0 +1,345 @@
+{
+    "suite": "query-plans",
+    "generatedAt": "2026-12-16T11:07:42+00:00",
+    "environment": {
+        "php": "8.4.15",
+        "postgresql": "18.7 (Debian 18.7-1.pgdg13+5)",
+        "kalyDb": "0.3.0.0"
+    },
+    "protocol": {
+        "rows": 100000,
+        "dataProfile": "plan-specific volume profile: bulk-generated orders with skewed customer distribution; NOT the reference world (see experiments/query-plans/README.md)",
+        "distribution": "customer 2 holds ~40% of orders (low selectivity), customers 3-500 share the rest, customer 1 holds exactly 5 orders (high selectivity)",
+        "analyze": "ANALYZE runs after generation and after every index configuration change"
+    },
+    "cells": [
+        {
+            "cell": "history-selective",
+            "indexConfig": "intended",
+            "nodeTypes": [
+                "Limit",
+                "Index Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Limit",
+                    "planRows": 20,
+                    "totalCost": 78.61
+                },
+                {
+                    "nodeType": "Index Scan",
+                    "relation": "orders",
+                    "indexName": "orders_qp_composite",
+                    "planRows": 79,
+                    "totalCost": 309.27
+                }
+            ],
+            "hasSort": false,
+            "seqScanOrders": false,
+            "seqScanCategories": false,
+            "usesCompositeIndex": true,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 20,
+            "totalCost": 78.61
+        },
+        {
+            "cell": "history-selective",
+            "indexConfig": "dropped",
+            "nodeTypes": [
+                "Limit",
+                "Sort",
+                "Seq Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Limit",
+                    "planRows": 20,
+                    "totalCost": 2533.25
+                },
+                {
+                    "nodeType": "Sort",
+                    "planRows": 80,
+                    "totalCost": 2533.4,
+                    "sortKey": [
+                        "orders.created_at DESC"
+                    ]
+                },
+                {
+                    "nodeType": "Seq Scan",
+                    "relation": "orders",
+                    "planRows": 80,
+                    "totalCost": 2531.07
+                }
+            ],
+            "hasSort": true,
+            "seqScanOrders": true,
+            "seqScanCategories": false,
+            "usesCompositeIndex": false,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 20,
+            "totalCost": 2533.25
+        },
+        {
+            "cell": "history-selective",
+            "indexConfig": "inadequate",
+            "nodeTypes": [
+                "Limit",
+                "Sort",
+                "Bitmap Heap Scan",
+                "Bitmap Index Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Limit",
+                    "planRows": 20,
+                    "totalCost": 348.91
+                },
+                {
+                    "nodeType": "Sort",
+                    "planRows": 79,
+                    "totalCost": 349.06,
+                    "sortKey": [
+                        "orders.created_at DESC"
+                    ]
+                },
+                {
+                    "nodeType": "Bitmap Heap Scan",
+                    "relation": "orders",
+                    "planRows": 79,
+                    "totalCost": 346.76
+                },
+                {
+                    "nodeType": "Bitmap Index Scan",
+                    "indexName": "orders_qp_customer_only",
+                    "planRows": 119,
+                    "totalCost": 5.19
+                }
+            ],
+            "hasSort": true,
+            "seqScanOrders": false,
+            "seqScanCategories": false,
+            "usesCompositeIndex": false,
+            "usesCustomerOnlyIndex": true,
+            "usesPkey": false,
+            "estimatedRows": 20,
+            "totalCost": 348.91
+        },
+        {
+            "cell": "history-nonselective",
+            "indexConfig": "intended",
+            "nodeTypes": [
+                "Limit",
+                "Index Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Limit",
+                    "planRows": 20,
+                    "totalCost": 4.3
+                },
+                {
+                    "nodeType": "Index Scan",
+                    "relation": "orders",
+                    "indexName": "orders_qp_composite",
+                    "planRows": 26385,
+                    "totalCost": 5123.63
+                }
+            ],
+            "hasSort": false,
+            "seqScanOrders": false,
+            "seqScanCategories": false,
+            "usesCompositeIndex": true,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 20,
+            "totalCost": 4.3
+        },
+        {
+            "cell": "aggregate-selective",
+            "indexConfig": "intended",
+            "nodeTypes": [
+                "Aggregate",
+                "Bitmap Heap Scan",
+                "Bitmap Index Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Aggregate",
+                    "planRows": 2,
+                    "totalCost": 350.04
+                },
+                {
+                    "nodeType": "Bitmap Heap Scan",
+                    "relation": "orders",
+                    "planRows": 120,
+                    "totalCost": 349.12
+                },
+                {
+                    "nodeType": "Bitmap Index Scan",
+                    "indexName": "orders_qp_composite",
+                    "planRows": 120,
+                    "totalCost": 5.32
+                }
+            ],
+            "hasSort": false,
+            "seqScanOrders": false,
+            "seqScanCategories": false,
+            "usesCompositeIndex": true,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 2,
+            "totalCost": 350.04
+        },
+        {
+            "cell": "aggregate-nonselective",
+            "indexConfig": "intended",
+            "nodeTypes": [
+                "Aggregate",
+                "Seq Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Aggregate",
+                    "planRows": 2,
+                    "totalCost": 2581.97
+                },
+                {
+                    "nodeType": "Seq Scan",
+                    "relation": "orders",
+                    "planRows": 40119,
+                    "totalCost": 2281.06
+                }
+            ],
+            "hasSort": false,
+            "seqScanOrders": true,
+            "seqScanCategories": false,
+            "usesCompositeIndex": false,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 2,
+            "totalCost": 2581.97
+        },
+        {
+            "cell": "categories-tiny",
+            "indexConfig": "dropped",
+            "nodeTypes": [
+                "Seq Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Seq Scan",
+                    "relation": "categories",
+                    "planRows": 1,
+                    "totalCost": 1.12
+                }
+            ],
+            "hasSort": false,
+            "seqScanOrders": false,
+            "seqScanCategories": true,
+            "usesCompositeIndex": false,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 1,
+            "totalCost": 1.12
+        }
+    ],
+    "execution": {
+        "historySelectiveRows": 5,
+        "historyNonselectiveRows": 20,
+        "aggregateSelective": [
+            {
+                "status": "pending",
+                "n": 5,
+                "total_minor_sum": 500
+            }
+        ]
+    },
+    "plannerOverrideDiagnostic": {
+        "setting": "enable_seqscan=off",
+        "cell": "aggregate-nonselective",
+        "note": "diagnostic only: forces the planner away from the natural sequential scan to expose the cost model; NOT evidence that PostgreSQL would naturally choose the forced plan",
+        "natural": {
+            "nodeTypes": [
+                "Aggregate",
+                "Seq Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Aggregate",
+                    "planRows": 2,
+                    "totalCost": 2582.17
+                },
+                {
+                    "nodeType": "Seq Scan",
+                    "relation": "orders",
+                    "planRows": 40145,
+                    "totalCost": 2281.06
+                }
+            ],
+            "hasSort": false,
+            "seqScanOrders": true,
+            "seqScanCategories": false,
+            "usesCompositeIndex": false,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 2,
+            "totalCost": 2582.17
+        },
+        "forced": {
+            "nodeTypes": [
+                "Aggregate",
+                "Bitmap Heap Scan",
+                "Bitmap Index Scan"
+            ],
+            "nodes": [
+                {
+                    "nodeType": "Aggregate",
+                    "planRows": 2,
+                    "totalCost": 2949.46
+                },
+                {
+                    "nodeType": "Bitmap Heap Scan",
+                    "relation": "orders",
+                    "planRows": 40145,
+                    "totalCost": 2648.35
+                },
+                {
+                    "nodeType": "Bitmap Index Scan",
+                    "indexName": "orders_qp_composite",
+                    "planRows": 40145,
+                    "totalCost": 1105.51
+                }
+            ],
+            "hasSort": false,
+            "seqScanOrders": false,
+            "seqScanCategories": false,
+            "usesCompositeIndex": true,
+            "usesCustomerOnlyIndex": false,
+            "usesPkey": false,
+            "estimatedRows": 2,
+            "totalCost": 2949.46
+        }
+    },
+    "explainAnalyze": {
+        "note": "separate controlled probe on trusted read-only experimental SQL; application SQL is never automatically executed through EXPLAIN ANALYZE",
+        "historySelectiveIntended": {
+            "nodeType": "Limit",
+            "actualRows": 5,
+            "actualLoops": 1,
+            "actualTotalMs": 0.035,
+            "sharedHitBlocks": 2,
+            "sharedReadBlocks": 3
+        },
+        "historySelectiveDropped": {
+            "nodeType": "Limit",
+            "actualRows": 5,
+            "actualLoops": 1,
+            "actualTotalMs": 4.594,
+            "sharedHitBlocks": 1031,
+            "sharedReadBlocks": 0
+        }
+    },
+    "wallMs": 3619.1
+}
