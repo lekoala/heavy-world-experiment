@@ -1,0 +1,1753 @@
+{
+    "suite": "scoped-cache-correctness",
+    "generatedAt": "2026-12-16T18:30:50+00:00",
+    "environment": {
+        "php": "8.4.15",
+        "kalyDb": "0.3.0.0"
+    },
+    "doctrineIdentityMapProbe": {
+        "sameInstanceAcrossReads": true,
+        "staleAfterExternalCommit": true,
+        "freshAfterClear": true,
+        "newInstanceAfterClear": true,
+        "refreshKeepsIdentity": true,
+        "refreshUpdatesData": true,
+        "memoizedEntityDivergence": {
+            "emRefetchesFreshAfterClear": true,
+            "cacheServesOriginalInstance": true,
+            "cachedInstanceIsDetached": true,
+            "cachedInstanceHoldsStaleName": true
+        }
+    },
+    "cells": [
+        {
+            "policy": "s0",
+            "scenario": "readRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s0",
+            "scenario": "missingCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegative": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s0",
+            "scenario": "readUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleValue": false,
+                "unaffectedEntriesDiscarded": 0,
+                "noiseRepopulated": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 9
+        },
+        {
+            "policy": "s0",
+            "scenario": "readDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "stalePositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s0",
+            "scenario": "listInsertList",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleMembership": false,
+                "before": 50,
+                "after": 51
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s0",
+            "scenario": "countMutationCount",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleDerived": false,
+                "before": 52,
+                "after": 51
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s0",
+            "scenario": "aliasUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAlias": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s0",
+            "scenario": "aliasDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAliasPositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s0",
+            "scenario": "missingIdCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegativeById": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s0",
+            "scenario": "writeRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "RolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 6
+        },
+        {
+            "policy": "s0",
+            "scenario": "savepointRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "NestedRolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 5
+        },
+        {
+            "policy": "s0",
+            "scenario": "concurrentExternalCommit",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "seesExternalCommit": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s0",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s0",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": true,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s0",
+            "scenario": "staleAuthorization",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "incorrectDecision": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s0",
+            "scenario": "stableFactReuse",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s1",
+            "scenario": "readRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s1",
+            "scenario": "missingCreateRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "staleNegative": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s1",
+            "scenario": "readUpdateRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "staleValue": true,
+                "unaffectedEntriesDiscarded": 0,
+                "noiseRepopulated": false
+            },
+            "cache": {
+                "hits": 2,
+                "misses": 3,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 3
+            },
+            "sqlCount": 7
+        },
+        {
+            "policy": "s1",
+            "scenario": "readDeleteRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "stalePositive": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "listInsertList",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "staleMembership": true,
+                "before": 51,
+                "after": 51
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s1",
+            "scenario": "countMutationCount",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "staleDerived": true,
+                "before": 53,
+                "after": 53
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "aliasUpdateRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "staleAlias": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "aliasDeleteRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "staleAliasPositive": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "missingIdCreateRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "staleNegativeById": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "writeRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "Original",
+                "insideTxCorrect": false
+            },
+            "cache": {
+                "hits": 2,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s1",
+            "scenario": "savepointRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "Original",
+                "insideTxCorrect": false
+            },
+            "cache": {
+                "hits": 2,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "concurrentExternalCommit",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "seesExternalCommit": false
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s1",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": true,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": true,
+                "seesCommittedValue": false,
+                "shared": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s1",
+            "scenario": "staleAuthorization",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "incorrectDecision": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s1",
+            "scenario": "stableFactReuse",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 1
+        },
+        {
+            "policy": "s2",
+            "scenario": "readRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s2",
+            "scenario": "missingCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegative": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s2",
+            "scenario": "readUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleValue": false,
+                "unaffectedEntriesDiscarded": 0,
+                "noiseRepopulated": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 9
+        },
+        {
+            "policy": "s2",
+            "scenario": "readDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "stalePositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s2",
+            "scenario": "listInsertList",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleMembership": false,
+                "before": 52,
+                "after": 53
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s2",
+            "scenario": "countMutationCount",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleDerived": false,
+                "before": 54,
+                "after": 53
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s2",
+            "scenario": "aliasUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAlias": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s2",
+            "scenario": "aliasDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAliasPositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s2",
+            "scenario": "missingIdCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegativeById": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s2",
+            "scenario": "writeRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "RolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 6
+        },
+        {
+            "policy": "s2",
+            "scenario": "savepointRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "NestedRolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 5
+        },
+        {
+            "policy": "s2",
+            "scenario": "concurrentExternalCommit",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "seesExternalCommit": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s2",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s2",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": true,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s2",
+            "scenario": "staleAuthorization",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "incorrectDecision": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 0,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 0
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s2",
+            "scenario": "stableFactReuse",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 1
+        },
+        {
+            "policy": "s3",
+            "scenario": "readRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s3",
+            "scenario": "missingCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegative": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s3",
+            "scenario": "readUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleValue": false,
+                "unaffectedEntriesDiscarded": 0,
+                "noiseRepopulated": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 4,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 3
+            },
+            "sqlCount": 8
+        },
+        {
+            "policy": "s3",
+            "scenario": "readDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "stalePositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s3",
+            "scenario": "listInsertList",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleMembership": false,
+                "before": 53,
+                "after": 54
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s3",
+            "scenario": "countMutationCount",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleDerived": false,
+                "before": 55,
+                "after": 54
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s3",
+            "scenario": "aliasUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAlias": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s3",
+            "scenario": "aliasDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAliasPositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s3",
+            "scenario": "missingIdCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegativeById": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s3",
+            "scenario": "writeRollbackRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "reflectsRolledBackState": true,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "RolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 5
+        },
+        {
+            "policy": "s3",
+            "scenario": "savepointRollbackRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "reflectsRolledBackState": true,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "NestedRolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s3",
+            "scenario": "concurrentExternalCommit",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "seesExternalCommit": false
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s3",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s3",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": true,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": true,
+                "seesCommittedValue": false,
+                "shared": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s3",
+            "scenario": "staleAuthorization",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "incorrectDecision": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s3",
+            "scenario": "stableFactReuse",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 1
+        },
+        {
+            "policy": "s4",
+            "scenario": "readRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s4",
+            "scenario": "missingCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegative": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s4",
+            "scenario": "readUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleValue": false,
+                "unaffectedEntriesDiscarded": 2,
+                "noiseRepopulated": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 5,
+                "invalidations": 3,
+                "unaffectedDiscarded": 2,
+                "entries": 2
+            },
+            "sqlCount": 9
+        },
+        {
+            "policy": "s4",
+            "scenario": "readDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "stalePositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s4",
+            "scenario": "listInsertList",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleMembership": false,
+                "before": 54,
+                "after": 55
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s4",
+            "scenario": "countMutationCount",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleDerived": false,
+                "before": 56,
+                "after": 55
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s4",
+            "scenario": "aliasUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAlias": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s4",
+            "scenario": "aliasDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAliasPositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s4",
+            "scenario": "missingIdCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegativeById": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s4",
+            "scenario": "writeRollbackRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "reflectsRolledBackState": true,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "RolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 5
+        },
+        {
+            "policy": "s4",
+            "scenario": "savepointRollbackRead",
+            "sharedCache": false,
+            "verdict": "fail",
+            "detail": {
+                "reflectsRolledBackState": true,
+                "entriesDiscardedOnRollback": 0,
+                "insideTxValue": "NestedRolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s4",
+            "scenario": "concurrentExternalCommit",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "seesExternalCommit": false
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s4",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s4",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": true,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": true,
+                "seesCommittedValue": false,
+                "shared": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s4",
+            "scenario": "staleAuthorization",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "incorrectDecision": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s4",
+            "scenario": "stableFactReuse",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 1
+        },
+        {
+            "policy": "s5",
+            "scenario": "readRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s5",
+            "scenario": "missingCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegative": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s5",
+            "scenario": "readUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleValue": false,
+                "unaffectedEntriesDiscarded": 0,
+                "noiseRepopulated": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 4,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 3
+            },
+            "sqlCount": 8
+        },
+        {
+            "policy": "s5",
+            "scenario": "readDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "stalePositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s5",
+            "scenario": "listInsertList",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleMembership": false,
+                "before": 55,
+                "after": 56
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s5",
+            "scenario": "countMutationCount",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleDerived": false,
+                "before": 57,
+                "after": 56
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s5",
+            "scenario": "aliasUpdateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAlias": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s5",
+            "scenario": "aliasDeleteRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleAliasPositive": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s5",
+            "scenario": "missingIdCreateRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "staleNegativeById": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s5",
+            "scenario": "writeRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 1,
+                "insideTxValue": "RolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 3,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 6
+        },
+        {
+            "policy": "s5",
+            "scenario": "savepointRollbackRead",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "reflectsRolledBackState": false,
+                "entriesDiscardedOnRollback": 1,
+                "insideTxValue": "NestedRolledBack",
+                "insideTxCorrect": true
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 3,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 5
+        },
+        {
+            "policy": "s5",
+            "scenario": "concurrentExternalCommit",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "seesExternalCommit": false
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s5",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": false,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": false,
+                "seesCommittedValue": true,
+                "shared": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 3
+        },
+        {
+            "policy": "s5",
+            "scenario": "crossScopeLeakage",
+            "sharedCache": true,
+            "verdict": "info",
+            "detail": {
+                "leakedStaleValue": true,
+                "seesCommittedValue": false,
+                "shared": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 2
+        },
+        {
+            "policy": "s5",
+            "scenario": "staleAuthorization",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "incorrectDecision": false
+            },
+            "cache": {
+                "hits": 0,
+                "misses": 2,
+                "invalidations": 1,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 4
+        },
+        {
+            "policy": "s5",
+            "scenario": "stableFactReuse",
+            "sharedCache": false,
+            "verdict": "pass",
+            "detail": {
+                "identical": true
+            },
+            "cache": {
+                "hits": 1,
+                "misses": 1,
+                "invalidations": 0,
+                "unaffectedDiscarded": 0,
+                "entries": 1
+            },
+            "sqlCount": 1
+        }
+    ],
+    "wallMs": 2260.6
+}
