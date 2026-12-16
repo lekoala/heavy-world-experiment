@@ -3,10 +3,10 @@
 declare(strict_types=1);
 
 /**
- * Structural assertions for the di-resolution-cost artifact. Contracts are
- * behavioral and count-based: correctness of the resolved graph, exact
- * instantiation counts, laziness of unused declarations, cheap reuse. No
- * timing thresholds — compilation break-even analysis belongs in the report.
+ * Structural assertions for the di-resolution-cost artifact (fresh-process
+ * edition). Contracts are behavioral and count-based: graph correctness,
+ * exact instantiation counts, laziness of unused declarations, shared-instance
+ * identity, reuse without new instantiations. No timing thresholds.
  */
 
 $path = $argv[1] ?? dirname(__DIR__) . '/benchmarks/results/di-resolution-cost.json';
@@ -31,11 +31,9 @@ function dc(bool $condition, string $name, array &$failures): void
 $cint = static function (mixed $value): int {
     return is_numeric($value) ? (int) $value : -1;
 };
-$cfloat = static function (mixed $value): float {
-    return is_numeric($value) ? (float) $value : -1.0;
-};
 
-$variants = ['d0manual', 'd1kaly', 'd2phpdi', 'd3phpdiCompiled', 'd4symfonyCompiled'];
+$variants = ['d0manual', 'd1kaly', 'd1kalyProd', 'd2phpdi', 'd3phpdiCompiled', 'd4symfonyCompiled'];
+$mirror = ['m1mirrorMemo', 'm2mirrorRaw'];
 $cellList = $artifact['cells'] ?? [];
 dc(is_array($cellList) && count($cellList) >= 6, 'matrix-has-cells', $failures);
 
@@ -45,37 +43,47 @@ foreach (is_array($cellList) ? $cellList : [] as $cell) {
     }
     $size = $cint($cell['size']);
     $label = (string) $cell['shape'] . '-' . $size;
-    foreach ($variants as $variant) {
+    foreach (array_merge($variants, $mirror) as $variant) {
         $data = $cell['variants'][$variant] ?? null;
         dc(is_array($data), "$label-$variant-present", $failures);
         if (!is_array($data)) {
             continue;
         }
-        // Correctness: the resolved graph is complete and shared — exactly one
-        // instantiation per reachable service, whatever the container.
         dc(!empty($data['correct']), "$label-$variant-correct", $failures);
-        dc($cint($data['instantiationsPerCycle'] ?? null) === $size, "$label-$variant-exactly-n-instantiations", $failures);
-        // Laziness: declared-but-unused services are never instantiated —
-        // the instantiation count would otherwise exceed the used graph size.
-        // (Contractually implied by the exact count above; stated separately
-        // because it is the property real applications depend on.)
-        // Reuse must be cheaper than first resolution by orders of magnitude:
-        // shared instances are a lookup, not a rebuild. Structural fact, but
-        // verified through a loose timing ratio bound — the only timing-adjacent
-        // contract, chosen wide enough to be platform-independent.
-        $cycle = $cfloat($data['cycleMedianMs'] ?? null);
-        $reuse = $cfloat($data['reuseMedianMs'] ?? null);
-        if ($cycle > 0 && $reuse >= 0) {
-            dc($reuse < $cycle / 2, "$label-$variant-reuse-is-lookup", $failures);
+    }
+    foreach ($variants as $variant) {
+        $data = $cell['variants'][$variant] ?? [];
+        if (!is_array($data)) {
+            continue;
+        }
+        // Exactly one instantiation per reachable service, and the object
+        // graph holds exactly that many distinct instances: sharing is
+        // structural identity, not a constructor count coincidence.
+        dc($cint($data['instantiations'] ?? null) === $size, "$label-$variant-exactly-n-instantiations", $failures);
+        dc($cint($data['distinctInstances'] ?? null) === $size, "$label-$variant-distinct-instances-match", $failures);
+        // Reuse is structural: same instance returned, zero new constructions.
+        if ($variant !== 'd0manual') {
+            dc(!empty($data['reuseSameInstance']), "$label-$variant-reuse-same-instance", $failures);
+            dc($cint($data['reuseNewInstantiations'] ?? null) === 0, "$label-$variant-reuse-no-new-instantiations", $failures);
         }
     }
-    // Compiled variants must produce an artifact and report its size.
-    foreach (['d3phpdiCompiled', 'd4symfonyCompiled'] as $variant) {
-        $data = $cell['variants'][$variant] ?? null;
-        if (is_array($data)) {
-            dc($cint($data['compiledBytes'] ?? null) > 0, "$label-$variant-compiled-artifact", $failures);
-            dc($cfloat($data['upfrontMs'] ?? null) > 0, "$label-$variant-upfront-measured", $failures);
-        }
+    // Mirror lens: memoized reflection reflects once per class per process,
+    // unmemoized once per class per container cycle.
+    $m1 = $cell['variants']['m1mirrorMemo'] ?? [];
+    $m2 = $cell['variants']['m2mirrorRaw'] ?? [];
+    if (is_array($m1) && isset($m1['reflectionPerCycle']) && is_array($m1['reflectionPerCycle'])) {
+        dc(($m1['reflectionPerCycle'][0] ?? null) === $size, "$label-m1-reflects-once-per-class-first-cycle", $failures);
+        dc(($m1['reflectionPerCycle'][1] ?? null) === 0, "$label-m1-no-reflection-second-cycle", $failures);
+    }
+    if (is_array($m2) && isset($m2['reflectionPerCycle']) && is_array($m2['reflectionPerCycle'])) {
+        dc(($m2['reflectionPerCycle'][0] ?? null) === $size, "$label-m2-reflects-first-cycle", $failures);
+        dc(($m2['reflectionPerCycle'][1] ?? null) === $size, "$label-m2-reflects-every-cycle", $failures);
+    }
+    // Compiled variants produce artifacts.
+    $compilation = $cell['compilation'] ?? [];
+    if (is_array($compilation)) {
+        dc(($compilation['phpdi']['bytes'] ?? 0) > 0, "$label-phpdi-compiled-artifact", $failures);
+        dc(($compilation['symfony']['bytes'] ?? 0) > 0, "$label-symfony-compiled-artifact", $failures);
     }
 }
 

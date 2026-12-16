@@ -111,6 +111,72 @@ final class GraphGenerator
         ];
     }
 
+    /**
+     * Semantic fixture family: services exercising binding features rather
+     * than pure autowiring. Layout per 40-service family:
+     *  - P1..P10 plain autowired leaves,
+     *  - B1..B10 implementations of interfaces IB1..IB10, each depending on one P,
+     *  - C1..C10 scalar-configured services (string constructor parameter) depending on one B implementation,
+     *  - F1..F10 factory-built services depending on one C,
+     *  - root R depending on F1..F3, IB1, IB2 and C4.
+     *
+     * @return array{dir:string,root:string,interfaces:array<string,string>,scalars:array<string,string>,factories:list<string>,transientCandidates:list<string>,services:list<string>}
+     */
+    public static function generateSemantic(string $namespace): array
+    {
+        if (!preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', $namespace)) {
+            throw new \RuntimeException('Invalid namespace');
+        }
+        $dir = sys_get_temp_dir() . '/dicost-' . $namespace;
+        if (!is_dir($dir) && !mkdir($dir, 0777, true)) {
+            throw new \RuntimeException('Cannot create semantic directory');
+        }
+        $write = static function (string $short, string $code) use ($dir): void {
+            file_put_contents($dir . '/' . $short . '.php', $code);
+        };
+        $services = [];
+        $interfaces = [];
+        $scalars = [];
+        $factories = [];
+
+        for ($i = 1; $i <= 10; $i++) {
+            $write('P' . $i, '<?php namespace ' . $namespace . ";\nclass P$i {\n    public function __construct() {\n        \\HeavyWorld\\DiCost\\InstantiationRegistry::increment();\n    }\n}\n");
+            $services[] = $namespace . '\\P' . $i;
+        }
+        for ($i = 1; $i <= 10; $i++) {
+            $write('IB' . $i, '<?php namespace ' . $namespace . ";\ninterface IB$i {}\n");
+            $p = (($i - 1) % 10) + 1;
+            $write('B' . $i, '<?php namespace ' . $namespace . ";\nclass B$i implements IB$i {\n    public function __construct(public readonly \\{$namespace}\\P$p \$d0) {\n        \\HeavyWorld\\DiCost\\InstantiationRegistry::increment();\n    }\n}\n");
+            $interfaces[$namespace . '\\IB' . $i] = $namespace . '\\B' . $i;
+            $services[] = $namespace . '\\B' . $i;
+        }
+        for ($i = 1; $i <= 10; $i++) {
+            $b = (($i - 1) % 10) + 1;
+            $write('C' . $i, '<?php namespace ' . $namespace . ";\nclass C$i {\n    public function __construct(public readonly \\{$namespace}\\IB$b \$d0, public readonly string \$config) {\n        \\HeavyWorld\\DiCost\\InstantiationRegistry::increment();\n    }\n}\n");
+            $scalars[$namespace . '\\C' . $i] = 'config-' . $i;
+            $services[] = $namespace . '\\C' . $i;
+        }
+        for ($i = 1; $i <= 10; $i++) {
+            $c = (($i - 1) % 10) + 1;
+            // Factory-built: constructor is not autowirable (custom creation logic required).
+            $write('F' . $i, '<?php namespace ' . $namespace . ";\nclass F$i {\n    private function __construct(public readonly \\{$namespace}\\C$c \$d0) {\n        \\HeavyWorld\\DiCost\\InstantiationRegistry::increment();\n    }\n    public static function create(\\{$namespace}\\C$c \$d0): self {\n        return new self(\$d0);\n    }\n}\n");
+            $factories[] = $namespace . '\\F' . $i;
+            $services[] = $namespace . '\\F' . $i;
+        }
+        $write('R', '<?php namespace ' . $namespace . ";\nclass R {\n    public function __construct(\n        public readonly \\{$namespace}\\F1 \$f1,\n        public readonly \\{$namespace}\\F2 \$f2,\n        public readonly \\{$namespace}\\F3 \$f3,\n        public readonly \\{$namespace}\\IB1 \$b1,\n        public readonly \\{$namespace}\\IB2 \$b2,\n        public readonly \\{$namespace}\\C4 \$c4\n    ) {\n        \\HeavyWorld\\DiCost\\InstantiationRegistry::increment();\n    }\n}\n");
+        $services[] = $namespace . '\\R';
+
+        return [
+            'dir' => $dir,
+            'root' => $namespace . '\\R',
+            'interfaces' => $interfaces,
+            'scalars' => $scalars,
+            'factories' => $factories,
+            'transientCandidates' => array_slice(array_values($interfaces), 0, 3),
+            'services' => $services,
+        ];
+    }
+
     /** @param list<string> $services @return list<string> */
     private static function mixedDeps(array $services, int $index): array
     {
