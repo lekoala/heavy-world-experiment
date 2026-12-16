@@ -14,7 +14,9 @@
         "carthage-software/mago": "^1.66.3",
         "doctrine/orm": "^3.8",
         "lekoala/kaly-mago": "^0.5",
-        "symfony/cache": "^8.2"
+        "php-di/php-di": "^7.1",
+        "symfony/cache": "^8.2",
+        "symfony/dependency-injection": "^8.2"
     },
     "suggest": {
         "ext-pcntl": "Required only for the synchronized restoration concurrency probes"

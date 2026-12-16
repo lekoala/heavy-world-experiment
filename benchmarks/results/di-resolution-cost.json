@@ -1,0 +1,504 @@
+{
+    "suite": "di-resolution-cost",
+    "generatedAt": "2026-12-16T18:57:29+00:00",
+    "environment": {
+        "php": "8.4.15",
+        "kalyDi": "0.7.1.0",
+        "phpDi": "7.1.1.0",
+        "symfonyDi": "8.2.2.0"
+    },
+    "cycleRepetitions": 5,
+    "cells": [
+        {
+            "shape": "chain",
+            "size": 10,
+            "unusedDeclared": 20,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.0015089958906173706,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d1kaly": {
+                    "upfrontMs": 0.989,
+                    "buildMedianMs": 0.00047500431537628174,
+                    "coldResolutionMs": 0.833,
+                    "cycleMedianMs": 0.03726399689912796,
+                    "reuseMedianMs": 0.00016799569129943848,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.004230998456478119,
+                    "coldResolutionMs": 0.533,
+                    "cycleMedianMs": 0.05725099891424179,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 1.58,
+                    "compiledBytes": 5853,
+                    "buildMedianMs": 0.007015004754066467,
+                    "cycleMedianMs": 0.00443500280380249,
+                    "reuseMedianMs": 0.0001680031418800354,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 20.71,
+                    "compiledBytes": 2982,
+                    "buildMedianMs": 0.000398002564907074,
+                    "cycleMedianMs": 0.0016970038414001465,
+                    "reuseMedianMs": 0.00017800182104110718,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                }
+            }
+        },
+        {
+            "shape": "chain",
+            "size": 50,
+            "unusedDeclared": 100,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.005372002720832825,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d1kaly": {
+                    "upfrontMs": 0.243,
+                    "buildMedianMs": 0.0003970041871070862,
+                    "coldResolutionMs": 0.309,
+                    "cycleMedianMs": 0.1755320057272911,
+                    "reuseMedianMs": 0.0001659989356994629,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.0038789957761764526,
+                    "coldResolutionMs": 0.296,
+                    "cycleMedianMs": 0.2815819978713989,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 1.927,
+                    "compiledBytes": 29695,
+                    "buildMedianMs": 0.005080997943878174,
+                    "cycleMedianMs": 0.01882299780845642,
+                    "reuseMedianMs": 0.00016999989748001099,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 7.674,
+                    "compiledBytes": 8983,
+                    "buildMedianMs": 0.0003160014748573303,
+                    "cycleMedianMs": 0.004618003964424133,
+                    "reuseMedianMs": 0.00017700344324111938,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                }
+            }
+        },
+        {
+            "shape": "chain",
+            "size": 200,
+            "unusedDeclared": 400,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.020339004695415497,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d1kaly": {
+                    "upfrontMs": 1.015,
+                    "buildMedianMs": 0.0009509995579719543,
+                    "coldResolutionMs": 1.628,
+                    "cycleMedianMs": 0.8684360012412071,
+                    "reuseMedianMs": 0.0001670047640800476,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.006195001304149628,
+                    "coldResolutionMs": 1.126,
+                    "cycleMedianMs": 1.1677670031785965,
+                    "reuseMedianMs": 0.0001680031418800354,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 6.457,
+                    "compiledBytes": 122098,
+                    "buildMedianMs": 0.006652995944023132,
+                    "cycleMedianMs": 0.08842799812555313,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 31.364,
+                    "compiledBytes": 32789,
+                    "buildMedianMs": 0.00034199655055999756,
+                    "cycleMedianMs": 0.015919998288154602,
+                    "reuseMedianMs": 0.00018099695444107056,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                }
+            }
+        },
+        {
+            "shape": "star",
+            "size": 10,
+            "unusedDeclared": 20,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.0013299956917762756,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d1kaly": {
+                    "upfrontMs": 0.061,
+                    "buildMedianMs": 0.00034400075674057007,
+                    "coldResolutionMs": 0.075,
+                    "cycleMedianMs": 0.03664899617433548,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.0035040006041526794,
+                    "coldResolutionMs": 0.093,
+                    "cycleMedianMs": 0.054420001804828644,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 0.638,
+                    "compiledBytes": 5795,
+                    "buildMedianMs": 0.005212999880313873,
+                    "cycleMedianMs": 0.004504002630710602,
+                    "reuseMedianMs": 0.0001680031418800354,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 1.854,
+                    "compiledBytes": 2954,
+                    "buildMedianMs": 0.00035200268030166626,
+                    "cycleMedianMs": 0.0016469955444335938,
+                    "reuseMedianMs": 0.00017700344324111938,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                }
+            }
+        },
+        {
+            "shape": "star",
+            "size": 50,
+            "unusedDeclared": 100,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.005063995718955994,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d1kaly": {
+                    "upfrontMs": 0.254,
+                    "buildMedianMs": 0.00034400075674057007,
+                    "coldResolutionMs": 0.23,
+                    "cycleMedianMs": 0.178848996758461,
+                    "reuseMedianMs": 0.0001670047640800476,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.003573998808860779,
+                    "coldResolutionMs": 0.294,
+                    "cycleMedianMs": 0.2496500015258789,
+                    "reuseMedianMs": 0.00020399689674377441,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 1.684,
+                    "compiledBytes": 29437,
+                    "buildMedianMs": 0.005254998803138733,
+                    "cycleMedianMs": 0.019345998764038086,
+                    "reuseMedianMs": 0.00016999989748001099,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 7.159,
+                    "compiledBytes": 8875,
+                    "buildMedianMs": 0.000321999192237854,
+                    "cycleMedianMs": 0.004704996943473816,
+                    "reuseMedianMs": 0.00017800182104110718,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                }
+            }
+        },
+        {
+            "shape": "star",
+            "size": 200,
+            "unusedDeclared": 400,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.018477000296115875,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d1kaly": {
+                    "upfrontMs": 1,
+                    "buildMedianMs": 0.0005120038986206055,
+                    "coldResolutionMs": 0.854,
+                    "cycleMedianMs": 0.7002409994602203,
+                    "reuseMedianMs": 0.0001670047640800476,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.0044829994440078735,
+                    "coldResolutionMs": 1.048,
+                    "cycleMedianMs": 0.9841099977493286,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 6.438,
+                    "compiledBytes": 121041,
+                    "buildMedianMs": 0.005879998207092285,
+                    "cycleMedianMs": 0.08389399945735931,
+                    "reuseMedianMs": 0.00016999989748001099,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 28.443,
+                    "compiledBytes": 32381,
+                    "buildMedianMs": 0.0003169998526573181,
+                    "cycleMedianMs": 0.015551000833511353,
+                    "reuseMedianMs": 0.00017999857664108276,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                }
+            }
+        },
+        {
+            "shape": "mixed",
+            "size": 10,
+            "unusedDeclared": 20,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.0014970004558563232,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d1kaly": {
+                    "upfrontMs": 0.061,
+                    "buildMedianMs": 0.00039999932050704956,
+                    "coldResolutionMs": 0.074,
+                    "cycleMedianMs": 0.03875499963760376,
+                    "reuseMedianMs": 0.00016899406909942627,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.003734998404979706,
+                    "coldResolutionMs": 0.092,
+                    "cycleMedianMs": 0.058090999722480774,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 0.581,
+                    "compiledBytes": 6013,
+                    "buildMedianMs": 0.0049120038747787476,
+                    "cycleMedianMs": 0.004723004996776581,
+                    "reuseMedianMs": 0.00017099827527999878,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 1.918,
+                    "compiledBytes": 3012,
+                    "buildMedianMs": 0.0003350004553794861,
+                    "cycleMedianMs": 0.0018620043992996216,
+                    "reuseMedianMs": 0.00017999857664108276,
+                    "correct": true,
+                    "instantiationsPerCycle": 10
+                }
+            }
+        },
+        {
+            "shape": "mixed",
+            "size": 50,
+            "unusedDeclared": 100,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.006349004805088043,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d1kaly": {
+                    "upfrontMs": 0.248,
+                    "buildMedianMs": 0.00040300190448760986,
+                    "coldResolutionMs": 0.266,
+                    "cycleMedianMs": 0.20012199878692627,
+                    "reuseMedianMs": 0.00016699731349945068,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.0036749988794326782,
+                    "coldResolutionMs": 0.316,
+                    "cycleMedianMs": 0.2797579988837242,
+                    "reuseMedianMs": 0.0001680031418800354,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 1.757,
+                    "compiledBytes": 31947,
+                    "buildMedianMs": 0.005304001271724701,
+                    "cycleMedianMs": 0.024209000170230865,
+                    "reuseMedianMs": 0.00017199665307998657,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 7.841,
+                    "compiledBytes": 9145,
+                    "buildMedianMs": 0.0003250017762184143,
+                    "cycleMedianMs": 0.005900003015995026,
+                    "reuseMedianMs": 0.00017800182104110718,
+                    "correct": true,
+                    "instantiationsPerCycle": 50
+                }
+            }
+        },
+        {
+            "shape": "mixed",
+            "size": 200,
+            "unusedDeclared": 400,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.02439100295305252,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d1kaly": {
+                    "upfrontMs": 1.021,
+                    "buildMedianMs": 0.0003729984164237976,
+                    "coldResolutionMs": 0.968,
+                    "cycleMedianMs": 0.8008849993348122,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.0050019994378089905,
+                    "coldResolutionMs": 1.185,
+                    "cycleMedianMs": 1.1317679956555367,
+                    "reuseMedianMs": 0.00016799569129943848,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 6.987,
+                    "compiledBytes": 132579,
+                    "buildMedianMs": 0.006217002868652344,
+                    "cycleMedianMs": 0.10660399496555328,
+                    "reuseMedianMs": 0.0001720041036605835,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 31.629,
+                    "compiledBytes": 33311,
+                    "buildMedianMs": 0.00033499300479888916,
+                    "cycleMedianMs": 0.020516999065876007,
+                    "reuseMedianMs": 0.00017899274826049805,
+                    "correct": true,
+                    "instantiationsPerCycle": 200
+                }
+            }
+        },
+        {
+            "shape": "mixed",
+            "size": 500,
+            "unusedDeclared": 1000,
+            "variants": {
+                "d0manual": {
+                    "upfrontMs": 0,
+                    "cycleMedianMs": 0.06419799476861954,
+                    "correct": true,
+                    "instantiationsPerCycle": 500
+                },
+                "d1kaly": {
+                    "upfrontMs": 2.417,
+                    "buildMedianMs": 0.000652998685836792,
+                    "coldResolutionMs": 2.503,
+                    "cycleMedianMs": 2.039010003209114,
+                    "reuseMedianMs": 0.00016899406909942627,
+                    "correct": true,
+                    "instantiationsPerCycle": 500
+                },
+                "d2phpdi": {
+                    "upfrontMs": 0,
+                    "buildMedianMs": 0.007616996765136719,
+                    "coldResolutionMs": 2.979,
+                    "cycleMedianMs": 2.867619998753071,
+                    "reuseMedianMs": 0.0001690015196800232,
+                    "correct": true,
+                    "instantiationsPerCycle": 500
+                },
+                "d3phpdiCompiled": {
+                    "upfrontMs": 18.132,
+                    "compiledBytes": 335869,
+                    "buildMedianMs": 0.009374000132083893,
+                    "cycleMedianMs": 0.2966720014810562,
+                    "reuseMedianMs": 0.00017199665307998657,
+                    "correct": true,
+                    "instantiationsPerCycle": 500
+                },
+                "d4symfonyCompiled": {
+                    "upfrontMs": 77.373,
+                    "compiledBytes": 81432,
+                    "buildMedianMs": 0.0003670006990432739,
+                    "cycleMedianMs": 0.051135994493961334,
+                    "reuseMedianMs": 0.00017900019884109497,
+                    "correct": true,
+                    "instantiationsPerCycle": 500
+                }
+            }
+        }
+    ],
+    "wallMs": 522.2
+}
