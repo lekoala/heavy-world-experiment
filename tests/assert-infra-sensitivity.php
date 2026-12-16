@@ -85,6 +85,9 @@ $chunksHigh = $levels['proxy-1ms']['workloads'] ?? [];
 isv(isnum($levels['proxy-1ms'], 'workloads.q1.proxyChunksMedian') > isnum($levels['proxy-1ms'], 'workloads.q0.proxyChunksMedian') * 3, 'q1 connection relays far more chunks than q0', $failures);
 isv(isnum($levels['proxy-1ms'], 'emptyConnectionChunks') > 0, 'empty connection chunk control measured', $failures);
 isv(isnum($levels['proxy-1ms'], 'workloads.q0.proxyChunksMedian') >= isnum($levels['proxy-1ms'], 'emptyConnectionChunks'), 'q0 connection chunks are at least the empty-connection cost', $failures);
+foreach (['q0', 'q1', 'q4'] as $variantName) {
+    isv(($levels['proxy-1ms']['workloads'][$variantName]['chunkMeasurementsComplete'] ?? null) === true, 'every ' . $variantName . ' repetition has exactly one chunk measurement', $failures);
+}
 
 // Mechanism validation: the echo probe through the proxy must cost
 // approximately 2 x nominal one-way more than the direct echo.

@@ -178,15 +178,18 @@ try {
             // The probe connection is closed above; its stats line must land
             // first so it is never attributed to a workload connection.
             $preLines = is_file($statsFile) ? count(file($statsFile) ?: []) : 0;
-            $waitLines($statsFile, $preLines + 1);
+            if (!$waitLines($statsFile, $preLines + 1)) {
+                throw new RuntimeException('probe-connection chunk statistics never landed; network-counter attribution is a validity condition of this experiment');
+            }
             $baseTotals = $readTotals($statsFile);
             (static function () use ($dsnP, $user, $password): void {
                 $c = new PDO($dsnP, $user, $password);
             })();
-            if ($waitLines($statsFile, count($baseTotals) + 1)) {
-                $totals = $readTotals($statsFile);
-                $emptyChunks = end($totals) - (end($baseTotals) ?: 0);
+            if (!$waitLines($statsFile, count($baseTotals) + 1)) {
+                throw new RuntimeException('empty-connection chunk statistics never landed; network-counter attribution is a validity condition of this experiment');
             }
+            $totals = $readTotals($statsFile);
+            $emptyChunks = end($totals) - (end($baseTotals) ?: 0);
         }
 
         $workloads = [];
@@ -199,7 +202,10 @@ try {
                 $result = $runWorkload($port, $variant);
                 $wall[] = $result['wallMs'];
                 $queryCounts[] = $result['queryCount'];
-                if ($statsFile !== null && $waitLines($statsFile, count($baseTotals) + 1)) {
+                if ($statsFile !== null) {
+                    if (!$waitLines($statsFile, count($baseTotals) + 1)) {
+                        throw new RuntimeException('workload chunk statistics never landed for ' . $variant . ' rep ' . $rep . '; network-counter attribution is a validity condition of this experiment');
+                    }
                     $totals = $readTotals($statsFile);
                     $chunks[] = end($totals) - (end($baseTotals) ?: 0);
                 }
@@ -213,6 +219,7 @@ try {
                 'wallAllMs' => array_map(static fn (float $v): float => round($v, 3), $wall),
                 'queryCount' => $queryCounts[0],
                 'proxyChunksPerConnection' => $chunks,
+                'chunkMeasurementsComplete' => $statsFile === null || count($chunks) === $reps,
                 'proxyChunksMedian' => $chunks === [] ? null : $chunks[(int) ((count($chunks) - 1) / 2)],
             ];
         }
@@ -230,10 +237,20 @@ try {
     // independent of PostgreSQL protocol behavior.
     $proxyBin = dirname(__DIR__) . '/benchmarks/infra/latency-proxy.php';
     $echoBin = dirname(__DIR__) . '/benchmarks/infra/echo-probe.php';
-    $echoPort = 55991;
-    $echoProxyPort = 55990;
-    $echoServer = proc_open(PHP_BINARY . ' ' . escapeshellarg($echoBin) . ' server ' . $echoPort . ' >/dev/null 2>&1', [], $p1);
-    $echoProxy = proc_open(PHP_BINARY . ' ' . escapeshellarg($proxyBin) . ' ' . $echoProxyPort . ' ' . $echoPort . ' 1 ' . escapeshellarg(sys_get_temp_dir() . '/echo-stats.jsonl') . ' >/dev/null 2>&1', [], $p2);
+    // Dynamic ports and a unique stats file, same isolation discipline as P2:
+    // fixed ports and shared paths would collide with a concurrent experiment.
+    $echoServerSocket = stream_socket_server('tcp://127.0.0.1:0');
+    $echoProxySocket = stream_socket_server('tcp://127.0.0.1:0');
+    if ($echoServerSocket === false || $echoProxySocket === false) {
+        throw new RuntimeException('failed to reserve echo probe ports');
+    }
+    $echoPort = (int) explode(':', (string) stream_socket_get_name($echoServerSocket, false))[1];
+    $echoProxyPort = (int) explode(':', (string) stream_socket_get_name($echoProxySocket, false))[1];
+    fclose($echoServerSocket);
+    fclose($echoProxySocket);
+    $echoStats = sys_get_temp_dir() . '/echo-stats-' . getmypid() . '-' . bin2hex(random_bytes(3)) . '.jsonl';
+    $echoServer = proc_open('exec ' . PHP_BINARY . ' ' . escapeshellarg($echoBin) . ' server ' . $echoPort . ' >/dev/null 2>&1', [], $p1);
+    $echoProxy = proc_open('exec ' . PHP_BINARY . ' ' . escapeshellarg($proxyBin) . ' ' . $echoProxyPort . ' ' . $echoPort . ' 1 ' . escapeshellarg($echoStats) . ' >/dev/null 2>&1', [], $p2);
     usleep(600000);
     if (is_resource($echoServer) && is_resource($echoProxy)) {
         $direct = json_decode((string) shell_exec(PHP_BINARY . ' ' . escapeshellarg($echoBin) . ' client ' . $echoPort), true);
@@ -257,8 +274,16 @@ try {
     foreach ($nominalLevels as $delay) {
         $statsFile = sys_get_temp_dir() . '/is-stats-' . getmypid() . '-' . str_replace('.', '_', (string) $delay) . '.jsonl';
         @unlink($statsFile);
-        $port = 56000 + (int) ($delay * 1000) + random_int(0, 50);
-        $cmd = PHP_BINARY . ' ' . escapeshellarg($proxyBin) . ' ' . $port . ' ' . $dsnPort . ' ' . $delay . ' ' . escapeshellarg($statsFile) . ' >/dev/null 2>&1';
+        // Reserve a dynamic port: fixed port ranges collide with concurrent or
+        // zombie experiments. The exec prefix makes proc_terminate reach the
+        // php process rather than only the sh -c wrapper.
+        $reservation = stream_socket_server('tcp://127.0.0.1:0');
+        if ($reservation === false) {
+            throw new RuntimeException('failed to reserve a proxy port');
+        }
+        $port = (int) explode(':', (string) stream_socket_get_name($reservation, false))[1];
+        fclose($reservation);
+        $cmd = 'exec ' . PHP_BINARY . ' ' . escapeshellarg($proxyBin) . ' ' . $port . ' ' . $dsnPort . ' ' . $delay . ' ' . escapeshellarg($statsFile) . ' >/dev/null 2>&1';
         $proc = proc_open($cmd, [], $pipes);
         if (!is_resource($proc)) {
             throw new RuntimeException('failed to start latency proxy');

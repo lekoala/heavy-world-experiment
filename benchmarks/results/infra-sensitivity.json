@@ -1,6 +1,6 @@
 {
     "suite": "infra-sensitivity",
-    "generatedAt": "2026-12-16T13:25:15+00:00",
+    "generatedAt": "2026-12-16T13:41:37+00:00",
     "environment": {
         "php": "8.4.15",
         "postgresql": "18.7 (Debian 18.7-1.pgdg13+5)",
@@ -20,8 +20,8 @@
     },
     "mechanismValidation": {
         "nominalOneWayMs": 1,
-        "echoDirectMedianMs": 0.0191,
-        "echoProxiedMedianMs": 2.202,
+        "echoDirectMedianMs": 0.02,
+        "echoProxiedMedianMs": 2.212,
         "expectation": "proxied echo round trip \u2248 direct + 2 \u00d7 nominal one-way delay"
     },
     "levels": [
@@ -29,50 +29,53 @@
             "label": "baseline-direct",
             "nominalOneWayMs": null,
             "operationCost": {
-                "pdoSimpleMedianMs": 0.1369,
-                "pdoFreshPrepareMedianMs": 0.139,
-                "pdoReusedPrepareMedianMs": 0.0448,
+                "pdoSimpleMedianMs": 0.1478,
+                "pdoFreshPrepareMedianMs": 0.1631,
+                "pdoReusedPrepareMedianMs": 0.061,
                 "note": "duration of one PDO operation in each protocol shape; not a network RTT and not a protocol exchange count"
             },
             "emptyConnectionChunks": null,
             "workloads": {
                 "q0": {
-                    "wallMedianMs": 4.309,
-                    "wallMinMs": 3.519,
-                    "wallMaxMs": 9.947,
+                    "wallMedianMs": 3.268,
+                    "wallMinMs": 3.036,
+                    "wallMaxMs": 4.374,
                     "wallAllMs": [
-                        3.519,
-                        4.309,
-                        9.947
+                        3.036,
+                        3.268,
+                        4.374
                     ],
                     "queryCount": 4,
                     "proxyChunksPerConnection": [],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": null
                 },
                 "q1": {
-                    "wallMedianMs": 32.801,
-                    "wallMinMs": 32.791,
-                    "wallMaxMs": 45.597,
+                    "wallMedianMs": 27.391,
+                    "wallMinMs": 25.071,
+                    "wallMaxMs": 28.455,
                     "wallAllMs": [
-                        32.791,
-                        32.801,
-                        45.597
+                        25.071,
+                        27.391,
+                        28.455
                     ],
                     "queryCount": 152,
                     "proxyChunksPerConnection": [],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": null
                 },
                 "q4": {
-                    "wallMedianMs": 3.478,
-                    "wallMinMs": 3.305,
-                    "wallMaxMs": 4.038,
+                    "wallMedianMs": 2.96,
+                    "wallMinMs": 2.935,
+                    "wallMaxMs": 3.9,
                     "wallAllMs": [
-                        3.305,
-                        3.478,
-                        4.038
+                        2.935,
+                        2.96,
+                        3.9
                     ],
                     "queryCount": 6,
                     "proxyChunksPerConnection": [],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": null
                 }
             }
@@ -81,21 +84,21 @@
             "label": "proxy-0ms",
             "nominalOneWayMs": 0,
             "operationCost": {
-                "pdoSimpleMedianMs": 0.232,
-                "pdoFreshPrepareMedianMs": 0.2141,
-                "pdoReusedPrepareMedianMs": 0.072,
+                "pdoSimpleMedianMs": 0.2372,
+                "pdoFreshPrepareMedianMs": 0.2251,
+                "pdoReusedPrepareMedianMs": 0.541,
                 "note": "duration of one PDO operation in each protocol shape; not a network RTT and not a protocol exchange count"
             },
             "emptyConnectionChunks": 9,
             "workloads": {
                 "q0": {
-                    "wallMedianMs": 6.103,
-                    "wallMinMs": 4.385,
-                    "wallMaxMs": 6.13,
+                    "wallMedianMs": 5.417,
+                    "wallMinMs": 4.312,
+                    "wallMaxMs": 8.1,
                     "wallAllMs": [
-                        4.385,
-                        6.103,
-                        6.13
+                        4.312,
+                        5.417,
+                        8.1
                     ],
                     "queryCount": 4,
                     "proxyChunksPerConnection": [
@@ -103,16 +106,17 @@
                         35,
                         35
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 35
                 },
                 "q1": {
-                    "wallMedianMs": 53.576,
-                    "wallMinMs": 50.482,
-                    "wallMaxMs": 57.106,
+                    "wallMedianMs": 47.836,
+                    "wallMinMs": 46.784,
+                    "wallMaxMs": 50.925,
                     "wallAllMs": [
-                        50.482,
-                        53.576,
-                        57.106
+                        46.784,
+                        47.836,
+                        50.925
                     ],
                     "queryCount": 152,
                     "proxyChunksPerConnection": [
@@ -120,16 +124,17 @@
                         923,
                         923
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 923
                 },
                 "q4": {
-                    "wallMedianMs": 10.984,
-                    "wallMinMs": 4.877,
-                    "wallMaxMs": 11.05,
+                    "wallMedianMs": 7.079,
+                    "wallMinMs": 5.009,
+                    "wallMaxMs": 7.651,
                     "wallAllMs": [
-                        4.877,
-                        10.984,
-                        11.05
+                        5.009,
+                        7.079,
+                        7.651
                     ],
                     "queryCount": 6,
                     "proxyChunksPerConnection": [
@@ -137,6 +142,7 @@
                         47,
                         47
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 47
                 }
             }
@@ -145,21 +151,21 @@
             "label": "proxy-0.5ms",
             "nominalOneWayMs": 0.5,
             "operationCost": {
-                "pdoSimpleMedianMs": 5.347,
-                "pdoFreshPrepareMedianMs": 5.167,
-                "pdoReusedPrepareMedianMs": 1.765,
+                "pdoSimpleMedianMs": 5.5821,
+                "pdoFreshPrepareMedianMs": 5.774,
+                "pdoReusedPrepareMedianMs": 1.9841,
                 "note": "duration of one PDO operation in each protocol shape; not a network RTT and not a protocol exchange count"
             },
             "emptyConnectionChunks": 9,
             "workloads": {
                 "q0": {
-                    "wallMedianMs": 19.338,
-                    "wallMinMs": 17.639,
-                    "wallMaxMs": 19.615,
+                    "wallMedianMs": 18.675,
+                    "wallMinMs": 17.878,
+                    "wallMaxMs": 24.17,
                     "wallAllMs": [
-                        17.639,
-                        19.338,
-                        19.615
+                        17.878,
+                        18.675,
+                        24.17
                     ],
                     "queryCount": 4,
                     "proxyChunksPerConnection": [
@@ -167,16 +173,17 @@
                         35,
                         35
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 35
                 },
                 "q1": {
-                    "wallMedianMs": 812.697,
-                    "wallMinMs": 748.428,
-                    "wallMaxMs": 835.882,
+                    "wallMedianMs": 719.826,
+                    "wallMinMs": 699.122,
+                    "wallMaxMs": 843.991,
                     "wallAllMs": [
-                        748.428,
-                        812.697,
-                        835.882
+                        699.122,
+                        719.826,
+                        843.991
                     ],
                     "queryCount": 152,
                     "proxyChunksPerConnection": [
@@ -184,16 +191,17 @@
                         923,
                         923
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 923
                 },
                 "q4": {
-                    "wallMedianMs": 37.372,
-                    "wallMinMs": 36.997,
-                    "wallMaxMs": 39.761,
+                    "wallMedianMs": 30.856,
+                    "wallMinMs": 28.256,
+                    "wallMaxMs": 35.828,
                     "wallAllMs": [
-                        36.997,
-                        37.372,
-                        39.761
+                        28.256,
+                        30.856,
+                        35.828
                     ],
                     "queryCount": 6,
                     "proxyChunksPerConnection": [
@@ -201,6 +209,7 @@
                         47,
                         47
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 47
                 }
             }
@@ -209,21 +218,21 @@
             "label": "proxy-1ms",
             "nominalOneWayMs": 1,
             "operationCost": {
-                "pdoSimpleMedianMs": 8.492,
-                "pdoFreshPrepareMedianMs": 9.582,
-                "pdoReusedPrepareMedianMs": 3.161,
+                "pdoSimpleMedianMs": 9.3,
+                "pdoFreshPrepareMedianMs": 9.346,
+                "pdoReusedPrepareMedianMs": 3.1221,
                 "note": "duration of one PDO operation in each protocol shape; not a network RTT and not a protocol exchange count"
             },
             "emptyConnectionChunks": 9,
             "workloads": {
                 "q0": {
-                    "wallMedianMs": 37.718,
-                    "wallMinMs": 37.376,
-                    "wallMaxMs": 38.572,
+                    "wallMedianMs": 38.287,
+                    "wallMinMs": 35.926,
+                    "wallMaxMs": 38.675,
                     "wallAllMs": [
-                        37.376,
-                        37.718,
-                        38.572
+                        35.926,
+                        38.287,
+                        38.675
                     ],
                     "queryCount": 4,
                     "proxyChunksPerConnection": [
@@ -231,16 +240,17 @@
                         35,
                         35
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 35
                 },
                 "q1": {
-                    "wallMedianMs": 1374.198,
-                    "wallMinMs": 1365.23,
-                    "wallMaxMs": 1403.464,
+                    "wallMedianMs": 1389.037,
+                    "wallMinMs": 1313.044,
+                    "wallMaxMs": 1396.631,
                     "wallAllMs": [
-                        1365.23,
-                        1374.198,
-                        1403.464
+                        1313.044,
+                        1389.037,
+                        1396.631
                     ],
                     "queryCount": 152,
                     "proxyChunksPerConnection": [
@@ -248,16 +258,17 @@
                         923,
                         923
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 923
                 },
                 "q4": {
-                    "wallMedianMs": 51.233,
-                    "wallMinMs": 50.818,
-                    "wallMaxMs": 51.989,
+                    "wallMedianMs": 56.354,
+                    "wallMinMs": 45.635,
+                    "wallMaxMs": 56.839,
                     "wallAllMs": [
-                        50.818,
-                        51.233,
-                        51.989
+                        45.635,
+                        56.354,
+                        56.839
                     ],
                     "queryCount": 6,
                     "proxyChunksPerConnection": [
@@ -265,6 +276,7 @@
                         47,
                         47
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 47
                 }
             }
@@ -273,21 +285,21 @@
             "label": "proxy-2ms",
             "nominalOneWayMs": 2,
             "operationCost": {
-                "pdoSimpleMedianMs": 15.8741,
-                "pdoFreshPrepareMedianMs": 15.6901,
-                "pdoReusedPrepareMedianMs": 5.3339,
+                "pdoSimpleMedianMs": 14.307,
+                "pdoFreshPrepareMedianMs": 15.075,
+                "pdoReusedPrepareMedianMs": 4.981,
                 "note": "duration of one PDO operation in each protocol shape; not a network RTT and not a protocol exchange count"
             },
             "emptyConnectionChunks": 9,
             "workloads": {
                 "q0": {
-                    "wallMedianMs": 62.274,
-                    "wallMinMs": 61.863,
-                    "wallMaxMs": 62.766,
+                    "wallMedianMs": 62.345,
+                    "wallMinMs": 61.796,
+                    "wallMaxMs": 66.72,
                     "wallAllMs": [
-                        61.863,
-                        62.274,
-                        62.766
+                        61.796,
+                        62.345,
+                        66.72
                     ],
                     "queryCount": 4,
                     "proxyChunksPerConnection": [
@@ -295,16 +307,17 @@
                         35,
                         35
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 35
                 },
                 "q1": {
-                    "wallMedianMs": 2265.736,
-                    "wallMinMs": 2256.446,
-                    "wallMaxMs": 2290.711,
+                    "wallMedianMs": 2319.594,
+                    "wallMinMs": 2280.027,
+                    "wallMaxMs": 2353.329,
                     "wallAllMs": [
-                        2256.446,
-                        2265.736,
-                        2290.711
+                        2280.027,
+                        2319.594,
+                        2353.329
                     ],
                     "queryCount": 152,
                     "proxyChunksPerConnection": [
@@ -312,16 +325,17 @@
                         923,
                         923
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 923
                 },
                 "q4": {
-                    "wallMedianMs": 88.113,
-                    "wallMinMs": 83.302,
-                    "wallMaxMs": 93.576,
+                    "wallMedianMs": 93.235,
+                    "wallMinMs": 88.869,
+                    "wallMaxMs": 96.071,
                     "wallAllMs": [
-                        83.302,
-                        88.113,
-                        93.576
+                        88.869,
+                        93.235,
+                        96.071
                     ],
                     "queryCount": 6,
                     "proxyChunksPerConnection": [
@@ -329,6 +343,7 @@
                         47,
                         47
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 47
                 }
             }
@@ -337,21 +352,21 @@
             "label": "proxy-5ms",
             "nominalOneWayMs": 5,
             "operationCost": {
-                "pdoSimpleMedianMs": 33.9291,
-                "pdoFreshPrepareMedianMs": 34.054,
-                "pdoReusedPrepareMedianMs": 11.3721,
+                "pdoSimpleMedianMs": 33.2639,
+                "pdoFreshPrepareMedianMs": 32.958,
+                "pdoReusedPrepareMedianMs": 11.229,
                 "note": "duration of one PDO operation in each protocol shape; not a network RTT and not a protocol exchange count"
             },
             "emptyConnectionChunks": 9,
             "workloads": {
                 "q0": {
-                    "wallMedianMs": 135.755,
-                    "wallMinMs": 135.235,
-                    "wallMaxMs": 140.92,
+                    "wallMedianMs": 140.108,
+                    "wallMinMs": 133.084,
+                    "wallMaxMs": 140.523,
                     "wallAllMs": [
-                        135.235,
-                        135.755,
-                        140.92
+                        133.084,
+                        140.108,
+                        140.523
                     ],
                     "queryCount": 4,
                     "proxyChunksPerConnection": [
@@ -359,16 +374,17 @@
                         35,
                         35
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 35
                 },
                 "q1": {
-                    "wallMedianMs": 5137.794,
-                    "wallMinMs": 5114.965,
-                    "wallMaxMs": 5148.182,
+                    "wallMedianMs": 5085.373,
+                    "wallMinMs": 5080.858,
+                    "wallMaxMs": 5100.54,
                     "wallAllMs": [
-                        5114.965,
-                        5137.794,
-                        5148.182
+                        5080.858,
+                        5085.373,
+                        5100.54
                     ],
                     "queryCount": 152,
                     "proxyChunksPerConnection": [
@@ -376,16 +392,17 @@
                         923,
                         923
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 923
                 },
                 "q4": {
-                    "wallMedianMs": 205.958,
-                    "wallMinMs": 202.619,
-                    "wallMaxMs": 229.67,
+                    "wallMedianMs": 201.926,
+                    "wallMinMs": 197.023,
+                    "wallMaxMs": 210.515,
                     "wallAllMs": [
-                        202.619,
-                        205.958,
-                        229.67
+                        197.023,
+                        201.926,
+                        210.515
                     ],
                     "queryCount": 6,
                     "proxyChunksPerConnection": [
@@ -393,10 +410,11 @@
                         47,
                         47
                     ],
+                    "chunkMeasurementsComplete": true,
                     "proxyChunksMedian": 47
                 }
             }
         }
     ],
-    "wallMs": 44278.1
+    "wallMs": 43825.8
 }
