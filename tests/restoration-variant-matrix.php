@@ -52,18 +52,20 @@ foreach ($variants as $variant => $expectation) {
         $invalidStock = (int) $db->fetchValue('SELECT COUNT(*) FROM stock_levels WHERE reserved < 0 OR reserved > on_hand');
         variantCheck($failures, $variant . ' stock invariants', $invalidStock, 0);
 
-        foreach ($db->fetchAll('SELECT sequence_name, last_value, is_called FROM world_reference_sequences') as $sequence) {
+        foreach ($db->fetchAll('SELECT sequence_name, restart_value FROM world_reference_sequences') as $sequence) {
             $name = (string) $sequence['sequence_name'];
             if (!preg_match('/^[a-z0-9_]+$/', $name)) {
                 $failures[] = $variant . ' invalid sequence name ' . $name;
                 continue;
             }
             $actual = $db->fetchOne('SELECT last_value, is_called FROM ' . $name);
+            $nextValue = (int) $db->fetchValue('SELECT nextval(' . var_export($name, true) . ')');
+            $restartValue = (int) $sequence['restart_value'];
             variantCheck(
                 $failures,
-                $variant . ' sequence state ' . $name,
-                is_array($actual) ? [(int) $actual['last_value'], (bool) $actual['is_called']] : null,
-                [(int) $sequence['last_value'], (bool) $sequence['is_called']],
+                $variant . ' sequence next-value behavior ' . $name,
+                [is_array($actual) ? [(int) $actual['last_value'], (bool) $actual['is_called']] : null, $nextValue],
+                [[$restartValue, false], $restartValue],
             );
         }
         echo 'PASS  ' . $variant . ' restores equivalent committed state' . "\n";

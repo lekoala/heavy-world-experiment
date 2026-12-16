@@ -98,7 +98,7 @@ final class CrossProcessManager
             'templateDatabase' => 'xpi_tpl_' . $run,
             'database' => 'xpi_db_' . $run,
             'restorationVariant' => $restorationVariant,
-            'sequenceContract' => 'rollback-increments-are-outside-isolation; successful restorations reset sequences',
+            'sequenceContract' => 'rollback-increments-are-outside-isolation; successful restorations transactionally restore next sequence values, not exact catalog state',
         ]);
         @unlink($runtime->eventsFile());
         $manager = new self($runtime);
@@ -540,7 +540,9 @@ final class CrossProcessManager
             'CREATE TABLE world_reference_sequences (
                 sequence_name TEXT PRIMARY KEY,
                 last_value BIGINT NOT NULL,
-                is_called BOOLEAN NOT NULL
+                is_called BOOLEAN NOT NULL,
+                increment_by BIGINT NOT NULL,
+                restart_value BIGINT NOT NULL
             )',
         );
         $db->execute(
@@ -626,7 +628,7 @@ final class CrossProcessManager
             $db->execute('CREATE TRIGGER ref_' . $table . '_truncate_guard BEFORE TRUNCATE ON ref_' . $table . ' FOR EACH STATEMENT EXECUTE FUNCTION world_reference_guard()');
         }
         $sequenceNames = $db->fetchAll(
-            "SELECT sequencename FROM pg_sequences WHERE schemaname = current_schema() AND sequencename LIKE '%_id_seq'",
+            "SELECT sequencename, increment_by FROM pg_sequences WHERE schemaname = current_schema() AND sequencename LIKE '%_id_seq'",
         );
         foreach ($sequenceNames as $sequenceName) {
             $sequence = (string) $sequenceName['sequencename'];
@@ -637,9 +639,13 @@ final class CrossProcessManager
             if ($state === null) {
                 throw new RuntimeException('Cannot read sequence state: ' . $sequence);
             }
+            $lastValue = (int) $state['last_value'];
+            $isCalled = (bool) $state['is_called'];
+            $incrementBy = (int) $sequenceName['increment_by'];
+            $restartValue = $isCalled ? $lastValue + $incrementBy : $lastValue;
             $db->execute(
-                'INSERT INTO world_reference_sequences (sequence_name, last_value, is_called) VALUES (?, ?, ?)',
-                [$sequence, (int) $state['last_value'], (bool) $state['is_called']],
+                'INSERT INTO world_reference_sequences (sequence_name, last_value, is_called, increment_by, restart_value) VALUES (?, ?, ?, ?, ?)',
+                [$sequence, $lastValue, $isCalled, $incrementBy, $restartValue],
             );
         }
         foreach (['insert', 'update', 'delete'] as $operation) {
@@ -755,16 +761,13 @@ final class CrossProcessManager
 
     private function restoreSequences(Database $db): void
     {
-        $rows = $db->fetchAll('SELECT sequence_name, last_value, is_called FROM world_reference_sequences');
+        $rows = $db->fetchAll('SELECT sequence_name, restart_value FROM world_reference_sequences');
         foreach ($rows as $row) {
             $sequence = (string) $row['sequence_name'];
             if (!preg_match('/^[a-z0-9_]+$/', $sequence)) {
                 throw new RuntimeException('Invalid sequence name in reference state');
             }
-            $db->execute(
-                'SELECT setval(' . var_export($sequence, true) . ', ?, ?)',
-                [(int) $row['last_value'], (bool) $row['is_called']],
-            );
+            $db->execute('ALTER SEQUENCE ' . $sequence . ' RESTART WITH ' . (int) $row['restart_value']);
         }
     }
 

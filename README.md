@@ -37,7 +37,7 @@ No conclusion is published for an axis without measured artifacts. Results must 
 
 ## Reproduce the first experiment
 
-Requirements: PHP 8.4+ with `pdo_pgsql` and `pcntl`, Composer and Docker Compose.
+Requirements: PHP 8.4+ with `pdo_pgsql`, Composer and Docker Compose. The optional `pcntl` extension is needed only for the synchronized concurrency probes; those probes report an explicit skip when it is unavailable.
 
 ```sh
 git clone https://github.com/lekoala/heavy-world-experiment.git

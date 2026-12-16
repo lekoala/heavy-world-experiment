@@ -45,13 +45,14 @@ The appropriate lifecycle is workload-dependent: unconditional SQL restoration i
 
 The P0 restoration consolidation adds mechanism-level evidence:
 
-- removing repeated runtime content verification reduced SQL count by 10 statements per restoration and sharply reduced database-side rows read, but had a smaller wall-time effect than changing the deletion mechanism;
-- bounded multi-table `TRUNCATE` was the largest scaling-dependent restoration win: median preparation fell from 340 ms (R0) to 170 ms (R3) on Standard and from 2365 ms to 824 ms on the reduced-cycle Heavy probe; R4 reached 157 ms on Standard and 768 ms on Heavy by also removing repeated runtime verification;
-- dirty/coordination trigger removal (R1) saved only 1-7% of restoration time but loses active-writer coordination and marker semantics;
+- removing repeated runtime content verification reduced SQL count by 10 statements per restoration and sharply reduced database-side rows read; its direct wall-time saving was small to moderate (about 5.8 ms on Small, 19.7 ms on Standard and 46.6 ms on the reduced-cycle Heavy probe when comparing R3 with R4);
+- bounded multi-table `TRUNCATE` was the largest scaling-dependent restoration win: median preparation fell from 287 ms (R0) to 169 ms (R3) on Standard and from 2277 ms to 795 ms on the reduced-cycle Heavy probe; R4 reached 149 ms on Standard and 748 ms on Heavy by also removing repeated runtime verification;
+- dirty/coordination trigger removal (R1) did not demonstrate a consistent restoration-time saving and loses active-writer coordination and marker semantics;
 - ordinary DML triggers now run BEFORE statements to avoid the reproduced row-lock/advisory-lock inversion; conditional dirty-marker upserts can still serialize concurrent first writers on the marker row;
-- `setval()` is confirmed nontransactional, while `ALTER SEQUENCE ... RESTART` is transactional but cannot preserve every exact `(last_value, is_called)` reference state; the experiment retains the explicit weaker `setval()` contract.
+- the targeted R4 control reproduced the remaining TRUNCATE/new-writer inversion as exactly one PostgreSQL `40P01` deadlock: the writer held granted `RowExclusiveLock` while waiting for the shared advisory lock, and TRUNCATE then needed conflicting `AccessExclusiveLock`;
+- `setval()` is confirmed nontransactional, while `ALTER SEQUENCE ... RESTART` is transactional. The final contract restores next-value behavior transactionally and deliberately does not restore exact internal `(last_value, is_called)` catalog state.
 
-P0 recommendation: use R4 for the controlled single-worker high-performance lifecycle, R3 when continuous post-restoration verification is worth its cost, and keep R0 as the conservative reference/default. No upstream API change is justified.
+P0 recommendation: use R4 for the controlled single-worker high-performance lifecycle only when writers are quiescent or an external scheduler prevents overlap; use R3 under the same precondition when continuous post-restoration verification is worth its cost; use R2 when writers may overlap restoration; keep R0 as the conservative reference/default. No upstream API change is justified.
 
 ## Query cost and query plans
 

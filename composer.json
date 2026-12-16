@@ -5,7 +5,6 @@
     "license": "MIT",
     "require": {
         "php": "^8.4",
-        "ext-pcntl": "*",
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*",
         "lekoala/kaly-db": "^0.3",
@@ -14,6 +13,9 @@
     "require-dev": {
         "carthage-software/mago": "^1.66.3",
         "lekoala/kaly-mago": "^0.5"
+    },
+    "suggest": {
+        "ext-pcntl": "Required only for the synchronized restoration concurrency probes"
     },
     "autoload": {
         "psr-4": {

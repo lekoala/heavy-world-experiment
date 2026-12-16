@@ -7,6 +7,15 @@ use HeavyWorld\CrossProcess\CrossProcessManager;
 require dirname(__DIR__) . '/vendor/autoload.php';
 
 $out = $argv[1] ?? 'runtime/restoration-concurrency-probes.json';
+if (!extension_loaded('pcntl') || !function_exists('pcntl_fork')) {
+    $message = "The restoration concurrency probes require the optional pcntl extension.\n";
+    if (isset($argv[1])) {
+        fwrite(STDERR, $message);
+        exit(2);
+    }
+    echo 'SKIP  ' . $message;
+    exit(0);
+}
 $failures = [];
 $artifact = [
     'schemaVersion' => 1,
@@ -17,9 +26,13 @@ $artifact = [
     'probes' => [],
 ];
 
-$artifact['probes']['positiveOverlap'] = positiveOverlapProbe($failures);
+$artifact['probes']['positiveOverlap'] = [
+    'r0' => positiveOverlapProbe('r0', $failures),
+    'r4' => positiveOverlapProbe('r4', $failures),
+];
 $artifact['probes']['lockOrderInversionControl'] = lockOrderInversionControl($failures);
 $artifact['probes']['newWriterBlockedDuringRestoration'] = newWriterBlockedDuringRestorationProbe($failures);
+$artifact['probes']['truncateNewWriterInversionControl'] = truncateNewWriterInversionControlProbe($failures);
 $artifact['probes']['dirtyMarkerContention'] = [
     'r0' => dirtyMarkerContentionProbe('r0', $failures),
     'r1' => dirtyMarkerContentionProbe('r1', $failures),
@@ -44,15 +57,16 @@ if ($failures !== []) {
 echo 'PASS  synchronized writer overlap restores without deadlock' . "\n";
 echo 'PASS  manual row-lock-then-advisory ordering is a reproducible deadlock hazard' . "\n";
 echo 'PASS  a new cooperative writer is blocked while restoration holds its lock' . "\n";
+echo 'PASS  R4 TRUNCATE/new-writer lock inversion is explicit negative evidence' . "\n";
 echo 'PASS  dirty-marker contention probe completes without silent clean-world corruption' . "\n";
 echo 'PASS  DELETE and TRUNCATE expose distinct PostgreSQL lock modes' . "\n";
 echo 'Restoration concurrency matrix passed' . "\n";
 
-function positiveOverlapProbe(array &$failures): array
+function positiveOverlapProbe(string $variant, array &$failures): array
 {
     $run = 'lockpos' . bin2hex(random_bytes(4));
     $runtimeFile = dirname(__DIR__) . '/runtime/' . $run . '.json';
-    $manager = CrossProcessManager::initialize($runtimeFile, $run, 'e2', 'probe', 'r0');
+    $manager = CrossProcessManager::initialize($runtimeFile, $run, 'e2', 'probe', $variant);
     $directory = dirname(__DIR__) . '/runtime/' . $run . '-signals';
     mkdir($directory, 0777, true);
     $ready = $directory . '/writer-ready';
@@ -90,6 +104,7 @@ function positiveOverlapProbe(array &$failures): array
             $failures[] = 'positive overlap did not restore the reference world';
         }
         return [
+            'variant' => $variant,
             'writer' => $writer,
             'restored' => $restored,
             'restorationMs' => round($restoreMs, 3),
@@ -233,6 +248,89 @@ function newWriterBlockedDuringRestorationProbe(array &$failures): array
     } finally {
         cleanupProbe($manager, $run, $directory);
     }
+}
+
+
+function truncateNewWriterInversionControlProbe(array &$failures): array
+{
+    $run = 'locktrr4' . bin2hex(random_bytes(3));
+    $runtimeFile = dirname(__DIR__) . '/runtime/' . $run . '.json';
+    $manager = CrossProcessManager::initialize($runtimeFile, $run, 'e2', 'probe', 'r4');
+    $directory = dirname(__DIR__) . '/runtime/' . $run . '-signals';
+    mkdir($directory, 0777, true);
+    $restorerReady = $directory . '/restorer-ready';
+    $writerStarted = $directory . '/writer-started';
+    $writerBlocked = $directory . '/writer-blocked';
+    $writerBackendFile = $directory . '/writer-backend-pid';
+    $writerResultFile = $directory . '/writer-result.json';
+    $restorerResultFile = $directory . '/restorer-result.json';
+    $truncateTables = 'categories, products, warehouses, stock_levels, customers, orders, order_lines, stock_movements, payments';
+
+    try {
+        $restorerPid = forkResult(static function () use ($restorerReady, $writerBlocked, $manager, $truncateTables): array {
+            $connection = $manager->connection();
+            $pdo = $connection['pdo'];
+            $pdo->beginTransaction();
+            $pdo->query('SELECT pg_advisory_xact_lock(hashtext(current_schema())::bigint)');
+            touch($restorerReady);
+            waitForFile($writerBlocked, 5.0);
+            $pdo->exec('TRUNCATE ' . $truncateTables . ' RESTART IDENTITY');
+            $pdo->commit();
+            return ['outcome' => 'restorer-truncated'];
+        }, $restorerResultFile);
+        waitForFile($restorerReady, 5.0);
+        $writerPid = forkResult(static function () use ($manager, $writerBackendFile, $writerStarted): array {
+            $connection = $manager->connection();
+            $pdo = $connection['pdo'];
+            $backendStatement = $pdo->query('SELECT pg_backend_pid()');
+            if ($backendStatement === false) {
+                throw new RuntimeException('Cannot read inversion writer backend pid');
+            }
+            file_put_contents($writerBackendFile, (string) $backendStatement->fetchColumn());
+            $pdo->beginTransaction();
+            touch($writerStarted);
+            $email = 'truncate-inversion-' . bin2hex(random_bytes(4)) . '@example.test';
+            $connection['db']->execute('INSERT INTO customers (email, name) VALUES (?, ?)', [$email, 'TRUNCATE inversion writer']);
+            $pdo->commit();
+            return ['outcome' => 'writer-completed'];
+        }, $writerResultFile);
+        waitForFile($writerStarted, 5.0);
+        $writerBackendPid = (int) trim((string) file_get_contents($writerBackendFile));
+        $observation = waitForBackendWait($manager, $writerBackendPid, 'advisory', 5.0);
+        touch($writerBlocked);
+        waitChild($writerPid);
+        waitChild($restorerPid);
+        $writer = readResult($writerResultFile);
+        $restorer = readResult($restorerResultFile);
+        $deadlocks = count(array_filter([$writer, $restorer], static fn (array $result): bool => ($result['sqlstate'] ?? null) === '40P01'));
+        $successes = count(array_filter([$writer, $restorer], static fn (array $result): bool => in_array($result['outcome'] ?? null, ['writer-completed', 'restorer-truncated'], true)));
+        if ($deadlocks !== 1 || $successes !== 1) {
+            $failures[] = 'TRUNCATE/new-writer inversion expected one deadlock and one survivor, got ' . json_encode([$writer, $restorer]);
+        }
+        return [
+            'writer' => $writer,
+            'restorer' => $restorer,
+            'deadlockCount' => $deadlocks,
+            'writerObservationWhenBlocked' => $observation,
+        ];
+    } finally {
+        cleanupProbe($manager, $run, $directory);
+    }
+}
+
+/** @return array<string,mixed> */
+function waitForBackendWait(CrossProcessManager $manager, int $backendPid, string $waitEvent, float $timeoutSeconds): array
+{
+    $deadline = microtime(true) + $timeoutSeconds;
+    do {
+        $observation = backendObservation($manager, $backendPid);
+        $activity = $observation['activity'] ?? null;
+        if (is_array($activity) && ($activity['wait_event'] ?? null) === $waitEvent) {
+            return $observation;
+        }
+        usleep(10000);
+    } while (microtime(true) <= $deadline);
+    throw new RuntimeException('Timed out waiting for backend wait event ' . $waitEvent);
 }
 
 function dirtyMarkerContentionProbe(string $variant, array &$failures): array

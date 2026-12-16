@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "2ef11ee5c43b382b8705875185b66679",
+    "content-hash": "431d16578a77867de0b715bb93fe5556",
     "packages": [
         {
             "name": "lekoala/kaly-db",
@@ -429,7 +429,6 @@
     "prefer-lowest": false,
     "platform": {
         "php": "^8.4",
-        "ext-pcntl": "*",
         "ext-pdo": "*",
         "ext-pdo_pgsql": "*"
     },

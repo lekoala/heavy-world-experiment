@@ -143,6 +143,7 @@ $artifact = [
         'scenario' => 'one committed business-order mutation followed by unconditional reference restoration; variants alternate forward/reverse order by cycle',
         'setupScope' => 'setup and cleanup are recorded separately from measured mutation+preparation cycles',
         'databaseStatsScope' => 'pg_stat_user_tables deltas are PostgreSQL statistics snapshots and approximate database-side work; sequence and advisory-lock work are outside these counters',
+        'sequenceContract' => 'rollback-increments-are-outside-isolation; successful restorations transactionally restore next sequence values with ALTER SEQUENCE, not exact catalog state',
     ],
     'environment' => [
         'php' => PHP_VERSION,

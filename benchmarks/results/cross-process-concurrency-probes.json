@@ -23,25 +23,51 @@
     },
     "probes": {
         "positiveOverlap": {
-            "writer": {
-                "outcome": "committed"
+            "r0": {
+                "variant": "r0",
+                "writer": {
+                    "outcome": "committed"
+                },
+                "restored": {
+                    "action": "restore-insert-select",
+                    "restored": true,
+                    "durationMs": 517.905
+                },
+                "restorationMs": 518.047,
+                "countsAfter": {
+                    "categories": 1,
+                    "products": 2,
+                    "warehouses": 1,
+                    "stock_levels": 2,
+                    "customers": 1,
+                    "orders": 1,
+                    "order_lines": 1,
+                    "stock_movements": 3,
+                    "payments": 0
+                }
             },
-            "restored": {
-                "action": "restore-insert-select",
-                "restored": true,
-                "durationMs": 516.247
-            },
-            "restorationMs": 516.388,
-            "countsAfter": {
-                "categories": 1,
-                "products": 2,
-                "warehouses": 1,
-                "stock_levels": 2,
-                "customers": 1,
-                "orders": 1,
-                "order_lines": 1,
-                "stock_movements": 3,
-                "payments": 0
+            "r4": {
+                "variant": "r4",
+                "writer": {
+                    "outcome": "committed"
+                },
+                "restored": {
+                    "action": "restore-insert-select",
+                    "restored": true,
+                    "durationMs": 517.641
+                },
+                "restorationMs": 517.801,
+                "countsAfter": {
+                    "categories": 1,
+                    "products": 2,
+                    "warehouses": 1,
+                    "stock_levels": 2,
+                    "customers": 1,
+                    "orders": 1,
+                    "order_lines": 1,
+                    "stock_movements": 3,
+                    "payments": 0
+                }
             }
         },
         "lockOrderInversionControl": {
@@ -51,7 +77,7 @@
             "restorer": {
                 "outcome": "error",
                 "class": "PDOException",
-                "message": "SQLSTATE[40P01]: Deadlock detected: 7 ERROR:  deadlock detected\nDETAIL:  Process 57209 waits for ShareLock on transaction 984095; blocked by process 57208.\nProcess 57208 waits for ShareLock on advisory lock [16384,0,503619963,1]; blocked by process 57209.\nHINT:  See server log for query details.\nCONTEXT:  while locking tuple (0,3) in relation \"stock_levels\"",
+                "message": "SQLSTATE[40P01]: Deadlock detected: 7 ERROR:  deadlock detected\nDETAIL:  Process 72364 waits for ShareLock on transaction 1249940; blocked by process 72363.\nProcess 72363 waits for ShareLock on advisory lock [16384,4294967295,3303891961,1]; blocked by process 72364.\nHINT:  See server log for query details.\nCONTEXT:  while locking tuple (0,3) in relation \"stock_levels\"",
                 "sqlstate": "40P01"
             },
             "deadlockCount": 1
@@ -59,13 +85,13 @@
         "newWriterBlockedDuringRestoration": {
             "writer": {
                 "outcome": "writer-committed",
-                "writerMs": 281.571
+                "writerMs": 281.72
             },
             "restorer": {
                 "outcome": "restoration-lock-released"
             },
             "writerObservation100Ms": {
-                "backendPid": 57226,
+                "backendPid": 72380,
                 "activity": {
                     "state": "active",
                     "wait_event_type": "Lock",
@@ -93,16 +119,53 @@
             "customersWhileBlocked": 1,
             "customersAfterLockRelease": 2
         },
+        "truncateNewWriterInversionControl": {
+            "writer": {
+                "outcome": "error",
+                "class": "PDOException",
+                "message": "SQLSTATE[40P01]: Deadlock detected: 7 ERROR:  deadlock detected\nDETAIL:  Process 72397 waits for ShareLock on advisory lock [16384,4294967295,2536301710,1]; blocked by process 72390.\nProcess 72390 waits for AccessExclusiveLock on relation 287475 of database 16384; blocked by process 72397.\nHINT:  See server log for query details.\nCONTEXT:  SQL statement \"SELECT pg_advisory_xact_lock_shared(hashtext(TG_TABLE_SCHEMA)::bigint)\"\nPL/pgSQL function world_mark_dirty() line 6 at PERFORM",
+                "sqlstate": "40P01"
+            },
+            "restorer": {
+                "outcome": "restorer-truncated"
+            },
+            "deadlockCount": 1,
+            "writerObservationWhenBlocked": {
+                "backendPid": 72397,
+                "activity": {
+                    "state": "active",
+                    "wait_event_type": "Lock",
+                    "wait_event": "advisory"
+                },
+                "locks": [
+                    {
+                        "locktype": "advisory",
+                        "mode": "ShareLock",
+                        "granted": false
+                    },
+                    {
+                        "locktype": "relation",
+                        "mode": "RowExclusiveLock",
+                        "granted": true
+                    },
+                    {
+                        "locktype": "virtualxid",
+                        "mode": "ExclusiveLock",
+                        "granted": true
+                    }
+                ]
+            }
+        },
         "dirtyMarkerContention": {
             "r0": {
                 "variant": "r0",
-                "secondWriterMsMedian": 489.883,
+                "secondWriterMsMedian": 485.908,
                 "rounds": [
                     {
                         "round": 1,
-                        "secondWriterMs": 489.883,
+                        "secondWriterMs": 491.09,
                         "secondWriterObservation30Ms": {
-                            "backendPid": 57245,
+                            "backendPid": 72416,
                             "activity": {
                                 "state": "active",
                                 "wait_event_type": "Lock",
@@ -146,15 +209,15 @@
                         },
                         "second": {
                             "outcome": "second-committed",
-                            "writerMs": 489.883
+                            "writerMs": 491.09
                         },
                         "dirtyAfterCommit": true
                     },
                     {
                         "round": 2,
-                        "secondWriterMs": 491.036,
+                        "secondWriterMs": 485.309,
                         "secondWriterObservation30Ms": {
-                            "backendPid": 57256,
+                            "backendPid": 72421,
                             "activity": {
                                 "state": "active",
                                 "wait_event_type": "Lock",
@@ -198,15 +261,15 @@
                         },
                         "second": {
                             "outcome": "second-committed",
-                            "writerMs": 491.036
+                            "writerMs": 485.309
                         },
                         "dirtyAfterCommit": true
                     },
                     {
                         "round": 3,
-                        "secondWriterMs": 480.174,
+                        "secondWriterMs": 485.908,
                         "secondWriterObservation30Ms": {
-                            "backendPid": 57263,
+                            "backendPid": 72434,
                             "activity": {
                                 "state": "active",
                                 "wait_event_type": "Lock",
@@ -250,7 +313,7 @@
                         },
                         "second": {
                             "outcome": "second-committed",
-                            "writerMs": 480.174
+                            "writerMs": 485.908
                         },
                         "dirtyAfterCommit": true
                     }
@@ -258,13 +321,13 @@
             },
             "r1": {
                 "variant": "r1",
-                "secondWriterMsMedian": 1.917,
+                "secondWriterMsMedian": 1.403,
                 "rounds": [
                     {
                         "round": 1,
-                        "secondWriterMs": 2.076,
+                        "secondWriterMs": 1.403,
                         "secondWriterObservation30Ms": {
-                            "backendPid": 57282,
+                            "backendPid": 72445,
                             "activity": null,
                             "locks": []
                         },
@@ -273,15 +336,15 @@
                         },
                         "second": {
                             "outcome": "second-committed",
-                            "writerMs": 2.076
+                            "writerMs": 1.403
                         },
                         "dirtyAfterCommit": null
                     },
                     {
                         "round": 2,
-                        "secondWriterMs": 1.917,
+                        "secondWriterMs": 1.749,
                         "secondWriterObservation30Ms": {
-                            "backendPid": 57287,
+                            "backendPid": 72458,
                             "activity": null,
                             "locks": []
                         },
@@ -290,15 +353,15 @@
                         },
                         "second": {
                             "outcome": "second-committed",
-                            "writerMs": 1.917
+                            "writerMs": 1.749
                         },
                         "dirtyAfterCommit": null
                     },
                     {
                         "round": 3,
-                        "secondWriterMs": 1.62,
+                        "secondWriterMs": 1.266,
                         "secondWriterObservation30Ms": {
-                            "backendPid": 57300,
+                            "backendPid": 72470,
                             "activity": null,
                             "locks": []
                         },
@@ -307,7 +370,7 @@
                         },
                         "second": {
                             "outcome": "second-committed",
-                            "writerMs": 1.62
+                            "writerMs": 1.266
                         },
                         "dirtyAfterCommit": null
                     }
