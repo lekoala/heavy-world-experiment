@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-restoration-variants test-restoration-sequences test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-sequences test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -32,6 +32,12 @@ test-failure-matrix:
 
 test-cross-dirty:
 	php tests/cross-process-dirty-matrix.php
+
+test-transaction-cost:
+	php tests/transaction-cost-matrix.php
+
+probe-transaction-cost:
+	php tests/transaction-cost-matrix.php benchmarks/results/transaction-cost-correctness.json
 
 test-restoration-variants:
 	php tests/restoration-variant-matrix.php
@@ -94,6 +100,14 @@ bench-cross-ci:
 	node benchmarks/cross-process/http-matrix.mjs --iterations=1 --scenarios=4 --profile=probe --out=benchmarks/results/ci-cross-process-http-matrix.json
 	php tests/assert-cross-benchmark.php benchmarks/results/ci-cross-process-http-matrix.json
 
+bench-transaction-cost-ci:
+	php bin/transaction-cost.php --profiles=probe --cycles=1 --orders=2 --import-rows=10 --out=benchmarks/results/ci-transaction-cost.json
+	php tests/assert-transaction-cost-benchmark.php benchmarks/results/ci-transaction-cost.json
+
+bench-transaction-cost:
+	php bin/transaction-cost.php --profiles=small,standard --cycles=5 --out=benchmarks/results/transaction-cost.json
+	php tests/assert-transaction-cost-benchmark.php benchmarks/results/transaction-cost.json
+
 bench-cross-restoration:
 	php bin/restoration-variants.php --out=benchmarks/results/cross-process-restoration-variants.json
 	php tests/assert-restoration-variant-benchmark.php benchmarks/results/cross-process-restoration-variants.json
@@ -114,6 +128,6 @@ lint:
 analyze:
 	php vendor/bin/mago analyze --minimum-fail-level warning
 
-check: lint analyze test-c test-committed test-failure-matrix test-cross-dirty test-restoration-variants test-restoration-sequences test-restoration-concurrency
+check: lint analyze test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-sequences test-restoration-concurrency
 
 check-cross: check test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering

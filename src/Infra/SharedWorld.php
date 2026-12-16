@@ -56,12 +56,13 @@ final class SharedWorld
 
     public static function seeder(WorldSchema $schema): WorldSeeder
     {
-        $inventory = new \HeavyWorld\Domain\Inventory($schema->db, $schema->transactions);
+        $boundary = new NestedTransactionBoundary($schema->transactions);
+        $inventory = new \HeavyWorld\Domain\Inventory($schema->db, $boundary);
         return new WorldSeeder(
-            new \HeavyWorld\Domain\ProductCatalog($schema->db, $schema->transactions),
-            new \HeavyWorld\Domain\CustomerRegistry($schema->db, $schema->transactions),
+            new \HeavyWorld\Domain\ProductCatalog($schema->db, $boundary),
+            new \HeavyWorld\Domain\CustomerRegistry($schema->db, $boundary),
             $inventory,
-            new \HeavyWorld\Domain\OrderService($schema->db, $schema->transactions, $inventory),
+            new \HeavyWorld\Domain\OrderService($schema->db, $boundary, $inventory),
         );
     }
 

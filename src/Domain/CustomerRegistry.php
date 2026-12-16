@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace HeavyWorld\Domain;
 
-use Kaly\Db\TransactionManager;
 use Kaly\Db\Database;
 use RuntimeException;
 
@@ -12,12 +11,12 @@ final readonly class CustomerRegistry
 {
     public function __construct(
         private Database $db,
-        private TransactionManager $transactions,
+        private TransactionBoundary $transactions,
     ) {}
 
     public function register(string $email, string $name): int
     {
-        return $this->transactions->transactional(function () use ($email, $name): int {
+        return $this->transactions->transactional('customers.register', function () use ($email, $name): int {
             return (int) $this->db->fetchValue(
                 'INSERT INTO customers (email, name) VALUES (?, ?) RETURNING id',
                 [$email, $name],

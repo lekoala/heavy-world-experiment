@@ -58,6 +58,15 @@ The primary structural counters are world builds, actual restorations, skipped r
 
 The SQL assertion gate validates deterministic counters only. It intentionally does not impose wall-time thresholds.
 
+
+## Transaction-cost matrix (P1)
+
+The transaction-cost matrix compares T1/T2/T3 order workflows and T4 catalogue-import workflows in two environments: shared-world transactional isolation and committed database state. Each measured cell builds a fresh service-seeded schema in the same profile; order variants use identical operation counts, line shapes, cancellation/payment alternation and cycle counts. Import modes use identical row counts and unique deterministic keyspaces per cycle. Batch modes measure both 10-row and 50-row groups because batch size controls the trade-off between commit scope and failure granularity.
+
+Application SQL excludes transaction-control statements. Transaction-control statements are categorized at the driver boundary and attributed to fixture construction, test isolation, top-level business operations or nested operation paths. Explicit transaction duration is measured from `BEGIN` to `COMMIT`/`ROLLBACK` and includes business work; it is not a pure commit-cost measurement. Case-savepoint open/close cost is reported separately from business workload cost. PHP CPU covers the benchmark process only.
+
+Variant and import-mode execution order is deterministically rotated across profile/environment cells and each cell records `executionIndex`. This reduces fixed-order cache bias but does not turn timings into portable constants. Structural assertions validate expected control categories, deterministic counts, equivalent resulting states and idempotent retry behavior rather than timing thresholds.
+
 ## Restoration variant matrix (P0)
 
 The R0-R4 restoration matrix measures one committed business-order mutation followed by unconditional restoration. This isolates restoration mechanics rather than varying mutation probability. Variants alternate forward/reverse order by cycle to reduce systematic ordering bias; setup and cleanup are recorded separately from measured cycles.

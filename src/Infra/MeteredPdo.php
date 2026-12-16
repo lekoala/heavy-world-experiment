@@ -12,6 +12,8 @@ use PDO;
  */
 final class MeteredPdo extends PDO
 {
+    private ?TransactionControlObserver $transactionControlObserver = null;
+
     public function __construct(
         string $dsn,
         ?string $username,
@@ -22,39 +24,97 @@ final class MeteredPdo extends PDO
         parent::__construct($dsn, $username, $password, $options);
     }
 
+    public function setTransactionControlObserver(?TransactionControlObserver $observer): void
+    {
+        $this->transactionControlObserver = $observer;
+    }
+
     public function beginTransaction(): bool
     {
-        $result = parent::beginTransaction();
-        if ($result) {
-            $this->metrics->transactionStatement();
+        $started = (float) hrtime(true);
+        $successful = false;
+        try {
+            $result = parent::beginTransaction();
+            $successful = $result;
+            if ($result) {
+                $this->metrics->transactionStatement();
+            }
+            return $result;
+        } finally {
+            $this->recordControl('BEGIN', $started, $successful);
         }
-        return $result;
     }
 
     public function commit(): bool
     {
-        $result = parent::commit();
-        if ($result) {
-            $this->metrics->transactionStatement();
+        $started = (float) hrtime(true);
+        $successful = false;
+        try {
+            $result = parent::commit();
+            $successful = $result;
+            if ($result) {
+                $this->metrics->transactionStatement();
+            }
+            return $result;
+        } finally {
+            $this->recordControl('COMMIT', $started, $successful);
         }
-        return $result;
     }
 
     public function rollBack(): bool
     {
-        $result = parent::rollBack();
-        if ($result) {
-            $this->metrics->transactionStatement();
+        $started = (float) hrtime(true);
+        $successful = false;
+        try {
+            $result = parent::rollBack();
+            $successful = $result;
+            if ($result) {
+                $this->metrics->transactionStatement();
+            }
+            return $result;
+        } finally {
+            $this->recordControl('ROLLBACK', $started, $successful);
         }
-        return $result;
     }
 
     public function exec(string $statement): int|false
     {
-        $result = parent::exec($statement);
-        if ($result !== false && preg_match('/^\s*(savepoint|release\s+savepoint|rollback\s+to\s+savepoint)\b/i', $statement) === 1) {
-            $this->metrics->transactionStatement();
+        $category = self::transactionControlCategory($statement);
+        if ($category === null) {
+            return parent::exec($statement);
         }
-        return $result;
+
+        $started = (float) hrtime(true);
+        $successful = false;
+        try {
+            $result = parent::exec($statement);
+            $successful = $result !== false;
+            if ($result !== false) {
+                $this->metrics->transactionStatement();
+            }
+            return $result;
+        } finally {
+            $this->recordControl($category, $started, $successful);
+        }
+    }
+
+    private function recordControl(string $category, float $started, bool $successful): void
+    {
+        $this->transactionControlObserver?->recordTransactionControl(
+            $category,
+            ((float) hrtime(true) - $started) / 1e6,
+            $successful,
+        );
+    }
+
+    private static function transactionControlCategory(string $statement): ?string
+    {
+        $normalized = strtoupper((string) preg_replace('/\s+/', ' ', trim($statement)));
+        return match (true) {
+            str_starts_with($normalized, 'SAVEPOINT') => 'SAVEPOINT',
+            str_starts_with($normalized, 'RELEASE SAVEPOINT') => 'RELEASE SAVEPOINT',
+            str_starts_with($normalized, 'ROLLBACK TO SAVEPOINT') => 'ROLLBACK TO SAVEPOINT',
+            default => null,
+        };
     }
 }

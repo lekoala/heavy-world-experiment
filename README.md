@@ -28,7 +28,7 @@ The permanent experimental axes are:
 |---|---|---|
 | Fixture lifecycle | How much does unnecessary fixture reconstruction cost? | First measured experiment |
 | Parallelism | When do additional workers become counter-productive? | Initial measured evidence |
-| Transaction cost | Which transaction boundaries are really necessary? | Initial measured evidence |
+| Transaction cost | Which transaction boundaries are really necessary? | Measured experiment |
 | Cross-process isolation | Which committed-world restoration lifecycle fits each mutation workload? | Measured experiment plus P0 restoration consolidation |
 | Query cost | How can SQL work amplification be detected? | Axis reserved for measured experiments |
 | Query plans | How can data-access strategies be protected? | Axis reserved for measured experiments |
@@ -65,6 +65,9 @@ make bench-cross-restoration  # R0-R4 restoration matrix plus deterministic stru
 make bench-cross-restoration-heavy  # reduced-cycle Heavy scaling probe
 make probe-cross-concurrency  # synchronized concurrency probe artifact
 make bench-cross-dirty        # current BEFORE-trigger overhead probe
+make test-transaction-cost    # transaction correctness/failure matrix
+make probe-transaction-cost   # transaction correctness artifact
+make bench-transaction-cost   # Small+Standard transaction-cost matrix
 
 make setup-js
 make check-cross       # PHP checks plus Playwright correctness, shuffle, negative-control and retry probes
@@ -88,6 +91,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 
 - [experiments/fixture-lifecycle/README.md](experiments/fixture-lifecycle/README.md) — detailed first experiment report;
 - [experiments/cross-process-isolation/README.md](experiments/cross-process-isolation/README.md) — committed-world restoration across HTTP and process boundaries;
+- [experiments/transaction-cost/README.md](experiments/transaction-cost/README.md) — transaction ownership, savepoint recovery, native SQL atomicity and tolerant imports;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;
