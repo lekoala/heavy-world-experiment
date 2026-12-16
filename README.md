@@ -29,7 +29,7 @@ The permanent experimental axes are:
 | Fixture lifecycle | How much does unnecessary fixture reconstruction cost? | First measured experiment |
 | Parallelism | When do additional workers become counter-productive? | Initial measured evidence |
 | Transaction cost | Which transaction boundaries are really necessary? | Initial measured evidence |
-| Cross-process isolation | Which committed-world restoration lifecycle fits each mutation workload? | Measured experiment |
+| Cross-process isolation | Which committed-world restoration lifecycle fits each mutation workload? | Measured experiment plus P0 restoration consolidation |
 | Query cost | How can SQL work amplification be detected? | Axis reserved for measured experiments |
 | Query plans | How can data-access strategies be protected? | Axis reserved for measured experiments |
 
@@ -37,7 +37,7 @@ No conclusion is published for an axis without measured artifacts. Results must 
 
 ## Reproduce the first experiment
 
-Requirements: PHP 8.4+ with `pdo_pgsql`, Composer and Docker Compose.
+Requirements: PHP 8.4+ with `pdo_pgsql`, Composer and Docker Compose. The optional `pcntl` extension is needed only for the synchronized concurrency probes; those probes report an explicit skip when it is unavailable.
 
 ```sh
 git clone https://github.com/lekoala/heavy-world-experiment.git
@@ -58,14 +58,18 @@ make bench-scale     # single-run standard/heavy strategy-C scale probes
 make bench-parallel  # single-run four-worker A/C comparison
 ```
 
-The cross-process experiment is optional for the PHP-only suite. It requires Node.js and Chromium:
+The cross-process restoration variants, sequence probes and concurrency probes are PHP-only and are included in `make check`. Browser lifecycle evidence additionally requires Node.js and Chromium:
 
 ```sh
+make bench-cross-restoration  # R0-R4 restoration matrix plus deterministic structural assertions
+make bench-cross-restoration-heavy  # reduced-cycle Heavy scaling probe
+make probe-cross-concurrency  # synchronized concurrency probe artifact
+make bench-cross-dirty        # current BEFORE-trigger overhead probe
+
 make setup-js
 make check-cross       # PHP checks plus Playwright correctness, shuffle, negative-control and retry probes
 make bench-cross-check # repeated HTTP matrix plus deterministic structural assertions
 make bench-cross-browser
-make bench-cross-dirty
 ```
 
 The PHP-only `make check` does not install or require Playwright.

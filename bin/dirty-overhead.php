@@ -7,10 +7,15 @@ use HeavyWorld\CrossProcess\CrossProcessManager;
 
 require dirname(__DIR__) . '/vendor/autoload.php';
 
-$options = getopt('', ['iterations::', 'rounds::', 'out::']);
+$options = getopt('', ['iterations::', 'rounds::', 'out::', 'timing::']);
 $iterations = (int) ($options['iterations'] ?? 1000);
 $rounds = (int) ($options['rounds'] ?? 5);
-$out = (string) ($options['out'] ?? 'benchmarks/results/cross-process-dirty-overhead.json');
+$out = (string) ($options['out'] ?? 'benchmarks/results/cross-process-dirty-overhead-before-trigger.json');
+$timing = (string) ($options['timing'] ?? 'before');
+if (!in_array($timing, ['before', 'after'], true)) {
+    fwrite(STDERR, "Timing must be before or after\n");
+    exit(2);
+}
 $run = 'overhead' . bin2hex(random_bytes(4));
 $runtimeFile = dirname(__DIR__) . '/runtime/' . $run . '.json';
 $manager = CrossProcessManager::initialize($runtimeFile, $run, 'e4', 'probe');
@@ -28,7 +33,7 @@ try {
     for ($round = 0; $round < $rounds; $round++) {
         if ($round % 2 === 0) {
             dropDirtyTriggers($db);
-            createDirtyTriggers($db);
+            createDirtyTriggers($db, $timing);
             $samples['withFirst'][] = measureFirstMutation($db, $sql, $iterations);
             $samples['withAlready'][] = measureAlreadyDirty($db, $sql, $iterations);
             dropDirtyTriggers($db);
@@ -38,7 +43,7 @@ try {
             dropDirtyTriggers($db);
             $samples['withoutFirst'][] = measureFirstMutation($db, $sql, $iterations);
             $samples['withoutAlready'][] = measureAlreadyDirty($db, $sql, $iterations);
-            createDirtyTriggers($db);
+            createDirtyTriggers($db, $timing);
             $samples['withFirst'][] = measureFirstMutation($db, $sql, $iterations);
             $samples['withAlready'][] = measureAlreadyDirty($db, $sql, $iterations);
         }
@@ -54,6 +59,7 @@ try {
         'iterations' => $iterations,
         'rounds' => $rounds,
         'operation' => $sql,
+        'triggerTiming' => $timing,
         'php' => PHP_VERSION,
         'samples' => array_map(static fn (array $values): array => array_map(static fn (float $value): float => round($value, 3), $values), $samples),
         'results' => [
@@ -87,12 +93,12 @@ function median(array $values): float
         : ($values[$middle - 1] + $values[$middle]) / 2;
 }
 
-function createDirtyTriggers(\Kaly\Db\Database $db): void
+function createDirtyTriggers(\Kaly\Db\Database $db, string $timing): void
 {
     $tables = ['categories', 'products', 'warehouses', 'stock_levels', 'customers', 'orders', 'order_lines', 'stock_movements', 'payments'];
     foreach ($tables as $table) {
         foreach (['insert', 'update', 'delete', 'truncate'] as $operation) {
-            $db->execute('CREATE TRIGGER world_dirty_' . $operation . ' AFTER ' . strtoupper($operation) . ' ON ' . $table . ' FOR EACH STATEMENT EXECUTE FUNCTION world_mark_dirty()');
+            $db->execute('CREATE TRIGGER world_dirty_' . $operation . ' ' . strtoupper($timing) . ' ' . strtoupper($operation) . ' ON ' . $table . ' FOR EACH STATEMENT EXECUTE FUNCTION world_mark_dirty()');
         }
     }
 }
