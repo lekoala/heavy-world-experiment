@@ -43,6 +43,16 @@ On PostgreSQL 18.7, PHP 8.4.15, small profile, one server process and 12 scenari
 
 The appropriate lifecycle is workload-dependent: unconditional SQL restoration is the simple default when mutation is frequent; dirty-only restoration is useful when many consecutive scenarios are read-only and its false-positive/negative contract is acceptable.
 
+The P0 restoration consolidation adds mechanism-level evidence:
+
+- removing repeated runtime content verification reduced SQL count by 10 statements per restoration and sharply reduced database-side rows read, but had a smaller wall-time effect than changing the deletion mechanism;
+- bounded multi-table `TRUNCATE` was the largest scaling-dependent restoration win: median preparation fell from 340 ms (R0) to 170 ms (R3) on Standard and from 2365 ms to 824 ms on the reduced-cycle Heavy probe; R4 reached 157 ms on Standard and 768 ms on Heavy by also removing repeated runtime verification;
+- dirty/coordination trigger removal (R1) saved only 1-7% of restoration time but loses active-writer coordination and marker semantics;
+- ordinary DML triggers now run BEFORE statements to avoid the reproduced row-lock/advisory-lock inversion; conditional dirty-marker upserts can still serialize concurrent first writers on the marker row;
+- `setval()` is confirmed nontransactional, while `ALTER SEQUENCE ... RESTART` is transactional but cannot preserve every exact `(last_value, is_called)` reference state; the experiment retains the explicit weaker `setval()` contract.
+
+P0 recommendation: use R4 for the controlled single-worker high-performance lifecycle, R3 when continuous post-restoration verification is worth its cost, and keep R0 as the conservative reference/default. No upstream API change is justified.
+
 ## Query cost and query plans
 
 No comparative conclusion is published yet for these axes. They are permanent experiment directions, not evidence-free claims.

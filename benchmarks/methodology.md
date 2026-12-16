@@ -57,3 +57,11 @@ The cross-process matrix uses a fixed scenario shape for every mutation ratio: t
 The primary structural counters are world builds, actual restorations, skipped restorations, dirty checks, application HTTP requests, SQL statements and transaction-control statements. Timings include initial construction, snapshot creation, restoration, dirty checks, mutation-tracking overhead, HTTP execution, browser startup/context/interactions, wall time and child-process CPU time where available. Matrix-cell wall time includes world initialization, server startup, measured scenarios and cleanup; scenario-only wall time is recorded separately. Published comparisons use repeated cells and medians, with dispersion retained in raw artifacts.
 
 The SQL assertion gate validates deterministic counters only. It intentionally does not impose wall-time thresholds.
+
+## Restoration variant matrix (P0)
+
+The R0-R4 restoration matrix measures one committed business-order mutation followed by unconditional restoration. This isolates restoration mechanics rather than varying mutation probability. Variants alternate forward/reverse order by cycle to reduce systematic ordering bias; setup and cleanup are recorded separately from measured cycles.
+
+Primary structural counters are application SQL statements, transaction-control statements, restoration duration, mutation duration and approximate PostgreSQL table-statistic deltas. `pg_stat_user_tables` counters are database statistics snapshots, not wire-protocol round trips, and they do not cover sequence or advisory-lock work. DELETE versus TRUNCATE differences are validated structurally (`rows_deleted` positive versus zero) in addition to elapsed time.
+
+The variant benchmark does not introduce arbitrary wall-time thresholds. Its assertion gate checks deterministic statement counts, transaction-control shape and DELETE/TRUNCATE structure. Small and Standard are the reproducible comparison profiles; Heavy evidence, when present, is a reduced-cycle scaling probe rather than a portable timing constant.
