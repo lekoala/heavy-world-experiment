@@ -80,6 +80,9 @@ foreach ($cells as $cell) {
     $start = microtime(true);
     exec($command . ' 2>&1', $output, $exitCode);
     $wallMs = (microtime(true) - $start) * 1000.0;
+    if ($exitCode !== 0) {
+        fwrite(STDOUT, "cell {$tag}: playwright exited {$exitCode}\n" . implode("\n", array_slice($output, -25)) . "\n");
+    }
 
     $rows = [];
     if (is_file($scenariosFile)) {
