@@ -1,6 +1,6 @@
 {
     "suite": "query-plans",
-    "generatedAt": "2026-12-16T11:07:42+00:00",
+    "generatedAt": "2026-12-16T11:22:50+00:00",
     "environment": {
         "php": "8.4.15",
         "postgresql": "18.7 (Debian 18.7-1.pgdg13+5)",
@@ -24,14 +24,14 @@
                 {
                     "nodeType": "Limit",
                     "planRows": 20,
-                    "totalCost": 78.61
+                    "totalCost": 78.71
                 },
                 {
                     "nodeType": "Index Scan",
                     "relation": "orders",
                     "indexName": "orders_qp_composite",
-                    "planRows": 79,
-                    "totalCost": 309.27
+                    "planRows": 80,
+                    "totalCost": 313.57
                 }
             ],
             "hasSort": false,
@@ -41,7 +41,7 @@
             "usesCustomerOnlyIndex": false,
             "usesPkey": false,
             "estimatedRows": 20,
-            "totalCost": 78.61
+            "totalCost": 78.71
         },
         {
             "cell": "history-selective",
@@ -55,12 +55,12 @@
                 {
                     "nodeType": "Limit",
                     "planRows": 20,
-                    "totalCost": 2533.25
+                    "totalCost": 2533.28
                 },
                 {
                     "nodeType": "Sort",
-                    "planRows": 80,
-                    "totalCost": 2533.4,
+                    "planRows": 81,
+                    "totalCost": 2533.43,
                     "sortKey": [
                         "orders.created_at DESC"
                     ]
@@ -68,7 +68,7 @@
                 {
                     "nodeType": "Seq Scan",
                     "relation": "orders",
-                    "planRows": 80,
+                    "planRows": 81,
                     "totalCost": 2531.07
                 }
             ],
@@ -79,7 +79,7 @@
             "usesCustomerOnlyIndex": false,
             "usesPkey": false,
             "estimatedRows": 20,
-            "totalCost": 2533.25
+            "totalCost": 2533.28
         },
         {
             "cell": "history-selective",
@@ -94,12 +94,12 @@
                 {
                     "nodeType": "Limit",
                     "planRows": 20,
-                    "totalCost": 348.91
+                    "totalCost": 348.94
                 },
                 {
                     "nodeType": "Sort",
-                    "planRows": 79,
-                    "totalCost": 349.06,
+                    "planRows": 80,
+                    "totalCost": 349.09,
                     "sortKey": [
                         "orders.created_at DESC"
                     ]
@@ -107,7 +107,7 @@
                 {
                     "nodeType": "Bitmap Heap Scan",
                     "relation": "orders",
-                    "planRows": 79,
+                    "planRows": 80,
                     "totalCost": 346.76
                 },
                 {
@@ -124,7 +124,7 @@
             "usesCustomerOnlyIndex": true,
             "usesPkey": false,
             "estimatedRows": 20,
-            "totalCost": 348.91
+            "totalCost": 348.94
         },
         {
             "cell": "history-nonselective",
@@ -137,14 +137,14 @@
                 {
                     "nodeType": "Limit",
                     "planRows": 20,
-                    "totalCost": 4.3
+                    "totalCost": 4.27
                 },
                 {
                     "nodeType": "Index Scan",
                     "relation": "orders",
                     "indexName": "orders_qp_composite",
-                    "planRows": 26385,
-                    "totalCost": 5123.63
+                    "planRows": 26586,
+                    "totalCost": 5126.22
                 }
             ],
             "hasSort": false,
@@ -154,7 +154,7 @@
             "usesCustomerOnlyIndex": false,
             "usesPkey": false,
             "estimatedRows": 20,
-            "totalCost": 4.3
+            "totalCost": 4.27
         },
         {
             "cell": "aggregate-selective",
@@ -168,19 +168,19 @@
                 {
                     "nodeType": "Aggregate",
                     "planRows": 2,
-                    "totalCost": 350.04
+                    "totalCost": 347.51
                 },
                 {
                     "nodeType": "Bitmap Heap Scan",
                     "relation": "orders",
-                    "planRows": 120,
-                    "totalCost": 349.12
+                    "planRows": 119,
+                    "totalCost": 346.6
                 },
                 {
                     "nodeType": "Bitmap Index Scan",
                     "indexName": "orders_qp_composite",
-                    "planRows": 120,
-                    "totalCost": 5.32
+                    "planRows": 119,
+                    "totalCost": 5.31
                 }
             ],
             "hasSort": false,
@@ -190,7 +190,7 @@
             "usesCustomerOnlyIndex": false,
             "usesPkey": false,
             "estimatedRows": 2,
-            "totalCost": 350.04
+            "totalCost": 347.51
         },
         {
             "cell": "aggregate-nonselective",
@@ -203,12 +203,12 @@
                 {
                     "nodeType": "Aggregate",
                     "planRows": 2,
-                    "totalCost": 2581.97
+                    "totalCost": 2582.8
                 },
                 {
                     "nodeType": "Seq Scan",
                     "relation": "orders",
-                    "planRows": 40119,
+                    "planRows": 40229,
                     "totalCost": 2281.06
                 }
             ],
@@ -219,7 +219,7 @@
             "usesCustomerOnlyIndex": false,
             "usesPkey": false,
             "estimatedRows": 2,
-            "totalCost": 2581.97
+            "totalCost": 2582.8
         },
         {
             "cell": "categories-tiny",
@@ -256,6 +256,71 @@
             }
         ]
     },
+    "parameterizedVsLiteral": {
+        "note": "same access pattern, one explained with bound parameters and one with inline literals",
+        "parameterized": {
+            "nodeTypes": [
+                "Limit",
+                "Index Scan"
+            ],
+            "usesCompositeIndex": true,
+            "hasSort": false,
+            "seqScanOrders": false
+        },
+        "literal": {
+            "nodeTypes": [
+                "Limit",
+                "Index Scan"
+            ],
+            "usesCompositeIndex": true,
+            "hasSort": false,
+            "seqScanOrders": false
+        }
+    },
+    "functionalEquivalence": {
+        "note": "same SQL executed under each index configuration; digests must be identical across configurations",
+        "perConfig": {
+            "intended": {
+                "historySelective": [
+                    "QPS-5",
+                    "QPS-4",
+                    "QPS-3",
+                    "QPS-2",
+                    "QPS-1"
+                ],
+                "historyNonselectiveCount": 20,
+                "aggregateSelective": [
+                    "pending:5:500"
+                ]
+            },
+            "dropped": {
+                "historySelective": [
+                    "QPS-5",
+                    "QPS-4",
+                    "QPS-3",
+                    "QPS-2",
+                    "QPS-1"
+                ],
+                "historyNonselectiveCount": 20,
+                "aggregateSelective": [
+                    "pending:5:500"
+                ]
+            },
+            "inadequate": {
+                "historySelective": [
+                    "QPS-5",
+                    "QPS-4",
+                    "QPS-3",
+                    "QPS-2",
+                    "QPS-1"
+                ],
+                "historyNonselectiveCount": 20,
+                "aggregateSelective": [
+                    "pending:5:500"
+                ]
+            }
+        }
+    },
     "plannerOverrideDiagnostic": {
         "setting": "enable_seqscan=off",
         "cell": "aggregate-nonselective",
@@ -269,12 +334,12 @@
                 {
                     "nodeType": "Aggregate",
                     "planRows": 2,
-                    "totalCost": 2582.17
+                    "totalCost": 2582.24
                 },
                 {
                     "nodeType": "Seq Scan",
                     "relation": "orders",
-                    "planRows": 40145,
+                    "planRows": 40155,
                     "totalCost": 2281.06
                 }
             ],
@@ -285,7 +350,7 @@
             "usesCustomerOnlyIndex": false,
             "usesPkey": false,
             "estimatedRows": 2,
-            "totalCost": 2582.17
+            "totalCost": 2582.24
         },
         "forced": {
             "nodeTypes": [
@@ -297,19 +362,19 @@
                 {
                     "nodeType": "Aggregate",
                     "planRows": 2,
-                    "totalCost": 2949.46
+                    "totalCost": 2949.74
                 },
                 {
                     "nodeType": "Bitmap Heap Scan",
                     "relation": "orders",
-                    "planRows": 40145,
-                    "totalCost": 2648.35
+                    "planRows": 40155,
+                    "totalCost": 2648.56
                 },
                 {
                     "nodeType": "Bitmap Index Scan",
                     "indexName": "orders_qp_composite",
-                    "planRows": 40145,
-                    "totalCost": 1105.51
+                    "planRows": 40155,
+                    "totalCost": 1105.58
                 }
             ],
             "hasSort": false,
@@ -319,7 +384,7 @@
             "usesCustomerOnlyIndex": false,
             "usesPkey": false,
             "estimatedRows": 2,
-            "totalCost": 2949.46
+            "totalCost": 2949.74
         }
     },
     "explainAnalyze": {
@@ -328,18 +393,40 @@
             "nodeType": "Limit",
             "actualRows": 5,
             "actualLoops": 1,
-            "actualTotalMs": 0.035,
+            "actualTotalMs": 0.022,
             "sharedHitBlocks": 2,
-            "sharedReadBlocks": 3
+            "sharedReadBlocks": 3,
+            "scanNodes": [
+                {
+                    "nodeType": "Index Scan",
+                    "relation": "orders",
+                    "indexName": "orders_qp_composite",
+                    "actualRows": 5,
+                    "actualLoops": 1,
+                    "sharedHitBlocks": 2,
+                    "sharedReadBlocks": 3
+                }
+            ]
         },
         "historySelectiveDropped": {
             "nodeType": "Limit",
             "actualRows": 5,
             "actualLoops": 1,
-            "actualTotalMs": 4.594,
+            "actualTotalMs": 3.932,
             "sharedHitBlocks": 1031,
-            "sharedReadBlocks": 0
+            "sharedReadBlocks": 0,
+            "scanNodes": [
+                {
+                    "nodeType": "Seq Scan",
+                    "relation": "orders",
+                    "actualRows": 5,
+                    "actualLoops": 1,
+                    "rowsRemovedByFilter": 100000,
+                    "sharedHitBlocks": 1031,
+                    "sharedReadBlocks": 0
+                }
+            ]
         }
     },
-    "wallMs": 3619.1
+    "wallMs": 3269.7
 }

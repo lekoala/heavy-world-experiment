@@ -108,6 +108,38 @@ try {
         'aggregateSelective' => $queries->statusAggregate(1),
     ];
 
+    // Parameterized-vs-literal comparison probe: verify that the bound-parameter
+    // EXPLAIN reflects the same access strategy as the literal SQL, so plan
+    // contracts can inspect the application's own parameterized SQL.
+    $setConfig('intended');
+    $literalHistory = "SELECT id, reference, status, total_minor, created_at FROM orders WHERE customer_id = 1 AND status = 'pending' ORDER BY created_at DESC LIMIT 20";
+    $parameterized = $explain(CustomerOrderQueries::HISTORY_SQL, [1, 'pending']);
+    $literal = $explain($literalHistory, []);
+    $artifact['parameterizedVsLiteral'] = [
+        'note' => 'same access pattern, one explained with bound parameters and one with inline literals',
+        'parameterized' => ['nodeTypes' => $parameterized['nodeTypes'], 'usesCompositeIndex' => $parameterized['usesCompositeIndex'], 'hasSort' => $parameterized['hasSort'], 'seqScanOrders' => $parameterized['seqScanOrders']],
+        'literal' => ['nodeTypes' => $literal['nodeTypes'], 'usesCompositeIndex' => $literal['usesCompositeIndex'], 'hasSort' => $literal['hasSort'], 'seqScanOrders' => $literal['seqScanOrders']],
+    ];
+
+    // Functional equivalence per index configuration: the same SQL must return
+    // the same results under every configuration, not only after the plan cells.
+    $equivalence = [];
+    foreach (['intended', 'dropped', 'inadequate'] as $config) {
+        $setConfig($config);
+        $digest = [];
+        $digest['historySelective'] = array_column($queries->history(1, 'pending'), 'reference');
+        $digest['historyNonselectiveCount'] = count($queries->history(2, 'pending'));
+        $digest['aggregateSelective'] = array_map(
+            static fn (array $row): string => ($row['status'] ?? '') . ':' . ($row['n'] ?? '') . ':' . ($row['total_minor_sum'] ?? ''),
+            $queries->statusAggregate(1),
+        );
+        $equivalence[$config] = $digest;
+    }
+    $artifact['functionalEquivalence'] = [
+        'note' => 'same SQL executed under each index configuration; digests must be identical across configurations',
+        'perConfig' => $equivalence,
+    ];
+
     // P3.3 diagnostic-only planner override: reported separately, never as
     // evidence of the natural planner decision.
     // For the non-selective aggregate, the natural plan is a sequential scan.
@@ -136,6 +168,28 @@ try {
         $st->execute($params);
         $decoded = json_decode((string) $st->fetchColumn(0), true);
         $root = $decoded[0]['Plan'] ?? [];
+        $scanNodes = [];
+        $collectScan = static function (array $node) use (&$scanNodes, &$collectScan): void {
+            $nodeType = $node['Node Type'] ?? '';
+            if (str_contains((string) $nodeType, 'Scan')) {
+                $scanNodes[] = array_filter([
+                    'nodeType' => $nodeType,
+                    'relation' => $node['Relation Name'] ?? null,
+                    'indexName' => $node['Index Name'] ?? null,
+                    'actualRows' => $node['Actual Rows'] ?? null,
+                    'actualLoops' => $node['Actual Loops'] ?? null,
+                    'rowsRemovedByFilter' => $node['Rows Removed by Filter'] ?? null,
+                    'sharedHitBlocks' => $node['Shared Hit Blocks'] ?? null,
+                    'sharedReadBlocks' => $node['Shared Read Blocks'] ?? null,
+                ], static fn ($value): bool => $value !== null);
+            }
+            foreach (($node['Plans'] ?? []) as $child) {
+                if (is_array($child)) {
+                    $collectScan($child);
+                }
+            }
+        };
+        $collectScan($root);
         return [
             'nodeType' => $root['Node Type'] ?? null,
             'actualRows' => $root['Actual Rows'] ?? null,
@@ -143,6 +197,7 @@ try {
             'actualTotalMs' => round((float) ($root['Actual Total Time'] ?? 0), 4),
             'sharedHitBlocks' => $root['Shared Hit Blocks'] ?? null,
             'sharedReadBlocks' => $root['Shared Read Blocks'] ?? null,
+            'scanNodes' => $scanNodes,
         ];
     };
     $setConfig('intended');

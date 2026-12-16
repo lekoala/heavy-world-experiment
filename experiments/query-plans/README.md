@@ -29,7 +29,7 @@ fixture world is untouched. Foreign keys are satisfied and `ANALYZE` runs
 after generation and after every index-configuration change.
 
 Index configurations per cell: intended composite
-`(customer_id, status, created_at)`; dropped; inadequate partial
+`(customer_id, status, created_at)`; dropped; inadequate simple
 `(customer_id)` only. Plan inspection uses the released kaly-db
 `PostgresTableFactory::explain()` / `QueryPlan` helpers — non-executing
 `EXPLAIN (FORMAT JSON)` under the normal planner configuration.
@@ -67,25 +67,36 @@ Findings:
    quantifies it: forcing the index-driven alternative (`enable_seqscan=off`,
    reported separately and never as evidence of a natural decision) costs
    2949 versus 2582 for the natural sequential scan — the scan wins by the
-   planner's own cost model. Any universal sequential-scan prohibition would
+   planner's own cost model. This comparison reveals the planner's cost-model
+   preference only; it does not by itself prove the natural plan is faster in
+   actual execution. Any universal sequential-scan prohibition would
    false-positive on exactly this cell.
 4. **An index scan is not inherently efficient** — the second required
    counter-example: the planner ignores the available primary-key index on the
    10-row categories table and scans it sequentially, correctly.
-5. **Parameterized `EXPLAIN` through the kaly helper reflects selectivity**:
-   bound parameters produce the same plans as literals in this experiment, so
-   plan contracts can inspect the application's own parameterized SQL without
-   rewriting it.
-6. **The ordering shape matters more than expected**: an early probe variant
+5. **Parameterized `EXPLAIN` through the kaly helper reflects selectivity** —
+   verified by an executable probe in the protocol itself: the same access
+   pattern explained with bound parameters and with inline literals produces
+   identical node types and index usage, so plan contracts can inspect the
+   application's own parameterized SQL without rewriting it.
+6. **Functional results are invariant across index configurations** — verified
+   per configuration, not only after the plan cells: digests of the selective
+   history, non-selective history and aggregate are identical under intended,
+   dropped and inadequate configurations. The index changes the access
+   strategy, never the result.
+7. **The ordering shape matters more than expected**: an early probe variant
    ordering by `id DESC` made the primary-key backward scan attractive in
    nearly every configuration, hiding the distinctions. The experiment
    documentation records this because access-pattern choice is part of what a
    plan contract must pin down.
-7. **EXPLAIN ANALYZE correlation** (P3.4, separate controlled probe on trusted
+8. **EXPLAIN ANALYZE correlation** (P3.4, separate controlled probe on trusted
    read-only experimental SQL): the selective intended execution reads 5
-   actual rows in one loop with single-digit buffer counts, while the same
-   query without the index processes the full relation — structure and actual
-   work correlate as expected. Application SQL is never automatically executed
+   actual rows in one loop with 2 hit + 3 read blocks at the scan node and
+   zero rows removed by filter, while the same query without the index scans
+   the full relation — 100 000 rows removed by filter over 1031 hit blocks at
+   the scan node. Scan-node metrics (including rows removed by filter) are
+   exported alongside the root-node numbers; structure and actual work
+   correlate as expected. Application SQL is never automatically executed
    through EXPLAIN ANALYZE.
 
 ## Useful contracts and their limits
