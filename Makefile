@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-semantic bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -171,6 +171,16 @@ bench-di-cost:
 	php tests/assert-di-resolution-cost.php
 
 bench-scoped-cache-ci: bench-scoped-cache
+
+bench-query-lifecycle:
+	php bin/query-lifecycle.php
+	php bin/orm-compile-cost.php
+	php tests/assert-query-lifecycle.php
+
+bench-query-lifecycle-ci:
+	php bin/query-lifecycle.php --rows=100 --cycles=2 --latency=0,1 --out=benchmarks/results/ci-query-lifecycle.json
+	php bin/orm-compile-cost.php --cycles=2 --out=benchmarks/results/ci-orm-compile-cost.json
+	php tests/assert-query-lifecycle.php benchmarks/results/ci-query-lifecycle.json benchmarks/results/ci-orm-compile-cost.json
 
 bench-scoped-cache:
 	php bin/scoped-cache-correctness.php

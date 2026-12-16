@@ -1,0 +1,57 @@
+{
+    "suite": "orm-compile-cost",
+    "php": "8.4.15",
+    "versions": [],
+    "cycles": 5,
+    "distinctShapes": 10,
+    "repsPerShape": 20,
+    "results": {
+        "boot": {
+            "uncached": {
+                "medianMs": 12.239,
+                "minMs": 12.115,
+                "maxMs": 14.236
+            },
+            "metadataCached": {
+                "medianMs": 0.103,
+                "minMs": 0.07,
+                "maxMs": 11.936
+            }
+        },
+        "compile": {
+            "c1noCacheNewQuery": {
+                "medianMsPerCompilation": 0.0213,
+                "minMs": 0.021,
+                "maxMs": 0.0739,
+                "cacheEvidence": {
+                    "hits": 0,
+                    "misses": 0
+                },
+                "totalCompilationsPerCycle": 200,
+                "distinctShapes": 10
+            },
+            "c2arrayCacheNewQuery": {
+                "medianMsPerCompilation": 0.014,
+                "minMs": 0.0137,
+                "maxMs": 0.0151,
+                "cacheEvidence": {
+                    "hits": 190,
+                    "misses": 10
+                },
+                "totalCompilationsPerCycle": 200,
+                "distinctShapes": 10
+            },
+            "c3reusedQuery": {
+                "medianMsPerCompilation": 0.0147,
+                "minMs": 0.0133,
+                "maxMs": 0.0152,
+                "cacheEvidence": {
+                    "hits": 0,
+                    "misses": 0
+                },
+                "totalCompilationsPerCycle": 200,
+                "distinctShapes": 10
+            }
+        }
+    }
+}

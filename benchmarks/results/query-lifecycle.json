@@ -1,0 +1,260 @@
+{
+    "suite": "query-lifecycle",
+    "php": "8.4.15",
+    "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
+    "versions": {
+        "lekoala\/kaly-db": "0.3.0"
+    },
+    "cycles": 3,
+    "cells": [
+        {
+            "latencyMs": 0,
+            "rows": 100,
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 36.215,
+                    "wallMin": 34.933,
+                    "wallMax": 40.441,
+                    "prepares": 100,
+                    "executes": 100,
+                    "serverPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 18.157,
+                    "wallMin": 17.981,
+                    "wallMax": 19.596,
+                    "prepares": 1,
+                    "executes": 100,
+                    "serverPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 2.79,
+                    "wallMin": 2.733,
+                    "wallMax": 2.921,
+                    "prepares": 1,
+                    "executes": 1,
+                    "serverPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 41.148,
+                    "wallMin": 39.231,
+                    "wallMax": 41.197,
+                    "prepares": 100,
+                    "executes": 100,
+                    "serverPrepared": 1,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 23.643,
+                    "wallMin": 22.389,
+                    "wallMax": 23.752,
+                    "prepares": 1,
+                    "executes": 100,
+                    "serverPrepared": 0,
+                    "insertedRows": 100,
+                    "correct": true
+                }
+            }
+        },
+        {
+            "latencyMs": 0,
+            "rows": 1000,
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 352.993,
+                    "wallMin": 350.424,
+                    "wallMax": 382.392,
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "serverPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 191.075,
+                    "wallMin": 180.512,
+                    "wallMax": 196.93,
+                    "prepares": 1,
+                    "executes": 1000,
+                    "serverPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 20.011,
+                    "wallMin": 18.924,
+                    "wallMax": 20.689,
+                    "prepares": 10,
+                    "executes": 10,
+                    "serverPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 386.055,
+                    "wallMin": 383.184,
+                    "wallMax": 390.97,
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "serverPrepared": 1,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 225.152,
+                    "wallMin": 223.598,
+                    "wallMax": 226.715,
+                    "prepares": 1,
+                    "executes": 1000,
+                    "serverPrepared": 0,
+                    "insertedRows": 1000,
+                    "correct": true
+                }
+            }
+        },
+        {
+            "latencyMs": 2,
+            "rows": 100,
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 1421.228,
+                    "wallMin": 1348.322,
+                    "wallMax": 2636.763,
+                    "prepares": 100,
+                    "executes": 100,
+                    "serverPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 451.879,
+                    "wallMin": 450.09,
+                    "wallMax": 475.083,
+                    "prepares": 1,
+                    "executes": 100,
+                    "serverPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 11.017,
+                    "wallMin": 10.994,
+                    "wallMax": 11.104,
+                    "prepares": 1,
+                    "executes": 1,
+                    "serverPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 1331.259,
+                    "wallMin": 1326.468,
+                    "wallMax": 1517.631,
+                    "prepares": 100,
+                    "executes": 100,
+                    "serverPrepared": 1,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 453.952,
+                    "wallMin": 449.272,
+                    "wallMax": 461.204,
+                    "prepares": 1,
+                    "executes": 100,
+                    "serverPrepared": 0,
+                    "insertedRows": 100,
+                    "correct": true
+                }
+            }
+        },
+        {
+            "latencyMs": 2,
+            "rows": 1000,
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 14587.446,
+                    "wallMin": 13682.455,
+                    "wallMax": 15531.197,
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "serverPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 4613.827,
+                    "wallMin": 4579.255,
+                    "wallMax": 7153.617,
+                    "prepares": 1,
+                    "executes": 1000,
+                    "serverPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 145.752,
+                    "wallMin": 144.027,
+                    "wallMax": 146.162,
+                    "prepares": 10,
+                    "executes": 10,
+                    "serverPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 15461.748,
+                    "wallMin": 15028.733,
+                    "wallMax": 15797.204,
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "serverPrepared": 1,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 5306.945,
+                    "wallMin": 5283.929,
+                    "wallMax": 5969.625,
+                    "prepares": 1,
+                    "executes": 1000,
+                    "serverPrepared": 0,
+                    "insertedRows": 1000,
+                    "correct": true
+                }
+            }
+        }
+    ],
+    "probes": {
+        "reuseAfterRollback": {
+            "reuseSucceeds": true,
+            "finalRows": 2,
+            "expectedRows": 2,
+            "correct": true
+        },
+        "connectionReplacement": {
+            "serverPreparedBeforeClose": 2,
+            "reuseAfterConnectionClose": "executed-without-error",
+            "note": "a PDOStatement pins its connection internally: unset of the PDO handle does not close the connection while a statement object lives"
+        },
+        "typeFidelity": {
+            "native": {
+                "falseIsStoredFalse": true,
+                "zeroIsStored": true,
+                "nullNameStored": true
+            },
+            "emulated": {
+                "falseIsStoredFalse": true,
+                "zeroIsStored": true,
+                "nullNameStored": true
+            }
+        }
+    }
+}
