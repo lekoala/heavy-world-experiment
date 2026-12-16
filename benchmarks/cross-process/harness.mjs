@@ -29,7 +29,7 @@ export async function waitForServer(baseUrl) {
   throw new Error('server did not start');
 }
 
-export async function startWorld({ strategy, profile = 'small', run }) {
+export async function startWorld({ strategy, profile = 'small', run, variant = 'r0' }) {
   const safeRun = run.replace(/[^a-z0-9]/g, '').toLowerCase();
   const runtimeFile = path.join(root, 'runtime', `${safeRun}.json`);
   for (const suffix of ['.json', '.events.ndjson']) {
@@ -42,6 +42,7 @@ export async function startWorld({ strategy, profile = 'small', run }) {
     `--run=${safeRun}`,
     `--strategy=${strategy}`,
     `--profile=${profile}`,
+    `--variant=${variant}`,
   ], { cwd: root, stdio: 'pipe' });
   const port = await freePort();
   const child = spawn(php, ['-S', `127.0.0.1:${port}`, 'bin/server.php'], {
@@ -56,6 +57,7 @@ export async function startWorld({ strategy, profile = 'small', run }) {
   return {
     strategy,
     profile,
+    variant,
     run: safeRun,
     runtimeFile,
     baseUrl,

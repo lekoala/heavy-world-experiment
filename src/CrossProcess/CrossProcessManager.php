@@ -59,14 +59,32 @@ final class CrossProcessManager
         'payments',
     ];
 
+    /** @var array<string,array{dirtyTracking:bool,verify:bool,truncate:bool}> */
+    private const array RESTORATION_VARIANTS = [
+        'r0' => ['dirtyTracking' => true, 'verify' => true, 'truncate' => false],
+        'r1' => ['dirtyTracking' => false, 'verify' => true, 'truncate' => false],
+        'r2' => ['dirtyTracking' => true, 'verify' => false, 'truncate' => false],
+        'r3' => ['dirtyTracking' => true, 'verify' => true, 'truncate' => true],
+        'r4' => ['dirtyTracking' => true, 'verify' => false, 'truncate' => true],
+    ];
+
     public function __construct(
         private readonly Runtime $runtime,
     ) {}
 
-    public static function initialize(string $runtimeFile, string $run, string $strategy, string $profileName): self
+    public static function initialize(string $runtimeFile, string $run, string $strategy, string $profileName, string $restorationVariant = 'r0'): self
     {
         if (!in_array($strategy, ['e1', 'e2', 'e3', 'e4', 'e5'], true)) {
             throw new RuntimeException('Unknown cross-process strategy: ' . $strategy);
+        }
+        if (!array_key_exists($restorationVariant, self::RESTORATION_VARIANTS)) {
+            throw new RuntimeException('Unknown restoration variant: ' . $restorationVariant);
+        }
+        if (!in_array($strategy, ['e2', 'e4'], true) && $restorationVariant !== 'r0') {
+            throw new RuntimeException('Restoration variants apply only to E2/E4 SQL restoration');
+        }
+        if ($strategy === 'e4' && !self::RESTORATION_VARIANTS[$restorationVariant]['dirtyTracking']) {
+            throw new RuntimeException('E4 dirty-only restoration requires dirty-tracking infrastructure');
         }
         if (!preg_match('/^[a-z0-9]+$/', $run)) {
             throw new RuntimeException('Run id must be lowercase alphanumeric');
@@ -79,6 +97,7 @@ final class CrossProcessManager
             'schema' => 'xpi_' . $run,
             'templateDatabase' => 'xpi_tpl_' . $run,
             'database' => 'xpi_db_' . $run,
+            'restorationVariant' => $restorationVariant,
             'sequenceContract' => 'rollback-increments-are-outside-isolation; successful restorations reset sequences',
         ]);
         @unlink($runtime->eventsFile());
@@ -236,7 +255,7 @@ final class CrossProcessManager
         }
         $duration = $this->elapsed($start);
         MetricsRecorder::append($this->runtime, 'restoration', [
-            'mechanism' => 'insert-select',
+            'mechanism' => $this->restorationMechanism(),
             'onlyBecauseDirty' => $onlyBecauseDirty,
             'durationMs' => $duration,
             'sqlCount' => $metrics->testSqlCount,
@@ -245,21 +264,34 @@ final class CrossProcessManager
         return ['action' => 'restore-insert-select', 'restored' => true, 'durationMs' => $duration];
     }
 
-    private function restoreReferenceRows(Database $db): void
+    private function restoreReferenceRows(Database $db, ?callable $afterSequenceRestoration = null): void
     {
-        $db->execute("SET LOCAL hw.restoring = 'on'");
-        foreach (self::DELETE_ORDER as $table) {
-            $db->execute('DELETE FROM ' . $table);
+        if ($this->restorationVariantUsesDirtyTracking()) {
+            $db->execute("SET LOCAL hw.restoring = 'on'");
+        }
+        if ($this->restorationVariantUsesTruncate()) {
+            $db->execute('TRUNCATE ' . implode(', ', self::MUTABLE_TABLES) . ' RESTART IDENTITY');
+        } else {
+            foreach (self::DELETE_ORDER as $table) {
+                $db->execute('DELETE FROM ' . $table);
+            }
         }
         foreach (self::INSERT_ORDER as $table) {
             $db->execute('INSERT INTO ' . $table . ' OVERRIDING SYSTEM VALUE SELECT * FROM ref_' . $table);
         }
         $this->restoreSequences($db);
-        $this->assertMatchesReference($db);
-        $db->execute(
-            'UPDATE world_dirty SET dirty = FALSE, restore_token = restore_token + 1, restored_at = ? WHERE id = 1',
-            [Inventory::FIXED_TIME],
-        );
+        if ($afterSequenceRestoration !== null) {
+            $afterSequenceRestoration();
+        }
+        if ($this->restorationVariantVerifies()) {
+            $this->assertMatchesReference($db);
+        }
+        if ($this->restorationVariantUsesDirtyTracking()) {
+            $db->execute(
+                'UPDATE world_dirty SET dirty = FALSE, restore_token = restore_token + 1, restored_at = ? WHERE id = 1',
+                [Inventory::FIXED_TIME],
+            );
+        }
     }
 
     /** @return array<string,mixed> */
@@ -292,7 +324,7 @@ final class CrossProcessManager
         $transactions->begin();
         try {
             $connection['db']->execute("SET LOCAL hw.restoring = 'on'");
-            $connection['db']->execute('DELETE FROM payments');
+            $connection['db']->execute('DELETE FROM order_lines');
             throw new RuntimeException('Injected restoration failure');
         } catch (Throwable $error) {
             if ($transactions->depth() > 0) {
@@ -304,6 +336,32 @@ final class CrossProcessManager
             ]);
             throw $error;
         }
+    }
+
+    /** @return array<string,mixed> */
+    public function failAfterSequenceRestorationForProbe(): array
+    {
+        if (!in_array($this->runtime->data['strategy'], ['e2', 'e4'], true)) {
+            throw new RuntimeException('The sequence-restoration failure probe requires E2 or E4');
+        }
+        $connection = $this->connection();
+        $transactions = $connection['transactions'];
+        $transactions->begin();
+        try {
+            $this->restoreReferenceRows($connection['db'], static function (): void {
+                throw new RuntimeException('Injected sequence restoration failure');
+            });
+        } catch (Throwable $error) {
+            if ($transactions->depth() > 0) {
+                $transactions->rollBack();
+            }
+            MetricsRecorder::append($this->runtime, 'sequence_restoration_failed', [
+                'injected' => true,
+                'durationMs' => 0.0,
+            ]);
+            throw $error;
+        }
+        throw new RuntimeException('Injected sequence restoration failure did not execute');
     }
 
     /** @return array<string,mixed> */
@@ -435,7 +493,8 @@ final class CrossProcessManager
             return;
         }
 
-        $this->installSchemaObjects(in_array($strategy, ['e2', 'e4', 'e5'], true));
+        $dirtyTracking = $strategy === 'e5' || (in_array($strategy, ['e2', 'e4'], true) && $this->restorationVariantUsesDirtyTracking());
+        $this->installSchemaObjects($dirtyTracking);
         $this->seedWorld('initial');
         if (in_array($strategy, ['e2', 'e4'], true)) {
             $this->createReferenceSnapshot();
@@ -473,10 +532,27 @@ final class CrossProcessManager
     {
         $connection = $this->connection(false);
         $connection['db']->executeFile(dirname(__DIR__, 2) . '/schema.sql');
-        if (!$dirtyTracking) {
+        if ((string) $this->runtime->data['strategy'] === 'e1') {
             return;
         }
         $db = $connection['db'];
+        $db->execute(
+            'CREATE TABLE world_reference_sequences (
+                sequence_name TEXT PRIMARY KEY,
+                last_value BIGINT NOT NULL,
+                is_called BOOLEAN NOT NULL
+            )',
+        );
+        $db->execute(
+            "CREATE OR REPLACE FUNCTION world_reference_guard() RETURNS trigger LANGUAGE plpgsql AS \$\$
+            BEGIN
+                RAISE EXCEPTION 'reference tables are read-only';
+            END;
+            \$\$",
+        );
+        if (!$dirtyTracking) {
+            return;
+        }
         $db->execute(
             'CREATE TABLE world_dirty (
                 id SMALLINT PRIMARY KEY CHECK (id = 1),
@@ -487,13 +563,6 @@ final class CrossProcessManager
             )',
         );
         $db->execute('INSERT INTO world_dirty (id, dirty, restore_token, updated_at) VALUES (1, FALSE, 0, ?)', [Inventory::FIXED_TIME]);
-        $db->execute(
-            'CREATE TABLE world_reference_sequences (
-                sequence_name TEXT PRIMARY KEY,
-                last_value BIGINT NOT NULL,
-                is_called BOOLEAN NOT NULL
-            )',
-        );
         $db->execute(
             "CREATE OR REPLACE FUNCTION world_mark_dirty() RETURNS trigger LANGUAGE plpgsql AS \$\$
             BEGIN
@@ -510,21 +579,14 @@ final class CrossProcessManager
             END;
             \$\$",
         );
-        $db->execute(
-            "CREATE OR REPLACE FUNCTION world_reference_guard() RETURNS trigger LANGUAGE plpgsql AS \$\$
-            BEGIN
-                RAISE EXCEPTION 'reference tables are read-only';
-            END;
-            \$\$",
-        );
         foreach (self::MUTABLE_TABLES as $table) {
             foreach (['insert', 'update', 'delete'] as $operation) {
                 $db->execute(
-                    'CREATE TRIGGER world_dirty_' . $operation . ' AFTER ' . strtoupper($operation)
+                    'CREATE TRIGGER world_dirty_' . $operation . ' BEFORE ' . strtoupper($operation)
                     . ' ON ' . $table . ' FOR EACH STATEMENT EXECUTE FUNCTION world_mark_dirty()',
                 );
             }
-            $db->execute('CREATE TRIGGER world_dirty_truncate AFTER TRUNCATE ON ' . $table . ' FOR EACH STATEMENT EXECUTE FUNCTION world_mark_dirty()');
+            $db->execute('CREATE TRIGGER world_dirty_truncate BEFORE TRUNCATE ON ' . $table . ' FOR EACH STATEMENT EXECUTE FUNCTION world_mark_dirty()');
         }
     }
 
@@ -587,7 +649,9 @@ final class CrossProcessManager
             );
         }
         $db->execute('CREATE TRIGGER world_reference_sequences_truncate_guard BEFORE TRUNCATE ON world_reference_sequences FOR EACH STATEMENT EXECUTE FUNCTION world_reference_guard()');
-        $db->execute('UPDATE world_dirty SET dirty = FALSE, updated_at = ? WHERE id = 1', [Inventory::FIXED_TIME]);
+        if ($this->restorationVariantUsesDirtyTracking()) {
+            $db->execute('UPDATE world_dirty SET dirty = FALSE, updated_at = ? WHERE id = 1', [Inventory::FIXED_TIME]);
+        }
         $connection['metrics']->phase = 'setup';
         MetricsRecorder::append($this->runtime, 'snapshot_creation', [
             'mechanism' => 'reference-tables',
@@ -647,6 +711,33 @@ final class CrossProcessManager
     private function acquireRestorationLock(Database $db): void
     {
         $db->execute('SELECT pg_advisory_xact_lock(hashtext(current_schema())::bigint)');
+    }
+
+    /** @return array{dirtyTracking:bool,verify:bool,truncate:bool} */
+    private function restorationVariantConfig(): array
+    {
+        $variant = (string) ($this->runtime->data['restorationVariant'] ?? 'r0');
+        return self::RESTORATION_VARIANTS[$variant] ?? self::RESTORATION_VARIANTS['r0'];
+    }
+
+    private function restorationVariantUsesDirtyTracking(): bool
+    {
+        return $this->restorationVariantConfig()['dirtyTracking'];
+    }
+
+    private function restorationVariantVerifies(): bool
+    {
+        return $this->restorationVariantConfig()['verify'];
+    }
+
+    private function restorationVariantUsesTruncate(): bool
+    {
+        return $this->restorationVariantConfig()['truncate'];
+    }
+
+    private function restorationMechanism(): string
+    {
+        return $this->restorationVariantUsesTruncate() ? 'truncate-insert-select' : 'delete-insert-select';
     }
 
     private function isDirty(Database $db): bool

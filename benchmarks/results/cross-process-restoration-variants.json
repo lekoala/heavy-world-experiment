@@ -1,0 +1,1852 @@
+{
+    "schemaVersion": 1,
+    "experiment": "cross-process-restoration-consolidation",
+    "protocol": {
+        "variants": {
+            "r0": "current E2 reference: dirty triggers, ordered DELETE, exhaustive runtime verification",
+            "r1": "no dirty-tracking triggers; ordered DELETE; exhaustive runtime verification",
+            "r2": "dirty triggers; ordered DELETE; no per-restoration exhaustive verification",
+            "r3": "dirty triggers; bounded multi-table TRUNCATE; exhaustive runtime verification",
+            "r4": "dirty triggers; bounded multi-table TRUNCATE; no per-restoration exhaustive verification"
+        },
+        "profiles": [
+            "small",
+            "standard"
+        ],
+        "smallCycles": 20,
+        "standardCycles": 10,
+        "scenario": "one committed business-order mutation followed by unconditional reference restoration; variants alternate forward/reverse order by cycle",
+        "setupScope": "setup and cleanup are recorded separately from measured mutation+preparation cycles",
+        "databaseStatsScope": "pg_stat_user_tables deltas are PostgreSQL statistics snapshots and approximate database-side work; sequence and advisory-lock work are outside these counters"
+    },
+    "environment": {
+        "php": "8.4.15",
+        "postgresql": "18.7 (Debian 18.7-1.pgdg13+5)",
+        "dependencies": {
+            "lekoala/kaly-db": {
+                "version": "0.3.0",
+                "reference": "a73a1dc687462bdb09287c4a533b183c1b5fcf6b"
+            },
+            "lekoala/kaly-tests": {
+                "version": "0.14.0",
+                "reference": "c9897e53de2b63f5d72689ae66c6f9a3e4a1071c"
+            },
+            "lekoala/kaly-mago": {
+                "version": "0.5.0",
+                "reference": "4c1351ab933124d15d513be96950f80a6fc32ff2"
+            },
+            "carthage-software/mago": {
+                "version": "1.66.3",
+                "reference": "022001f1602c17c78972b5346422b4772cda8638"
+            }
+        }
+    },
+    "databaseWideStatsDelta": {
+        "xact_commit": 25908,
+        "xact_rollback": 0,
+        "deadlocks": 0
+    },
+    "wallMs": 66550.483,
+    "cells": [
+        {
+            "profile": "small",
+            "variant": "r0",
+            "cycles": 20,
+            "setupMs": 708.259,
+            "cleanupMs": 32.418012619018555,
+            "measuredCycleWallMs": 1841.181,
+            "summaries": {
+                "mutationMsMedian": 21.765,
+                "preparationMsMedian": 65.451,
+                "reportedRestorationMsMedian": 65.304,
+                "preparationMsMin": 45.073,
+                "preparationMsMax": 104.988,
+                "restorationSqlCountMedian": 40,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 3800,
+                "idx_scan": 52100,
+                "rows_returned": 120060,
+                "rows_fetched": 41320,
+                "rows_inserted": 19700,
+                "rows_updated": 80,
+                "rows_deleted": 19700
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 17.893075942993164,
+                    "preparationMs": 55.24897575378418,
+                    "reportedRestorationMs": 55.089,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 21.144866943359375,
+                    "preparationMs": 69.65804100036621,
+                    "reportedRestorationMs": 69.5,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 22.3848819732666,
+                    "preparationMs": 64.71109390258789,
+                    "reportedRestorationMs": 64.575,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 32.25398063659668,
+                    "preparationMs": 83.32204818725586,
+                    "reportedRestorationMs": 83.145,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 43.56098175048828,
+                    "preparationMs": 75.6070613861084,
+                    "reportedRestorationMs": 75.452,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 17.43602752685547,
+                    "preparationMs": 52.2768497467041,
+                    "reportedRestorationMs": 52.174,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 20.240068435668945,
+                    "preparationMs": 48.200130462646484,
+                    "reportedRestorationMs": 48.079,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 15.861034393310547,
+                    "preparationMs": 62.04104423522949,
+                    "reportedRestorationMs": 61.937,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 30.670881271362305,
+                    "preparationMs": 104.98809814453125,
+                    "reportedRestorationMs": 104.846,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 53.65300178527832,
+                    "preparationMs": 66.986083984375,
+                    "reportedRestorationMs": 66.827,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 11,
+                    "mutationMs": 30.152082443237305,
+                    "preparationMs": 66.19000434875488,
+                    "reportedRestorationMs": 66.032,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 12,
+                    "mutationMs": 14.734983444213867,
+                    "preparationMs": 51.915884017944336,
+                    "reportedRestorationMs": 51.807,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 13,
+                    "mutationMs": 18.795013427734375,
+                    "preparationMs": 56.21194839477539,
+                    "reportedRestorationMs": 56.095,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 14,
+                    "mutationMs": 23.028850555419922,
+                    "preparationMs": 61.71703338623047,
+                    "reportedRestorationMs": 61.565,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 15,
+                    "mutationMs": 23.204803466796875,
+                    "preparationMs": 73.48799705505371,
+                    "reportedRestorationMs": 73.348,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 16,
+                    "mutationMs": 32.09710121154785,
+                    "preparationMs": 88.1500244140625,
+                    "reportedRestorationMs": 87.977,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 17,
+                    "mutationMs": 30.112028121948242,
+                    "preparationMs": 74.47504997253418,
+                    "reportedRestorationMs": 73.839,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 18,
+                    "mutationMs": 16.967058181762695,
+                    "preparationMs": 49.2250919342041,
+                    "reportedRestorationMs": 49.125,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 19,
+                    "mutationMs": 15.288829803466797,
+                    "preparationMs": 96.28987312316895,
+                    "reportedRestorationMs": 96.176,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 20,
+                    "mutationMs": 15.925884246826172,
+                    "preparationMs": 45.07279396057129,
+                    "reportedRestorationMs": 44.969,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "small",
+            "variant": "r1",
+            "cycles": 20,
+            "setupMs": 679.922,
+            "cleanupMs": 21.363019943237305,
+            "measuredCycleWallMs": 1738.055,
+            "summaries": {
+                "mutationMsMedian": 20.03,
+                "preparationMsMedian": 62.156,
+                "reportedRestorationMsMedian": 62.003,
+                "preparationMsMin": 41.858,
+                "preparationMsMax": 100.099,
+                "restorationSqlCountMedian": 38,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 3800,
+                "idx_scan": 51980,
+                "rows_returned": 120060,
+                "rows_fetched": 41200,
+                "rows_inserted": 19700,
+                "rows_updated": 40,
+                "rows_deleted": 19700
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 24.98793601989746,
+                    "preparationMs": 81.5119743347168,
+                    "reportedRestorationMs": 80.945,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 22.77207374572754,
+                    "preparationMs": 72.27206230163574,
+                    "reportedRestorationMs": 72.122,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 17.08388328552246,
+                    "preparationMs": 63.155174255371094,
+                    "reportedRestorationMs": 62.993,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 31.57520294189453,
+                    "preparationMs": 69.33999061584473,
+                    "reportedRestorationMs": 69.16,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 22.35102653503418,
+                    "preparationMs": 61.1569881439209,
+                    "reportedRestorationMs": 61.012,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 14.456033706665039,
+                    "preparationMs": 41.85795783996582,
+                    "reportedRestorationMs": 41.766,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 14.9688720703125,
+                    "preparationMs": 47.81794548034668,
+                    "reportedRestorationMs": 47.708,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 16.27492904663086,
+                    "preparationMs": 44.7840690612793,
+                    "reportedRestorationMs": 44.665,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 19.672155380249023,
+                    "preparationMs": 47.07598686218262,
+                    "reportedRestorationMs": 46.944,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 15.932083129882812,
+                    "preparationMs": 67.96503067016602,
+                    "reportedRestorationMs": 67.426,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 11,
+                    "mutationMs": 39.31999206542969,
+                    "preparationMs": 92.92316436767578,
+                    "reportedRestorationMs": 92.765,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 12,
+                    "mutationMs": 12.749195098876953,
+                    "preparationMs": 49.524784088134766,
+                    "reportedRestorationMs": 49.402,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 13,
+                    "mutationMs": 20.38884162902832,
+                    "preparationMs": 48.075199127197266,
+                    "reportedRestorationMs": 47.975,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 14,
+                    "mutationMs": 48.04515838623047,
+                    "preparationMs": 76.07102394104004,
+                    "reportedRestorationMs": 75.904,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 15,
+                    "mutationMs": 36.691904067993164,
+                    "preparationMs": 79.98490333557129,
+                    "reportedRestorationMs": 79.828,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 16,
+                    "mutationMs": 40.560007095336914,
+                    "preparationMs": 100.09908676147461,
+                    "reportedRestorationMs": 99.815,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 17,
+                    "mutationMs": 32.19795227050781,
+                    "preparationMs": 75.37984848022461,
+                    "reportedRestorationMs": 75.181,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 18,
+                    "mutationMs": 14.88494873046875,
+                    "preparationMs": 47.10102081298828,
+                    "reportedRestorationMs": 47.003,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 19,
+                    "mutationMs": 14.258146286010742,
+                    "preparationMs": 51.15008354187012,
+                    "reportedRestorationMs": 51.023,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 20,
+                    "mutationMs": 13.173103332519531,
+                    "preparationMs": 48.46501350402832,
+                    "reportedRestorationMs": 48.34,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "small",
+            "variant": "r2",
+            "cycles": 20,
+            "setupMs": 718.829,
+            "cleanupMs": 25.80094337463379,
+            "measuredCycleWallMs": 1648.55,
+            "summaries": {
+                "mutationMsMedian": 20.378,
+                "preparationMsMedian": 57.182,
+                "reportedRestorationMsMedian": 57.023,
+                "preparationMsMin": 38.208,
+                "preparationMsMax": 82.561,
+                "restorationSqlCountMedian": 30,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 3100,
+                "idx_scan": 52100,
+                "rows_returned": 39500,
+                "rows_fetched": 41320,
+                "rows_inserted": 19700,
+                "rows_updated": 80,
+                "rows_deleted": 19700
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 42.8619384765625,
+                    "preparationMs": 74.34606552124023,
+                    "reportedRestorationMs": 74.172,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 23.674964904785156,
+                    "preparationMs": 56.146860122680664,
+                    "reportedRestorationMs": 55.999,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 21.171092987060547,
+                    "preparationMs": 58.21681022644043,
+                    "reportedRestorationMs": 58.046,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 29.507875442504883,
+                    "preparationMs": 73.10104370117188,
+                    "reportedRestorationMs": 72.935,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 17.239093780517578,
+                    "preparationMs": 60.21690368652344,
+                    "reportedRestorationMs": 60.063,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 15.002965927124023,
+                    "preparationMs": 48.66504669189453,
+                    "reportedRestorationMs": 48.558,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 15.202045440673828,
+                    "preparationMs": 38.2080078125,
+                    "reportedRestorationMs": 38.113,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 29.592037200927734,
+                    "preparationMs": 64.44501876831055,
+                    "reportedRestorationMs": 64.288,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 19.785165786743164,
+                    "preparationMs": 43.88284683227539,
+                    "reportedRestorationMs": 43.726,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 17.320871353149414,
+                    "preparationMs": 51.0101318359375,
+                    "reportedRestorationMs": 50.863,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 11,
+                    "mutationMs": 20.971059799194336,
+                    "preparationMs": 66.73908233642578,
+                    "reportedRestorationMs": 66.476,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 12,
+                    "mutationMs": 15.595197677612305,
+                    "preparationMs": 46.73480987548828,
+                    "reportedRestorationMs": 46.644,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 13,
+                    "mutationMs": 16.374826431274414,
+                    "preparationMs": 38.23280334472656,
+                    "reportedRestorationMs": 38.094,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 14,
+                    "mutationMs": 45.17507553100586,
+                    "preparationMs": 64.82291221618652,
+                    "reportedRestorationMs": 64.652,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 15,
+                    "mutationMs": 18.690109252929688,
+                    "preparationMs": 49.9420166015625,
+                    "reportedRestorationMs": 49.736,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 16,
+                    "mutationMs": 46.34380340576172,
+                    "preparationMs": 79.59890365600586,
+                    "reportedRestorationMs": 79.364,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 17,
+                    "mutationMs": 28.888940811157227,
+                    "preparationMs": 82.56101608276367,
+                    "reportedRestorationMs": 82.434,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 18,
+                    "mutationMs": 24.246931076049805,
+                    "preparationMs": 70.59597969055176,
+                    "reportedRestorationMs": 70.466,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 19,
+                    "mutationMs": 16.582012176513672,
+                    "preparationMs": 46.5388298034668,
+                    "reportedRestorationMs": 46.419,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 20,
+                    "mutationMs": 17.49396324157715,
+                    "preparationMs": 52.824974060058594,
+                    "reportedRestorationMs": 52.726,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "small",
+            "variant": "r3",
+            "cycles": 20,
+            "setupMs": 853.922,
+            "cleanupMs": 20.715951919555664,
+            "measuredCycleWallMs": 1601.437,
+            "summaries": {
+                "mutationMsMedian": 22.064,
+                "preparationMsMedian": 52.268,
+                "reportedRestorationMsMedian": 52.163,
+                "preparationMsMin": 38.674,
+                "preparationMsMax": 92.615,
+                "restorationSqlCountMedian": 32,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 1220,
+                "idx_scan": 41320,
+                "rows_returned": 100360,
+                "rows_fetched": 41320,
+                "rows_inserted": 19700,
+                "rows_updated": 80,
+                "rows_deleted": 0
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 22.176027297973633,
+                    "preparationMs": 54.26597595214844,
+                    "reportedRestorationMs": 54.117,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 21.986007690429688,
+                    "preparationMs": 69.68808174133301,
+                    "reportedRestorationMs": 69.522,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 27.597904205322266,
+                    "preparationMs": 70.71185111999512,
+                    "reportedRestorationMs": 70.474,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 28.380870819091797,
+                    "preparationMs": 92.61488914489746,
+                    "reportedRestorationMs": 92.434,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 24.64580535888672,
+                    "preparationMs": 69.3809986114502,
+                    "reportedRestorationMs": 69.231,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 17.56906509399414,
+                    "preparationMs": 50.52018165588379,
+                    "reportedRestorationMs": 50.431,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 22.14193344116211,
+                    "preparationMs": 43.020009994506836,
+                    "reportedRestorationMs": 42.912,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 31.820058822631836,
+                    "preparationMs": 51.90706253051758,
+                    "reportedRestorationMs": 51.802,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 16.88098907470703,
+                    "preparationMs": 63.652992248535156,
+                    "reportedRestorationMs": 63.522,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 18.908977508544922,
+                    "preparationMs": 45.281171798706055,
+                    "reportedRestorationMs": 45.182,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 11,
+                    "mutationMs": 18.800020217895508,
+                    "preparationMs": 50.6129264831543,
+                    "reportedRestorationMs": 50.511,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 12,
+                    "mutationMs": 20.66802978515625,
+                    "preparationMs": 43.440818786621094,
+                    "reportedRestorationMs": 43.328,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 13,
+                    "mutationMs": 13.901948928833008,
+                    "preparationMs": 40.89808464050293,
+                    "reportedRestorationMs": 40.789,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 14,
+                    "mutationMs": 22.891998291015625,
+                    "preparationMs": 56.101083755493164,
+                    "reportedRestorationMs": 55.941,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 15,
+                    "mutationMs": 32.002925872802734,
+                    "preparationMs": 55.73892593383789,
+                    "reportedRestorationMs": 55.607,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 16,
+                    "mutationMs": 47.12796211242676,
+                    "preparationMs": 90.53397178649902,
+                    "reportedRestorationMs": 90.333,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 17,
+                    "mutationMs": 19.08707618713379,
+                    "preparationMs": 52.62899398803711,
+                    "reportedRestorationMs": 52.524,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 18,
+                    "mutationMs": 30.652999877929688,
+                    "preparationMs": 38.67387771606445,
+                    "reportedRestorationMs": 38.587,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 19,
+                    "mutationMs": 15.49386978149414,
+                    "preparationMs": 45.83311080932617,
+                    "reportedRestorationMs": 45.702,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 20,
+                    "mutationMs": 15.540838241577148,
+                    "preparationMs": 47.65677452087402,
+                    "reportedRestorationMs": 47.522,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "small",
+            "variant": "r4",
+            "cycles": 20,
+            "setupMs": 923.739,
+            "cleanupMs": 22.430896759033203,
+            "measuredCycleWallMs": 1314.59,
+            "summaries": {
+                "mutationMsMedian": 17.716,
+                "preparationMsMedian": 42.005,
+                "reportedRestorationMsMedian": 41.884,
+                "preparationMsMin": 33.56,
+                "preparationMsMax": 64.191,
+                "restorationSqlCountMedian": 22,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 520,
+                "idx_scan": 41320,
+                "rows_returned": 19800,
+                "rows_fetched": 41320,
+                "rows_inserted": 19700,
+                "rows_updated": 80,
+                "rows_deleted": 0
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 29.497861862182617,
+                    "preparationMs": 57.086944580078125,
+                    "reportedRestorationMs": 56.875,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 29.586076736450195,
+                    "preparationMs": 57.30915069580078,
+                    "reportedRestorationMs": 57.18,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 23.498058319091797,
+                    "preparationMs": 63.18807601928711,
+                    "reportedRestorationMs": 63.058,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 20.719051361083984,
+                    "preparationMs": 55.13715744018555,
+                    "reportedRestorationMs": 54.483,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 17.806053161621094,
+                    "preparationMs": 40.76886177062988,
+                    "reportedRestorationMs": 40.613,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 17.086029052734375,
+                    "preparationMs": 34.973859786987305,
+                    "reportedRestorationMs": 34.854,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 17.444849014282227,
+                    "preparationMs": 45.042991638183594,
+                    "reportedRestorationMs": 44.941,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 16.99090003967285,
+                    "preparationMs": 41.337013244628906,
+                    "reportedRestorationMs": 41.221,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 17.778873443603516,
+                    "preparationMs": 64.19110298156738,
+                    "reportedRestorationMs": 63.957,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 22.467851638793945,
+                    "preparationMs": 42.93704032897949,
+                    "reportedRestorationMs": 42.814,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 11,
+                    "mutationMs": 18.494844436645508,
+                    "preparationMs": 34.69514846801758,
+                    "reportedRestorationMs": 34.591,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 12,
+                    "mutationMs": 15.486955642700195,
+                    "preparationMs": 36.84115409851074,
+                    "reportedRestorationMs": 36.694,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 13,
+                    "mutationMs": 15.191078186035156,
+                    "preparationMs": 42.67382621765137,
+                    "reportedRestorationMs": 42.546,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 14,
+                    "mutationMs": 16.063928604125977,
+                    "preparationMs": 38.41805458068848,
+                    "reportedRestorationMs": 38.313,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 15,
+                    "mutationMs": 24.511098861694336,
+                    "preparationMs": 60.51898002624512,
+                    "reportedRestorationMs": 60.355,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 16,
+                    "mutationMs": 27.87494659423828,
+                    "preparationMs": 58.84909629821777,
+                    "reportedRestorationMs": 58.649,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 17,
+                    "mutationMs": 16.091108322143555,
+                    "preparationMs": 38.0399227142334,
+                    "reportedRestorationMs": 37.933,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 18,
+                    "mutationMs": 17.653942108154297,
+                    "preparationMs": 36.02290153503418,
+                    "reportedRestorationMs": 35.928,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 19,
+                    "mutationMs": 17.13705062866211,
+                    "preparationMs": 33.56003761291504,
+                    "reportedRestorationMs": 33.475,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 20,
+                    "mutationMs": 13.892889022827148,
+                    "preparationMs": 37.724971771240234,
+                    "reportedRestorationMs": 37.596,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "standard",
+            "variant": "r0",
+            "cycles": 10,
+            "setupMs": 8573.972,
+            "cleanupMs": 23.447036743164062,
+            "measuredCycleWallMs": 3828.41,
+            "summaries": {
+                "mutationMsMedian": 18.411,
+                "preparationMsMedian": 340.307,
+                "reportedRestorationMsMedian": 340.187,
+                "preparationMsMin": 262.915,
+                "preparationMsMax": 486.525,
+                "restorationSqlCountMedian": 40,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 12970,
+                "idx_scan": 317660,
+                "rows_returned": 789210,
+                "rows_fetched": 265160,
+                "rows_inserted": 127380,
+                "rows_updated": 40,
+                "rows_deleted": 127380
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 15.16413688659668,
+                    "preparationMs": 262.91489601135254,
+                    "reportedRestorationMs": 262.79,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 18.05901527404785,
+                    "preparationMs": 306.58507347106934,
+                    "reportedRestorationMs": 306.435,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 21.53801918029785,
+                    "preparationMs": 287.1050834655762,
+                    "reportedRestorationMs": 286.959,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 14.757156372070312,
+                    "preparationMs": 293.3199405670166,
+                    "reportedRestorationMs": 293.165,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 17.48204231262207,
+                    "preparationMs": 312.3171329498291,
+                    "reportedRestorationMs": 312.191,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 26.52287483215332,
+                    "preparationMs": 472.44906425476074,
+                    "reportedRestorationMs": 472.295,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 24.996042251586914,
+                    "preparationMs": 486.5250587463379,
+                    "reportedRestorationMs": 486.331,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 18.762826919555664,
+                    "preparationMs": 424.24583435058594,
+                    "reportedRestorationMs": 424.089,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 19.798994064331055,
+                    "preparationMs": 420.35508155822754,
+                    "reportedRestorationMs": 420.218,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 17.215967178344727,
+                    "preparationMs": 368.29614639282227,
+                    "reportedRestorationMs": 368.182,
+                    "restorationSqlCount": 40,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "standard",
+            "variant": "r1",
+            "cycles": 10,
+            "setupMs": 7245.909,
+            "cleanupMs": 23.263931274414062,
+            "measuredCycleWallMs": 3581.947,
+            "summaries": {
+                "mutationMsMedian": 17.032,
+                "preparationMsMedian": 317.344,
+                "reportedRestorationMsMedian": 317.214,
+                "preparationMsMin": 268.793,
+                "preparationMsMax": 472.211,
+                "restorationSqlCountMedian": 38,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 12970,
+                "idx_scan": 317600,
+                "rows_returned": 789210,
+                "rows_fetched": 265100,
+                "rows_inserted": 127380,
+                "rows_updated": 20,
+                "rows_deleted": 127380
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 14.079093933105469,
+                    "preparationMs": 268.79286766052246,
+                    "reportedRestorationMs": 268.662,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 17.002105712890625,
+                    "preparationMs": 292.33407974243164,
+                    "reportedRestorationMs": 292.194,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 30.768156051635742,
+                    "preparationMs": 296.4599132537842,
+                    "reportedRestorationMs": 296.353,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 17.06099510192871,
+                    "preparationMs": 298.74300956726074,
+                    "reportedRestorationMs": 298.603,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 20.313024520874023,
+                    "preparationMs": 316.7910575866699,
+                    "reportedRestorationMs": 316.649,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 31.17513656616211,
+                    "preparationMs": 424.4968891143799,
+                    "reportedRestorationMs": 424.32,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 35.95685958862305,
+                    "preparationMs": 472.2108840942383,
+                    "reportedRestorationMs": 472.033,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 15.012979507446289,
+                    "preparationMs": 317.8977966308594,
+                    "reportedRestorationMs": 317.778,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 15.625953674316406,
+                    "preparationMs": 353.3670902252197,
+                    "reportedRestorationMs": 353.23,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 14.853954315185547,
+                    "preparationMs": 329.00500297546387,
+                    "reportedRestorationMs": 328.849,
+                    "restorationSqlCount": 38,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "standard",
+            "variant": "r2",
+            "cycles": 10,
+            "setupMs": 7069.812,
+            "cleanupMs": 23.533105850219727,
+            "measuredCycleWallMs": 3764.944,
+            "summaries": {
+                "mutationMsMedian": 16.951,
+                "preparationMsMedian": 314.59,
+                "reportedRestorationMsMedian": 314.43,
+                "preparationMsMin": 254.583,
+                "preparationMsMax": 593.164,
+                "restorationSqlCountMedian": 30,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 12620,
+                "idx_scan": 317660,
+                "rows_returned": 254810,
+                "rows_fetched": 265160,
+                "rows_inserted": 127380,
+                "rows_updated": 40,
+                "rows_deleted": 127380
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 18.544912338256836,
+                    "preparationMs": 254.58312034606934,
+                    "reportedRestorationMs": 254.428,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 15.712976455688477,
+                    "preparationMs": 272.9320526123047,
+                    "reportedRestorationMs": 272.766,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 19.999980926513672,
+                    "preparationMs": 283.1869125366211,
+                    "reportedRestorationMs": 283.061,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 15.724897384643555,
+                    "preparationMs": 281.4931869506836,
+                    "reportedRestorationMs": 281.364,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 16.5560245513916,
+                    "preparationMs": 315.06896018981934,
+                    "reportedRestorationMs": 314.898,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 32.629966735839844,
+                    "preparationMs": 593.1639671325684,
+                    "reportedRestorationMs": 592.983,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 21.52085304260254,
+                    "preparationMs": 564.6390914916992,
+                    "reportedRestorationMs": 564.361,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 15.123844146728516,
+                    "preparationMs": 346.41003608703613,
+                    "reportedRestorationMs": 346.285,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 17.007112503051758,
+                    "preparationMs": 314.11194801330566,
+                    "reportedRestorationMs": 313.961,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 16.894817352294922,
+                    "preparationMs": 349.6389389038086,
+                    "reportedRestorationMs": 349.501,
+                    "restorationSqlCount": 30,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "standard",
+            "variant": "r3",
+            "cycles": 10,
+            "setupMs": 7261.765,
+            "cleanupMs": 20.600080490112305,
+            "measuredCycleWallMs": 2165.899,
+            "summaries": {
+                "mutationMsMedian": 17.883,
+                "preparationMsMedian": 170.345,
+                "reportedRestorationMsMedian": 170.228,
+                "preparationMsMin": 162.539,
+                "preparationMsMax": 294.67,
+                "restorationSqlCountMedian": 32,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 610,
+                "idx_scan": 265160,
+                "rows_returned": 661830,
+                "rows_fetched": 265160,
+                "rows_inserted": 127380,
+                "rows_updated": 40,
+                "rows_deleted": 0
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 18.151044845581055,
+                    "preparationMs": 166.34893417358398,
+                    "reportedRestorationMs": 166.222,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 18.137216567993164,
+                    "preparationMs": 162.64700889587402,
+                    "reportedRestorationMs": 162.488,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 16.80898666381836,
+                    "preparationMs": 166.9919490814209,
+                    "reportedRestorationMs": 166.857,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 21.701812744140625,
+                    "preparationMs": 162.53900527954102,
+                    "reportedRestorationMs": 162.434,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 17.628908157348633,
+                    "preparationMs": 236.06610298156738,
+                    "reportedRestorationMs": 235.912,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 34.30795669555664,
+                    "preparationMs": 246.25110626220703,
+                    "reportedRestorationMs": 245.978,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 43.11800003051758,
+                    "preparationMs": 294.67010498046875,
+                    "reportedRestorationMs": 294.538,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 15.105009078979492,
+                    "preparationMs": 172.40595817565918,
+                    "reportedRestorationMs": 172.276,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 15.799999237060547,
+                    "preparationMs": 168.28417778015137,
+                    "reportedRestorationMs": 168.179,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 16.112089157104492,
+                    "preparationMs": 172.82390594482422,
+                    "reportedRestorationMs": 172.716,
+                    "restorationSqlCount": 32,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        },
+        {
+            "profile": "standard",
+            "variant": "r4",
+            "cycles": 10,
+            "setupMs": 7035.851,
+            "cleanupMs": 21.447181701660156,
+            "measuredCycleWallMs": 1838.798,
+            "summaries": {
+                "mutationMsMedian": 20.006,
+                "preparationMsMedian": 157.421,
+                "reportedRestorationMsMedian": 157.278,
+                "preparationMsMin": 136.148,
+                "preparationMsMax": 205.534,
+                "restorationSqlCountMedian": 22,
+                "restorationTransactionSqlCountMedian": 2,
+                "mutationSqlCountMedian": 6,
+                "mutationTransactionSqlCountMedian": 4
+            },
+            "databaseTableStatsDelta": {
+                "seq_scan": 260,
+                "idx_scan": 265160,
+                "rows_returned": 127430,
+                "rows_fetched": 265160,
+                "rows_inserted": 127380,
+                "rows_updated": 40,
+                "rows_deleted": 0
+            },
+            "measurements": [
+                {
+                    "cycle": 1,
+                    "mutationMs": 18.60189437866211,
+                    "preparationMs": 164.2160415649414,
+                    "reportedRestorationMs": 164.049,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 2,
+                    "mutationMs": 17.627954483032227,
+                    "preparationMs": 144.90890502929688,
+                    "reportedRestorationMs": 144.768,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 3,
+                    "mutationMs": 14.783859252929688,
+                    "preparationMs": 143.9650058746338,
+                    "reportedRestorationMs": 143.856,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 4,
+                    "mutationMs": 15.583038330078125,
+                    "preparationMs": 167.7110195159912,
+                    "reportedRestorationMs": 167.581,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 5,
+                    "mutationMs": 30.94315528869629,
+                    "preparationMs": 205.5339813232422,
+                    "reportedRestorationMs": 205.276,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 6,
+                    "mutationMs": 25.555133819580078,
+                    "preparationMs": 181.47587776184082,
+                    "reportedRestorationMs": 181.254,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 7,
+                    "mutationMs": 21.150827407836914,
+                    "preparationMs": 187.30998039245605,
+                    "reportedRestorationMs": 187.167,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 8,
+                    "mutationMs": 20.251035690307617,
+                    "preparationMs": 150.62499046325684,
+                    "reportedRestorationMs": 150.507,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 9,
+                    "mutationMs": 22.562026977539062,
+                    "preparationMs": 150.0840187072754,
+                    "reportedRestorationMs": 149.902,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                },
+                {
+                    "cycle": 10,
+                    "mutationMs": 19.761085510253906,
+                    "preparationMs": 136.14797592163086,
+                    "reportedRestorationMs": 136.019,
+                    "restorationSqlCount": 22,
+                    "restorationTransactionSqlCount": 2,
+                    "mutationSqlCount": 6,
+                    "mutationTransactionSqlCount": 4
+                }
+            ]
+        }
+    ]
+}

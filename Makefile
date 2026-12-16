@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-restoration-variants test-restoration-sequences test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -32,6 +32,18 @@ test-failure-matrix:
 
 test-cross-dirty:
 	php tests/cross-process-dirty-matrix.php
+
+test-restoration-variants:
+	php tests/restoration-variant-matrix.php
+
+test-restoration-sequences:
+	php tests/restoration-sequence-matrix.php
+
+test-restoration-concurrency:
+	php tests/restoration-concurrency-matrix.php
+
+probe-cross-concurrency:
+	php tests/restoration-concurrency-matrix.php benchmarks/results/cross-process-concurrency-probes.json
 
 test-cross-browser:
 	npm run test:browser
@@ -82,11 +94,19 @@ bench-cross-ci:
 	node benchmarks/cross-process/http-matrix.mjs --iterations=1 --scenarios=4 --profile=probe --out=benchmarks/results/ci-cross-process-http-matrix.json
 	php tests/assert-cross-benchmark.php benchmarks/results/ci-cross-process-http-matrix.json
 
+bench-cross-restoration:
+	php bin/restoration-variants.php --out=benchmarks/results/cross-process-restoration-variants.json
+	php tests/assert-restoration-variant-benchmark.php benchmarks/results/cross-process-restoration-variants.json
+
+bench-cross-restoration-heavy:
+	php bin/restoration-variants.php --profiles=heavy --cycles=3 --out=benchmarks/results/cross-process-restoration-variants-heavy.json
+	php tests/assert-restoration-variant-benchmark.php benchmarks/results/cross-process-restoration-variants-heavy.json
+
 bench-cross-browser:
 	node benchmarks/cross-process/browser-matrix.mjs --iterations=3 --scenarios=4 --profile=probe --out=benchmarks/results/cross-process-browser-matrix.json
 
 bench-cross-dirty:
-	php bin/dirty-overhead.php --out=benchmarks/results/cross-process-dirty-overhead.json
+	php bin/dirty-overhead.php --out=benchmarks/results/cross-process-dirty-overhead-before-trigger.json
 
 lint:
 	find src fixtures tests bin static -name '*.php' -print0 | xargs -0 -n1 php -l
@@ -94,6 +114,6 @@ lint:
 analyze:
 	php vendor/bin/mago analyze --minimum-fail-level warning
 
-check: lint analyze test-c test-committed test-failure-matrix test-cross-dirty
+check: lint analyze test-c test-committed test-failure-matrix test-cross-dirty test-restoration-variants test-restoration-sequences test-restoration-concurrency
 
 check-cross: check test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering
