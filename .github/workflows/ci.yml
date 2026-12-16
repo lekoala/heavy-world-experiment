@@ -37,9 +37,6 @@ jobs:
       - name: Correctness gates
         run: make check
 
-      - name: Structural benchmark gate
-        run: make bench-check bench-transaction-cost-ci bench-doctrine-uow-ci bench-query-cost-ci bench-query-plans-ci bench-infra-sensitivity-ci bench-e2e-preparation-ci
-
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
@@ -49,6 +46,9 @@ jobs:
 
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
+
+      - name: Structural benchmark gate
+        run: make bench-check bench-transaction-cost-ci bench-doctrine-uow-ci bench-query-cost-ci bench-query-plans-ci bench-infra-sensitivity-ci bench-e2e-preparation-ci
 
       - name: Cross-process correctness gates
         run: make test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering
