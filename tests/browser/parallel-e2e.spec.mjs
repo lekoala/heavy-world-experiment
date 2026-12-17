@@ -50,7 +50,9 @@ async function runScenario(browser, request, server, index) {
   try {
     const t0 = performance.now();
     const response = await request.post(`${server.baseUrl}/control/ensure-clean`);
-    expect(response.ok()).toBeTruthy();
+    // Surface the server's error payload on failure: without it a 400/500 is
+    // undiagnosable — the error body IS the evidence.
+    expect(response.ok(), `ensure-clean failed: ${await response.text()}`).toBeTruthy();
     row.restorationMs = performance.now() - t0;
 
     context = await browser.newContext();
@@ -102,7 +104,7 @@ async function runScenario(browser, request, server, index) {
       const created = await request.post(`${server.baseUrl}/api/orders`, {
         data: { customerId: 1, productId: 1, warehouseId: 1, quantity: 1 },
       });
-      expect(created.ok()).toBeTruthy();
+      expect(created.ok(), `order creation failed: ${await created.text()}`).toBeTruthy();
       reference = (await created.json()).reference;
       await verifyInBrowser();
     }
