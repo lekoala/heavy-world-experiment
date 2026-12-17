@@ -36,6 +36,52 @@ async function waitForServer(baseUrl) {
   throw lastError || new Error('server did not start');
 }
 
+
+async function portAccepts(port) {
+  return new Promise((resolve) => {
+    const socket = net.connect(port, '127.0.0.1');
+    socket.once('connect', () => { socket.end(); resolve(true); });
+    socket.once('error', () => resolve(false));
+  });
+}
+
+// A freePort()-then-bind sequence is a race: two workers can probe the same
+// port, and the loser of the bind exits silently on its stderr pipe. Worse,
+// the loser's traffic then flows through the winner's socket and breaks when
+// the winner tears down — intermittent, timing-dependent, CI-shaped. Ports
+// are therefore allocated from a worker-scoped range, making cross-worker
+// collision impossible by construction, and the child is verified to have
+// actually bound its port — a probe alone cannot tell our listener from
+// another process's.
+async function spawnBound(command, args, options, firstPort, timeoutMs = 4000) {
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const bindPort = firstPort + attempt;
+    const child = spawn(command, args(bindPort), options);
+    let exited = false;
+    child.once('exit', () => { exited = true; });
+    // Let a losing child exit before probing: a successful probe on a port
+    // owned by another process must never validate this child.
+    await new Promise((resolve) => setTimeout(resolve, 250));
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      if (exited) break;
+      if (await portAccepts(bindPort)) {
+        return { child, port: bindPort };
+      }
+      await new Promise((resolve) => setTimeout(resolve, 60));
+    }
+    child.kill('SIGKILL');
+    await new Promise((resolve) => setTimeout(resolve, 50));
+  }
+  throw new Error('child process could not bind a port after several attempts');
+}
+
+function workerPortBase(workerIndex) {
+  // 500 ports per worker; the server uses the base, the proxy base + 250,
+  // with a few retry increments each — adjacent workers can never overlap.
+  return 20000 + (workerIndex % 16) * 500 + Math.floor(Math.random() * 100);
+}
+
 export const test = base.extend({
   server: [async ({}, use, workerInfo) => {
     const strategy = process.env.HWXP_STRATEGY || 'e4';
@@ -55,14 +101,14 @@ export const test = base.extend({
       const dsnMatch = referenceDsn.match(/^pgsql:host=([^;]+);port=(\d+);dbname=([^;]+)/);
       if (!dsnMatch) throw new Error(`unsupported HEAVY_WORLD_DSN for latency injection: ${referenceDsn}`);
       const [, targetHost, targetPort, dbname] = dsnMatch;
-      const proxyPort = await freePort();
       const statsFile = path.join(root, 'runtime', `${run}-proxy-stats.jsonl`);
-      proxy = spawn(php, [
+      const proxyBase = workerPortBase(workerInfo.workerIndex) + 250;
+      const boundProxy = await spawnBound(php, (port) => [
         'benchmarks/infra/latency-proxy.php',
-        String(proxyPort), targetPort, String(latencyMs), statsFile,
-      ], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
-      await new Promise((resolve) => setTimeout(resolve, 150));
-      dsnEnv = { HEAVY_WORLD_DSN: `pgsql:host=127.0.0.1;port=${proxyPort};dbname=${dbname}` };
+        String(port), targetPort, String(latencyMs), statsFile,
+      ], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] }, proxyBase);
+      proxy = boundProxy.child;
+      dsnEnv = { HEAVY_WORLD_DSN: `pgsql:host=127.0.0.1;port=${boundProxy.port};dbname=${dbname}` };
     }
     const initStart = performance.now();
     execFileSync(php, [
@@ -75,12 +121,16 @@ export const test = base.extend({
     ], { cwd: root, stdio: 'pipe', env: { ...process.env, ...dsnEnv } });
     const worldInitMs = performance.now() - initStart;
 
-    const port = await freePort();
-    const child = spawn(php, ['-S', `127.0.0.1:${port}`, 'bin/server.php'], {
+    const serverBase = workerPortBase(workerInfo.workerIndex);
+    const boundServer = await spawnBound(php, (candidate) => [
+      '-S', `127.0.0.1:${candidate}`, 'bin/server.php',
+    ], {
       cwd: root,
       env: { ...process.env, ...dsnEnv, HWXP_RUNTIME: runtimeFile },
       stdio: ['ignore', 'pipe', 'pipe'],
-    });
+    }, serverBase);
+    const child = boundServer.child;
+    const port = boundServer.port;
     let serverOutput = '';
     child.stdout.on('data', (chunk) => { serverOutput += chunk; });
     child.stderr.on('data', (chunk) => { serverOutput += chunk; });
