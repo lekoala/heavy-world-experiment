@@ -9,7 +9,8 @@ differences with zendtop profiles.
 **Answer, measured: the optimization eliminates roughly a quarter of all
 function calls in the workload process, and the elimination transfers — but
 the transfer is bounded by what the library does not control. In the dev
-configuration the complete first lifecycle improves by ~15%; once classes are
+configuration the cold-lifecycle point estimate is directionally consistent
+but magnitude-unstable across regenerations; once classes are
 loaded the same lifecycle improves by 20–30%; with assertions disabled the
 versions converge within measurement variability. The remaining lever,
 disabling eager registration assertions, both displaces work (needed-class
@@ -88,16 +89,24 @@ evidence in the confirmatory artifact.
 
 | environment | ref | default071 | default080 | noeager080 |
 |---|---:|---:|---:|---:|
-| host, assertions ON | 12.8 (9.6–23.5) | 39.2 (30.2–55.6) | 33.1 (28.6–57.9) | 20.2 (12.9–34.5) |
-| host, assertions OFF | 9.9 (8.8–21.3) | 13.2 (12.6–14.5) | 12.5 (12.0–20.8) | 12.9 (12.0–15.1) |
-| docker OPcache, assertions ON | 15.4 (13.8–31.0) | 49.7 (43.6–134.9) | 47.8 (42.5–90.4) | 22.1 (19.4–58.7) |
-| docker OPcache, assertions OFF | 14.5 (14.0–31.4) | 19.6 (19.1–22.3) | 19.6 (18.1–57.6) | 19.1 (18.5–34.0) |
+| host, assertions ON | 9.4 (8.5–12.9) | 32.4 (28.2–61.9) | 31.3 (25.9–74.7) | 13.5 (11.9–23.7) |
+| host, assertions OFF | 9.0 (8.5–13.7) | 13.1 (12.0–23.1) | 12.5 (11.6–21.4) | 12.2 (11.7–12.8) |
+| docker OPcache, assertions ON | 18.2 (14.5–26.5) | 46.4 (45.2–71.9) | 50.4 (45.1–85.0) | 25.3 (19.5–31.2) |
+| docker OPcache, assertions OFF | 23.1 (15.8–26.2) | 30.6 (19.3–50.5) | 25.7 (18.2–37.2) | 20.4 (19.2–45.8) |
+
+Read this table together with its instability: an independent regeneration of
+the same artifact on the same machine produced host-assertions-ON medians of
+41.9/32.4 for 071/080 where this one shows 32.4/31.3 — the cold-lifecycle
+point estimate is directionally consistent but magnitude-unstable across
+runs, because a few milliseconds of machine noise is large against these
+totals. The stable transfer evidence is the warm lifecycle and the structural
+call counts, not the cold medians.
 
 Second lifecycle (same process, classes loaded), host assertions ON:
-default071 5.0 ms, default080 3.0 ms, noeager080 2.4 ms, ref 0.09 ms — the
-20–30% warm advantage is consistent with the reviewer's independent reading
-of the first artifact (32%, 26%, 29%, 21% at sizes 50–500). Smaller sizes in
-the main matrix show the same ordering.
+default071 4.2 ms, default080 3.1 ms, noeager080 2.4 ms, ref 0.08 ms — a warm
+advantage of 20–40% across the confirmatory cells, consistent across sizes
+and regenerations. This is the measurement the microbenchmarks of the library
+itself predict, and it is reproducible where the cold medians are not.
 
 The runtime optimization is measurable once classes are loaded. Its impact on
 the complete cold lifecycle is smaller and, in several configurations,
@@ -250,7 +259,7 @@ Artifacts: `benchmarks/results/di-transfer-cost.json`,
 | dimension | verdict |
 |---|---|
 | library-level gains | −27% of all function calls process-wide; native reflection re-derivation eliminated; normalization −45%; instance location −44% |
-| cold-lifecycle gain, dev config | ~15% at size 500 with unused registrations (39.2 → 33.1 ms, medians of 9) |
+| cold-lifecycle gain, dev config | directionally consistent but magnitude-unstable across regenerations — the stable cold-lifecycle evidence is the eager-off elimination |
 | warm-lifecycle gain (classes loaded) | 20–30% — consistent across sizes and with the first reading |
 | production config | no separation within measurement variability — neither regression nor equivalence claimed |
 | work eliminated | reflection re-derivation; unused-class loading when validation is lazy |
