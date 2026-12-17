@@ -1,0 +1,171 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Heavy World — Phase IV: The Optimization Transfer</title><style>
+:root{color-scheme:light;--bg:#f4f6f7;--paper:#fff;--ink:#1b2935;--muted:#586875;--line:#dce4e8;--accent:#176c60;--soft:#eef5f3;--track:#edf1f3}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:970px;margin:auto;padding:42px 32px 64px}header{padding:24px 0 25px;border-bottom:1px solid var(--line);margin-bottom:28px}.eyebrow{font-size:.77rem;letter-spacing:.15em;font-weight:700;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2rem,4.6vw,3.35rem);line-height:1.12;letter-spacing:-.045em;margin:12px 0}h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.25;letter-spacing:-.025em;margin:0 0 18px}h3{font-size:1.16rem;line-height:1.35;margin:25px 0 12px}p{margin:0 0 15px}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration:none}code{background:var(--track);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere}section{margin:38px 0;padding-top:26px;border-top:1px solid var(--line);scroll-margin-top:18px}.subtitle{font-size:1.25rem;color:var(--muted);font-style:italic}.card{padding:22px 24px;border:1px solid var(--line);background:var(--paper);border-radius:12px;margin:20px 0;break-inside:avoid}.card h3{margin:0 0 5px;font-size:1.12rem}.caption,small,.source{font-size:.86rem;color:var(--muted)}.caption{margin-bottom:13px}.source{margin-top:16px}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}.metric{display:flex;flex-direction:column;gap:3px}.metric strong{font-size:clamp(1.55rem,4vw,2.1rem);letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--accent)}.metric small{line-height:1.4}.foot{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;font-size:.84rem;color:var(--muted)}.bars{display:grid;gap:14px;margin:18px 0}.bar-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;line-height:1.4;font-size:.94rem;margin-bottom:6px}.bar-label strong{white-space:nowrap;font-variant-numeric:tabular-nums}.track{height:23px;background:var(--track);border-radius:5px;overflow:hidden}.bar,.stack{height:100%;border-radius:5px;overflow:hidden}.stack{display:flex}.bar-row small{display:block;margin-top:3px}.legend{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:.83rem;color:var(--muted);margin:10px 0}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}.plot{display:block;width:100%;height:auto}.plot text{fill:var(--muted);font-size:13px;font-family:inherit}.gridline{stroke:var(--line);stroke-width:1}.lesson{font-weight:600;margin-top:20px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}.dots i{aspect-ratio:1;border-radius:2px;background:#dce4e8}.dots i.hit{background:#258575}.nested{border:1px solid var(--line);padding:14px;border-radius:8px;margin-top:10px}.nested:last-child{margin-bottom:0}.nested p{margin:3px 0;font-size:.89rem;color:var(--muted)}.nested .nested .nested{background:var(--soft)}.switch{display:flex;gap:5px;background:var(--track);padding:4px;border-radius:8px;margin:14px 0;flex-wrap:wrap;width:fit-content}.switch button{border:0;border-radius:5px;background:transparent;color:var(--muted);padding:9px 13px;font:inherit;font-size:.85rem;cursor:pointer}.switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #0002}.switch button:focus-visible{outline:2px solid var(--accent)}.pair{display:grid;grid-template-columns:70px 1fr;gap:12px;margin:14px 0;align-items:center}.pair .track{height:16px}.pairline{display:grid;grid-template-columns:1fr 65px;align-items:center;gap:10px;font-size:.84rem;font-variant-numeric:tabular-nums}.pairline+.pairline{margin-top:4px}.pairline b{text-align:right}.cpu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center;padding:18px 0 0}.cpu-pair{display:flex;align-items:flex-end;justify-content:center;height:155px;gap:8px;border-bottom:1px solid var(--line)}.cpu-bar{width:35%;position:relative;min-width:24px;border-radius:4px 4px 0 0}.cpu-bar span{position:absolute;top:-23px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.78rem;color:var(--ink);font-variant-numeric:tabular-nums}.dimension{display:grid;grid-template-columns:37px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.dimension:last-child{border:0}.dimension .num{color:var(--accent);font-weight:700;font-size:.83rem}.dimension p{font-size:.9rem;margin:3px 0 0;color:var(--muted)}.dimension small{font-weight:700}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.8rem;color:var(--muted);font-weight:700}td:first-child{width:39%;font-weight:600}ol.method{padding-left:24px;margin:0}ol.method li{padding:5px 0 12px 6px}ol.method p{font-size:.9rem;color:var(--muted);margin:2px 0}blockquote{font-size:1.2rem;line-height:1.55;border-left:3px solid var(--accent);margin:22px 0;padding:4px 0 4px 20px;font-style:italic}nav.toc{display:flex;gap:6px 12px;flex-wrap:wrap;margin:15px 0 26px;font-size:.82rem}nav.toc a{padding:4px 9px;border:1px solid var(--line);border-radius:5px;text-decoration:none;background:var(--paper)}footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}ul{padding-left:24px}li{margin:5px 0}.tag{display:inline-block;color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;margin-bottom:6px} @media(max-width:600px){main{padding:22px 16px 40px}.card{padding:16px}.metric-grid,.two{gap:16px}.metric strong{font-size:1.55rem}.bar-label{font-size:.84rem}.plot text{font-size:16px}.cpu{gap:8px}.pair{grid-template-columns:55px 1fr}.pairline{grid-template-columns:1fr 54px}.dimension{grid-template-columns:26px 1fr auto}} @media print{body{background:white;font-size:11pt}main{max-width:none;padding:0}nav,.switch{display:none}header{padding-top:0}section{margin:18px 0;padding-top:12px}h2,h3{break-after:avoid}.card{box-shadow:none;padding:14px;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}a{text-decoration:none}.source a{color:var(--muted)}}
+td.ok{color:#258575;font-weight:700}td.ko{color:#b23c3c;font-weight:700}td.blind{color:#c9932a;font-weight:700}td{width:auto!important}</style></head><body><main>
+<header><div class="eyebrow">Heavy World · Experiment review — Phase IV</div><h1>The Optimization Transfer</h1><p class="subtitle">From measuring the cost of work to understanding how improvements propagate through an application.</p><small>Iterations 1–2 · dependency resolution revisited, template rendering revisited, and the feedback loop back into the libraries</small></header>
+<nav class="toc"><a href="#method">Three levels</a><a href="#di">DI revisited</a><a href="#tpl">Templates revisited</a><a href="#loop">Feedback loop</a><a href="#beyond">Beyond the lab</a><a href="#vocabulary">Vocabulary</a><a href="#conclusion">Conclusion</a><a href="../index.html">← All phases</a></nav>
+
+<section class="intro">
+<p>The first three phases established that execution cost is not determined solely by the efficiency of individual operations. Phase IV adds a longitudinal dimension: rather than creating new benchmarks, we revisit existing experiments <em>after improving the underlying libraries</em>, preserve the historical evidence, change one mechanism at a time, and measure how much of the improvement survives in a broader workload.</p>
+<p>The purpose is not to demonstrate that a particular library is fast. It is to understand why an optimization matters, where it stops mattering, and whether it changes the guarantees provided by the system.</p>
+<blockquote>Optimize the work before optimizing its repetition. Measure the complete lifecycle before claiming a performance improvement. Preserve the guarantees before celebrating the result.</blockquote>
+</section>
+
+<section id="method"><h2>1. Three levels of observation</h2>
+<p>Elapsed time alone cannot explain an optimization. An optimization may eliminate thousands of function calls while barely affecting elapsed time — and a cache may reduce origin execution without reducing application demand. Heavy World now combines three complementary levels:</p>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>Level</th><th>Question</th><th>Evidence</th></tr></thead><tbody>
+<tr><td>Application structure</td><td>What work does the application request?</td><td>Logical demands, SQL statements, render scopes, service instantiations</td></tr>
+<tr><td>Runtime execution</td><td>What work does PHP actually perform?</td><td>Zendtop call counts, execution attribution, cumulative allocations</td></tr>
+<tr><td>Lifecycle cost</td><td>What does the complete operation cost?</td><td>Unprofiled wall time, CPU time, memory footprint</td></tr>
+</tbody></table></div>
+<div class="foot">Unprofiled executions establish performance comparisons. Profiles explain where work occurs — they never replace the measurements they explain. Profiler overhead is itself measured per variant (and is noise-dominated at small sizes: estimates ranged from negative — impossible, pure noise — to ~90% inflation).</div></div>
+</section>
+
+<section id="di"><h2>2. Dependency injection revisited — kaly-di 0.7.1 → 0.8.0</h2>
+<p>The first iteration replays the Phase III dependency-resolution experiment against both pinned revisions with identical consumer code: synthetic mixed graphs of 50–500 services, with and without 2N unused registrations, fresh and reused processes, assertions on and off, OPcache on and off. Direct instantiation remains the reference.</p>
+
+<div class="card"><h3>Less runtime work — responsibility-classified profiled call counts</h3>
+<div class="caption">200-service profiling workload; grouped by responsibility, not method name — internal reorganizations must not be mistaken for eliminated work</div>
+<div class="table-wrap"><table><thead><tr><th>Operation category</th><th>0.7.1</th><th>0.8.0</th><th>Change</th></tr></thead><tbody>
+<tr><td>Instance location</td><td>2,391</td><td>1,339</td><td><strong>−44%</strong></td></tr>
+<tr><td>Identifier normalization</td><td>16,118</td><td>8,926</td><td><strong>−45%</strong></td></tr>
+<tr><td>Native parameter-type re-derivation</td><td>526</td><td>0</td><td><strong>eliminated</strong></td></tr>
+<tr><td>Reflection cache access</td><td>400</td><td>400</td><td>unchanged</td></tr>
+<tr><td><strong>Total function calls</strong></td><td>35,347</td><td>25,804</td><td><strong>−27%</strong></td></tr>
+</tbody></table></div></div>
+
+<div class="card"><h3>The transfer ceiling — cold versus warm lifecycle</h3>
+<div class="caption">500 services + 1,000 unused registrations, host, assertions on — medians of 9 interleaved samples</div>
+<div class="bars">
+<div class="bar-row"><div class="bar-label"><span>First lifecycle — 0.7.1</span><strong>32.4 ms</strong></div><div class="track"><div class="bar" style="width:97%;background:#8a9aa5"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>First lifecycle — 0.8.0</span><strong>31.3 ms</strong></div><div class="track"><div class="bar" style="width:94%;background:#5f8577"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>First lifecycle — 0.8.0 eager-off</span><strong>13.5 ms</strong></div><div class="track"><div class="bar" style="width:40%;background:#c9932a"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>Second lifecycle — 0.7.1</span><strong>4.2 ms</strong></div><div class="track"><div class="bar" style="width:12.6%;background:#8a9aa5"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>Second lifecycle — 0.8.0</span><strong>3.1 ms</strong></div><div class="track"><div class="bar" style="width:9.3%;background:#5f8577"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>Second lifecycle — 0.8.0 eager-off</span><strong>2.4 ms</strong></div><div class="track"><div class="bar" style="width:7.2%;background:#c9932a"></div></div></div>
+</div>
+<div class="legend"><span><i style="background:#8a9aa5"></i>0.7.1</span><span><i style="background:#5f8577"></i>0.8.0</span><span><i style="background:#c9932a"></i>0.8.0 with eager assertions disabled — a diagnostic-policy change, not a transparent optimization</span></div>
+<div class="foot">The warm improvement (20–40% across confirmatory configurations) is the reproducible evidence. The cold medians are directionally consistent but magnitude-unstable across regenerations — a few milliseconds of machine noise against ~30 ms totals — and the report preserves both regenerations rather than hiding the instability.</div></div>
+
+<p>A container optimization cannot eliminate the cost of constructing the objects the application actually needs. Its measurable impact is bounded by the proportion of lifecycle work it controls — and class loading dominates the cold lifecycle.</p>
+
+<div class="card"><h3>Eager assertions: work displaced, eliminated, abandoned</h3>
+<div class="caption">1,500 services declared, 500 resolved — probe-verified invalid-binding matrix</div>
+<div class="table-wrap"><table><thead><tr><th>Invalid binding</th><th>Eager on (both revisions)</th><th>0.8.0 eager-off, binding used</th><th>0.8.0 eager-off, binding unused</th></tr></thead><tbody>
+<tr><td>Registration-time failure</td><td class="ok">yes — assertion at registration</td><td>no</td><td>no</td></tr>
+<tr><td>Resolution-time failure</td><td>—</td><td class="ok">yes</td><td>no</td></tr>
+<tr><td>Ever diagnosed</td><td class="ok">always</td><td class="ok">yes</td><td class="ko"><strong>never</strong></td></tr>
+</tbody></table></div>
+<div class="foot">Disabling eager assertions displaces needed-class loading into first resolution, genuinely eliminates unused-class loading — and abandons unused-binding diagnostics entirely. The default remains strict; applications opt out explicitly.</div></div>
+<p class="source"><a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/di-transfer/README.md">Experimental report — di-transfer ↗</a> · <a href="https://github.com/lekoala/heavy-world-experiment/pull/22">PR #22 ↗</a></p>
+</section>
+
+<section id="tpl"><h2>3. Template rendering revisited — kaly-tpl 0.7.0 → 0.8.0</h2>
+<p>The new version ships both internal optimizations and a conventional partial-rendering API. Comparing "old version, one partial per item" with "new version, one partial per list" would confound a library optimization with a consumer-code improvement. The matrix therefore crosses revision with granularity — and adds <strong>T-C0, the attribution control</strong>: rendering a whole list in one isolated scope was always possible before 0.8.0.</p>
+
+<div class="card"><h3>Warm pure rendering, ms — 50 sections × 10 items, escaping-only</h3>
+<div class="caption">Byte-identical templates across revisions; output equivalence verified per render seed outside timed sections; OPcache on/off in the same docker image</div>
+<div class="table-wrap"><table><thead><tr><th>Variant</th><th>Library</th><th>Structure</th><th>OPcache off</th><th>OPcache on</th></tr></thead><tbody>
+<tr><td>T-A</td><td>0.7.0</td><td>per-item partials</td><td>7.97</td><td>1.85</td></tr>
+<tr><td>T-B</td><td>0.8.0</td><td>identical per-item partials</td><td>8.32</td><td>1.73</td></tr>
+<tr><td>T-C0</td><td>0.7.0</td><td>per-list partials <em>(attribution control)</em></td><td><strong>1.25</strong></td><td><strong>0.57</strong></td></tr>
+<tr><td>T-C</td><td>0.8.0</td><td>per-list partials</td><td><strong>1.30</strong></td><td><strong>0.56</strong></td></tr>
+<tr><td>T-D</td><td>0.8.0</td><td>inline loops</td><td>0.49</td><td>0.43</td></tr>
+</tbody></table></div>
+<div class="foot">The library revision does not separate from measurement noise at this precision — in either granularity. The granularity change is worth ~6× OPcache off, ~3× OPcache on, <strong>in both revisions alike</strong>. One preserved counterexample: the 50-section presentation workload with OPcache on measures inline <em>slower</em> than per-list — the conclusion is the cost of repeated isolation, not a universal structure ranking.</div></div>
+
+<div class="card"><h3>What isolation costs — profiled scopes per process</h3>
+<div class="caption">zendtop, OPcache off, 20 sections × 10 items, 6 renders per process; cumulative allocations, not retained memory</div>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Per item</th><th>Per list</th><th>Inline</th></tr></thead><tbody>
+<tr><td>Isolated render scopes</td><td>1,332</td><td>132</td><td>12</td></tr>
+<tr><td>Scope-machinery cumulative allocation</td><td>24.0 MB</td><td>2.5 MB</td><td>0.2 MB</td></tr>
+<tr><td>Context construction calls</td><td>3,738</td><td>138</td><td>18</td></tr>
+<tr><td>Escaping calls</td><td>7,466</td><td>7,466</td><td>7,466</td></tr>
+</tbody></table></div>
+<div class="foot">The useful payload is unchanged — escaping is invariant. What changes is the machinery around it. <strong>The granularity of an abstraction can matter more than the efficiency of its implementation.</strong></div></div>
+
+<div class="card"><h3>The library improvement is real — and too small to transfer</h3>
+<div class="caption">Profiled per-item workload, responsibility classification</div>
+<div class="bars">
+<div class="bar-row"><div class="bar-label"><span>Variable validation — 0.7.0</span><strong>5,082 calls</strong></div><div class="track"><div class="bar" style="width:100%;background:#8a9aa5"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>Variable validation — 0.8.0</span><strong>1,842 calls</strong></div><div class="track"><div class="bar" style="width:36%;background:#5f8577"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>Path resolution — 0.7.0</span><strong>1,404 calls</strong></div><div class="track"><div class="bar" style="width:27.6%;background:#8a9aa5"></div></div></div>
+<div class="bar-row"><div class="bar-label"><span>Path resolution — 0.8.0</span><strong>4,091 calls</strong></div><div class="track"><div class="bar" style="width:80.5%;background:#b23c3c"></div></div></div>
+</div>
+<div class="foot">Validation reuse is genuine engineering (−64% of validation calls, validation self-time 1.3 → 0.4 ms per process). But that saving is a few percent of what the consumer's granularity choice creates — and 0.8.0 simultaneously <em>adds</em> path-resolution work for the new namespace semantics, absorbing part of the savings.</div></div>
+
+<p>And developer experience is itself a performance mechanism: developers choose an API because it expresses an operation conveniently. 0.8.0's contribution to the granularity axis is ergonomic — <code>partial()</code>/<code>partials()</code> make the better structure natural — not runtime. Ergonomics is how structure choices actually get made, but it must not be confused with a runtime transfer.</p>
+<p class="source"><a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/tpl-transfer/README.md">Experimental report — tpl-transfer ↗</a> · <a href="https://github.com/lekoala/heavy-world-experiment/pull/24">PR #24 ↗</a></p>
+</section>
+
+<section id="loop"><h2>4. The feedback loop — when the experiment improves the library</h2>
+<p>The profile showed the new namespace qualification re-deriving the namespace on every partial invocation, even when the resolved path was already cached. The namespace has the same lifetime as the resolved path — no reason to recompute it. The correction, released in <a href="https://github.com/lekoala/kaly-tpl/tree/0.8.1">kaly-tpl 0.8.1 ↗</a>, stores the namespace alongside the resolved path in the existing locator cache.</p>
+<div class="card"><h3>Upstream follow-up profiling — path-resolution calls</h3>
+<div class="caption">Upstream observation, not a new Heavy World matrix; historical 0.8.0 evidence unchanged</div>
+<div class="table-wrap"><table><thead><tr><th>Operation</th><th>0.7.0</th><th>0.8.0</th><th>0.8.1</th></tr></thead><tbody>
+<tr><td>Path-resolution category calls</td><td>1,404</td><td>4,091</td><td><strong>1,427</strong></td></tr>
+<tr><td><code>namespaceOf()</code></td><td>0</td><td>1,332</td><td>0</td></tr>
+<tr><td><code>splitName()</code></td><td>23</td><td>1,355</td><td>23</td></tr>
+</tbody></table></div>
+<div class="foot">~99% of the additional path-resolution calls eliminated. Reported rendering improvement modest (1–3%) — the important result is structural: new semantics preserved, redundant derivation gone. No additional cache infrastructure, public API or invalidation policy.</div></div>
+<div class="card"><h3>The optimization feedback loop</h3>
+<p style="margin-bottom:0">Measure a representative workload → identify unexpected work → explain its runtime mechanism → simplify the owning library → verify correctness and performance → measure optimization transfer → repeat. <strong>An experiment becomes considerably more valuable when it can explain where the next improvement belongs.</strong></p></div>
+</section>
+
+<section id="beyond"><h2>5. Transfer beyond the laboratory</h2>
+<p>The same methodology applied to the Kaly framework itself. Kaly 0.21 exposes the diagnostic policy at application level (<code>App::create(__DIR__)-&gt;eagerAssertions(false)</code>), and the HTTP profiling pass removed unnecessary work in header parsing, action ownership checks, language negotiation and URL generation.</p>
+<div class="two">
+<div class="card"><h3>Application boot — eager assertions</h3>
+<div class="caption">Upstream framework-level measurements, not comparable with the Heavy World matrix</div>
+<div class="table-wrap"><table><thead><tr><th>Workload</th><th>Eager on</th><th>Eager off</th></tr></thead><tbody>
+<tr><td>Built-in demo</td><td>6.05 ms</td><td>5.48 ms</td></tr>
+<tr><td>Documentation app</td><td>9.08 ms</td><td>7.42 ms</td></tr>
+<tr><td>OpenAPI endpoint</td><td>8.32 ms</td><td>7.33 ms</td></tr>
+<tr><td>Synthetic unused services</td><td>8.31 ms</td><td>5.18 ms</td></tr>
+</tbody></table></div></div>
+<div class="card"><h3>Simulated warm HTTP cycle</h3>
+<div class="caption">PHP 8.6, CLI OPcache, assertions compiled out; DI/TPL fixed at 0.8.0</div>
+<div class="table-wrap"><table><thead><tr><th>Response</th><th>Before</th><th>After</th></tr></thead><tbody>
+<tr><td>Plain text</td><td>25.77 µs</td><td>23.35 µs</td></tr>
+<tr><td>JSON</td><td>21.56 µs</td><td>19.48 µs</td></tr>
+<tr><td>HTML</td><td>38.21 µs</td><td>35.73 µs</td></tr>
+<tr><td>HEAD</td><td>40.15 µs</td><td>36.88 µs</td></tr>
+<tr><td>Missing route</td><td>25.62 µs</td><td>23.27 µs</td></tr>
+</tbody></table></div></div>
+</div>
+<p>The investigation also identified optimizations <em>not worth implementing</em> — PSR-7 request construction stays unchanged because skipping immutable message operations would require assumptions about factory defaults the framework should not make. <strong>Avoiding an unjustified optimization is a valid experimental outcome.</strong></p>
+<p class="source"><a href="https://github.com/lekoala/kaly/blob/0.21.0/benchmarks/README.md">Kaly boot and HTTP profiling ↗</a> · <a href="https://github.com/lekoala/kaly/blob/0.21.0/benchmarks/http-0.21.md">Kaly 0.21 runtime investigation ↗</a></p>
+</section>
+
+<section id="vocabulary"><h2>6. A vocabulary for optimization</h2>
+<div class="card"><div class="table-wrap"><table><thead><tr><th>Effect</th><th>Meaning</th><th>Example</th></tr></thead><tbody>
+<tr><td>Work eliminated</td><td>An operation is no longer necessary</td><td>Removing redundant namespace derivation</td></tr>
+<tr><td>Work displaced</td><td>An operation happens at a different point in the lifecycle</td><td>Loading needed services during resolution</td></tr>
+<tr><td>Work avoided</td><td>An unnecessary execution path is never entered</td><td>Never loading unused service classes</td></tr>
+<tr><td>Work concealed</td><td>Repeated demand remains but origin execution is bypassed</td><td>Memoization of redundant repository calls</td></tr>
+<tr><td>Guarantees relaxed</td><td>An operation disappears because its guarantee is no longer required</td><td>Skipping eager diagnostics for unused registrations</td></tr>
+<tr><td><strong>Work unaffected</strong></td><td>Legitimate work an optimization may leave unchanged — must remain visible</td><td>Constructing required services, escaping HTML, validating input</td></tr>
+</tbody></table></div>
+<div class="foot">This vocabulary prevents treating every reduction in elapsed time as the same kind of improvement — and prevents comparing implementations with different guarantees as though they were equivalent.</div></div>
+</section>
+
+<section id="methodology"><h2>7. Methodology carried forward</h2>
+<ol class="method">
+<li><strong>Preserve the historical baseline.</strong><p>Published experiments remain evidence about the exact versions and environments under which they ran. New versions are measured against that baseline; history is not overwritten.</p></li>
+<li><strong>Isolate the source of improvement.</strong><p>One meaningful dimension at a time. Attribution controls when an improvement was already possible before a new API or version.</p></li>
+<li><strong>Separate measurement from explanation.</strong><p>Unprofiled executions establish comparisons; profiles explain them. Profiler overhead is measured, and profiled elapsed-time comparisons are unreliable.</p></li>
+<li><strong>Measure complete, explicit lifecycles.</strong><p>Initialization, first execution, subsequent execution, preparation, verification and harness overhead are distinct. Correctness hashing must not silently become part of the measured application cost.</p></li>
+<li><strong>Preserve correctness and negative evidence.</strong><p>Verify every sample, not an aggregate. Invalid alternatives, failed hypotheses, measurement instability and counterexamples are evidence. A benchmark that disproves an optimization is not a failed experiment.</p></li>
+<li><strong>Prefer structural regression contracts.</strong><p>CI enforces deterministic guarantees — counts, equivalence, identity, matrix completeness, exact revisions — never wall-time thresholds.</p></li>
+</ol>
+</section>
+
+<section id="conclusion"><h2>Conclusion</h2>
+<p>Heavy World began by questioning the repeated reconstruction of a test world. It has gradually revealed a more general property of software architecture: execution cost accumulates whenever work is performed at a finer granularity, a higher frequency or a broader scope than its actual responsibility requires.</p>
+<p>The solution is not always a faster algorithm. Sometimes it is a better lifecycle. Sometimes it is a different abstraction boundary. Sometimes it is a more explicit diagnostic policy. Sometimes it is simply recognizing that an operation does not need to happen again.</p>
+<p>The three investigations of this phase are complementary outcomes, not competing strategies: the DI iteration shows an implementation can perform substantially less internal work with the largest benefit once class loading is amortized; the template iteration shows consumer structure can dominate library efficiency; the framework iteration shows small localized simplifications accumulate without new architectural mechanisms.</p>
+<blockquote>The next optimization should begin with a better explanation of the work, not with a new mechanism for hiding its cost.</blockquote>
+<p class="source">Evidence: <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/docs/optimization-transfer.md">optimization-transfer.md ↗</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/di-transfer/README.md">di-transfer ↗</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/tpl-transfer/README.md">tpl-transfer ↗</a> · raw artifacts in <code>benchmarks/results/</code> · reproduction: <code>make bench-di-transfer</code>, <code>make bench-tpl-transfer</code></p>
+</section>
+<footer><p><strong>Note on the data:</strong> this synthesis uses the consolidated repository reports and artifacts frozen at the merged revisions of PRs #22–#24. Counts are exact structural facts of the pinned workloads; timings are medians of interleaved samples as labelled in each report, environment-dependent. Upstream Kaly measurements are reported as upstream evidence, not Heavy World matrix results. Counterexamples — including the inverted inline/list cell and the cold-lifecycle instability — are preserved in the artifacts and reports.</p><p>Phase IV remains an evolving investigation; this page is its first synthesis.</p><p><a href="../index.html">← All experiment reviews</a> · <a href="https://github.com/lekoala/heavy-world-experiment">Heavy World Experiment — GitHub repository</a></p></footer>
+</main>
+</body></html>
