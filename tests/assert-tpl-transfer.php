@@ -143,15 +143,20 @@ foreach ($cells as $cellKey => $cell) {
                 'lifecycleMs',
                 'dataPrepMs',
             ] as $tf) {
-                if (!isset($sample[$tf]) || (float) $sample[$tf] <= 0) {
+                $timingValue = $sample[$tf] ?? null;
+                if (!is_int($timingValue) && !is_float($timingValue) || $timingValue <= 0) {
                     $fail('timings-present-' . $sid . '-' . $tf, 'timing field missing or zero in sample');
                 }
             }
             // the combined lifecycle must exceed the pure render lifecycle by
             // exactly the data preparation — the two are never conflated
-            if (isset($sample['lifecycleMs'], $sample['pureRenderLifecycleMs'], $sample['dataPrepMs'])) {
-                $gap = (float) $sample['lifecycleMs'] - (float) $sample['pureRenderLifecycleMs'];
-                if (abs($gap - (float) $sample['dataPrepMs']) > 0.01) {
+            $life = $sample['lifecycleMs'] ?? null;
+            $pure = $sample['pureRenderLifecycleMs'] ?? null;
+            $prep = $sample['dataPrepMs'] ?? null;
+            $numeric = static fn($v): bool => is_int($v) || is_float($v);
+            if ($numeric($life) && $numeric($pure) && $numeric($prep)) {
+                $gap = $life - $pure;
+                if (abs($gap - $prep) > 0.01) {
                     $fail(
                         'lifecycle-composition-' . $sid,
                         'lifecycleMs does not decompose into pureRenderLifecycleMs + dataPrepMs',
