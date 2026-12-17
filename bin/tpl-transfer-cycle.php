@@ -68,26 +68,49 @@ $render = static function (array $data) use ($engine): string {
     return (string) $engine->render('page', $data);
 };
 
+// ---- fixture data preparation, timed separately from rendering -------------
+// buildData() is application-side data construction, not template work: the
+// render timings below are pure engine rendering, and the combined lifecycle
+// keeps both so the two are never conflated.
+$prepStart = hrtime(true);
+$datasets = [TransferFixtures::buildData($sections, 0)];
+for ($r = 1; $r <= $renders; $r++) {
+    $datasets[] = TransferFixtures::buildData($sections, $r);
+}
+$dataPrepMs = (hrtime(true) - $prepStart) / 1e6;
+
 // ---- first render (cold: template loading, path resolution, scopes) --------
 $firstStart = hrtime(true);
-$firstOutput = $render(TransferFixtures::buildData($sections, 0));
+$firstOutput = $render($datasets[0]);
 $firstRenderMs = (hrtime(true) - $firstStart) / 1e6;
 
-// ---- warm renders with varying data ----------------------------------------
-$warmStart = hrtime(true);
+// ---- warm renders: pure rendering, varying data -----------------------------
+// Correctness hashing is excluded from every timed section: outputs are kept
+// raw and hashed only after the timing loop ends.
 $warmTimes = [];
-$outputs = [sha1($firstOutput)];
+$warmTotalMs = 0.0;
+$rawOutputs = [$firstOutput];
 for ($r = 1; $r <= $renders; $r++) {
     $t0 = hrtime(true);
-    $out = $render(TransferFixtures::buildData($sections, $r));
-    $warmTimes[] = (hrtime(true) - $t0) / 1e6;
-    $outputs[] = sha1($out);
+    $rawOutputs[] = $render($datasets[$r]);
+    $dt = (hrtime(true) - $t0) / 1e6;
+    $warmTimes[] = $dt;
+    $warmTotalMs += $dt;
 }
-$warmTotalMs = (hrtime(true) - $warmStart) / 1e6;
+
+// correctness verification happens here — outside all render/lifecycle timing
+$hashStart = hrtime(true);
+$outputs = array_map('sha1', $rawOutputs);
+unset($rawOutputs);
+$hashingMs = (hrtime(true) - $hashStart) / 1e6;
+
 sort($warmTimes);
 $warmMedianMs = $warmTimes[intdiv(count($warmTimes), 2)] ?? 0.0;
 
-$lifecycleMs = $initMs + $firstRenderMs + $warmTotalMs;
+// pure render lifecycle: engine + rendering only. lifecycleMs stays the
+// combined measurement — everything a render-driven request actually spends.
+$pureRenderLifecycleMs = $initMs + $firstRenderMs + $warmTotalMs;
+$lifecycleMs = $pureRenderLifecycleMs + $dataPrepMs;
 $memoryPeak = memory_get_peak_usage();
 $memoryEnd = memory_get_usage();
 
@@ -96,10 +119,13 @@ $out = [
     'structure' => $structure,
     'bootstrapMs' => round($bootstrapMs, 4),
     'engineInitMs' => round($initMs, 4),
+    'dataPrepMs' => round($dataPrepMs, 4),
     'firstRenderMs' => round($firstRenderMs, 4),
     'warmRenderMedianMs' => round($warmMedianMs, 4),
     'warmRendersTotalMs' => round($warmTotalMs, 4),
+    'pureRenderLifecycleMs' => round($pureRenderLifecycleMs, 4),
     'lifecycleMs' => round($lifecycleMs, 4),
+    'correctnessHashingMs' => round($hashingMs, 4),
     'memoryPeakBytes' => $memoryPeak,
     'memoryEndOfCycleBytes' => $memoryEnd,
     'cpuUserMs' => round(
@@ -116,6 +142,33 @@ $out = [
         function_exists('opcache_get_status')
             && is_array(opcache_get_status(false))
             && (opcache_get_status(false)['opcache_enabled'] ?? false),
+    'phpVersion' => PHP_VERSION,
+    'zendVersion' => zend_version(),
+    'opcacheConfig' => (static function (): array {
+        if (!function_exists('opcache_get_configuration')) {
+            return [];
+        }
+        $config = opcache_get_configuration();
+        $directives = is_array($config) && isset($config['directives']) && is_array($config['directives'])
+            ? $config['directives']
+            : [];
+        $keys = [
+            'opcache.enable',
+            'opcache.enable_cli',
+            'opcache.memory_consumption',
+            'opcache.interned_strings_buffer',
+            'opcache.max_accelerated_files',
+            'opcache.validate_timestamps',
+            'opcache.jit',
+        ];
+        $out = [];
+        foreach ($keys as $key) {
+            if (array_key_exists($key, $directives)) {
+                $out[$key] = $directives[$key];
+            }
+        }
+        return $out;
+    })(),
     'outputHashes' => $outputs,
     'outputLength' => strlen($firstOutput),
     'harnessTotalMs' => round((hrtime(true) - $startedNs) / 1e6, 4),

@@ -100,6 +100,65 @@ foreach ($cells as $cellKey => $cell) {
                 'expected exactly ' . $expectedSamples . ' samples, got ' . count($samples),
             );
         }
+        // Every sample is validated individually — hashes, render-seed
+        // diversity, output sanity, opcache state, timing presence. The
+        // aggregated row is only a summary of these verified raw samples.
+        foreach ($samples as $si => $sample) {
+            if (!is_array($sample)) {
+                $fail('sample-shape-' . $cellKey . '-' . $vk . '-' . $si, 'sample malformed');
+                continue;
+            }
+            $sid = $cellKey . '-' . $vk . '-s' . $si;
+            $hashes = $sample['outputHashes'] ?? [];
+            if (!is_array($hashes) || count($hashes) !== 6) {
+                $fail('sample-hashes-' . $sid, 'expected 6 per-render hashes per sample');
+            } else {
+                if (count(array_unique($hashes)) !== count($hashes)) {
+                    $fail(
+                        'seed-diversity-' . $sid,
+                        'render seeds do not produce distinct outputs — data variation missing',
+                    );
+                }
+                foreach ($hashes as $h) {
+                    if (!is_string($h) || strlen($h) !== 40) {
+                        $fail('hash-shape-' . $sid, 'malformed output hash');
+                        break;
+                    }
+                }
+            }
+            if (($sample['opcacheActive'] ?? null) !== $expectedOpcache) {
+                $fail('opcache-honesty-' . $sid, 'sample opcache state does not match the spawned environment');
+            }
+            if (($sample['outputLength'] ?? 0) < 100) {
+                $fail('output-sane-' . $sid, 'output length implausibly small');
+            }
+            foreach ([
+                'firstRenderMs',
+                'warmRenderMedianMs',
+                'warmRendersTotalMs',
+                'pureRenderLifecycleMs',
+                'lifecycleMs',
+                'dataPrepMs',
+            ] as $tf) {
+                if (!isset($sample[$tf]) || (float) $sample[$tf] <= 0) {
+                    $fail('timings-present-' . $sid . '-' . $tf, 'timing field missing or zero in sample');
+                }
+            }
+            // the combined lifecycle must exceed the pure render lifecycle by
+            // exactly the data preparation — the two are never conflated
+            if (isset($sample['lifecycleMs'], $sample['pureRenderLifecycleMs'], $sample['dataPrepMs'])) {
+                $gap = (float) $sample['lifecycleMs'] - (float) $sample['pureRenderLifecycleMs'];
+                if (abs($gap - (float) $sample['dataPrepMs']) > 0.01) {
+                    $fail(
+                        'lifecycle-composition-' . $sid,
+                        'lifecycleMs does not decompose into pureRenderLifecycleMs + dataPrepMs',
+                    );
+                }
+            }
+            if (($sample['phpVersion'] ?? '') === '') {
+                $fail('php-version-' . $sid, 'child php version not recorded');
+            }
+        }
         if (($variant['opcacheActive'] ?? null) !== $expectedOpcache) {
             $fail(
                 'opcache-honesty-' . $cellKey . '-' . $vk,
@@ -116,11 +175,21 @@ foreach ($cells as $cellKey => $cell) {
     if (($cell['outputEquivalentAcrossVariants'] ?? false) !== true) {
         $fail('output-equivalence-' . $cellKey, 'variants do not emit byte-identical output for the same data');
     }
-    // per-sample equivalence: hashes within each sample set must be consistent
-    $reference = $cell['variants']['inline080']['outputHashes'] ?? [];
+    // per-sample cross-variant equivalence: for every sample index, every
+    // variant must emit byte-identical hashes for the same seeds
+    $referenceSamples = $cell['variants']['inline080']['samples'] ?? [];
     foreach ($variantKeys as $vk) {
-        if (($cell['variants'][$vk]['outputHashes'] ?? []) !== $reference) {
-            $fail('hash-match-' . $cellKey . '-' . $vk, 'first-sample hashes differ from the inline reference');
+        $samples = $cell['variants'][$vk]['samples'] ?? [];
+        foreach ($referenceSamples as $si => $refSample) {
+            $refHashes = is_array($refSample) ? $refSample['outputHashes'] ?? [] : [];
+            $sample = $samples[$si] ?? null;
+            $hashes = is_array($sample) ? $sample['outputHashes'] ?? [] : [];
+            if ($refHashes !== [] && $hashes !== $refHashes) {
+                $fail(
+                    'hash-match-' . $cellKey . '-' . $vk . '-s' . $si,
+                    'sample ' . $si . ' hashes differ from the inline reference',
+                );
+            }
         }
     }
     $cellsVerified++;

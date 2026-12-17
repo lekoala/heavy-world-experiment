@@ -114,10 +114,13 @@ $spawn = static function (
 $metrics = [
     'bootstrapMs',
     'engineInitMs',
+    'dataPrepMs',
     'firstRenderMs',
     'warmRenderMedianMs',
     'warmRendersTotalMs',
+    'pureRenderLifecycleMs',
     'lifecycleMs',
+    'correctnessHashingMs',
     'memoryPeakBytes',
     'memoryEndOfCycleBytes',
     'cpuUserMs',
@@ -188,7 +191,7 @@ foreach ($workloads as $workload) {
 
 $composerLock = json_decode((string) file_get_contents($root . '/composer.lock'), true);
 $locked = [];
-foreach ($composerLock['packages'] as $p) {
+foreach (array_merge($composerLock['packages'] ?? [], $composerLock['packages-dev'] ?? []) as $p) {
     $locked[$p['name']] = $p['version'];
 }
 
@@ -207,6 +210,10 @@ $artifact = [
             '0.8.0' => '6e718b73a014448fbd6502c0544e52a36de2db40',
         ],
         'lockedDependencies' => $locked,
+        'relevantDevDependencies' => [
+            'lekoala/kaly-tpl' => $locked['lekoala/kaly-tpl'] ?? null,
+            'lekoala/kaly-contracts' => $locked['lekoala/kaly-contracts'] ?? null,
+        ],
         'note' => 'OPcache on/off within the same docker image. Output equivalence across variants is byte-level per render seed. Timings environment-dependent; hashes and counts structural.',
     ],
     'cells' => $cells,

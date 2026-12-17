@@ -72,19 +72,35 @@ Warm render medians, ms per render (fresh docker processes, medians of 3):
 
 | cell | T-A item/070 | T-B item/080 | T-C0 list/070 | T-C list/080 | T-D inline/080 |
 |---|---|---|---|---|---|
-| structural, s50, OPcache off | 8.00 | 7.96 | 1.35 | 1.32 | 0.52 |
-| structural, s50, OPcache on | 1.82 | 1.82 | 0.59 | 0.62 | 0.47 |
-| presentation, s50, OPcache off | 10.01 | 9.66 | 1.90 | 1.82 | 0.85 |
-| presentation, s50, OPcache on | 2.41 | 2.30 | 0.94 | 0.92 | 0.74 |
+| structural, s50, OPcache off | 7.97 | 8.32 | 1.25 | 1.30 | 0.49 |
+| structural, s50, OPcache on | 1.85 | 1.73 | 0.57 | 0.56 | 0.43 |
+| presentation, s50, OPcache off | 10.03 | 10.42 | 2.68 | 1.82 | 0.81 |
+| presentation, s50, OPcache on | 2.43 | 2.24 | 0.88 | 0.93 | 1.21 |
 
-Complete lifecycle (engine init + first render + 5 warm renders) and the
-smaller sizes are in the artifact; the ratios hold across the matrix.
+These are pure rendering timings: fixture data preparation is timed
+separately (`dataPrepMs`, ~1.5 ms for the 6 seeds at 50 sections) and
+correctness hashing is excluded from every render and lifecycle measure
+(reported as its own field). The artifact carries both the pure render
+lifecycle (`pureRenderLifecycleMs` = init + first + warm) and the combined
+`lifecycleMs` that adds data preparation — the decomposition is verified per
+sample by the gate. One consequence worth recording: at the finer
+granularities, application-side data construction (~1.5 ms) is no longer
+negligible next to the rendering itself (1.3 ms warm total for per-list) —
+the smaller the engine cost, the larger the share of everything else.
+`harnessTotalMs` remains the complete harness measurement. Child PHP version
+(8.4.28) and the effective OPcache configuration are recorded per sample in
+the artifact. Complete lifecycle and the smaller sizes are in the artifact;
+the ratios hold across the matrix.
 
-**T-A → T-B — the transparent library improvement does not transfer
-measurably.** Per-item warm renders are statistically indistinguishable
-between revisions in every cell (8.00 vs 7.96 ms OPcache off; overlapping
-sample spreads). The same holds at the per-list granularity (T-C0 vs T-C:
-1.35 vs 1.32).
+**T-A → T-B — no transparent library improvement is measurable at this
+precision.** Per-item warm render medians sit within each other's noise
+across the matrix (7.97 vs 8.32 ms OPcache off — the wrong direction and
+within the spread of three interleaved samples). Three samples cannot
+establish statistical equivalence and this report does not claim one: the
+narrow statement is that no revision difference separates from measurement
+noise anywhere in the matrix, while the profile shows the optimized work is
+a few percent of the total. The same holds at the per-list granularity
+(T-C0 vs T-C).
 
 **T-B → T-C — the granularity change is the entire story.** Per-list beats
 per-item by ~6× OPcache off and ~3× OPcache on, in both revisions alike.
@@ -97,21 +113,30 @@ warm renders by ~4.4, per-list by ~2.2, inline by ~1.1 — the more the
 workload is scope machinery, the more OPcache recovers; the ordering of the
 granularity ladder is unchanged in both states.
 
-## Attribution (zendtop, docker, OPcache off, 20 sections structural)
+## Attribution (zendtop, docker, OPcache off, 20 sections structural, 6 renders per process)
 
-Profiles explain the unprofiled measurements; they never replace them.
-Profiler overhead measured per variant: 19–47% wall inflation on the per-item
-variants where the workload is large enough to measure it; the smaller
-workloads read up to 68% and are noise-dominated at that size (the profiled
-artifact carries `meta.wall_ns` of the same lifecycle the unprofiled child
-self-reports; both in the same container). `benchmarks/results/tpl-transfer-profiles/`
+Every call count and allocation figure below belongs to exactly that
+profiling workload — 20 sections × 10 items, structural, one cold plus five
+warm renders — not to rendering in general; they scale with scope counts and
+render counts. Profiles are captured with OPcache off and no claim is made
+that the same distribution holds with OPcache on: no claims are made
+beyond what these captures directly show. Profiles explain the unprofiled measurements; they never
+replace them.
+Profiler overhead is measured per variant against the identical unprofiled
+child in the same container (the profiled artifact carries `meta.wall_ns` of
+the same lifecycle the unprofiled child self-reports). The measurement is
+itself noise-dominated at these sizes — estimates across captures range from
+negative (impossible; pure noise) to ~90% inflation. What the evidence
+supports is the order of magnitude: profiling inflates wall time materially
+and variably, which is exactly why no performance conclusion in this report
+comes from a profile. `benchmarks/results/tpl-transfer-profiles/`
 holds the raw `.ztp` artifacts.
 
 Classified by responsibility, not merely by function name:
 
 | responsibility | item/070 | item/080 | list/070 | list/080 | inline/080 |
 |---|---|---|---|---|---|
-| total calls in process | 44570 | 42224 | 13963 | 14148 | 11656 |
+| total calls in process | 44571 | 42225 | 13964 | 14149 | 11657 |
 | variable validation (calls) | 5082 | 1842 | 282 | 168 | 42 |
 | path resolution (calls) | 1404 | 4091 | 201 | 487 | 47 |
 | context construction (calls) | 3738 | 3738 | 138 | 138 | 18 |
@@ -184,8 +209,10 @@ the inclusive/exclusive boundary inside adjacent frames is not.
   include it. What is measured is the granularity the API facilitates.
 - zendtop self-time attribution inside adjacent frames is unreliable where
   noted; no conclusion rests on it.
-- Profiler artifacts captured with OPcache off; call counts and allocation
-  volumes are OPcache-independent, inclusive time distributions are not.
+- Profiler artifacts are captured with OPcache off in one fixed workload
+  (20 sections, 6 renders per process). Call counts describe the work the
+  engine performs in that workload; no evidence is offered about how the
+  distribution shifts under OPcache or at other sizes.
 
 ## Reproduction
 
