@@ -20,11 +20,16 @@ if (!is_dir($dir)) {
 $categories = [
     'availability_checks' => ['class_exists', 'interface_exists', 'trait_exists', 'Kaly\\Di\\DefinitionGuard::assertMatchesClassId', 'Kaly\\Di\\DefinitionGuard::assertNotDefined', 'Kaly\\Di\\ArgumentGuard::'],
     'identifier_normalization' => ['Kaly\\Di\\ReflectionCache::canonicalName', 'Kaly\\Di\\ReflectionCache::key', 'Kaly\\Di\\Container::canonicalId', 'Kaly\\Di\\DefinitionGuard::normalizeId', 'Kaly\\Di\\DefinitionGuard::isCanonicalId', 'Kaly\\Di\\DefinitionGuard::isClassId', 'Kaly\\Di\\Definitions::writableId', 'Kaly\\Di\\Definitions::aliasFor', 'Kaly\\Di\\TypeMatcher::className'],
-    'reflection' => ['Kaly\\Di\\ReflectionCache::reflection', 'Kaly\\Di\\Reflection::', 'ReflectionClass::', 'ReflectionMethod::', 'ReflectionNamedType::', 'ReflectionParameter::', 'ReflectionType::'],
+    'reflection_cache_access' => ['Kaly\\Di\\ReflectionCache::reflection'],
+    'reflection_native' => ['Kaly\\Di\\Reflection::', 'ReflectionClass::', 'ReflectionMethod::', 'ReflectionNamedType::', 'ReflectionParameter::', 'ReflectionType::'],
     'autoload' => ['spl_autoload_call'],
     'definition_registration' => ['Kaly\\Di\\Definitions::bind', 'Kaly\\Di\\Definitions::expand', 'Kaly\\Di\\Definitions::configure'],
     'parameter_resolution' => ['Kaly\\Di\\Parameters::', 'Kaly\\Di\\Container::resolveConstructorArguments'],
-    'instance_lookups' => ['Kaly\\Di\\Container::get', 'Kaly\\Di\\Container::has', 'Kaly\\Di\\Container::hasEntry'],
+    // Responsibility-based grouping: 0.8.0 replaces get/has/hasEntry-internal
+    // paths with locateEntry/resolveAvailable/resolveCanonical. Grouping by
+    // responsibility rather than by name is what makes the cross-version
+    // comparison honest.
+    'instance_location' => ['Kaly\\Di\\Container::get', 'Kaly\\Di\\Container::has', 'Kaly\\Di\\Container::hasEntry', 'Kaly\\Di\\Container::locateEntry', 'Kaly\\Di\\Container::resolveAvailable', 'Kaly\\Di\\Container::resolveCanonical'],
     'callback_handling' => ['Kaly\\Di\\Definitions::callbacksForClass', 'Kaly\\Di\\Definitions::namedParameters', 'Kaly\\Di\\Definitions::allParametersFor', 'Kaly\\Di\\DefinitionGuard::mergeConfiguredParameters'],
     'container_resolution' => ['Kaly\\Di\\Container::resolve', 'Kaly\\Di\\Container::build', 'Kaly\\Di\\Container::configure', 'Kaly\\Di\\Injector::'],
 ];
@@ -44,10 +49,13 @@ $match = static function (string $name) use ($categories): string {
 };
 
 $existing = [];
+$existingMeta = [];
 if (is_file($dir . '/analysis.json')) {
-    $existing = json_decode((string) file_get_contents($dir . '/analysis.json'), true)['modes'] ?? [];
+    $prior = json_decode((string) file_get_contents($dir . '/analysis.json'), true);
+    $existing = $prior['modes'] ?? [];
+    $existingMeta = $prior['meta'] ?? [];
 }
-$report = ['modes' => []];
+$report = ['meta' => $existingMeta, 'modes' => []];
 foreach (glob($dir . '/*.ztp') as $ztp) {
     $mode = basename($ztp, '.ztp');
     $profile = json_decode((string) file_get_contents($ztp), true);
@@ -73,7 +81,9 @@ foreach (glob($dir . '/*.ztp') as $ztp) {
         'name' => $f['name'], 'selfNs' => (int) $f['self_ns'], 'calls' => (int) $f['calls'], 'selfAllocBytes' => (int) ($f['self_alloc'] ?? 0),
     ], $profile['funcs']);
     usort($top, static fn(array $a, array $b): int => $b['selfNs'] <=> $a['selfNs']);
+    $totalCalls = array_sum(array_map(static fn(array $f): int => (int) ($f['calls'] ?? 0), $profile['funcs']));
     $report['modes'][$mode] = [
+        'totalCalls' => $totalCalls,
         'wallUnprofiledMs' => $existing[$mode]['wallUnprofiledMs'] ?? null,
         'wallProfiledMs' => $existing[$mode]['wallProfiledMs'] ?? null,
         'profilerOverheadPct' => $existing[$mode]['profilerOverheadPct'] ?? null,

@@ -59,30 +59,39 @@ foreach ($cells as $key => $cell) {
             continue;
         }
 
-        // Cross-version behavioral equivalence: exact instantiation counts
-        // and identity-based sharing in every mode, both revisions.
-        tr(($data['distinctInstances'] ?? -1) === $size, "$key-$mode-distinct-equals-size", $failures);
-        tr(($data['instantiations'] ?? -1) === $size, "$key-$mode-instantiations-equals-size", $failures);
-        tr(($data['reuseSameInstance'] ?? false) === true, "$key-$mode-reuse-same-instance", $failures);
-        tr(($data['reuseNewInstantiations'] ?? -1) === 0, "$key-$mode-reuse-no-new-instantiations", $failures);
+        // Cross-version behavioral equivalence, verified in every sample —
+        // an aggregate that only reflects the first sample would be exactly
+        // the blindness the laboratory documented in earlier phases.
+        $samples = $data['samples'] ?? [];
+        tr(is_array($samples) && count($samples) >= 1, "$key-$mode-samples-present", $failures);
+        foreach (is_array($samples) ? $samples : [] as $si => $sample) {
+            if (!is_array($sample)) {
+                continue;
+            }
+            tr(($sample['distinctInstances'] ?? -1) === $size, "$key-$mode-s$si-distinct-equals-size", $failures);
+            tr(($sample['instantiations'] ?? -1) === $size, "$key-$mode-s$si-instantiations-equals-size", $failures);
+            tr(($sample['reuseSameInstance'] ?? false) === true, "$key-$mode-s$si-reuse-same-instance", $failures);
+            tr(($sample['reuseNewInstantiations'] ?? -1) === 0, "$key-$mode-s$si-reuse-no-new-instantiations", $failures);
 
-        // Environment honesty: the OPcache state the cell claims is the state
-        // the child actually observed.
-        $opcache = $data['opcacheActive'] ?? null;
-        if ($env === 'docker-opcache') {
-            tr($opcache === true, "$key-$mode-opcache-active", $failures);
-        } else {
-            tr($opcache === false, "$key-$mode-opcache-inactive", $failures);
-        }
+            // Environment honesty: the OPcache state the cell claims is the
+            // state the child actually observed.
+            $opcache = $sample['opcacheActive'] ?? null;
+            if ($env === 'docker-opcache') {
+                tr($opcache === true, "$key-$mode-s$si-opcache-active", $failures);
+            } else {
+                tr($opcache === false, "$key-$mode-s$si-opcache-inactive", $failures);
+            }
 
-        // Laziness contract: registration-time autoloading of unused services
-        // is a diagnostic-policy behavior and must be visible in the counts.
-        $autoloads = (int) ($data['autoloadCount'] ?? -1);
-        if ($unused > 0 && $mode === 'noeager080') {
-            tr($autoloads === $size, "$key-noeager-unused-never-autoloaded", $failures);
-        }
-        if ($unused > 0 && in_array($mode, ['default071', 'default080'], true) && (int) ($cell['assertions'] ?? 0) === 1) {
-            tr($autoloads === $size + $unused, "$key-$mode-eager-autoloads-unused", $failures);
+            // Laziness contract: registration-time autoloading of unused
+            // services is a diagnostic-policy behavior and must be visible in
+            // the counts.
+            $autoloads = (int) ($sample['autoloadCount'] ?? -1);
+            if ($unused > 0 && $mode === 'noeager080') {
+                tr($autoloads === $size, "$key-noeager-s$si-unused-never-autoloaded", $failures);
+            }
+            if ($unused > 0 && in_array($mode, ['default071', 'default080'], true) && (int) ($cell['assertions'] ?? 0) === 1) {
+                tr($autoloads === $size + $unused, "$key-$mode-s$si-eager-autoloads-unused", $failures);
+            }
         }
     }
 
@@ -110,6 +119,18 @@ tr(($probe['071']['supportsEagerAssertions'] ?? true) === false, 'probe-071-no-e
 tr(($probe['071']['noeagerUnsupported'] ?? false) === true, 'probe-071-unsupported-surfaces', $failures);
 tr(($probe['080']['supportsEagerAssertions'] ?? false) === true, 'probe-080-eager-support', $failures);
 tr(($probe['080']['noeagerUnsupported'] ?? true) === false, 'probe-080-noeager-runs', $failures);
+
+// Diagnostic-guarantee matrix, measured by the invalid-binding probe:
+// eager validation fails invalid bindings at registration in both revisions;
+// disabling it displaces the used-binding failure to resolution and abandons
+// the unused-binding diagnostic entirely — it is never validated.
+$probeCells = $artifact['meta']['invalidBindingProbe'] ?? [];
+tr(($probeCells['071|used|eager-on']['outcome'] ?? '') === 'registration', 'probe-071-used-eager-registration', $failures);
+tr(($probeCells['071|unused|eager-on']['outcome'] ?? '') === 'registration', 'probe-071-unused-eager-registration', $failures);
+tr(($probeCells['080|used|eager-on']['outcome'] ?? '') === 'registration', 'probe-080-used-eager-registration', $failures);
+tr(($probeCells['080|unused|eager-on']['outcome'] ?? '') === 'registration', 'probe-080-unused-eager-registration', $failures);
+tr(($probeCells['080|used|eager-off']['outcome'] ?? '') === 'resolution', 'probe-080-used-noeager-resolution', $failures);
+tr(($probeCells['080|unused|eager-off']['outcome'] ?? '') === 'never', 'probe-080-unused-noeager-never', $failures);
 
 // Version pinning: the measured revisions are the pinned ones.
 $revs = $artifact['meta']['kalyDiRevisions'] ?? [];

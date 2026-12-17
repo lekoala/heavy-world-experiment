@@ -92,8 +92,9 @@ $spawn = static function (string $mode, ?string $src, string $dir, string $names
 
 $metrics = [
     'bootstrapMs', 'definitionsMs', 'buildMs', 'resolutionMs', 'reuseMs',
-    'secondPassMs', 'secondPassResolutionMs', 'autoloadCount', 'autoloadBytes',
-    'memoryPeakBytes', 'memoryRetainedBytes', 'cpuUserMs', 'cpuSysMs', 'totalMs',
+    'firstLifecycleMs', 'secondLifecycleMs', 'secondLifecycleResolutionMs',
+    'autoloadCount', 'autoloadBytes',
+    'memoryPeakBytes', 'memoryEndOfCycleBytes', 'cpuUserMs', 'cpuSysMs', 'harnessTotalMs',
 ];
 
 $cells = [];
@@ -128,18 +129,28 @@ foreach ($envs as $env) {
                 echo "cell $cellKey\n";
                 $cell = ['size' => $size, 'unusedRegistrations' => $withUnused ? count($unused) : 0, 'environment' => $env, 'assertions' => $assertions, 'modes' => []];
 
-                foreach ($modes as $modeKey => [$mode, $srcKey]) {
-                    $src = $srcKey !== null ? $sources[$srcKey] : null;
-                    $runs = [];
-                    for ($s = 0; $s < $samples; $s++) {
-                        $runs[] = $spawn($mode, $src, $dir, $namespace, $rootSvc, $size, $env, $assertions);
+                // Interleaved measurement: every sample round spawns all
+                // variants in rotated order, so systematic ordering effects
+                // (cache warmth, CPU frequency drift) cancel across variants
+                // instead of accumulating on the first-measured one.
+                $modeKeys = array_keys($modes);
+                $runsByMode = array_fill_keys($modeKeys, []);
+                for ($s = 0; $s < $samples; $s++) {
+                    $rotated = array_merge(array_slice($modeKeys, $s % count($modeKeys)), array_slice($modeKeys, 0, $s % count($modeKeys)));
+                    foreach ($rotated as $modeKey) {
+                        [$mode, $srcKey] = $modes[$modeKey];
+                        $src = $srcKey !== null ? $sources[$srcKey] : null;
+                        $runsByMode[$modeKey][] = $spawn($mode, $src, $dir, $namespace, $rootSvc, $size, $env, $assertions);
                     }
+                }
+                foreach ($modes as $modeKey => [$mode, $srcKey]) {
+                    $runs = $runsByMode[$modeKey];
                     $agg = ['samples' => $runs];
                     foreach ($metrics as $m) {
                         $agg[$m] = round($median(array_map(static fn(array $r): float => (float) ($r[$m] ?? 0), $runs)), 4);
                     }
-                    // Structural evidence comes from every sample and must hold
-                    // in each one, not only in the median.
+                    // Structural evidence is verified per sample by the gate;
+                    // these aggregates only summarize the first sample.
                     $agg['instantiations'] = $runs[0]['instantiations'] ?? 0;
                     $agg['distinctInstances'] = $runs[0]['distinctInstances'] ?? 0;
                     $agg['reuseSameInstance'] = $runs[0]['reuseSameInstance'] ?? false;
@@ -153,6 +164,12 @@ foreach ($envs as $env) {
         }
     }
 }
+
+// Diagnostic-guarantee probe: where invalid bindings surface per revision
+// and policy. Included in the artifact as behavioral evidence.
+$probeOutput = [];
+exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/bin/di-transfer-invalid-probe.php') . ' 2>/dev/null', $probeOutput);
+$invalidProbe = json_decode(implode('', $probeOutput), true)['cells'] ?? [];
 
 // Capability probe: eagerAssertions support per revision, recorded once —
 // the diagnostic-policy difference is part of the transfer report.
@@ -188,6 +205,7 @@ $artifact = [
         ],
         'lockedDependencies' => $locked,
         'eagerAssertionsSupport' => $probe,
+        'invalidBindingProbe' => $invalidProbe,
         'note' => 'Elapsed claims use unprofiled fresh processes. Timings are environment-dependent; structural counts are environment-independent.',
     ],
     'cells' => $cells,

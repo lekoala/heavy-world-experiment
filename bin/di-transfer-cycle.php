@@ -124,32 +124,17 @@ $countDistinct = static function (object $rootObject): int {
  * resolution. Returns timings plus the container/root for reuse measurements.
  * The consumer code is byte-identical across library revisions.
  */
-$runLifecycle = static function () use ($timed, $mode, $graphDir, $root): array {
+$runLifecycle = static function () use ($timed, $mode, $graphDir, $root, $namespace): array {
     if ($mode === 'ref') {
-        // Manual instantiation walking constructor types: the library-free
-        // floor. Uses the same lazy graph autoloader as the container modes.
+        // The C2 reference, unchanged: direct instantiation emitted by the
+        // graph generator in dependency order, the way a compiled container
+        // would emit it — no reflection at all.
         InstantiationRegistry::reset();
-        $map = [];
-        $build = null;
-        $build = static function (string $svc) use (&$build, &$map): object {
-            if (isset($map[$svc])) {
-                return $map[$svc];
-            }
-            $ref = new ReflectionClass($svc);
-            $ctor = $ref->getConstructor();
-            $args = [];
-            if ($ctor !== null) {
-                foreach ($ctor->getParameters() as $p) {
-                    $type = $p->getType();
-                    if ($type instanceof ReflectionNamedType && !$type->isBuiltin()) {
-                        $args[] = $build($type->getName());
-                    }
-                }
-            }
-            $map[$svc] = $ref->newInstanceArgs($args);
-            return $map[$svc];
-        };
-        $c = $timed(static fn(): object => $build($root));
+        $c = $timed(static function () use ($namespace): object {
+            $compiled = $namespace . '\\Compiled';
+            $instance = new $compiled();
+            return $instance->build();
+        });
         return [
             'definitionsMs' => 0.0,
             'buildMs' => 0.0,
@@ -182,8 +167,14 @@ $runLifecycle = static function () use ($timed, $mode, $graphDir, $root): array 
 };
 
 // ---- first lifecycle: the fresh-process measurement ------------------------
+// firstLifecycleMs is the boundary the report reasons about: definitions +
+// container creation + first resolution, without bootstrap, identity proofs,
+// repeated resolutions or the second pass. harnessTotalMs is the honest cost
+// of the whole child process and is never presented as a request cost.
 $memoryBefore = memory_get_usage();
+$lifecycleStart = hrtime(true);
 $first = $runLifecycle();
+$firstLifecycleMs = (hrtime(true) - $lifecycleStart) / 1e6;
 $rootObject = $first['root'];
 $instantiations = InstantiationRegistry::count();
 $distinct = $countDistinct($rootObject);
@@ -191,6 +182,7 @@ $distinct = $countDistinct($rootObject);
 $out['definitionsMs'] = $first['definitionsMs'];
 $out['buildMs'] = $first['buildMs'];
 $out['resolutionMs'] = $first['resolutionMs'];
+$out['firstLifecycleMs'] = round($firstLifecycleMs, 4);
 
 // Repeated resolution: warm gets against the same container, median of 10.
 if ($first['container'] !== null) {
@@ -215,22 +207,24 @@ if ($first['container'] !== null) {
 // exactly what fresh-per-request deployment cannot.
 unset($first, $rootObject, $container);
 $second = $runLifecycle();
-$out['secondPassMs'] = round(
+$out['secondLifecycleMs'] = round(
     $second['definitionsMs'] + $second['buildMs'] + $second['resolutionMs'],
     4
 );
-$out['secondPassResolutionMs'] = $second['resolutionMs'];
+$out['secondLifecycleResolutionMs'] = $second['resolutionMs'];
 
 $out['instantiations'] = $instantiations;
 $out['distinctInstances'] = $distinct;
 $out['autoloadCount'] = $autoloadCount;
 $out['autoloadBytes'] = $autoloadBytes;
 $out['memoryPeakBytes'] = memory_get_peak_usage();
-$out['memoryRetainedBytes'] = memory_get_usage() - $memoryBefore;
+// End-of-cycle footprint: the second container may still be live here — the
+// process footprint at end of cycle, not one lifecycle's retained memory.
+$out['memoryEndOfCycleBytes'] = memory_get_usage() - $memoryBefore;
 
 $cpuEnd = getrusage();
 $out['cpuUserMs'] = round(($cpuEnd['ru_utime.tv_sec'] - $cpu0['ru_utime.tv_sec']) * 1000 + ($cpuEnd['ru_utime.tv_usec'] - $cpu0['ru_utime.tv_usec']) / 1000, 3);
 $out['cpuSysMs'] = round(($cpuEnd['ru_stime.tv_sec'] - $cpu0['ru_stime.tv_sec']) * 1000 + ($cpuEnd['ru_stime.tv_usec'] - $cpu0['ru_stime.tv_usec']) / 1000, 3);
-$out['totalMs'] = round((hrtime(true) - $startedNs) / 1e6, 4);
+$out['harnessTotalMs'] = round((hrtime(true) - $startedNs) / 1e6, 4);
 
 echo json_encode($out, JSON_UNESCAPED_SLASHES) . "\n";

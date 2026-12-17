@@ -26,7 +26,11 @@ foreach ($pins as $key => [$tag, $commit]) {
     if (is_dir($dir . '/.git')) {
         $actual = trim((string) shell_exec('git -C ' . escapeshellarg($dir) . ' rev-parse HEAD'));
         if ($actual === $commit) {
-            echo "$key: already pinned at $tag\n";
+            $dirtyExisting = trim((string) shell_exec('git -C ' . escapeshellarg($dir) . ' status --porcelain 2>/dev/null'));
+            if ($dirtyExisting !== '') {
+                throw new RuntimeException("$key: source tree has local modifications");
+            }
+            echo "$key: already pinned and clean at $tag\n";
             continue;
         }
         // Wrong revision: rebuild from scratch rather than trusting it.
@@ -40,11 +44,17 @@ foreach ($pins as $key => [$tag, $commit]) {
             throw new RuntimeException("clone failed for $tag: " . implode("\n", $out));
         }
     }
-    // Shallow clones of tags do not always carry the exact commit id in a
-    // verifiable way; verify content instead through the tree hash of src/.
-    $treeHash = trim((string) shell_exec(
-        'git -C ' . escapeshellarg($dir) . ' rev-parse HEAD^{tree} 2>/dev/null'
-    ));
-    echo "$key: $tag cloned (tree $treeHash)\n";
+    // Verify the clone is exactly the pinned commit and carries no local
+    // modification: the measured library must be the tagged revision, not an
+    // approximation of it.
+    $head = trim((string) shell_exec('git -C ' . escapeshellarg($dir) . ' rev-parse HEAD 2>/dev/null'));
+    if ($head !== $commit) {
+        throw new RuntimeException("$key: pinned commit mismatch — expected $commit, got $head");
+    }
+    $dirty = trim((string) shell_exec('git -C ' . escapeshellarg($dir) . ' status --porcelain 2>/dev/null'));
+    if ($dirty !== '') {
+        throw new RuntimeException("$key: source tree has local modifications");
+    }
+    echo "$key: $tag verified at $commit\n";
 }
 echo "sources ready under experiments/di-transfer/sources\n";

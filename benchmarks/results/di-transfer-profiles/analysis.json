@@ -1,16 +1,24 @@
 {
+    "meta": {
+        "zendtopCommit": "6c178387572334510a0fac38a11709a4feab7f49",
+        "size": 200,
+        "unusedRegistrations": 400,
+        "assertions": 1,
+        "environment": "docker php:8.4-cli, zendtop built from source"
+    },
     "modes": {
         "default071": {
-            "wallUnprofiledMs": 17.08,
-            "wallProfiledMs": 22.21,
-            "profilerOverheadPct": 30,
+            "totalCalls": 35347,
+            "wallUnprofiledMs": 34.38,
+            "wallProfiledMs": 60.26,
+            "profilerOverheadPct": 75.3,
             "meta": {
                 "php_version": "8.4.28",
                 "sapi": "cli",
                 "script": "/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php",
-                "started_at": 1797527356,
-                "wall_ns": 22208235,
-                "peak_mem_bytes": 2650696,
+                "started_at": 1797529528,
+                "wall_ns": 60262609,
+                "peak_mem_bytes": 2648344,
                 "total_calls": 35347,
                 "total_sql": 0,
                 "sql_dropped": 0,
@@ -19,239 +27,247 @@
             "categories": {
                 "non_kaly": {
                     "calls": 4206,
-                    "selfNs": 14346731,
-                    "inclNs": 97823301,
-                    "selfAllocBytes": 2358144,
-                    "inclAllocBytes": 14751600
+                    "selfNs": 34462479,
+                    "inclNs": 254828841,
+                    "selfAllocBytes": 2358456,
+                    "inclAllocBytes": 14752000
                 },
                 "kaly_other": {
                     "calls": 1202,
-                    "selfNs": 221480,
-                    "inclNs": 293607,
+                    "selfNs": 551917,
+                    "inclNs": 628082,
                     "selfAllocBytes": 256,
                     "inclAllocBytes": 256
                 },
                 "definition_registration": {
                     "calls": 1600,
-                    "selfNs": 1096789,
-                    "inclNs": 13606231,
+                    "selfNs": 2090814,
+                    "inclNs": 39968021,
                     "selfAllocBytes": 82032,
                     "inclAllocBytes": 1616872
                 },
                 "callback_handling": {
                     "calls": 2400,
-                    "selfNs": 182361,
-                    "inclNs": 203876,
+                    "selfNs": 250691,
+                    "inclNs": 324619,
                     "selfAllocBytes": 0,
                     "inclAllocBytes": 0
                 },
                 "identifier_normalization": {
                     "calls": 16118,
-                    "selfNs": 2998953,
-                    "inclNs": 35493769,
+                    "selfNs": 17404806,
+                    "inclNs": 107620534,
                     "selfAllocBytes": 175944,
                     "inclAllocBytes": 4600968
                 },
                 "availability_checks": {
                     "calls": 2926,
-                    "selfNs": 275208,
-                    "inclNs": 275208,
+                    "selfNs": 335482,
+                    "inclNs": 335482,
                     "selfAllocBytes": 16,
                     "inclAllocBytes": 16
                 },
-                "instance_lookups": {
+                "instance_location": {
                     "calls": 2391,
-                    "selfNs": 587847,
-                    "inclNs": 5999761,
+                    "selfNs": 672858,
+                    "inclNs": 8778219,
                     "selfAllocBytes": 0,
                     "inclAllocBytes": 876360
                 },
                 "container_resolution": {
                     "calls": 1200,
-                    "selfNs": 727102,
-                    "inclNs": 8998005,
+                    "selfNs": 1018313,
+                    "inclNs": 12694556,
                     "selfAllocBytes": 50944,
                     "inclAllocBytes": 1751968
                 },
-                "reflection": {
-                    "calls": 926,
-                    "selfNs": 271625,
-                    "inclNs": 315098,
-                    "selfAllocBytes": 316928,
-                    "inclAllocBytes": 332928
+                "reflection_cache_access": {
+                    "calls": 400,
+                    "selfNs": 327748,
+                    "inclNs": 373137,
+                    "selfAllocBytes": 148608,
+                    "inclAllocBytes": 164608
                 },
                 "parameter_resolution": {
                     "calls": 2378,
-                    "selfNs": 1002974,
-                    "inclNs": 17410507,
+                    "selfNs": 1407036,
+                    "inclNs": 24811401,
                     "selfAllocBytes": 327664,
                     "inclAllocBytes": 3469512
+                },
+                "reflection_native": {
+                    "calls": 526,
+                    "selfNs": 93392,
+                    "inclNs": 93392,
+                    "selfAllocBytes": 168320,
+                    "inclAllocBytes": 168320
                 }
             },
             "topSelf": [
                 {
                     "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:61}",
-                    "selfNs": 8842995,
+                    "selfNs": 19748415,
                     "calls": 600,
                     "selfAllocBytes": 1180816
                 },
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:45}",
-                    "selfNs": 1807748,
-                    "calls": 610,
-                    "selfAllocBytes": 337664
-                },
-                {
-                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1235547,
-                    "calls": 18,
-                    "selfAllocBytes": 275080
-                },
-                {
                     "name": "Kaly\\Di\\ReflectionCache::canonicalName",
-                    "selfNs": 1187958,
+                    "selfNs": 11163117,
                     "calls": 2400,
                     "selfAllocBytes": 63944
                 },
                 {
+                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
+                    "selfNs": 6735748,
+                    "calls": 18,
+                    "selfAllocBytes": 275080
+                },
+                {
+                    "name": "Kaly\\Di\\DefinitionGuard::isCanonicalId",
+                    "selfNs": 4210192,
+                    "calls": 1200,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:45}",
+                    "selfNs": 2963731,
+                    "calls": 610,
+                    "selfAllocBytes": 337624
+                },
+                {
                     "name": "Kaly\\Di\\Definitions::bind",
-                    "selfNs": 1032011,
+                    "selfNs": 2016345,
                     "calls": 1200,
                     "selfAllocBytes": 82032
                 },
                 {
-                    "name": "Kaly\\Di\\Definitions::writableId",
-                    "selfNs": 408178,
-                    "calls": 1200,
-                    "selfAllocBytes": 0
+                    "name": "{main:bootstrap.php}",
+                    "selfNs": 746530,
+                    "calls": 1,
+                    "selfAllocBytes": 48824
+                },
+                {
+                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
+                    "selfNs": 717683,
+                    "calls": 1,
+                    "selfAllocBytes": 40848
+                },
+                {
+                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
+                    "selfNs": 642621,
+                    "calls": 1,
+                    "selfAllocBytes": 48088
                 },
                 {
                     "name": "Kaly\\Di\\Container::build",
-                    "selfNs": 397260,
+                    "selfNs": 575831,
                     "calls": 400,
                     "selfAllocBytes": 25504
                 },
                 {
+                    "name": "Kaly\\Di\\Definitions::has",
+                    "selfNs": 545802,
+                    "calls": 1198,
+                    "selfAllocBytes": 0
+                },
+                {
                     "name": "Composer\\Autoload\\ClassLoader::findFileWithExtension",
-                    "selfNs": 390679,
+                    "selfNs": 521504,
                     "calls": 602,
                     "selfAllocBytes": 112736
                 },
                 {
-                    "name": "Kaly\\Di\\Parameters::resolveParameters",
-                    "selfNs": 311372,
-                    "calls": 400,
-                    "selfAllocBytes": 79488
-                },
-                {
-                    "name": "Kaly\\Di\\DefinitionGuard::isCanonicalId",
-                    "selfNs": 306465,
+                    "name": "Kaly\\Di\\Definitions::writableId",
+                    "selfNs": 468458,
                     "calls": 1200,
                     "selfAllocBytes": 0
                 },
                 {
-                    "name": "Kaly\\Di\\Container::hasEntry",
-                    "selfNs": 302369,
-                    "calls": 926,
-                    "selfAllocBytes": 0
+                    "name": "Kaly\\Di\\Parameters::resolveParameters",
+                    "selfNs": 463912,
+                    "calls": 400,
+                    "selfAllocBytes": 79488
                 },
                 {
                     "name": "Kaly\\Di\\DefinitionGuard::normalizeId",
-                    "selfNs": 300040,
+                    "selfNs": 393631,
                     "calls": 5194,
                     "selfAllocBytes": 0
                 },
                 {
-                    "name": "Kaly\\Di\\Parameters::candidates",
-                    "selfNs": 275413,
-                    "calls": 526,
-                    "selfAllocBytes": 134560
-                },
-                {
                     "name": "Kaly\\Di\\ReflectionCache::key",
-                    "selfNs": 268541,
+                    "selfNs": 387217,
                     "calls": 2800,
                     "selfAllocBytes": 112000
                 },
                 {
                     "name": "Kaly\\Di\\Container::resolve",
-                    "selfNs": 258862,
+                    "selfNs": 364712,
                     "calls": 400,
                     "selfAllocBytes": 25440
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 254214,
-                    "calls": 1,
-                    "selfAllocBytes": 48088
+                    "name": "Kaly\\Di\\Container::hasEntry",
+                    "selfNs": 345290,
+                    "calls": 926,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "Kaly\\Di\\Parameters::candidates",
+                    "selfNs": 342459,
+                    "calls": 526,
+                    "selfAllocBytes": 134560
                 },
                 {
                     "name": "Composer\\Autoload\\ClassLoader::findFile",
-                    "selfNs": 252880,
+                    "selfNs": 330507,
                     "calls": 602,
                     "selfAllocBytes": 39576
                 },
                 {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 232594,
-                    "calls": 1,
-                    "selfAllocBytes": 48792
-                },
-                {
-                    "name": "Kaly\\Di\\Parameters::resolveSingleParameter",
-                    "selfNs": 220665,
-                    "calls": 526,
-                    "selfAllocBytes": 113616
-                },
-                {
-                    "name": "Kaly\\Di\\Definitions::has",
-                    "selfNs": 217715,
-                    "calls": 1198,
-                    "selfAllocBytes": 0
-                },
-                {
                     "name": "Kaly\\Di\\ReflectionCache::reflection",
-                    "selfNs": 183249,
+                    "selfNs": 327748,
                     "calls": 400,
                     "selfAllocBytes": 148608
                 },
                 {
-                    "name": "Kaly\\Di\\DefinitionGuard::isClassId",
-                    "selfNs": 177106,
-                    "calls": 1200,
-                    "selfAllocBytes": 0
-                },
-                {
-                    "name": "Kaly\\Di\\Definitions::aliasFor",
-                    "selfNs": 168999,
-                    "calls": 1198,
-                    "selfAllocBytes": 0
-                },
-                {
-                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:164}",
-                    "selfNs": 163326,
+                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:149}",
+                    "selfNs": 299583,
                     "calls": 2,
                     "selfAllocBytes": 256
                 },
                 {
-                    "name": "Kaly\\Di\\Container::get",
-                    "selfNs": 162627,
-                    "calls": 539,
+                    "name": "Kaly\\Di\\Container::canonicalId",
+                    "selfNs": 276023,
+                    "calls": 400,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:104}:106}",
+                    "selfNs": 275283,
+                    "calls": 264,
+                    "selfAllocBytes": 87576
+                },
+                {
+                    "name": "Kaly\\Di\\Container::resolveConstructorArguments",
+                    "selfNs": 273405,
+                    "calls": 400,
                     "selfAllocBytes": 0
                 }
             ]
         },
         "default080": {
-            "wallUnprofiledMs": 16.87,
-            "wallProfiledMs": 20.33,
-            "profilerOverheadPct": 20.5,
+            "totalCalls": 25804,
+            "wallUnprofiledMs": 26.02,
+            "wallProfiledMs": 35.51,
+            "profilerOverheadPct": 36.5,
             "meta": {
                 "php_version": "8.4.28",
                 "sapi": "cli",
                 "script": "/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php",
-                "started_at": 1797527358,
-                "wall_ns": 20334453,
-                "peak_mem_bytes": 2643384,
+                "started_at": 1797529532,
+                "wall_ns": 35514449,
+                "peak_mem_bytes": 2641032,
                 "total_calls": 25804,
                 "total_sql": 0,
                 "sql_dropped": 0,
@@ -260,71 +276,71 @@
             "categories": {
                 "non_kaly": {
                     "calls": 4205,
-                    "selfNs": 14225557,
-                    "inclNs": 90022711,
-                    "selfAllocBytes": 2351520,
-                    "inclAllocBytes": 13730264
+                    "selfNs": 23384478,
+                    "inclNs": 156183904,
+                    "selfAllocBytes": 2351832,
+                    "inclAllocBytes": 13730664
                 },
                 "kaly_other": {
-                    "calls": 2004,
-                    "selfNs": 301540,
-                    "inclNs": 483511,
+                    "calls": 1604,
+                    "selfNs": 164544,
+                    "inclNs": 191917,
                     "selfAllocBytes": 320,
                     "inclAllocBytes": 320
                 },
                 "definition_registration": {
                     "calls": 1600,
-                    "selfNs": 1027763,
-                    "inclNs": 13040797,
+                    "selfNs": 1113100,
+                    "inclNs": 24078168,
                     "selfAllocBytes": 82032,
                     "inclAllocBytes": 1576520
                 },
                 "callback_handling": {
                     "calls": 2400,
-                    "selfNs": 178280,
-                    "inclNs": 199699,
+                    "selfNs": 196529,
+                    "inclNs": 218815,
                     "selfAllocBytes": 0,
                     "inclAllocBytes": 0
                 },
                 "identifier_normalization": {
                     "calls": 8926,
-                    "selfNs": 2052995,
-                    "inclNs": 33863797,
+                    "selfNs": 7703788,
+                    "inclNs": 66477887,
                     "selfAllocBytes": 127944,
                     "inclAllocBytes": 4466376
                 },
                 "availability_checks": {
                     "calls": 2494,
-                    "selfNs": 252668,
-                    "inclNs": 252668,
+                    "selfNs": 275346,
+                    "inclNs": 275346,
                     "selfAllocBytes": 16,
                     "inclAllocBytes": 16
                 },
-                "instance_lookups": {
-                    "calls": 13,
-                    "selfNs": 3650,
-                    "inclNs": 3153669,
+                "instance_location": {
+                    "calls": 1339,
+                    "selfNs": 415325,
+                    "inclNs": 10422525,
                     "selfAllocBytes": 0,
-                    "inclAllocBytes": 663496
+                    "inclAllocBytes": 1833104
                 },
                 "container_resolution": {
-                    "calls": 2126,
-                    "selfNs": 895818,
-                    "inclNs": 12122835,
+                    "calls": 1200,
+                    "selfNs": 792749,
+                    "inclNs": 7296892,
                     "selfAllocBytes": 50944,
-                    "inclAllocBytes": 2495848
+                    "inclAllocBytes": 1326240
                 },
-                "reflection": {
+                "reflection_cache_access": {
                     "calls": 400,
-                    "selfNs": 183602,
-                    "inclNs": 228372,
+                    "selfNs": 213240,
+                    "inclNs": 255959,
                     "selfAllocBytes": 148608,
                     "inclAllocBytes": 164608
                 },
                 "parameter_resolution": {
                     "calls": 1636,
-                    "selfNs": 686823,
-                    "inclNs": 11266103,
+                    "selfNs": 705403,
+                    "inclNs": 12467851,
                     "selfAllocBytes": 298208,
                     "inclAllocBytes": 2234136
                 }
@@ -332,167 +348,168 @@
             "topSelf": [
                 {
                     "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:61}",
-                    "selfNs": 8819443,
+                    "selfNs": 13896688,
                     "calls": 600,
                     "selfAllocBytes": 1180816
                 },
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:45}",
-                    "selfNs": 1647331,
-                    "calls": 609,
-                    "selfAllocBytes": 330976
-                },
-                {
-                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1269630,
-                    "calls": 18,
-                    "selfAllocBytes": 275080
-                },
-                {
-                    "name": "Kaly\\Di\\Definitions::bind",
-                    "selfNs": 959566,
-                    "calls": 1200,
-                    "selfAllocBytes": 82032
-                },
-                {
                     "name": "Kaly\\Di\\ReflectionCache::canonicalName",
-                    "selfNs": 908238,
+                    "selfNs": 6494816,
                     "calls": 1200,
                     "selfAllocBytes": 63944
                 },
                 {
-                    "name": "Kaly\\Di\\Container::build",
-                    "selfNs": 396973,
-                    "calls": 400,
-                    "selfAllocBytes": 25504
+                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
+                    "selfNs": 4409407,
+                    "calls": 18,
+                    "selfAllocBytes": 275080
+                },
+                {
+                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:45}",
+                    "selfNs": 2063984,
+                    "calls": 609,
+                    "selfAllocBytes": 330936
+                },
+                {
+                    "name": "Kaly\\Di\\Definitions::bind",
+                    "selfNs": 1025285,
+                    "calls": 1200,
+                    "selfAllocBytes": 82032
                 },
                 {
                     "name": "Composer\\Autoload\\ClassLoader::findFileWithExtension",
-                    "selfNs": 395682,
+                    "selfNs": 536293,
                     "calls": 602,
                     "selfAllocBytes": 112736
                 },
                 {
+                    "name": "Kaly\\Di\\Container::build",
+                    "selfNs": 447715,
+                    "calls": 400,
+                    "selfAllocBytes": 25504
+                },
+                {
                     "name": "Kaly\\Di\\Definitions::writableId",
-                    "selfNs": 387804,
+                    "selfNs": 426824,
                     "calls": 1200,
                     "selfAllocBytes": 0
                 },
                 {
+                    "name": "Composer\\Autoload\\ClassLoader::findFile",
+                    "selfNs": 321620,
+                    "calls": 602,
+                    "selfAllocBytes": 39576
+                },
+                {
                     "name": "Kaly\\Di\\DefinitionGuard::isCanonicalId",
-                    "selfNs": 292571,
+                    "selfNs": 309615,
                     "calls": 1200,
                     "selfAllocBytes": 0
                 },
                 {
                     "name": "Kaly\\Di\\Parameters::resolveParameters",
-                    "selfNs": 274322,
+                    "selfNs": 277274,
                     "calls": 184,
                     "selfAllocBytes": 79488
                 },
                 {
                     "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 257251,
+                    "selfNs": 276856,
                     "calls": 1,
                     "selfAllocBytes": 48088
                 },
                 {
-                    "name": "Composer\\Autoload\\ClassLoader::findFile",
-                    "selfNs": 253301,
-                    "calls": 602,
-                    "selfAllocBytes": 39576
+                    "name": "{main:bootstrap.php}",
+                    "selfNs": 260452,
+                    "calls": 1,
+                    "selfAllocBytes": 48824
                 },
                 {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 242118,
+                    "name": "{main:di-transfer-cycle.php}",
+                    "selfNs": 253235,
                     "calls": 1,
-                    "selfAllocBytes": 48792
+                    "selfAllocBytes": 8240
                 },
                 {
                     "name": "Kaly\\Di\\Container::resolve",
-                    "selfNs": 236169,
+                    "selfNs": 252629,
                     "calls": 400,
                     "selfAllocBytes": 25440
                 },
                 {
                     "name": "Kaly\\Di\\Parameters::resolveSingleParameter",
-                    "selfNs": 234793,
+                    "selfNs": 238906,
                     "calls": 526,
                     "selfAllocBytes": 218720
                 },
                 {
                     "name": "Kaly\\Di\\ReflectionCache::reflection",
-                    "selfNs": 183602,
+                    "selfNs": 213240,
                     "calls": 400,
                     "selfAllocBytes": 148608
                 },
                 {
-                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:164}",
-                    "selfNs": 166385,
-                    "calls": 2,
-                    "selfAllocBytes": 320
-                },
-                {
-                    "name": "Kaly\\Di\\DefinitionGuard::normalizeId",
-                    "selfNs": 165163,
-                    "calls": 2400,
-                    "selfAllocBytes": 0
-                },
-                {
-                    "name": "Kaly\\Di\\ReflectionCache::key",
-                    "selfNs": 162692,
-                    "calls": 1600,
-                    "selfAllocBytes": 64000
-                },
-                {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
-                    "selfNs": 157066,
-                    "calls": 1,
-                    "selfAllocBytes": 40848
-                },
-                {
                     "name": "Kaly\\Di\\Container::locateEntry",
-                    "selfNs": 150917,
+                    "selfNs": 209672,
                     "calls": 400,
                     "selfAllocBytes": 0
                 },
                 {
-                    "name": "{main:di-transfer-cycle.php}",
-                    "selfNs": 149130,
+                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
+                    "selfNs": 186247,
                     "calls": 1,
-                    "selfAllocBytes": 7920
+                    "selfAllocBytes": 40848
+                },
+                {
+                    "name": "Kaly\\Di\\DefinitionGuard::normalizeId",
+                    "selfNs": 177781,
+                    "calls": 2400,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:149}",
+                    "selfNs": 175470,
+                    "calls": 2,
+                    "selfAllocBytes": 320
+                },
+                {
+                    "name": "Kaly\\Di\\ReflectionCache::key",
+                    "selfNs": 170221,
+                    "calls": 1600,
+                    "selfAllocBytes": 64000
                 },
                 {
                     "name": "Kaly\\Di\\DefinitionGuard::assertNotDefined",
-                    "selfNs": 146710,
+                    "selfNs": 161283,
                     "calls": 1200,
                     "selfAllocBytes": 0
                 },
                 {
                     "name": "Kaly\\Di\\Container::resolveAvailable",
-                    "selfNs": 121440,
+                    "selfNs": 135530,
                     "calls": 526,
                     "selfAllocBytes": 0
                 },
                 {
-                    "name": "Kaly\\Di\\Container::resolveConstructorArguments",
-                    "selfNs": 100679,
-                    "calls": 400,
+                    "name": "Composer\\Autoload\\ClassLoader::loadClass",
+                    "selfNs": 109230,
+                    "calls": 602,
                     "selfAllocBytes": 0
                 }
             ]
         },
         "noeager080": {
-            "wallUnprofiledMs": 9.93,
-            "wallProfiledMs": 13.25,
-            "profilerOverheadPct": 33.4,
+            "totalCalls": 19004,
+            "wallUnprofiledMs": 17.13,
+            "wallProfiledMs": 28.74,
+            "profilerOverheadPct": 67.8,
             "meta": {
                 "php_version": "8.4.28",
                 "sapi": "cli",
                 "script": "/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php",
-                "started_at": 1797527360,
-                "wall_ns": 13247062,
-                "peak_mem_bytes": 1826696,
+                "started_at": 1797529536,
+                "wall_ns": 28736959,
+                "peak_mem_bytes": 1824344,
                 "total_calls": 19004,
                 "total_sql": 0,
                 "sql_dropped": 0,
@@ -501,403 +518,404 @@
             "categories": {
                 "non_kaly": {
                     "calls": 2205,
-                    "selfNs": 8632393,
-                    "inclNs": 55239312,
-                    "selfAllocBytes": 1486496,
-                    "inclAllocBytes": 8810752
+                    "selfNs": 21557386,
+                    "inclNs": 127632148,
+                    "selfAllocBytes": 1486808,
+                    "inclAllocBytes": 8811152
                 },
                 "kaly_other": {
-                    "calls": 804,
-                    "selfNs": 258543,
-                    "inclNs": 443675,
+                    "calls": 404,
+                    "selfNs": 132089,
+                    "inclNs": 172944,
                     "selfAllocBytes": 320,
                     "inclAllocBytes": 320
                 },
                 "definition_registration": {
                     "calls": 1600,
-                    "selfNs": 674447,
-                    "inclNs": 1390811,
+                    "selfNs": 1210490,
+                    "inclNs": 2736444,
                     "selfAllocBytes": 82032,
                     "inclAllocBytes": 113000
                 },
                 "callback_handling": {
                     "calls": 2400,
-                    "selfNs": 182864,
-                    "inclNs": 211918,
+                    "selfNs": 269460,
+                    "inclNs": 310828,
                     "selfAllocBytes": 0,
                     "inclAllocBytes": 0
                 },
                 "identifier_normalization": {
                     "calls": 5326,
-                    "selfNs": 565177,
-                    "inclNs": 863074,
+                    "selfNs": 938081,
+                    "inclNs": 1732350,
                     "selfAllocBytes": 16000,
                     "inclAllocBytes": 46968
                 },
                 "availability_checks": {
                     "calls": 2494,
-                    "selfNs": 232343,
-                    "inclNs": 232343,
+                    "selfNs": 371861,
+                    "inclNs": 371861,
                     "selfAllocBytes": 16,
                     "inclAllocBytes": 16
                 },
-                "instance_lookups": {
-                    "calls": 13,
-                    "selfNs": 5458,
-                    "inclNs": 7438499,
+                "instance_location": {
+                    "calls": 1339,
+                    "selfNs": 544510,
+                    "inclNs": 34549484,
                     "selfAllocBytes": 0,
-                    "inclAllocBytes": 1116984
+                    "inclAllocBytes": 3237256
                 },
                 "container_resolution": {
-                    "calls": 2126,
-                    "selfNs": 1159371,
-                    "inclNs": 29109343,
+                    "calls": 1200,
+                    "selfNs": 1572380,
+                    "inclNs": 23663779,
                     "selfAllocBytes": 58944,
-                    "inclAllocBytes": 4353488
+                    "inclAllocBytes": 2233216
                 },
-                "reflection": {
+                "reflection_cache_access": {
                     "calls": 400,
-                    "selfNs": 288852,
-                    "inclNs": 355802,
+                    "selfNs": 413358,
+                    "inclNs": 504610,
                     "selfAllocBytes": 148656,
                     "inclAllocBytes": 164656
                 },
                 "parameter_resolution": {
                     "calls": 1636,
-                    "selfNs": 743038,
-                    "inclNs": 27725444,
+                    "selfNs": 1160342,
+                    "inclNs": 43834501,
                     "selfAllocBytes": 298208,
                     "inclAllocBytes": 4157304
                 }
             },
             "topSelf": [
                 {
+                    "name": "{main:bootstrap.php}",
+                    "selfNs": 7952352,
+                    "calls": 1,
+                    "selfAllocBytes": 48824
+                },
+                {
                     "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:61}",
-                    "selfNs": 3376937,
+                    "selfNs": 5370712,
                     "calls": 200,
                     "selfAllocBytes": 443880
                 },
                 {
                     "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:45}",
-                    "selfNs": 1696376,
+                    "selfNs": 3133255,
                     "calls": 209,
-                    "selfAllocBytes": 306400
+                    "selfAllocBytes": 306360
                 },
                 {
                     "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1412534,
+                    "selfNs": 1893443,
                     "calls": 18,
                     "selfAllocBytes": 275080
                 },
                 {
                     "name": "Kaly\\Di\\Definitions::bind",
-                    "selfNs": 606274,
+                    "selfNs": 1104794,
                     "calls": 1200,
                     "selfAllocBytes": 82032
                 },
                 {
                     "name": "Kaly\\Di\\Container::build",
-                    "selfNs": 605088,
+                    "selfNs": 1028052,
                     "calls": 400,
                     "selfAllocBytes": 33504
                 },
                 {
-                    "name": "Kaly\\Di\\ReflectionCache::reflection",
-                    "selfNs": 288852,
-                    "calls": 400,
-                    "selfAllocBytes": 148656
-                },
-                {
-                    "name": "Kaly\\Di\\Parameters::resolveParameters",
-                    "selfNs": 277686,
-                    "calls": 184,
-                    "selfAllocBytes": 79488
-                },
-                {
                     "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 268785,
+                    "selfNs": 910858,
                     "calls": 1,
                     "selfAllocBytes": 48088
                 },
                 {
+                    "name": "Kaly\\Di\\Parameters::resolveParameters",
+                    "selfNs": 436408,
+                    "calls": 184,
+                    "selfAllocBytes": 79488
+                },
+                {
+                    "name": "Kaly\\Di\\Definitions::writableId",
+                    "selfNs": 413651,
+                    "calls": 1200,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "Kaly\\Di\\ReflectionCache::reflection",
+                    "selfNs": 413358,
+                    "calls": 400,
+                    "selfAllocBytes": 148656
+                },
+                {
                     "name": "Kaly\\Di\\Container::resolve",
-                    "selfNs": 261630,
+                    "selfNs": 409721,
                     "calls": 400,
                     "selfAllocBytes": 25440
                 },
                 {
                     "name": "Kaly\\Di\\Parameters::resolveSingleParameter",
-                    "selfNs": 259433,
+                    "selfNs": 402319,
                     "calls": 526,
                     "selfAllocBytes": 218720
                 },
                 {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 250888,
-                    "calls": 1,
-                    "selfAllocBytes": 48792
-                },
-                {
-                    "name": "Kaly\\Di\\Definitions::writableId",
-                    "selfNs": 220846,
-                    "calls": 1200,
-                    "selfAllocBytes": 0
-                },
-                {
-                    "name": "Kaly\\Di\\Container::locateEntry",
-                    "selfNs": 173413,
-                    "calls": 400,
-                    "selfAllocBytes": 0
-                },
-                {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
-                    "selfNs": 170220,
-                    "calls": 1,
-                    "selfAllocBytes": 40848
-                },
-                {
                     "name": "Composer\\Autoload\\ClassLoader::findFileWithExtension",
-                    "selfNs": 157191,
+                    "selfNs": 248172,
                     "calls": 202,
                     "selfAllocBytes": 37520
                 },
                 {
-                    "name": "Kaly\\Di\\DefinitionGuard::normalizeId",
-                    "selfNs": 149088,
-                    "calls": 2400,
-                    "selfAllocBytes": 0
-                },
-                {
-                    "name": "{main:di-transfer-cycle.php}",
-                    "selfNs": 138504,
-                    "calls": 1,
-                    "selfAllocBytes": 7920
-                },
-                {
-                    "name": "Kaly\\Di\\Container::resolveAvailable",
-                    "selfNs": 132647,
-                    "calls": 526,
-                    "selfAllocBytes": 0
-                },
-                {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 126861,
-                    "calls": 1,
-                    "selfAllocBytes": 2320
-                },
-                {
-                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:164}",
-                    "selfNs": 121876,
+                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:149}",
+                    "selfNs": 242239,
                     "calls": 2,
                     "selfAllocBytes": 320
                 },
                 {
-                    "name": "Kaly\\Di\\Container::resolveConstructorArguments",
-                    "selfNs": 120118,
+                    "name": "Kaly\\Di\\DefinitionGuard::normalizeId",
+                    "selfNs": 234992,
+                    "calls": 2400,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "Kaly\\Di\\Container::locateEntry",
+                    "selfNs": 233353,
                     "calls": 400,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "{main:di-transfer-cycle.php}",
+                    "selfNs": 210507,
+                    "calls": 1,
+                    "selfAllocBytes": 8240
+                },
+                {
+                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
+                    "selfNs": 207938,
+                    "calls": 1,
+                    "selfAllocBytes": 40848
+                },
+                {
+                    "name": "Kaly\\Di\\Container::resolveAvailable",
+                    "selfNs": 204126,
+                    "calls": 526,
                     "selfAllocBytes": 0
                 },
                 {
                     "name": "Kaly\\Di\\DefinitionGuard::assertNotDefined",
-                    "selfNs": 113506,
+                    "selfNs": 185673,
                     "calls": 1200,
                     "selfAllocBytes": 0
                 },
                 {
-                    "name": "Kaly\\Di\\Container::configure",
-                    "selfNs": 94035,
+                    "name": "Kaly\\Di\\Container::resolveConstructorArguments",
+                    "selfNs": 185051,
                     "calls": 400,
                     "selfAllocBytes": 0
                 },
                 {
+                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:104}:106}",
+                    "selfNs": 155675,
+                    "calls": 264,
+                    "selfAllocBytes": 87576
+                },
+                {
                     "name": "Composer\\Autoload\\ClassLoader::findFile",
-                    "selfNs": 90815,
+                    "selfNs": 143756,
                     "calls": 202,
                     "selfAllocBytes": 11240
                 },
                 {
-                    "name": "json_decode",
-                    "selfNs": 89072,
-                    "calls": 2,
-                    "selfAllocBytes": 89072
+                    "name": "Kaly\\Di\\TypeMatcher::className",
+                    "selfNs": 139130,
+                    "calls": 526,
+                    "selfAllocBytes": 0
+                },
+                {
+                    "name": "Kaly\\Di\\Parameters::fromAvailableContainer",
+                    "selfNs": 136564,
+                    "calls": 526,
+                    "selfAllocBytes": 0
                 }
             ]
         },
         "ref": {
-            "wallUnprofiledMs": 6.21,
-            "wallProfiledMs": 7.18,
-            "profilerOverheadPct": 15.6,
+            "totalCalls": 1936,
+            "wallUnprofiledMs": 9.93,
+            "wallProfiledMs": 17.03,
+            "profilerOverheadPct": 71.4,
             "meta": {
                 "php_version": "8.4.28",
                 "sapi": "cli",
                 "script": "/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php",
-                "started_at": 1797527355,
-                "wall_ns": 7179022,
-                "peak_mem_bytes": 1388520,
-                "total_calls": 2458,
+                "started_at": 1797529523,
+                "wall_ns": 17031574,
+                "peak_mem_bytes": 1441848,
+                "total_calls": 1936,
                 "total_sql": 0,
                 "sql_dropped": 0,
                 "total_sql_ns": 0
             },
             "categories": {
                 "non_kaly": {
-                    "calls": 2458,
-                    "selfNs": 6681485,
-                    "inclNs": 34084734,
-                    "selfAllocBytes": 1326408,
-                    "inclAllocBytes": 6599288
+                    "calls": 1936,
+                    "selfNs": 13379694,
+                    "inclNs": 61841417,
+                    "selfAllocBytes": 1225800,
+                    "inclAllocBytes": 6034568
                 }
             },
             "topSelf": [
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:61}",
-                    "selfNs": 2935944,
-                    "calls": 200,
-                    "selfAllocBytes": 486120
-                },
-                {
                     "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1398080,
+                    "selfNs": 7176717,
                     "calls": 18,
                     "selfAllocBytes": 275080
                 },
                 {
-                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:134}",
-                    "selfNs": 624004,
-                    "calls": 528,
-                    "selfAllocBytes": 223568
+                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:61}",
+                    "selfNs": 3775871,
+                    "calls": 201,
+                    "selfAllocBytes": 588088
+                },
+                {
+                    "name": "P200f13e\\Compiled::build",
+                    "selfNs": 419928,
+                    "calls": 2,
+                    "selfAllocBytes": 14136
                 },
                 {
                     "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 292579,
+                    "selfNs": 289401,
                     "calls": 1,
                     "selfAllocBytes": 48088
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 262493,
+                    "selfNs": 264118,
                     "calls": 1,
-                    "selfAllocBytes": 48792
-                },
-                {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
-                    "selfNs": 183152,
-                    "calls": 1,
-                    "selfAllocBytes": 40848
+                    "selfAllocBytes": 48824
                 },
                 {
                     "name": "Composer\\Autoload\\ClassLoader::findFileWithExtension",
-                    "selfNs": 147761,
-                    "calls": 201,
-                    "selfAllocBytes": 37176
+                    "selfNs": 192356,
+                    "calls": 202,
+                    "selfAllocBytes": 37368
                 },
                 {
                     "name": "{main:di-transfer-cycle.php}",
-                    "selfNs": 110053,
+                    "selfNs": 185522,
                     "calls": 1,
                     "selfAllocBytes": 8712
                 },
                 {
+                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
+                    "selfNs": 183630,
+                    "calls": 1,
+                    "selfAllocBytes": 40848
+                },
+                {
+                    "name": "Composer\\Autoload\\ClassLoader::findFile",
+                    "selfNs": 113750,
+                    "calls": 202,
+                    "selfAllocBytes": 11224
+                },
+                {
                     "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:104}:106}",
-                    "selfNs": 88843,
+                    "selfNs": 110885,
                     "calls": 264,
                     "selfAllocBytes": 87576
                 },
                 {
-                    "name": "Composer\\Autoload\\ClassLoader::findFile",
-                    "selfNs": 87701,
-                    "calls": 201,
-                    "selfAllocBytes": 11240
-                },
-                {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 78157,
-                    "calls": 1,
-                    "selfAllocBytes": 19240
-                },
-                {
                     "name": "{main:autoload.php}",
-                    "selfNs": 66189,
+                    "selfNs": 90934,
                     "calls": 1,
                     "selfAllocBytes": 6272
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 43387,
+                    "selfNs": 76404,
                     "calls": 1,
-                    "selfAllocBytes": 9560
+                    "selfAllocBytes": 19240
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 42410,
+                    "selfNs": 53344,
                     "calls": 1,
                     "selfAllocBytes": 5352
                 },
                 {
                     "name": "Composer\\Autoload\\ClassLoader::loadClass",
-                    "selfNs": 36678,
-                    "calls": 201,
+                    "selfNs": 50819,
+                    "calls": 202,
                     "selfAllocBytes": 0
                 },
                 {
+                    "name": "{main:bootstrap.php}",
+                    "selfNs": 44697,
+                    "calls": 1,
+                    "selfAllocBytes": 9560
+                },
+                {
                     "name": "{closure:Composer\\Autoload\\ClassLoader::initializeIncludeClosure():575}",
-                    "selfNs": 30574,
+                    "selfNs": 38798,
                     "calls": 1,
                     "selfAllocBytes": 1824
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 30478,
+                    "selfNs": 31865,
                     "calls": 1,
                     "selfAllocBytes": 4584
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 24023,
+                    "selfNs": 26386,
                     "calls": 1,
                     "selfAllocBytes": 2768
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 22385,
+                    "selfNs": 25287,
                     "calls": 1,
                     "selfAllocBytes": 2320
                 },
                 {
                     "name": "HeavyWorld\\DiCost\\InstantiationRegistry::increment",
-                    "selfNs": 19193,
+                    "selfNs": 22885,
                     "calls": 400,
                     "selfAllocBytes": 0
                 },
                 {
-                    "name": "json_encode",
-                    "selfNs": 11919,
-                    "calls": 1,
-                    "selfAllocBytes": 512
+                    "name": "{closure:{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}:133}",
+                    "selfNs": 15325,
+                    "calls": 2,
+                    "selfAllocBytes": 8168
                 },
                 {
                     "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:127}",
-                    "selfNs": 9932,
+                    "selfNs": 13926,
                     "calls": 2,
-                    "selfAllocBytes": 3168
+                    "selfAllocBytes": 1520
                 },
                 {
-                    "name": "Composer\\Autoload\\ClassLoader::__construct",
-                    "selfNs": 8995,
+                    "name": "json_encode",
+                    "selfNs": 12241,
                     "calls": 1,
-                    "selfAllocBytes": 0
+                    "selfAllocBytes": 640
+                },
+                {
+                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/di-transfer-cycle.php:75}",
+                    "selfNs": 7377,
+                    "calls": 2,
+                    "selfAllocBytes": 752
                 },
                 {
                     "name": "{main:bootstrap80.php}",
-                    "selfNs": 4515,
+                    "selfNs": 6862,
                     "calls": 1,
                     "selfAllocBytes": 0
-                },
-                {
-                    "name": "Composer\\Autoload\\ClassLoader::register",
-                    "selfNs": 3704,
-                    "calls": 1,
-                    "selfAllocBytes": 408
                 }
             ]
         }

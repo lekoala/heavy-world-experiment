@@ -110,8 +110,8 @@ foreach ($modes as $modeKey => [$mode, $srcKey]) {
         $out = [];
         exec(implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>/dev/null', $out);
         $row = json_decode(trim(implode('', $out)), true);
-        if (is_array($row) && isset($row['totalMs'])) {
-            $unprofiled[] = (float) $row['totalMs'];
+        if (is_array($row) && isset($row['harnessTotalMs'])) {
+            $unprofiled[] = (float) $row['harnessTotalMs'];
         }
     }
     sort($unprofiled);
