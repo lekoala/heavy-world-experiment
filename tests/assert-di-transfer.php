@@ -39,7 +39,10 @@ function tr(bool $condition, string $name, array &$failures): void
 }
 
 $cells = $artifact['cells'];
-tr(count($cells) >= 4, 'matrix-has-cells', $failures);
+tr(is_array($cells) && count($cells) >= 4, 'matrix-has-cells', $failures);
+if (!is_array($cells)) {
+    $cells = [];
+}
 
 $modes = ['ref', 'default071', 'default080', 'noeager080'];
 foreach ($cells as $key => $cell) {
