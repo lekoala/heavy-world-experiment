@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy lint analyze check check-cross
 
 setup:
 	composer install
@@ -179,6 +179,16 @@ bench-di-transfer-ci:
 	php bin/di-transfer-setup.php
 	php bin/di-transfer-cost.php --sizes=50 --samples=2 --envs=host --out=benchmarks/results/ci-di-transfer-cost.json
 	php tests/assert-di-transfer.php benchmarks/results/ci-di-transfer-cost.json
+
+bench-tpl-transfer:
+	php bin/tpl-transfer-setup.php
+	php bin/tpl-transfer-cost.php
+	php tests/assert-tpl-transfer.php
+
+bench-tpl-transfer-ci:
+	php bin/tpl-transfer-setup.php
+	php bin/tpl-transfer-cost.php --sizes=5 --samples=2 --workloads=structural --out=benchmarks/results/ci-tpl-transfer-cost.json
+	php tests/assert-tpl-transfer.php benchmarks/results/ci-tpl-transfer-cost.json --sizes=5 --samples=2 --workloads=structural
 
 bench-scoped-cache-ci: bench-scoped-cache
 
