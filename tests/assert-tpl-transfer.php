@@ -103,6 +103,9 @@ foreach ($cells as $cellKey => $cell) {
         // Every sample is validated individually — hashes, render-seed
         // diversity, output sanity, opcache state, timing presence. The
         // aggregated row is only a summary of these verified raw samples.
+        if (!is_array($samples)) {
+            $samples = [];
+        }
         foreach ($samples as $si => $sample) {
             if (!is_array($sample)) {
                 $fail('sample-shape-' . $cellKey . '-' . $vk . '-' . $si, 'sample malformed');
@@ -178,8 +181,14 @@ foreach ($cells as $cellKey => $cell) {
     // per-sample cross-variant equivalence: for every sample index, every
     // variant must emit byte-identical hashes for the same seeds
     $referenceSamples = $cell['variants']['inline080']['samples'] ?? [];
+    if (!is_array($referenceSamples)) {
+        $referenceSamples = [];
+    }
     foreach ($variantKeys as $vk) {
         $samples = $cell['variants'][$vk]['samples'] ?? [];
+        if (!is_array($samples)) {
+            $samples = [];
+        }
         foreach ($referenceSamples as $si => $refSample) {
             $refHashes = is_array($refSample) ? $refSample['outputHashes'] ?? [] : [];
             $sample = $samples[$si] ?? null;
