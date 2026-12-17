@@ -24,3 +24,4 @@ benchmarks/results/ci-parallel-e2e.json
 /benchmarks/results/ci-query-lifecycle.json
 /benchmarks/results/ci-orm-compile-cost.json
 /benchmarks/results/ci-plan-selectivity.json
+/benchmarks/results/ci-result-cache-cost.json
