@@ -44,6 +44,27 @@ if (!is_array($cells)) {
     $cells = [];
 }
 
+// Matrix completeness: the cells present must be exactly the cross-product
+// the run claims — environments × sizes × {used-only, unused} × {assert1,
+// assert-1}. A silently missing cell must fail the gate, not pass unnoticed.
+$metaEnvs = $artifact['meta']['environments'] ?? [];
+$metaSizes = $artifact['meta']['sizes'] ?? [];
+$expectedSamples = (int) ($artifact['meta']['samples'] ?? 0);
+tr($expectedSamples >= 1, 'meta-declares-samples', $failures);
+$expectedCells = [];
+foreach (is_array($metaEnvs) ? $metaEnvs : [] as $e) {
+    foreach (is_array($metaSizes) ? $metaSizes : [] as $s) {
+        foreach (['used-only', 'unused'] as $u) {
+            foreach ([1, -1] as $a) {
+                $expectedCells[] = implode('|', [$e, "size$s", $u, "assert$a"]);
+            }
+        }
+    }
+}
+foreach ($expectedCells as $expectedKey) {
+    tr(isset($cells[$expectedKey]), "matrix-cell-present-$expectedKey", $failures);
+}
+
 $modes = ['ref', 'default071', 'default080', 'noeager080'];
 foreach ($cells as $key => $cell) {
     if (!is_array($cell)) {
@@ -63,7 +84,7 @@ foreach ($cells as $key => $cell) {
         // an aggregate that only reflects the first sample would be exactly
         // the blindness the laboratory documented in earlier phases.
         $samples = $data['samples'] ?? [];
-        tr(is_array($samples) && count($samples) >= 1, "$key-$mode-samples-present", $failures);
+        tr(is_array($samples) && count($samples) === $expectedSamples, "$key-$mode-exact-sample-count", $failures);
         foreach (is_array($samples) ? $samples : [] as $si => $sample) {
             if (!is_array($sample)) {
                 continue;

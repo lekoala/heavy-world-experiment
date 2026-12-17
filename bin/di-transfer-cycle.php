@@ -203,14 +203,16 @@ if ($first['container'] !== null) {
 
 // ---- second lifecycle in the same process: the reused-process dimension ----
 // Everything the process retains (loaded classes, reflection caches, static
-// state) carries over — exactly what PHP-FPM worker reuse would exploit, and
-// exactly what fresh-per-request deployment cannot.
+// state) carries over. This models a long-lived application worker or a test
+// suite rebuilding its resources — not PHP-FPM, which does not preserve
+// objects or applicative static caches between requests.
 unset($first, $rootObject, $container);
+// Both lifecycles are measured with the same encompassing timer — summing
+// individual phases for one and wall-timing the other would make the two
+// numbers non-comparable.
+$secondStart = hrtime(true);
 $second = $runLifecycle();
-$out['secondLifecycleMs'] = round(
-    $second['definitionsMs'] + $second['buildMs'] + $second['resolutionMs'],
-    4
-);
+$out['secondLifecycleMs'] = round((hrtime(true) - $secondStart) / 1e6, 4);
 $out['secondLifecycleResolutionMs'] = $second['resolutionMs'];
 
 $out['instantiations'] = $instantiations;
