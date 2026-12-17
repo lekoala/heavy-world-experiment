@@ -1,0 +1,146 @@
+{
+    "suite": "plan-selectivity",
+    "php": "8.4.15",
+    "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
+    "rows": 20000,
+    "skew": "category 1 = 95% of rows; categories 2..21 share 5%",
+    "executionsPerProbe": 12,
+    "results": {
+        "common": {
+            "category": 1,
+            "sequence": [
+                {
+                    "execution": 1,
+                    "node": "seqscan",
+                    "planHead": "Aggregate  (cost=406.50..406.51 rows=1 width=8)"
+                },
+                {
+                    "execution": 2,
+                    "node": "seqscan",
+                    "planHead": "Aggregate  (cost=406.50..406.51 rows=1 width=8)"
+                },
+                {
+                    "execution": 3,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 4,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 5,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 6,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 7,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 8,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 9,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 10,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 11,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                },
+                {
+                    "execution": 12,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+                }
+            ],
+            "literalPlanHead": "Aggregate  (cost=406.50..406.51 rows=1 width=8)",
+            "forcedGenericNode": "index",
+            "forcedGenericPlanHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+        },
+        "rare": {
+            "category": 7,
+            "sequence": [
+                {
+                    "execution": 1,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 2,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 3,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 4,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 5,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 6,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 7,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 8,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 9,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 10,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 11,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                },
+                {
+                    "execution": 12,
+                    "node": "index",
+                    "planHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)"
+                }
+            ],
+            "literalPlanHead": "Aggregate  (cost=9.32..9.33 rows=1 width=8)",
+            "forcedGenericNode": "index",
+            "forcedGenericPlanHead": "Aggregate  (cost=32.43..32.44 rows=1 width=8)"
+        }
+    }
+}

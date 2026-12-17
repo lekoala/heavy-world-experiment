@@ -32,7 +32,7 @@ query cache, and with a reused Query object.
 
 ### Statement lifecycle — structural counts
 
-| Variant | prepares (100 rows) | executes | server statements |
+| Variant | prepares (100 rows) | executes | live server statements |
 |---|---:|---:|---:|
 | q1fresh | 100 | 100 | yes |
 | q2reused | 1 | 100 | yes |
@@ -43,71 +43,111 @@ query cache, and with a reused Query object.
 The existing abstraction re-prepares on every operation — measured, consistent
 with its documented design rule ("no prepared statement cache"). Emulated
 prepares are client-side string substitution: `pg_prepared_statements` stays
-empty, the protocol evidence contracted in CI.
+empty. The artifact distinguishes **live server-side statements** (a snapshot
+of connection-local resources) from **cumulative preparation work** (the
+client-side prepares counter) — the two measure different things.
 
-### Wall time — direct connection vs 2 ms latency per network flight
+### Matched transaction comparison — the reviewer's correction
 
-| rows | variant | direct | 2 ms latency | latency amplification |
-|---:|---|---:|---:|---:|
-| 100 | q1fresh | 36.2 ms | 1421 ms | 39× |
-| 100 | q2reused | 18.2 ms | 452 ms | 25× |
-| 100 | q3grouped | 2.8 ms | **11.0 ms** | 4× |
-| 100 | q4kalydb | 41.1 ms | 1331 ms | 32× |
-| 1000 | q1fresh | 353 ms | 14587 ms | 41× |
-| 1000 | q2reused | 191 ms | 4614 ms | 24× |
-| 1000 | q3grouped | 20.0 ms | **146 ms** | 7× |
+The original autocommit workload conflated statement, network AND transaction
+lifecycle savings: every autocommit insert is its own transaction. The
+consolidated matrix runs every variant in both modes. Wall time in ms,
+environment-dependent medians on one machine — rows=1000 cells are the stable
+scale (rows=100 direct cells show visible machine dispersion, preserved
+per-cycle in the artifact):
 
-Environment-dependent timings; the structural counts above are the stable
-evidence. Ratios at this scale, on this harness:
+| rows=1000 | direct autocommit | direct explicit tx | 2 ms autocommit | 2 ms explicit tx |
+|---|---:|---:|---:|---:|
+| fresh per row | 441 | 247 | 13615 | 14792 |
+| reused (1 prepare) | 208 | **89** | 4927 | 4737 |
+| grouped | 20 | 19 | 152 | 150 |
+| kaly-db | 426 | 353 | 13763 | 13349 |
+| emulated reuse | 243 | 140 | 4699 | 4407 |
 
-1. **Explicit statement reuse halves repetitive-write cost even with zero
-   network latency** (36→18 ms at 100 rows) — prepare is real work on the
-   server, not only a network flight. Under 2 ms latency the gap becomes 3.1×.
-2. **Grouped SQL dominates everything under latency** — 129× faster than
-   fresh-per-row at 100 rows/2 ms — because it eliminates round trips, not
-   because it reuses anything. It is classified as a different contract: the
-   failure unit becomes the chunk.
-3. **The answer to the experiment question is yes**: explicit statement reuse
-   provides meaningful improvement for repetitive writes and fixture
-   construction — but grouping dwarfs it wherever the contract permits. Reuse
-   is the fallback when row-granular failure semantics must be preserved.
-4. **Emulated prepares are not cheaper than native reuse** (24 vs 18 ms direct
-   at 100 rows; slightly worse at 1000 rows) — client-side substitution still
-   pays per-execution escaping, and the server never sees a reusable plan.
-   There is no lazy middle ground where emulation wins.
+1. **The transaction lifecycle is a separate cost layer**: at 1000 rows
+   direct, explicit transactions save ~44% for fresh-per-row (441→247) and
+   ~57% for reuse (208→89) — per-row commit is expensive independent of
+   prepare. Under 2 ms latency the transaction dimension becomes invisible:
+   round trips dominate everything.
+2. **Statement reuse halves repetitive-write cost even inside the same
+   transaction mode** (247→89 ms explicit tx, 441→208 autocommit, at 1000 rows
+   direct) — prepare is real server work, not only a network flight. Under
+   latency the gap is ~3×.
+3. **Grouped SQL dominates everything under latency** — ~90× faster than
+   fresh-per-row at 1000 rows/2 ms — because it eliminates round trips, not
+   because it reuses anything. Classified as a different contract: the failure
+   unit becomes the chunk.
+4. **The answer to the experiment question remains yes**: explicit statement
+   reuse provides meaningful improvement for repetitive writes and fixture
+   construction — but grouping dwarfs it wherever the contract permits, and
+   transaction batching is a third independent layer. Reuse is the fallback
+   when row-granular failure semantics must be preserved.
+5. **Emulated prepares are not cheaper than native reuse** — client-side
+   substitution still pays per-execution escaping, and the server never sees
+   a reusable plan.
 
 ### Correctness controls
 
-- **Reuse after transaction failure and recovery**: a statement object reused
-  after its transaction rolls back (including a constraint violation inside
-  the transaction) executes correctly — the rolled-back rows are absent, the
-  post-rollback write lands. Contracted in CI.
-- **Connection replacement**: a `PDOStatement` pins its connection internally —
-  dropping the `PDO` handle does not close the connection while a statement
-  object lives. Statements are connection-local resources; they cannot migrate,
-  and they quietly extend connection lifetime.
+- **Complete row values verified every cycle**: every stored row compared
+  against the generated input (sku, nullable name, price, boolean) — not just
+  counts. Per-cycle results preserved in the artifact with CPU and memory
+  deltas.
+- **Reuse after transaction failure and recovery**: correct, contracted.
+- **Connection lifetime, uninstrumented PDO, real backend identifiers**: the
+  backend process (verified via `pg_backend_pid()` against `pg_stat_activity`
+  from a second connection) **stays alive after the PDO handle is dropped
+  while a statement object lives**, and dies once the statement is dropped.
+  Statements are connection-local resources that extend connection lifetime —
+  contracted in CI.
 - **Type fidelity**: `execute(array)` cannot express types — a PHP `false`
   becomes `''`, which PostgreSQL rejects as a boolean. Typed `bindValue`
   binding is the correct usage for reused statements, and it is part of the
-  measured work. Nulls, booleans and integers round-trip correctly through
-  both native and emulated prepares once typed.
+  measured work.
 
-### Query compilation (C4.2)
+### Query compilation (C4.2) — corrected measurements
 
-| Measurement | cost |
+**The first version of this experiment was itself a cache-correctness bug**:
+`ORMSetup` dev mode silently installs in-process ArrayAdapters for metadata
+AND query caches, so the supposedly uncached variants were already cached.
+The consolidation uses a plain `Configuration` (no caches at all) with
+explicit per-variant opt-in, and measures boot in fresh child processes —
+in-process reuse is never generalized to cross-request performance.
+
+| Measurement | cost per fresh process |
 |---|---:|
-| EntityManager boot + attribute metadata for 9 entities, uncached | **12.6 ms** |
-| same, metadata cache warm | **0.09 ms** (~145× less) |
-| DQL compilation, no query cache, fresh Query per repetition | 21 µs |
-| DQL compilation, PSR-6 query cache | 14 µs — hits exactly repetitions−shapes (190/200), contracted |
-| DQL compilation, reused Query object | 15 µs |
+| boot + attribute metadata, no cache at all | **24.3 ms** |
+| same, filesystem cache cold (construct + write) | 29.4 ms |
+| same, filesystem cache warm (retrieve) | **10.2 ms** |
+| DQL compilation, truly uncached (`useQueryCache(false)`, zero cache traffic — contracted) | **86 µs** |
+| DQL compilation, explicit query cache | 24 µs |
+| DQL compilation, reused Query object | 10 µs |
 
-ORM query compilation is small per query but pure repetition; the metadata
-cache is the dominant artifact (two orders of magnitude at boot), not the DQL
-parse cache. This is compilation caching — the artifact is the parsed query
-plan, not a result and not a PostgreSQL execution plan.
+The uncached DQL parse is **4× more expensive than the first version reported**
+— the implicit cache was hiding real parse cost. Cross-process metadata
+retrieval saves ~58% of uncached boot, not the ~99% that in-process reuse
+suggested. Query-cache hit accounting remains exact (hits = repetitions −
+distinct shapes) and `useQueryCache(false)` produces zero cache traffic —
+both contracted in CI.
 
-## Relationship to The Cache Tax
+### Read side: generic versus custom plans (reviewer extension)
+
+A skewed products table (category 1 = 95% of rows; rare categories a handful
+each), SQL-level `PREPARE`/`EXECUTE`/`EXPLAIN EXECUTE` per execution number:
+
+- **rare parameter**: index scan throughout — correct either way.
+- **common parameter**: first executions use a seqscan custom plan (right for
+  95% selectivity), then the statement switches to the **generic plan — an
+  index scan the custom planner never chose for this parameter**. Forcing
+  `plan_cache_mode = force_generic_plan` confirms: the generic plan is an
+  index scan for both parameters.
+
+The inversion is the finding: once the generic plan wins, a reused statement
+plans for the average case while serving the extreme. Statement reuse has a
+read-side correctness-relevant cost invisible to write benchmarks — the query
+is still correct, but the access strategy is no longer the one the planner
+would choose knowing the parameter.
+
+## Relationship to The Cache Tax## Relationship to The Cache Tax
 
 A prepared-statement pool *is* a cache: its entries are connection-local
 resources with a correctness contract (connection affinity, transaction
@@ -126,10 +166,14 @@ decision with a measured payoff and no new global guarantee to maintain.
 ## Artifacts
 
 - `bin/query-lifecycle.php` / `benchmarks/results/query-lifecycle.json`
-- `bin/orm-compile-cost.php` / `benchmarks/results/orm-compile-cost.json`
+- `bin/orm-compile-cost.php` + `bin/orm-boot-probe.php` / `benchmarks/results/orm-compile-cost.json`
+- `bin/plan-selectivity.php` / `benchmarks/results/plan-selectivity.json`
 - `tests/assert-query-lifecycle.php` — structural contracts: prepare/execute
-  counts per variant, correctness per cell, rollback-reuse probe, emulated
-  zero-server-statement evidence, query-cache hit accounting.
+  counts per variant, per-cycle row-value correctness, rollback-reuse probe,
+  backend-pinning probe, emulated zero-live-statement evidence, exact
+  query-cache hit accounting, zero cache traffic with `useQueryCache(false)`,
+  fresh-process boot coverage, generic/custom plan inversion. No timing
+  assertions anywhere in the gate.
 - `make bench-query-lifecycle` / `make bench-query-lifecycle-ci`
 
 Versions pinned in the artifacts (`php`, `postgres`, `lekoala/kaly-db`,
@@ -139,9 +183,11 @@ Versions pinned in the artifacts (`php`, `postgres`, `lekoala/kaly-db`,
 
 - PostgreSQL 18.7 over TCP; the latency proxy adds delay per network flight.
   Direct-connection numbers include real server work but no network latency.
-- The workload is INSERT-dominated repetitive writes; read-heavy reuse
-  patterns (same statement, varying selectivity) were not measured — generic
-  vs custom server-side plans are a separate question the plan explicitly
-  reserves.
+- The workload is INSERT-dominated repetitive writes; the read side is
+  covered structurally by the plan-selectivity probe (generic vs custom
+  plans), not by timing measurements.
+- Small cells (100 rows direct) show visible machine dispersion; per-cycle
+  measurements are preserved in the artifact and the conclusions rest on the
+  rows=1000 scale and on structural counts.
 - Timings are environment-dependent medians of 3 cycles on one machine;
   structural counts are the portable evidence.

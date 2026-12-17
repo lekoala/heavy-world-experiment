@@ -175,12 +175,14 @@ bench-scoped-cache-ci: bench-scoped-cache
 bench-query-lifecycle:
 	php bin/query-lifecycle.php
 	php bin/orm-compile-cost.php
+	php bin/plan-selectivity.php
 	php tests/assert-query-lifecycle.php
 
 bench-query-lifecycle-ci:
 	php bin/query-lifecycle.php --rows=100 --cycles=2 --latency=0,1 --out=benchmarks/results/ci-query-lifecycle.json
 	php bin/orm-compile-cost.php --cycles=2 --out=benchmarks/results/ci-orm-compile-cost.json
-	php tests/assert-query-lifecycle.php benchmarks/results/ci-query-lifecycle.json benchmarks/results/ci-orm-compile-cost.json
+	php bin/plan-selectivity.php --rows=10000 --out=benchmarks/results/ci-plan-selectivity.json
+	php tests/assert-query-lifecycle.php benchmarks/results/ci-query-lifecycle.json benchmarks/results/ci-orm-compile-cost.json benchmarks/results/ci-plan-selectivity.json
 
 bench-scoped-cache:
 	php bin/scoped-cache-correctness.php

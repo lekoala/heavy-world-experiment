@@ -112,7 +112,7 @@ $makeRows = static function (int $count, int $seed): array {
     return $rows;
 };
 
-$setupSchema = static function (CountingPdo $pdo, string $schema): void {
+$setupSchema = static function (PDO $pdo, string $schema): void {
     $pdo->exec("DROP SCHEMA IF EXISTS $schema CASCADE");
     $pdo->exec("CREATE SCHEMA $schema");
     $pdo->exec("CREATE TABLE $schema.categories (id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL)");
@@ -145,9 +145,12 @@ $bindRow = static function (PDOStatement $stmt, array $row, int $offset = 0): vo
  * @param array<int,array<string,mixed>> $rows
  * @return array{prepares:int,executes:int,wallMs:float,serverPrepared:int}
  */
-$runVariant = static function (string $variant, CountingPdo $pdo, string $schema, array $rows) use ($bindRow): array {
+$runVariant = static function (string $variant, CountingPdo $pdo, string $schema, array $rows, bool $explicitTx) use ($bindRow): array {
     $start = hrtime(true);
     $table = "$schema.products";
+    if ($explicitTx) {
+        $pdo->beginTransaction();
+    }
     switch ($variant) {
         case 'q1fresh':
             foreach ($rows as $row) {
@@ -201,13 +204,19 @@ $runVariant = static function (string $variant, CountingPdo $pdo, string $schema
         default:
             throw new LogicException($variant);
     }
+    if ($explicitTx) {
+        $pdo->commit();
+    }
     $wallMs = (hrtime(true) - $start) / 1e6;
-    $serverPrepared = (int) $pdo->query('SELECT count(*) FROM pg_prepared_statements')->fetchColumn();
+    // Live server-side statements are a snapshot of connection-local resources;
+    // cumulative preparation work is the client-side prepares counter. The two
+    // measure different things and are labeled accordingly.
+    $liveServerPrepared = (int) $pdo->query('SELECT count(*) FROM pg_prepared_statements')->fetchColumn();
     return [
         'prepares' => $pdo->prepares,
         'executes' => $pdo->executes,
         'wallMs' => round($wallMs, 3),
-        'serverPrepared' => $serverPrepared,
+        'liveServerPrepared' => $liveServerPrepared,
     ];
 };
 
@@ -229,47 +238,65 @@ foreach ($latencyList as $latencyMs) {
     }
 
     foreach ($rowList as $rowCount) {
-        $cell = ['latencyMs' => $latencyMs, 'rows' => $rowCount, 'variants' => []];
-        foreach ($variants as $variant) {
-            $runs = [];
-            for ($cycle = 0; $cycle < $cycles; $cycle++) {
-                $emulate = $variant === 'q5emulatedReused';
-                $pdo = $connect($port, $emulate);
-                $schema = 'ql_' . bin2hex(random_bytes(3));
-                $setupSchema($pdo, $schema);
-                $rows = $makeRows($rowCount, $cycle);
-                $result = $runVariant($variant, $pdo, $schema, $rows);
-                // Correctness: every logical row landed with value fidelity
-                // under changing types (null names, bools, ints).
-                $inserted = (int) $pdo->query("SELECT count(*) FROM $schema.products")->fetchColumn();
-                $nullNames = (int) $pdo->query("SELECT count(*) FROM $schema.products WHERE name IS NULL")->fetchColumn();
-                $inactive = (int) $pdo->query("SELECT count(*) FROM $schema.products WHERE active = false")->fetchColumn();
-                $expectedNulls = intdiv($rowCount, 7);
-                $expectedInactive = intdiv($rowCount, 5);
-                $result['insertedRows'] = $inserted;
-                $result['correct'] = $inserted === $rowCount && $nullNames === $expectedNulls && $inactive === $expectedInactive;
-                $usage = getrusage();
-                $result['cpuUserMs'] = $usage['ru_utime.tv_sec'] * 1000 + intdiv($usage['ru_utime.tv_usec'], 1000);
-                $result['memoryPeakBytes'] = memory_get_peak_usage(true);
-                $runs[] = $result;
-                $pdo->exec("DROP SCHEMA IF EXISTS $schema CASCADE");
-                unset($pdo);
+        foreach ([false, true] as $explicitTx) {
+            $txLabel = $explicitTx ? 'tx' : 'autocommit';
+            $cell = ['latencyMs' => $latencyMs, 'rows' => $rowCount, 'transaction' => $txLabel, 'variants' => []];
+            foreach ($variants as $variant) {
+                $runs = [];
+                for ($cycle = 0; $cycle < $cycles; $cycle++) {
+                    $emulate = $variant === 'q5emulatedReused';
+                    $pdo = $connect($port, $emulate);
+                    $schema = 'ql_' . bin2hex(random_bytes(3));
+                    $setupSchema($pdo, $schema);
+                    $rows = $makeRows($rowCount, $cycle);
+                    $cpuBefore = getrusage();
+                    $memBefore = memory_get_peak_usage(true);
+                    $result = $runVariant($variant, $pdo, $schema, $rows, $explicitTx);
+                    // Correctness: complete row values verified against the
+                    // generated input, every cycle — not just counts.
+                    $stored = $pdo->query("SELECT sku, name, price_minor, active FROM $schema.products ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
+                    $valuesCorrect = count($stored) === $rowCount;
+                    if ($valuesCorrect) {
+                        foreach ($stored as $idx => $storedRow) {
+                            $expected = $rows[$idx];
+                            if ($storedRow['sku'] !== $expected['sku']
+                                || $storedRow['name'] !== $expected['name']
+                                || (int) $storedRow['price_minor'] !== $expected['price_minor']
+                                || (bool) $storedRow['active'] !== $expected['active']) {
+                                $valuesCorrect = false;
+                                break;
+                            }
+                        }
+                    }
+                    $cpuAfter = getrusage();
+                    $result['insertedRows'] = count($stored);
+                    $result['correct'] = $valuesCorrect;
+                    $result['cpuUserDeltaMs'] = ($cpuAfter['ru_utime.tv_sec'] - $cpuBefore['ru_utime.tv_sec']) * 1000 + intdiv($cpuAfter['ru_utime.tv_usec'] - $cpuBefore['ru_utime.tv_usec'], 1000);
+                    $result['memoryPeakDeltaBytes'] = memory_get_peak_usage(true) - $memBefore;
+                    $runs[] = $result;
+                    $pdo->exec("DROP SCHEMA IF EXISTS $schema CASCADE");
+                    unset($pdo);
+                }
+                $walls = array_map(static fn(array $r): float => $r['wallMs'], $runs);
+                sort($walls);
+                $cell['variants'][$variant] = [
+                    'wallMs' => round($walls[intdiv(count($walls), 2)], 3),
+                    'perCycle' => array_map(static fn(array $r): array => [
+                        'wallMs' => $r['wallMs'],
+                        'correct' => $r['correct'],
+                        'cpuUserDeltaMs' => $r['cpuUserDeltaMs'],
+                        'memoryPeakDeltaBytes' => $r['memoryPeakDeltaBytes'],
+                    ], $runs),
+                    'prepares' => $runs[0]['prepares'],
+                    'executes' => $runs[0]['executes'],
+                    'liveServerPrepared' => $runs[0]['liveServerPrepared'],
+                    'insertedRows' => $runs[0]['insertedRows'],
+                    'correct' => array_reduce($runs, static fn(bool $acc, array $r): bool => $acc && $r['correct'], true),
+                ];
             }
-            $walls = array_map(static fn(array $r): float => $r['wallMs'], $runs);
-            sort($walls);
-            $cell['variants'][$variant] = [
-                'wallMs' => round($walls[intdiv(count($walls), 2)], 3),
-                'wallMin' => round(min($walls), 3),
-                'wallMax' => round(max($walls), 3),
-                'prepares' => $runs[0]['prepares'],
-                'executes' => $runs[0]['executes'],
-                'serverPrepared' => $runs[0]['serverPrepared'],
-                'insertedRows' => $runs[0]['insertedRows'],
-                'correct' => $runs[0]['correct'] && $runs[count($runs) - 1]['correct'],
-            ];
+            $cells[] = $cell;
+            echo "cell l$latencyMs-rows$rowCount-$txLabel done\n";
         }
-        $cells[] = $cell;
-        echo "cell l$latencyMs-rows$rowCount done\n";
     }
 
     if ($proxyProc !== null) {
@@ -312,30 +339,33 @@ $probes = [];
     $pdo->exec("DROP SCHEMA IF EXISTS $schema CASCADE");
 }
 
-// Probe 2: a prepared statement is connection-local — it does not survive
-// connection replacement. Documented contract, verified.
+// Probe 2: connection lifetime, uninstrumented PDO, real backend identifiers.
+// A PDOStatement pins its connection: dropping the PDO handle does not end the
+// backend while a statement object lives.
 {
-    $pdo = $connect($pgPort);
+    $dsnPlain = "pgsql:host=$pgHost;port=$pgPort;dbname=$pgDb";
+    $pdo = new PDO($dsnPlain, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     $schema = 'qlprobe_' . bin2hex(random_bytes(3));
     $setupSchema($pdo, $schema);
+    $pidBefore = (int) $pdo->query('SELECT pg_backend_pid()')->fetchColumn();
     $stmt = $pdo->prepare("INSERT INTO $schema.products (category_id, sku, name, price_minor, active) VALUES (1, ?, ?, ?, ?)");
-    $stmt->bindValue(1, 'CONN1'); $stmt->bindValue(2, 'x'); $stmt->bindValue(3, 1, PDO::PARAM_INT); $stmt->bindValue(4, true, PDO::PARAM_BOOL); $stmt->execute();
-    $serverBefore = (int) $pdo->query('SELECT count(*) FROM pg_prepared_statements')->fetchColumn();
-    unset($pdo); // connection dropped — server-side statement dies with it
-    $pdo2 = $connect($pgPort);
-    // The client-side object cannot be meaningfully re-executed: its connection
-    // is gone. Measure what actually happens.
-    $reuseAfterClose = 'untested';
-    try {
-        $stmt->bindValue(1, 'CONN2'); $stmt->bindValue(2, 'y'); $stmt->bindValue(3, 2, PDO::PARAM_INT); $stmt->bindValue(4, true, PDO::PARAM_BOOL); $stmt->execute();
-        $reuseAfterClose = 'executed-without-error';
-    } catch (Throwable $e) {
-        $reuseAfterClose = 'error: ' . substr($e->getMessage(), 0, 80);
-    }
-    $probes['connectionReplacement'] = [
-        'serverPreparedBeforeClose' => $serverBefore,
-        'reuseAfterConnectionClose' => $reuseAfterClose,
-        'note' => 'a PDOStatement pins its connection internally: unset of the PDO handle does not close the connection while a statement object lives',
+    $stmt->bindValue(1, 'CONN1');
+    $stmt->bindValue(2, 'x');
+    $stmt->bindValue(3, 1, PDO::PARAM_INT);
+    $stmt->bindValue(4, true, PDO::PARAM_BOOL);
+    $stmt->execute();
+    unset($pdo); // handle dropped — statement object still alive
+    // Probe from a second connection whether the backend still exists.
+    $pdo2 = new PDO($dsnPlain, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $aliveWhileStatementLives = (int) $pdo2->query("SELECT count(*) FROM pg_stat_activity WHERE pid = $pidBefore")->fetchColumn() === 1;
+    unset($stmt); // now the connection can die
+    usleep(200000);
+    $aliveAfterStatementDropped = (int) $pdo2->query("SELECT count(*) FROM pg_stat_activity WHERE pid = $pidBefore")->fetchColumn() === 1;
+    $probes['connectionLifetime'] = [
+        'backendPid' => $pidBefore,
+        'backendAliveAfterHandleDroppedWhileStatementLives' => $aliveWhileStatementLives,
+        'backendAliveAfterStatementDropped' => $aliveAfterStatementDropped,
+        'correct' => $aliveWhileStatementLives && !$aliveAfterStatementDropped,
     ];
     $pdo2->exec("DROP SCHEMA IF EXISTS $schema CASCADE");
 }
@@ -364,8 +394,8 @@ $probes = [];
 
 $versions = [];
 $composer = json_decode((string) file_get_contents($root . '/composer.lock'), true);
-foreach ($composer['packages'] ?? [] as $pkg) {
-    if ($pkg['name'] === 'lekoala/kaly-db') {
+foreach (array_merge($composer['packages'] ?? [], $composer['packages-dev'] ?? []) as $pkg) {
+    if (in_array($pkg['name'], ['lekoala/kaly-db', 'doctrine/orm', 'doctrine/dbal'], true)) {
         $versions['lekoala/kaly-db'] = $pkg['version'];
     }
 }

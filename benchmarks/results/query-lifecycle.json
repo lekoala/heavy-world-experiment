@@ -3,61 +3,299 @@
     "php": "8.4.15",
     "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
     "versions": {
-        "lekoala\/kaly-db": "0.3.0"
+        "lekoala\/kaly-db": "3.8.0"
     },
     "cycles": 3,
     "cells": [
         {
             "latencyMs": 0,
             "rows": 100,
+            "transaction": "autocommit",
             "variants": {
                 "q1fresh": {
-                    "wallMs": 36.215,
-                    "wallMin": 34.933,
-                    "wallMax": 40.441,
+                    "wallMs": 40.131,
+                    "perCycle": [
+                        {
+                            "wallMs": 40.131,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 44.947,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 38.685,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 100,
                     "executes": 100,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q2reused": {
-                    "wallMs": 18.157,
-                    "wallMin": 17.981,
-                    "wallMax": 19.596,
+                    "wallMs": 22.498,
+                    "perCycle": [
+                        {
+                            "wallMs": 20.832,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 22.498,
+                            "correct": true,
+                            "cpuUserDeltaMs": 10,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 26.936,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 100,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q3grouped": {
-                    "wallMs": 2.79,
-                    "wallMin": 2.733,
-                    "wallMax": 2.921,
+                    "wallMs": 3.342,
+                    "perCycle": [
+                        {
+                            "wallMs": 4.117,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 3.229,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 3.342,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 1,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q4kalydb": {
-                    "wallMs": 41.148,
-                    "wallMin": 39.231,
-                    "wallMax": 41.197,
+                    "wallMs": 119.64,
+                    "perCycle": [
+                        {
+                            "wallMs": 50.167,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 119.64,
+                            "correct": true,
+                            "cpuUserDeltaMs": 10,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 190.62,
+                            "correct": true,
+                            "cpuUserDeltaMs": 23,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 100,
                     "executes": 100,
-                    "serverPrepared": 1,
+                    "liveServerPrepared": 1,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q5emulatedReused": {
-                    "wallMs": 23.643,
-                    "wallMin": 22.389,
-                    "wallMax": 23.752,
+                    "wallMs": 87.954,
+                    "perCycle": [
+                        {
+                            "wallMs": 87.954,
+                            "correct": true,
+                            "cpuUserDeltaMs": 7,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 65.361,
+                            "correct": true,
+                            "cpuUserDeltaMs": 5,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 100.007,
+                            "correct": true,
+                            "cpuUserDeltaMs": 26,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 100,
-                    "serverPrepared": 0,
+                    "liveServerPrepared": 0,
+                    "insertedRows": 100,
+                    "correct": true
+                }
+            }
+        },
+        {
+            "latencyMs": 0,
+            "rows": 100,
+            "transaction": "tx",
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 94.194,
+                    "perCycle": [
+                        {
+                            "wallMs": 177.439,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 42.869,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 94.194,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 100,
+                    "executes": 100,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 25.34,
+                    "perCycle": [
+                        {
+                            "wallMs": 25.34,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 20.228,
+                            "correct": true,
+                            "cpuUserDeltaMs": 1,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 25.613,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 100,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 2.803,
+                    "perCycle": [
+                        {
+                            "wallMs": 2.867,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 2.803,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 2.6,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 1,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 29.204,
+                    "perCycle": [
+                        {
+                            "wallMs": 27.428,
+                            "correct": true,
+                            "cpuUserDeltaMs": 5,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 35.669,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 29.204,
+                            "correct": true,
+                            "cpuUserDeltaMs": 5,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 100,
+                    "executes": 100,
+                    "liveServerPrepared": 1,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 13.264,
+                    "perCycle": [
+                        {
+                            "wallMs": 15.892,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 13.264,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 11.84,
+                            "correct": true,
+                            "cpuUserDeltaMs": 1,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 100,
+                    "liveServerPrepared": 0,
                     "insertedRows": 100,
                     "correct": true
                 }
@@ -66,54 +304,292 @@
         {
             "latencyMs": 0,
             "rows": 1000,
+            "transaction": "autocommit",
             "variants": {
                 "q1fresh": {
-                    "wallMs": 352.993,
-                    "wallMin": 350.424,
-                    "wallMax": 382.392,
+                    "wallMs": 440.651,
+                    "perCycle": [
+                        {
+                            "wallMs": 440.651,
+                            "correct": true,
+                            "cpuUserDeltaMs": 17,
+                            "memoryPeakDeltaBytes": 2097152
+                        },
+                        {
+                            "wallMs": 499.471,
+                            "correct": true,
+                            "cpuUserDeltaMs": 28,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 381.55,
+                            "correct": true,
+                            "cpuUserDeltaMs": 21,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1000,
                     "executes": 1000,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q2reused": {
-                    "wallMs": 191.075,
-                    "wallMin": 180.512,
-                    "wallMax": 196.93,
+                    "wallMs": 208.374,
+                    "perCycle": [
+                        {
+                            "wallMs": 208.374,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 195.634,
+                            "correct": true,
+                            "cpuUserDeltaMs": 7,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 255.577,
+                            "correct": true,
+                            "cpuUserDeltaMs": 19,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 1000,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q3grouped": {
-                    "wallMs": 20.011,
-                    "wallMin": 18.924,
-                    "wallMax": 20.689,
+                    "wallMs": 20.486,
+                    "perCycle": [
+                        {
+                            "wallMs": 20.486,
+                            "correct": true,
+                            "cpuUserDeltaMs": 1,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 20.332,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 21.16,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 10,
                     "executes": 10,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q4kalydb": {
-                    "wallMs": 386.055,
-                    "wallMin": 383.184,
-                    "wallMax": 390.97,
+                    "wallMs": 426.199,
+                    "perCycle": [
+                        {
+                            "wallMs": 426.199,
+                            "correct": true,
+                            "cpuUserDeltaMs": 45,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 415.946,
+                            "correct": true,
+                            "cpuUserDeltaMs": 36,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1014.787,
+                            "correct": true,
+                            "cpuUserDeltaMs": 77,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1000,
                     "executes": 1000,
-                    "serverPrepared": 1,
+                    "liveServerPrepared": 1,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q5emulatedReused": {
-                    "wallMs": 225.152,
-                    "wallMin": 223.598,
-                    "wallMax": 226.715,
+                    "wallMs": 243.305,
+                    "perCycle": [
+                        {
+                            "wallMs": 1288.219,
+                            "correct": true,
+                            "cpuUserDeltaMs": 94,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 243.305,
+                            "correct": true,
+                            "cpuUserDeltaMs": 12,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 214.132,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 1000,
-                    "serverPrepared": 0,
+                    "liveServerPrepared": 0,
+                    "insertedRows": 1000,
+                    "correct": true
+                }
+            }
+        },
+        {
+            "latencyMs": 0,
+            "rows": 1000,
+            "transaction": "tx",
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 246.556,
+                    "perCycle": [
+                        {
+                            "wallMs": 231.085,
+                            "correct": true,
+                            "cpuUserDeltaMs": 12,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 247.903,
+                            "correct": true,
+                            "cpuUserDeltaMs": 16,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 246.556,
+                            "correct": true,
+                            "cpuUserDeltaMs": 18,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 89.221,
+                    "perCycle": [
+                        {
+                            "wallMs": 89.221,
+                            "correct": true,
+                            "cpuUserDeltaMs": 9,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 219.295,
+                            "correct": true,
+                            "cpuUserDeltaMs": 10,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 86.072,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 1000,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 19.481,
+                    "perCycle": [
+                        {
+                            "wallMs": 19.481,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 91.601,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 18.164,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 10,
+                    "executes": 10,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 353.329,
+                    "perCycle": [
+                        {
+                            "wallMs": 353.329,
+                            "correct": true,
+                            "cpuUserDeltaMs": 36,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 464.374,
+                            "correct": true,
+                            "cpuUserDeltaMs": 62,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 312.841,
+                            "correct": true,
+                            "cpuUserDeltaMs": 38,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "liveServerPrepared": 1,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 139.817,
+                    "perCycle": [
+                        {
+                            "wallMs": 139.182,
+                            "correct": true,
+                            "cpuUserDeltaMs": 7,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 342.47,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 139.817,
+                            "correct": true,
+                            "cpuUserDeltaMs": 10,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 1000,
+                    "liveServerPrepared": 0,
                     "insertedRows": 1000,
                     "correct": true
                 }
@@ -122,54 +598,292 @@
         {
             "latencyMs": 2,
             "rows": 100,
+            "transaction": "autocommit",
             "variants": {
                 "q1fresh": {
-                    "wallMs": 1421.228,
-                    "wallMin": 1348.322,
-                    "wallMax": 2636.763,
+                    "wallMs": 1622.241,
+                    "perCycle": [
+                        {
+                            "wallMs": 1709.861,
+                            "correct": true,
+                            "cpuUserDeltaMs": 26,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1370.526,
+                            "correct": true,
+                            "cpuUserDeltaMs": 11,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1622.241,
+                            "correct": true,
+                            "cpuUserDeltaMs": 15,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 100,
                     "executes": 100,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q2reused": {
-                    "wallMs": 451.879,
-                    "wallMin": 450.09,
-                    "wallMax": 475.083,
+                    "wallMs": 467.759,
+                    "perCycle": [
+                        {
+                            "wallMs": 470.783,
+                            "correct": true,
+                            "cpuUserDeltaMs": 1,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 467.759,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 463.756,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 100,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q3grouped": {
-                    "wallMs": 11.017,
-                    "wallMin": 10.994,
-                    "wallMax": 11.104,
+                    "wallMs": 11.55,
+                    "perCycle": [
+                        {
+                            "wallMs": 11.345,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 11.55,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 15.811,
+                            "correct": true,
+                            "cpuUserDeltaMs": 1,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 1,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q4kalydb": {
-                    "wallMs": 1331.259,
-                    "wallMin": 1326.468,
-                    "wallMax": 1517.631,
+                    "wallMs": 1583.455,
+                    "perCycle": [
+                        {
+                            "wallMs": 1443.947,
+                            "correct": true,
+                            "cpuUserDeltaMs": 19,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1583.455,
+                            "correct": true,
+                            "cpuUserDeltaMs": 32,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1655.684,
+                            "correct": true,
+                            "cpuUserDeltaMs": 14,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 100,
                     "executes": 100,
-                    "serverPrepared": 1,
+                    "liveServerPrepared": 1,
                     "insertedRows": 100,
                     "correct": true
                 },
                 "q5emulatedReused": {
-                    "wallMs": 453.952,
-                    "wallMin": 449.272,
-                    "wallMax": 461.204,
+                    "wallMs": 475.878,
+                    "perCycle": [
+                        {
+                            "wallMs": 474.187,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 479.54,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 475.878,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 100,
-                    "serverPrepared": 0,
+                    "liveServerPrepared": 0,
+                    "insertedRows": 100,
+                    "correct": true
+                }
+            }
+        },
+        {
+            "latencyMs": 2,
+            "rows": 100,
+            "transaction": "tx",
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 1390.027,
+                    "perCycle": [
+                        {
+                            "wallMs": 1361.542,
+                            "correct": true,
+                            "cpuUserDeltaMs": 8,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1431.087,
+                            "correct": true,
+                            "cpuUserDeltaMs": 12,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1390.027,
+                            "correct": true,
+                            "cpuUserDeltaMs": 13,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 100,
+                    "executes": 100,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 467.22,
+                    "perCycle": [
+                        {
+                            "wallMs": 467.22,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 465.24,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 477.478,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 100,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 20.406,
+                    "perCycle": [
+                        {
+                            "wallMs": 24.518,
+                            "correct": true,
+                            "cpuUserDeltaMs": 0,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 20.406,
+                            "correct": true,
+                            "cpuUserDeltaMs": 1,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 20.363,
+                            "correct": true,
+                            "cpuUserDeltaMs": 1,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 1,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 1393.74,
+                    "perCycle": [
+                        {
+                            "wallMs": 1390.58,
+                            "correct": true,
+                            "cpuUserDeltaMs": 16,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1400.728,
+                            "correct": true,
+                            "cpuUserDeltaMs": 6,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 1393.74,
+                            "correct": true,
+                            "cpuUserDeltaMs": 14,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 100,
+                    "executes": 100,
+                    "liveServerPrepared": 1,
+                    "insertedRows": 100,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 465.19,
+                    "perCycle": [
+                        {
+                            "wallMs": 465.19,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 463.968,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 543.297,
+                            "correct": true,
+                            "cpuUserDeltaMs": 16,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 100,
+                    "liveServerPrepared": 0,
                     "insertedRows": 100,
                     "correct": true
                 }
@@ -178,54 +892,292 @@
         {
             "latencyMs": 2,
             "rows": 1000,
+            "transaction": "autocommit",
             "variants": {
                 "q1fresh": {
-                    "wallMs": 14587.446,
-                    "wallMin": 13682.455,
-                    "wallMax": 15531.197,
+                    "wallMs": 13614.609,
+                    "perCycle": [
+                        {
+                            "wallMs": 14199.21,
+                            "correct": true,
+                            "cpuUserDeltaMs": 123,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 13614.609,
+                            "correct": true,
+                            "cpuUserDeltaMs": 71,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 13360.59,
+                            "correct": true,
+                            "cpuUserDeltaMs": 48,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1000,
                     "executes": 1000,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q2reused": {
-                    "wallMs": 4613.827,
-                    "wallMin": 4579.255,
-                    "wallMax": 7153.617,
+                    "wallMs": 4927.176,
+                    "perCycle": [
+                        {
+                            "wallMs": 4521.937,
+                            "correct": true,
+                            "cpuUserDeltaMs": 8,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 4927.176,
+                            "correct": true,
+                            "cpuUserDeltaMs": 21,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 5603.927,
+                            "correct": true,
+                            "cpuUserDeltaMs": 80,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 1000,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q3grouped": {
-                    "wallMs": 145.752,
-                    "wallMin": 144.027,
-                    "wallMax": 146.162,
+                    "wallMs": 151.839,
+                    "perCycle": [
+                        {
+                            "wallMs": 151.839,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 152.513,
+                            "correct": true,
+                            "cpuUserDeltaMs": 4,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 149.547,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 10,
                     "executes": 10,
-                    "serverPrepared": 2,
+                    "liveServerPrepared": 2,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q4kalydb": {
-                    "wallMs": 15461.748,
-                    "wallMin": 15028.733,
-                    "wallMax": 15797.204,
+                    "wallMs": 13763.011,
+                    "perCycle": [
+                        {
+                            "wallMs": 13912.523,
+                            "correct": true,
+                            "cpuUserDeltaMs": 92,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 13763.011,
+                            "correct": true,
+                            "cpuUserDeltaMs": 87,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 13696.369,
+                            "correct": true,
+                            "cpuUserDeltaMs": 105,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1000,
                     "executes": 1000,
-                    "serverPrepared": 1,
+                    "liveServerPrepared": 1,
                     "insertedRows": 1000,
                     "correct": true
                 },
                 "q5emulatedReused": {
-                    "wallMs": 5306.945,
-                    "wallMin": 5283.929,
-                    "wallMax": 5969.625,
+                    "wallMs": 4698.661,
+                    "perCycle": [
+                        {
+                            "wallMs": 4698.661,
+                            "correct": true,
+                            "cpuUserDeltaMs": 22,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 4697.339,
+                            "correct": true,
+                            "cpuUserDeltaMs": 23,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 4892.773,
+                            "correct": true,
+                            "cpuUserDeltaMs": 23,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
                     "prepares": 1,
                     "executes": 1000,
-                    "serverPrepared": 0,
+                    "liveServerPrepared": 0,
+                    "insertedRows": 1000,
+                    "correct": true
+                }
+            }
+        },
+        {
+            "latencyMs": 2,
+            "rows": 1000,
+            "transaction": "tx",
+            "variants": {
+                "q1fresh": {
+                    "wallMs": 14792.201,
+                    "perCycle": [
+                        {
+                            "wallMs": 17374.006,
+                            "correct": true,
+                            "cpuUserDeltaMs": 272,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 14792.201,
+                            "correct": true,
+                            "cpuUserDeltaMs": 113,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 14249.555,
+                            "correct": true,
+                            "cpuUserDeltaMs": 165,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q2reused": {
+                    "wallMs": 4737.033,
+                    "perCycle": [
+                        {
+                            "wallMs": 4908.931,
+                            "correct": true,
+                            "cpuUserDeltaMs": 34,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 4737.033,
+                            "correct": true,
+                            "cpuUserDeltaMs": 44,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 4370.651,
+                            "correct": true,
+                            "cpuUserDeltaMs": 7,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 1000,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q3grouped": {
+                    "wallMs": 149.918,
+                    "perCycle": [
+                        {
+                            "wallMs": 149.741,
+                            "correct": true,
+                            "cpuUserDeltaMs": 2,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 150.377,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 149.918,
+                            "correct": true,
+                            "cpuUserDeltaMs": 3,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 10,
+                    "executes": 10,
+                    "liveServerPrepared": 2,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q4kalydb": {
+                    "wallMs": 13348.943,
+                    "perCycle": [
+                        {
+                            "wallMs": 13348.943,
+                            "correct": true,
+                            "cpuUserDeltaMs": 85,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 13371.666,
+                            "correct": true,
+                            "cpuUserDeltaMs": 97,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 13245.989,
+                            "correct": true,
+                            "cpuUserDeltaMs": 74,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1000,
+                    "executes": 1000,
+                    "liveServerPrepared": 1,
+                    "insertedRows": 1000,
+                    "correct": true
+                },
+                "q5emulatedReused": {
+                    "wallMs": 4407.213,
+                    "perCycle": [
+                        {
+                            "wallMs": 4407.213,
+                            "correct": true,
+                            "cpuUserDeltaMs": 11,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 4394.435,
+                            "correct": true,
+                            "cpuUserDeltaMs": 19,
+                            "memoryPeakDeltaBytes": 0
+                        },
+                        {
+                            "wallMs": 6628.146,
+                            "correct": true,
+                            "cpuUserDeltaMs": 173,
+                            "memoryPeakDeltaBytes": 0
+                        }
+                    ],
+                    "prepares": 1,
+                    "executes": 1000,
+                    "liveServerPrepared": 0,
                     "insertedRows": 1000,
                     "correct": true
                 }
@@ -239,10 +1191,11 @@
             "expectedRows": 2,
             "correct": true
         },
-        "connectionReplacement": {
-            "serverPreparedBeforeClose": 2,
-            "reuseAfterConnectionClose": "executed-without-error",
-            "note": "a PDOStatement pins its connection internally: unset of the PDO handle does not close the connection while a statement object lives"
+        "connectionLifetime": {
+            "backendPid": 353370,
+            "backendAliveAfterHandleDroppedWhileStatementLives": true,
+            "backendAliveAfterStatementDropped": false,
+            "correct": true
         },
         "typeFidelity": {
             "native": {
