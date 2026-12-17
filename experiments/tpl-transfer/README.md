@@ -105,8 +105,15 @@ a few percent of the total. The same holds at the per-list granularity
 **T-B → T-C — the granularity change is the entire story.** Per-list beats
 per-item by ~6× OPcache off and ~3× OPcache on, in both revisions alike.
 
-**T-C → T-D — the remaining abstraction cost.** Inline beats per-list by
-another ~2.5× OPcache off, compressing to ~1.3× OPcache on.
+**T-C → T-D — the remaining abstraction cost, with a counterexample.**
+Inline beats per-list by 1.9–2.6× OPcache off across the matrix, compressing
+to 1.1–1.35× OPcache on — **except one cell**: the regenerated 50-section
+presentation workload with OPcache on measures inline *slower* than per-list
+(1.21 vs 0.93 ms). Three samples cannot distinguish a real inversion from
+noise at that magnitude, and the artifact preserves the observation rather
+than hiding it. The robust conclusion is the cost of repeated isolation —
+the scope-count axis — not a universal ranking of template structures at
+every size and workload.
 
 **OPcache rewrites absolute costs, not the ordering.** It divides per-item
 warm renders by ~4.4, per-list by ~2.2, inline by ~1.1 — the more the
@@ -191,9 +198,10 @@ the inclusive/exclusive boundary inside adjacent frames is not.
    speed. That is a real contribution — ergonomics is how structure choices
    actually get made — but it must not be confused with a runtime transfer.
 4. **The remaining abstraction cost is scope machinery, not escaping or
-   payload**: even at the best granularity, the per-scope closure cost
-   dominates the engine's share, and inline rendering shows what zero scopes
-   cost.
+   payload**: the per-scope closure cost dominates the engine's share, and
+   inline rendering shows what zero scopes cost — in most cells. One cell
+   (50-section presentation, OPcache on) measures inline slower than per-list;
+   the artifact preserves it and no universal ranking is claimed.
 
 ## Limitations
 

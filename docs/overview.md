@@ -1,0 +1,123 @@
+# What Heavy World Taught Us
+
+*Four phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
+
+Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering and runtime profiling.
+
+Its objective is not to identify the fastest framework or library. It is to understand why software performs unnecessary work, how to detect it, and how to remove it without compromising correctness.
+
+## Phase I — The Lifecycle Tax
+
+**How often do we perform expensive work?**
+
+Rebuilding an entire application world before every test is often unnecessary. Resources should live as long as their inputs remain valid, while isolation should be established at the smallest appropriate boundary.
+
+The initial experiment replaced 57 fixture-world constructions with one, preserved all 50 integration scenarios, and achieved a measured 36× speedup.
+
+The same principle applies beyond testing: application initialization, database connections, service composition and resource preparation all have natural lifecycles.
+
+**Lesson:** Before making an expensive operation faster, question how often it needs to happen.
+
+[Explore Phase I](pages/phase-1.html)
+
+## Phase II — The Amount of Work
+
+**How much work does our architecture generate?**
+
+Functionally equivalent implementations can have radically different execution costs.
+
+Reading a history of 100 orders required four SQL queries in one implementation and 302 in another. Both produced the correct result.
+
+The experiments also revealed unnecessary transaction boundaries, inefficient query plans, excessive browser preparation and the limitations of systematic parallelization.
+
+Infrastructure latency amplifies these architectural differences rather than affecting every implementation equally.
+
+**Lesson:** Correctness tests should sometimes verify the amount and growth of work, not only its result.
+
+[Explore Phase II](pages/phase-2.html)
+
+## Phase III — The Cache Tax
+
+**What does avoiding repeated work actually cost?**
+
+Caching does not necessarily eliminate the demand that created the work.
+
+A deliberately redundant implementation issued 104 logical demands but executed only four SQL queries after memoization. An efficient implementation achieved the same result with four demands and four queries, without needing that cache.
+
+Other experiments showed that cache lifetime does not guarantee validity, compilation introduces amortization costs, and fragment caching can be more expensive than optimized uncached execution.
+
+A high cache hit rate does not prove that a cache is economically valuable or that its underlying architecture is efficient.
+
+**Lesson:** Reduce unnecessary work before caching it. Account for lookup, maintenance, invalidation and correctness.
+
+[Explore Phase III](pages/phase-3.html)
+
+## Phase IV — The Optimization Transfer
+
+**How much of a local improvement survives in the complete workload?**
+
+Library-level optimizations do not necessarily translate into proportional application-level gains.
+
+The dependency-injection investigation measured 27% fewer function calls after a library upgrade. Its effect on cold application composition was less predictable because class loading remained a substantial cost.
+
+The template investigation revealed an even stronger distinction: changing from item-level partials to list-level partials produced approximately a threefold warm-render improvement with OPcache enabled in the structural workload, while the library upgrade itself produced no robustly measurable improvement at the tested precision.
+
+Runtime profiling also revealed additional redundant work, leading to further improvements in the libraries themselves.
+
+**Lesson:** Optimize both the implementation of an abstraction and the way it is used. Measure how much of each improvement actually transfers.
+
+[Dependency injection experiment](../experiments/di-transfer/README.md) · [Template rendering experiment](../experiments/tpl-transfer/README.md)
+
+## Four dimensions of execution cost
+
+| Dimension  | Question                                   | Typical improvement                                 |
+| ---------- | ------------------------------------------ | --------------------------------------------------- |
+| Lifecycle  | How often is work performed?               | Reuse resources at their natural scope              |
+| Volume     | How much work is requested?                | Remove redundancy and group operations              |
+| Repetition | What happens when work is repeated?        | Reuse stable information where justified            |
+| Transfer   | Where does an improvement actually matter? | Optimize the dominant cost of the complete workload |
+
+These dimensions are complementary. Improving one does not automatically improve the others.
+
+A faster database query does not solve excessive query demand. A faster template engine does not solve excessive rendering granularity. A faster fixture builder does not justify rebuilding fixtures unnecessarily.
+
+## A practical optimization methodology
+
+1. **Observe** — Measure a representative workload.
+2. **Explain** — Identify the mechanisms responsible for its cost.
+3. **Question** — Determine whether the work is actually necessary.
+4. **Simplify** — Remove redundant operations and choose appropriate boundaries.
+5. **Validate** — Preserve the original correctness guarantees.
+6. **Measure again** — Verify the improvement across the complete lifecycle.
+7. **Preserve** — Record the evidence, conditions and limitations for future use.
+
+Heavy World combines structural operation counts, runtime profiling and unprofiled performance measurements.
+
+Each serves a different purpose: structural counts expose unnecessary work, profiles explain its origin, and elapsed time establishes its practical impact.
+
+## What we deliberately avoid
+
+- Optimizing individual operations before questioning their frequency.
+- Adding caches to compensate for inefficient architecture.
+- Treating parallelization as a substitute for reducing work.
+- Comparing implementations that provide different correctness guarantees without acknowledging the difference.
+- Drawing general conclusions from isolated microbenchmarks.
+- Using unstable timing thresholds as deterministic CI contracts.
+
+Negative results and rejected optimizations are part of the evidence. Understanding why an optimization does not work is just as valuable as demonstrating that it does.
+
+## The broader lesson
+
+Software accumulates unnecessary work when execution boundaries no longer match actual responsibilities.
+
+The solution is not always a faster algorithm, a more sophisticated cache or a more powerful abstraction.
+
+Often, it is simply a better understanding of what needs to happen, when it needs to happen, and who should own it.
+
+**The cheapest operation is the one that does not need to exist.**
+
+---
+
+Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
+
+[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Raw evidence](../benchmarks/results/)

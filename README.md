@@ -16,6 +16,8 @@ Repository mocks
 
 Same database. Same services. Same business invariants. Less unnecessary work.
 
+**Start here: [What Heavy World Taught Us](docs/overview.md)** — the four-phase synthesis (Lifecycle, Volume, Repetition, Transfer) in a three-minute read. Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md).
+
 Initial experiment — PostgreSQL 18.7, small profile, single worker. Raw reproducible benchmark results are available in [`benchmarks/results/`](benchmarks/results/).
 
 ## Purpose
