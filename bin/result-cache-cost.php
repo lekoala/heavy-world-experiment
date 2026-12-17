@@ -176,7 +176,13 @@ foreach ($mutationRates as $rate) {
     }
 }
 
-// Aggregate median wall per variant × rate.
+// Aggregate per variant × rate. Every cycle is preserved with its own
+// phase totals; medians are computed per phase and over the per-cycle
+// phase sums — never by keeping the last cycle's snapshot.
+$medianOf = static function (array $values): float {
+    sort($values);
+    return (float) $values[intdiv(count($values), 2)];
+};
 $aggregated = [];
 foreach ($cells as $cell) {
     $k = $cell['variant'] . '@' . $cell['mutationRate'];
@@ -185,16 +191,27 @@ foreach ($cells as $cell) {
     $agg['mutationRate'] = $cell['mutationRate'];
     $agg['totals'][] = $cell['totalProcessWallMs'];
     $agg['counters'] = $cell['counters'];
-    $agg['phaseTotals'] = $cell['phaseTotals'];
     $agg['correctEveryRequest'] = ($agg['correctEveryRequest'] ?? true) && $cell['correctEveryRequest'];
     $agg['staleObserved'] = ($agg['staleObserved'] ?? false) || $cell['staleObserved'];
-    $agg['perCycle'][] = ['totalMs' => $cell['totalProcessWallMs'], 'correct' => $cell['correctEveryRequest']];
+    $agg['perCycle'][] = [
+        'totalMs' => $cell['totalProcessWallMs'],
+        'correct' => $cell['correctEveryRequest'],
+        'phaseTotals' => $cell['phaseTotals'],
+    ];
 }
 foreach ($aggregated as &$agg) {
-    $totals = $agg['totals'];
-    sort($totals);
-    $agg['medianTotalMs'] = round($totals[intdiv(count($totals), 2)], 3);
+    $agg['medianTotalMs'] = round($medianOf($agg['totals']), 3);
     unset($agg['totals']);
+    $phaseKeys = ['sqlMs', 'treatmentMs', 'executionMs', 'cacheIoMs'];
+    $medians = [];
+    foreach ($phaseKeys as $pk) {
+        $medians[$pk] = round($medianOf(array_map(static fn(array $c): float => (float) ($c['phaseTotals'][$pk] ?? 0.0), $agg['perCycle'])), 3);
+    }
+    $agg['phaseTotals'] = $medians;
+    $agg['medianPhaseSumMs'] = round($medianOf(array_map(
+        static fn(array $c): float => array_sum(is_array($c['phaseTotals']) ? $c['phaseTotals'] : []),
+        $agg['perCycle']
+    )), 3);
 }
 unset($agg);
 

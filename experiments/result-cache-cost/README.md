@@ -46,30 +46,40 @@ the structural counters.
 
 ### In-request phase costs per run (ms, sums over 8 requests)
 
-| variant | rate | SQL | treatment | execution | cache IO |
-|---|---:|---:|---:|---:|---:|
-| r0naive | 0% | 18.8 | 2.3 | **10.3** | 0 |
-| r1optimized | 0% | 17.3 | 1.9 | **0.3** | 0 |
-| r1optimized | 10% | 20.3 | 2.1 | 0.4 | 0 |
-| r2fragmentCache | 0% | 14.4 | 0.3 | 0.05 | **13.9** |
-| r2fragmentCache | 10% | 22.7 | 1.3 | 0.1 | **27.0** |
-| r4pageCache | 0% | **2.2** | 0.2 | 0.04 | 0.4 |
-| r4pageCache | 10% | 18.8 | 2.1 | 0.3 | 1.3 |
+| variant | rate | SQL | treatment | execution | cache IO | phase sum |
+|---|---:|---:|---:|---:|---:|---:|
+| r0naive | 0% | 26.4 | 2.0 | **8.2** | 0 | 36.7 |
+| r1optimized | 0% | 24.2 | 1.8 | **0.3** | 0 | 26.3 |
+| r1optimized | 10% | 30.1 | 1.8 | 0.3 | 0 | 32.8 |
+| r2fragmentCache | 0% | 19.6 | 0.3 | 0.04 | **10.5** | 30.0 |
+| r2fragmentCache | 10% | 32.7 | 1.1 | 0.1 | **12.4** | 47.7 |
+| r4pageCache | 0% | **4.5** | 0.3 | 0.04 | 0.4 | **5.3** |
+| r4pageCache | 10% | 21.3 | 1.7 | 0.3 | 1.1 | 24.3 |
+
+Phase totals are medians over cycles of per-run phase sums (per-cycle
+measurements preserved in the artifact), not the last cycle's snapshot.
+Absolute timings vary across machines; the structural counts and the
+ordering of the variants are the stable evidence.
 
 1. **Data access dominates the request, not rendering**. SQL costs ~17–20 ms
    per run against ~2 ms of treatment and 0.3 ms of optimized execution. Any
    cache that does not eliminate data access is optimizing the smallest part
    of the request.
 2. **The fragment cache saves little and pays much at this fragment cost**:
-   at zero mutation it cuts treatment+execution from ~2.2 ms to ~0.35 ms — and
-   pays **13.9 ms of cache IO** for it. Cache hits are not free; whether they
-   are worth their price depends on fragment cost relative to backend cost,
-   not on hit rate. At 10% mutation with correct invalidation, IO inflates to
-   27 ms (writes, deletes, re-population) and the fragment cache is **strictly
-   worse than the uncached optimized reference** on every axis that matters.
-   Honest consequence: do not cache cheap fragments.
-3. **Only the page cache eliminates the dominant cost**: SQL drops from ~18 ms
-   to **2.2 ms** at zero mutation — queries 16→2 — because a hit skips data
+   at zero mutation it cuts treatment+execution from ~2.1 ms to ~0.35 ms — and
+   pays **10.5 ms of cache IO** for it, more than five times the work avoided.
+   Even counting the SQL it saves, the fragment cache is net-negative at zero
+   mutation in this environment (30.0 vs 26.3 ms instrumented). Cache hits are
+   not free; whether they are worth their price depends on fragment cost
+   relative to backend cost, not on hit rate. At 10% mutation with correct
+   invalidation the fragment cache is **strictly worse than the uncached
+   optimized reference** on every axis that matters (47.7 vs 32.8 ms) — and
+   even executes more SQL queries than the uncached reference (24 vs 16),
+   because it must read the manifest, load the missing products and rebuild
+   the sidebar on every request. Honest consequence: do not cache cheap
+   fragments.
+3. **Only the page cache eliminates the dominant cost**: SQL drops from ~24 ms
+   to **4.5 ms** at zero mutation — queries 16→2 — because a hit skips data
    loading entirely. The fragment cache can never do this: it still needs the
    manifest (ids) to know what to render, and its SQL floor is contracted in
    CI (below the uncached reference, strictly above the page cache).
@@ -78,7 +88,7 @@ the structural counters.
    treatment return exactly to uncached levels. The C1 finding at the result
    layer.
 5. **Execution quality first, again**: the file-include execution phase costs
-   10.3 ms where loaded-once render functions cost 0.3 ms — a 30× gap that no
+   8.2 ms where loaded-once render functions cost 0.3 ms — a ~27× gap that no
    result cache can ever exceed, because a cache hit is at best a zero-cost
    execution.
 6. **The negative control proves the measurement**: without invalidation the
@@ -90,16 +100,18 @@ the structural counters.
    mutations of its current members. Targeted invalidation is as wide as the
    fragment's data dependencies, not as narrow as the row that changed.
 
-## Relationship to The Cache Tax## Relationship to The Cache Tax
+## Relationship to The Cache Tax
 
 A compiled-template cache conserves code; a fragment cache conserves a result —
 and a result of business data is a consistency obligation. The measured
 hierarchy of this experiment is the Phase III principle in its sharpest form:
-**execution quality first** (the naive-to-optimized gap is 4× and costs no
-correctness), **then caching** (a further 1.5× at zero mutation, paid for in
-invalidation wiring and a correctness contract that must be continuously
-verified). And the cache layer re-inherits every scoped-cache guarantee from
-C1: keying, mutation discovery, lifetime vs validity.
+**execution quality first** (naive-to-optimized costs no correctness), **then
+caching only what is expensive enough to be worth its IO** — here the page as
+a whole, not its cheap fragments. The fragment cache is net-negative even at
+zero mutation in this environment; the page cache divides the instrumented
+cost by five at zero mutation and falls back exactly to the uncached cost at
+any nonzero mutation rate. And the cache layer re-inherits every scoped-cache
+guarantee from C1: keying, mutation discovery, lifetime vs validity.
 
 ## Artifacts
 

@@ -78,9 +78,12 @@ foreach ($rates as $rate) {
         rc("r2@$rate entries invalidated counted", $rint($c2['entriesInvalidated'] ?? null) > 0, $failures);
         rc("r2@$rate re-execution above floor", $rint($c2['fragmentExecutions'] ?? null) > $perRequestFragments, $failures);
     }
-    // Negative control: stale after mutation, correct without.
+    // Negative control: mandatory — its absence is a gate failure, because
+    // without it nothing proves the correctness scenarios exercise staleness.
     $r3 = $byKey["r3noInvalidation@$rate"] ?? null;
-    if (is_array($r3)) {
+    if (!is_array($r3)) {
+        rc("r3@$rate negative control present", false, $failures);
+    } else {
         if ($rate === 0) {
             rc('r3@0 correct without mutations', ($r3['correctEveryRequest'] ?? null) === true, $failures);
         } else {
