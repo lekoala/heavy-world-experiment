@@ -5,273 +5,104 @@ declare(strict_types=1);
 /**
  * Result caching (C5): when does caching rendered output beat re-executing
  * the rendering pipeline — measured against a properly optimized uncached
- * reference, not a strawman. A fragment cache conserves a RESULT; unlike a
- * compiled-template cache (which conserves code), it must answer for
- * correctness and invalidation of business data.
+ * reference, with real cross-process persistence. Every request is a fresh
+ * child PHP process (the PHP-FPM model); the cache backend is a shared
+ * filesystem directory; the catalogue lives in PostgreSQL and mutations are
+ * committed writes. A cache hit here is measured across process boundaries —
+ * never in-process repetition.
  *
- * Model: K sequential requests render the same catalogue page of N product
- * fragments. Each fragment needs data treatment (price/date formatting,
- * escaping — the presentation cost level) plus template execution. Between
- * requests, a controlled mutation rate updates products; invalidation is
- * wired per variant and measured.
+ * Variants: r0naive (file-include execution), r1optimized (loaded-once render
+ * functions + prepared view model — the honest reference), r2fragmentCache
+ * (targeted invalidation), r3noInvalidation (negative control), r4pageCache
+ * (coarse invalidation).
  *
- * Variants:
- *   r0naive       — unoptimized reference: data treatment re-computed inside
- *                   every fragment render
- *   r1optimized   — optimized uncached reference: view model prepared once
- *                   per request, plain render functions
- *   r2fragmentCache — fragment cache with correct targeted invalidation
- *   r3noInvalidation — fragment cache never invalidated (negative control:
- *                   must serve stale output after mutation)
- *   r4pageCache   — full-page cache; any mutation invalidates everything
- *
- * Measurements per variant: fragment executions, treatment executions, cache
- * hits/misses/invalidations, wall per request, correctness per request
- * (canonicalized output equality with ground truth).
- *
- * Usage: php bin/result-cache-cost.php [--products=100] [--requests=10] [--mutation-rate=0,1,10] [--cycles=3] [--out=path]
+ * Usage: php bin/result-cache-cost.php [--products=100] [--page-size=100] [--requests=8] [--mutation-rate=0,1,10] [--cycles=2] [--out=path]
  */
 
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
-$options = getopt('', ['products::', 'requests::', 'mutation-rate::', 'cycles::', 'out::']);
+$options = getopt('', ['products::', 'page-size::', 'requests::', 'mutation-rate::', 'cycles::', 'out::']);
 $productCount = (int) ($options['products'] ?? 100);
-$requestCount = (int) ($options['requests'] ?? 10);
+$pageSize = (int) ($options['page-size'] ?? $productCount);
+$requestCount = (int) ($options['requests'] ?? 8);
 $mutationRates = array_map('intval', explode(',', $options['mutation-rate'] ?? '0,1,10'));
-$cycles = (int) ($options['cycles'] ?? 3);
+$cycles = (int) ($options['cycles'] ?? 2);
 $out = $options['out'] ?? $root . '/benchmarks/results/result-cache-cost.json';
 
-/** Canonicalize for cross-variant output equivalence. */
+$dsn = getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
+$user = getenv('HEAVY_WORLD_USER') ?: 'heavy';
+$password = getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy';
+$admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+
 $canon = static function (string $html): string {
     return trim((string) preg_replace(['/>\s+</', '/\s+/'], ['><', ' '], $html));
 };
 
-/** @return array<int,array{id:int,name:string,price_minor:int,ts:int,stock:int,version:int}> */
-$makeProducts = static function (int $count, int $seed): array {
-    $products = [];
-    for ($i = 1; $i <= $count; $i++) {
-        $products[$i] = [
-            'id' => $i,
-            'name' => "Produit $i «l'artisan» & fils",
-            'price_minor' => 1000 + $i * 37 + $seed,
-            'ts' => 1766000000 + $i * 997,
-            'stock' => ($i * 13) % 50,
-            'version' => 1,
-        ];
-    }
-    return $products;
-};
-
-$mutate = static function (array $products, int $ratePercent, int $round): array {
-    // Deterministic mutation: ratePercent of products get a new price/name.
-    $mutated = [];
-    foreach ($products as $id => $p) {
-        if (($id * 31 + $round * 7) % 100 < $ratePercent) {
-            $p['price_minor'] += 11 + $round;
-            $p['name'] = "Produit $id «l'artisan» & fils (rev$round)";
-            $p['version']++;
-            $mutated[$id] = $p;
-        } else {
-            $mutated[$id] = $p;
-        }
-    }
-    return $mutated;
-};
-
-/**
- * Data treatment per product: the presentation cost level. Formatting is
- * deliberately non-trivial — this is what the optimized reference hoists and
- * what the fragment cache skips entirely.
- * @param array{id:int,name:string,price_minor:int,ts:int,stock:int,version:int} $p
- * @return array{priceHtml:string,dateHtml:string,nameHtml:string,stockHtml:string}
- */
-$treat = static function (array $p): array {
-    return [
-        'priceHtml' => number_format($p['price_minor'] / 100, 2, ',', ' ') . ' €',
-        'dateHtml' => gmdate('Y-m-d H:i', $p['ts']),
-        'nameHtml' => htmlspecialchars($p['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
-        'stockHtml' => $p['stock'] === 0 ? 'épuisé' : (string) $p['stock'],
-    ];
-};
-
-/**
- * Fragment execution: the template cost level — a plain render function,
- * the fastest execution strategy C3 measured.
- * @param array{priceHtml:string,dateHtml:string,nameHtml:string,stockHtml:string} $vm
- */
-$renderFragment = static function (array $vm, int $id): string {
-    return '<div class="card" data-id="' . $id . '"><h3>' . $vm['nameHtml'] . '</h3>'
-        . '<span class="price">' . $vm['priceHtml'] . '</span>'
-        . '<time>' . $vm['dateHtml'] . '</time>'
-        . '<span class="stock">' . $vm['stockHtml'] . '</span></div>';
-};
-
-// r0naive executes fragments through a real template file include — the
-// unoptimized-but-common execution strategy whose cost C3 measured. r1optimized
-// uses the loaded-once render function. Both share identical data treatment.
-$fragmentTemplatePath = sys_get_temp_dir() . '/fragcard-' . bin2hex(random_bytes(3)) . '.phtml';
-$fragmentTemplate = <<<'PHTML'
-<div class="card" data-id="<?= $id ?>"><h3><?= $vm['nameHtml'] ?></h3><span class="price"><?= $vm['priceHtml'] ?></span><time><?= $vm['dateHtml'] ?></time><span class="stock"><?= $vm['stockHtml'] ?></span></div>
-PHTML;
-file_put_contents($fragmentTemplatePath, $fragmentTemplate);
-
-$renderFragmentInclude = static function (array $vm, int $id) use ($fragmentTemplatePath): string {
-    ob_start();
-    include $fragmentTemplatePath;
-    return (string) ob_get_clean();
-};
-
-/** Instrumented per-variant counters. */
-$counter = new class {
-    public int $fragmentExecutions = 0;
-    public int $treatmentExecutions = 0;
-    public int $cacheHits = 0;
-    public int $cacheMisses = 0;
-    public int $invalidations = 0;
-    public int $entriesInvalidated = 0;
-
-    public function reset(): void
-    {
-        $this->fragmentExecutions = 0;
-        $this->treatmentExecutions = 0;
-        $this->cacheHits = 0;
-        $this->cacheMisses = 0;
-        $this->invalidations = 0;
-        $this->entriesInvalidated = 0;
-    }
-
-    /** @return array<string,int> */
-    public function snapshot(): array
-    {
+/** Ground truth: recompute the expected hash independently from database state. */
+$truthHash = static function (PDO $pdo, string $schema, int $pageSize) use ($canon): string {
+    $treatRow = static function (array $row): array {
+        $priceParts = number_format(((int) $row['price_minor']) / 100, 2, ',', ' ');
         return [
-            'fragmentExecutions' => $this->fragmentExecutions,
-            'treatmentExecutions' => $this->treatmentExecutions,
-            'cacheHits' => $this->cacheHits,
-            'cacheMisses' => $this->cacheMisses,
-            'invalidations' => $this->invalidations,
-            'entriesInvalidated' => $this->entriesInvalidated,
+            'nameHtml' => htmlspecialchars((string) $row['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'),
+            'priceHtml' => preg_replace('/,00$/', ',-', $priceParts) . ' €',
+            'dateHtml' => gmdate('Y-m-d H:i', (int) $row['ts']),
+            'stockHtml' => (int) $row['stock'] === 0 ? 'épuisé' : ((int) $row['stock'] < 5 ? 'plus que ' . (int) $row['stock'] : (string) $row['stock']),
+            'stockClass' => (int) $row['stock'] === 0 ? 'out' : ((int) $row['stock'] < 5 ? 'low' : 'ok'),
         ];
+    };
+    $card = static function (array $vm, int $id): string {
+        return '<div class="card" data-id="' . $id . '"><h3>' . $vm['nameHtml'] . '</h3>'
+            . '<span class="price">' . $vm['priceHtml'] . '</span>'
+            . '<time>' . $vm['dateHtml'] . '</time>'
+            . '<span class="stock ' . $vm['stockClass'] . '">' . $vm['stockHtml'] . '</span></div>';
+    };
+    $sidebar = '<aside>';
+    foreach ($pdo->query("SELECT * FROM $schema.products ORDER BY stock DESC LIMIT 3")->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $vm = $treatRow($row);
+        $sidebar .= '<div class="side">' . $vm['nameHtml'] . ':' . $vm['stockHtml'] . '</div>';
     }
+    $sidebar .= '</aside>';
+    $cards = '';
+    foreach ($pdo->query("SELECT * FROM $schema.products ORDER BY id LIMIT $pageSize")->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $cards .= $card($treatRow($row), (int) $row['id']);
+    }
+    return hash('sha256', $canon('<html><body>' . $sidebar . '<main>' . $cards . '</main></body></html>'));
 };
 
-/**
- * Render one request for a variant. Returns the page HTML.
- * @param array<int,array<string,mixed>> $products
- * @param array<int,array<string,mixed>>|null $previousProducts products as seen by the cache owner (for invalidation diffing)
- * @param array<string,string> $fragmentCache keyed fragments, mutated in place
- */
-$renderRequest = static function (
-    string $variant,
-    array $products,
-    object $counter,
-    callable $treat,
-    callable $renderFragment,
-    callable $renderFragmentInclude,
-    array &$fragmentCache,
-    ?array &$pageCache,
-    ?array $previousProducts,
-): string {
-    // Invalidation phase: wired to mutation evidence, measured.
-    if ($previousProducts !== null) {
-        foreach ($products as $id => $p) {
-            $prev = $previousProducts[$id] ?? null;
-            if ($prev !== null && $prev['version'] !== $p['version']) {
-                if ($variant === 'r2fragmentCache') {
-                    $counter->invalidations++;
-                    if (isset($fragmentCache['p' . $id])) {
-                        unset($fragmentCache['p' . $id]);
-                        $counter->entriesInvalidated++;
-                    }
-                } elseif ($variant === 'r4pageCache') {
-                    $counter->invalidations++;
-                    if ($pageCache !== null) {
-                        $counter->entriesInvalidated++;
-                        $pageCache = null;
-                    }
-                }
-                // r3noInvalidation deliberately does nothing — negative control.
-            }
-        }
+$runChild = static function (string $variant, string $schema, string $cacheDir, int $productCount, int $pageSize) use ($root): array {
+    $cmd = implode(' ', array_map('escapeshellarg', [
+        PHP_BINARY, $root . '/bin/result-cache-request.php', $variant, $schema, $cacheDir, (string) $productCount, (string) $pageSize,
+    ]));
+    $start = hrtime(true);
+    $proc = proc_open($cmd, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    $stdout = stream_get_contents($pipes[1]);
+    $stderr = stream_get_contents($pipes[2]);
+    proc_close($proc);
+    $wallMs = (hrtime(true) - $start) / 1e6;
+    $decoded = json_decode((string) $stdout, true);
+    if (!is_array($decoded)) {
+        throw new RuntimeException('child failed: ' . $stderr . $stdout);
     }
-
-    if ($variant === 'r4pageCache' && $pageCache !== null) {
-        $counter->cacheHits++;
-        return $pageCache['html'];
-    }
-
-    $html = '<html><body>';
-    foreach ($products as $id => $p) {
-        switch ($variant) {
-            case 'r0naive':
-                // Unoptimized execution: template file included per fragment
-                // (real file-based rendering), treatment inside every render.
-                $counter->treatmentExecutions++;
-                $counter->fragmentExecutions++;
-                $html .= $renderFragmentInclude($treat($p), $id);
-                break;
-            case 'r1optimized':
-                // Optimized uncached reference: loaded-once render functions
-                // (the fastest execution strategy C3 measured), prepared view
-                // model, zero redundancy. The cache must beat THIS, not the
-                // file-include pipeline.
-                $counter->treatmentExecutions++;
-                $counter->fragmentExecutions++;
-                $html .= $renderFragment($treat($p), $id);
-                break;
-            case 'r2fragmentCache':
-            case 'r3noInvalidation':
-                // Cache key is the product id alone: invalidation is the only
-                // correctness mechanism — never key versioning, which would be
-                // invalidation by construction and defeat the negative control.
-                $key = 'p' . $id;
-                if (isset($fragmentCache[$key])) {
-                    $counter->cacheHits++;
-                    $html .= $fragmentCache[$key];
-                } else {
-                    $counter->cacheMisses++;
-                    $counter->treatmentExecutions++;
-                    $counter->fragmentExecutions++;
-                    $fragmentCache[$key] = $renderFragment($treat($p), $id);
-                    $html .= $fragmentCache[$key];
-                }
-                break;
-            case 'r4pageCache':
-                $counter->treatmentExecutions++;
-                $counter->fragmentExecutions++;
-                $html .= $renderFragment($treat($p), $id);
-                break;
-            default:
-                throw new LogicException($variant);
-        }
-    }
-    $html .= '</body></html>';
-    if ($variant === 'r4pageCache') {
-        $counter->cacheMisses++;
-        $pageCache = ['html' => $html];
-    }
-    return $html;
+    $decoded['processWallMs'] = round($wallMs, 3);
+    return $decoded;
 };
 
-/**
- * Ground truth: recompute the page independently of any caching machinery.
- * @param array<int,array<string,mixed>> $products
- */
-$groundTruth = static function (array $products) use ($treat, $renderFragment, $canon): string {
-    $html = '<html><body>';
-    foreach ($products as $id => $p) {
-        $html .= $renderFragment($treat($p), $id);
-    }
-    return $canon($html . '</body></html>');
+$setupSchema = static function (PDO $pdo, string $schema, int $count): void {
+    $pdo->exec("DROP SCHEMA IF EXISTS $schema CASCADE");
+    $pdo->exec("CREATE SCHEMA $schema");
+    $pdo->exec("CREATE TABLE $schema.products (
+        id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+        name TEXT NOT NULL,
+        price_minor INTEGER NOT NULL,
+        ts BIGINT NOT NULL,
+        stock INTEGER NOT NULL,
+        version INTEGER NOT NULL DEFAULT 1
+    )");
+    $pdo->exec("INSERT INTO $schema.products (name, price_minor, ts, stock)
+        SELECT 'Produit ' || g || ' «l''artisan» & fils', 1000 + g * 37, 1766000000 + g * 997, (g * 13) % 50
+        FROM generate_series(1, $count) g");
 };
-
-// NOTE on the r0/r1 distinction: with one appearance per product per page,
-// the naive and optimized references execute the same operations. Their
-// difference is materialized by the repetition dimension below: the catalogue
-// page is rendered K times (K requests), and r1 hoists per-request-invariant
-// work that r0 repeats within the request. To keep the distinction honest,
-// each product fragment embeds a per-request-invariant prefix computation
-// (page header treatment) that r0 repeats per fragment and r1 computes once.
 
 $variants = ['r0naive', 'r1optimized', 'r2fragmentCache', 'r3noInvalidation', 'r4pageCache'];
 
@@ -279,60 +110,85 @@ $cells = [];
 foreach ($mutationRates as $rate) {
     for ($cycle = 0; $cycle < $cycles; $cycle++) {
         foreach ($variants as $variant) {
-            $products = $makeProducts($productCount, $cycle);
-            $fragmentCache = [];
-            $pageCache = null;
-            $previousProducts = null;
-            $counter->reset();
-            $wallStart = hrtime(true);
-            $requestWalls = [];
+            $schema = 'rc_' . bin2hex(random_bytes(3));
+            $setupSchema($admin, $schema, $productCount);
+            $cacheDir = sys_get_temp_dir() . '/rcache-' . bin2hex(random_bytes(4));
+            mkdir($cacheDir, 0777, true);
+
+            $requests = [];
             $correctEveryRequest = true;
             $staleObserved = false;
+            $totals = ['sqlQueries' => 0, 'cacheHits' => 0, 'cacheMisses' => 0, 'invalidations' => 0, 'entriesInvalidated' => 0, 'fragmentExecutions' => 0, 'treatmentExecutions' => 0, 'cacheReads' => 0, 'cacheWrites' => 0];
+            $phaseTotals = ['sqlMs' => 0.0, 'treatmentMs' => 0.0, 'executionMs' => 0.0, 'cacheIoMs' => 0.0];
+            $wallTotal = 0.0;
             for ($req = 0; $req < $requestCount; $req++) {
-                if ($req > 0) {
-                    $previousProducts = $products;
-                    $products = $mutate($products, $rate, $req);
+                if ($req > 0 && $rate > 0) {
+                    // Committed mutation: update rows, append invalidation events
+                    // to the shared log the next request's children consume.
+                    $mutatedIds = [];
+                    foreach ($admin->query("SELECT id FROM $schema.products ORDER BY id") as $row) {
+                        $id = (int) $row['id'];
+                        if (($id * 31 + $req * 7) % 100 < $rate) {
+                            $mutatedIds[] = $id;
+                        }
+                    }
+                    if ($mutatedIds !== []) {
+                        $idList = implode(',', $mutatedIds);
+                        $admin->exec("UPDATE $schema.products SET price_minor = price_minor + 11 + $req, name = name || ' (rev$req)', version = version + 1 WHERE id IN ($idList)");
+                        file_put_contents($cacheDir . '/mutations.log', $req . ':' . $idList . "\n", FILE_APPEND);
+                    }
                 }
-                $reqStart = hrtime(true);
-                $html = $renderRequest($variant, $products, $counter, $treat, $renderFragment, $renderFragmentInclude, $fragmentCache, $pageCache, $previousProducts);
-                $requestWalls[] = round((hrtime(true) - $reqStart) / 1e6, 3);
-                $truth = $groundTruth($products);
-                $matches = $canon($html) === $truth;
+                $result = $runChild($variant, $schema, $cacheDir, $productCount, $pageSize);
+                $wallTotal += $result['processWallMs'];
+                foreach ($totals as $k => $_) {
+                    $totals[$k] += (int) ($result['counters'][$k] ?? 0);
+                }
+                foreach ($phaseTotals as $k => $_) {
+                    $phaseTotals[$k] += (float) ($result['phase'][$k] ?? 0);
+                }
+                // Correctness: the child's canonicalized output hash must match
+                // ground truth recomputed from current database state.
+                $expected = $truthHash($admin, $schema, $pageSize);
+                $matches = is_string($result['hash'] ?? null) && hash_equals($expected, (string) $result['hash']);
                 if (!$matches) {
                     $correctEveryRequest = false;
                     if ($variant === 'r3noInvalidation' && $rate > 0 && $req > 0) {
                         $staleObserved = true;
                     }
                 }
+                $requests[] = ['wallMs' => $result['processWallMs'], 'correct' => $matches];
             }
-            $totalMs = round((hrtime(true) - $wallStart) / 1e6, 3);
-            $key = $variant;
             $cells[] = [
-                'variant' => $key,
+                'variant' => $variant,
                 'mutationRate' => $rate,
                 'cycle' => $cycle,
-                'totalMs' => $totalMs,
-                'perRequestMs' => $requestWalls,
-                'counters' => $counter->snapshot(),
+                'totalProcessWallMs' => round($wallTotal, 3),
+                'counters' => $totals,
+                'phaseTotals' => array_map(static fn(float $v): float => round($v, 3), $phaseTotals),
                 'correctEveryRequest' => $correctEveryRequest,
                 'staleObserved' => $staleObserved,
+                'perRequest' => $requests,
             ];
+            $admin->exec("DROP SCHEMA IF EXISTS $schema CASCADE");
+            exec('rm -rf ' . escapeshellarg($cacheDir));
         }
         echo "rate$rate cycle$cycle done\n";
     }
 }
 
-// Aggregate: median totalMs per variant × rate.
+// Aggregate median wall per variant × rate.
 $aggregated = [];
 foreach ($cells as $cell) {
     $k = $cell['variant'] . '@' . $cell['mutationRate'];
-    $aggregated[$k]['variant'] = $cell['variant'];
-    $aggregated[$k]['mutationRate'] = $cell['mutationRate'];
-    $aggregated[$k]['totals'][] = $cell['totalMs'];
-    $aggregated[$k]['counters'] = $cell['counters'];
-    $aggregated[$k]['correctEveryRequest'] = ($aggregated[$k]['correctEveryRequest'] ?? true) && $cell['correctEveryRequest'];
-    $aggregated[$k]['staleObserved'] = ($aggregated[$k]['staleObserved'] ?? false) || $cell['staleObserved'];
-    $aggregated[$k]['perCycle'][] = ['totalMs' => $cell['totalMs'], 'correct' => $cell['correctEveryRequest'], 'perRequestMs' => $cell['perRequestMs']];
+    $agg = &$aggregated[$k];
+    $agg['variant'] = $cell['variant'];
+    $agg['mutationRate'] = $cell['mutationRate'];
+    $agg['totals'][] = $cell['totalProcessWallMs'];
+    $agg['counters'] = $cell['counters'];
+    $agg['phaseTotals'] = $cell['phaseTotals'];
+    $agg['correctEveryRequest'] = ($agg['correctEveryRequest'] ?? true) && $cell['correctEveryRequest'];
+    $agg['staleObserved'] = ($agg['staleObserved'] ?? false) || $cell['staleObserved'];
+    $agg['perCycle'][] = ['totalMs' => $cell['totalProcessWallMs'], 'correct' => $cell['correctEveryRequest']];
 }
 foreach ($aggregated as &$agg) {
     $totals = $agg['totals'];
@@ -345,9 +201,12 @@ unset($agg);
 $artifact = [
     'suite' => 'result-cache-cost',
     'php' => PHP_VERSION,
+    'postgres' => (string) $admin->query('SHOW server_version')->fetchColumn(),
     'products' => $productCount,
+    'pageSize' => $pageSize,
     'requestsPerRun' => $requestCount,
     'cycles' => $cycles,
+    'model' => 'fresh child process per request; shared filesystem cache backend; committed PostgreSQL mutations',
     'cells' => array_values($aggregated),
 ];
 if (!is_dir(dirname($out))) {
@@ -357,5 +216,5 @@ file_put_contents($out, json_encode($artifact, JSON_PRETTY_PRINT | JSON_THROW_ON
 echo 'wrote ' . $out . "\n";
 foreach ($aggregated as $k => $agg) {
     echo "$k: {$agg['medianTotalMs']} ms correct=" . var_export($agg['correctEveryRequest'], true) . ' stale=' . var_export($agg['staleObserved'], true)
-        . ' fragExec=' . $agg['counters']['fragmentExecutions'] . ' hits=' . $agg['counters']['cacheHits'] . "\n";
+        . ' fragExec=' . $agg['counters']['fragmentExecutions'] . ' hits=' . $agg['counters']['cacheHits'] . ' sql=' . $agg['counters']['sqlQueries'] . "\n";
 }

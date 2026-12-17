@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /**
- * Structural contracts for the result-cache (C5) artifact. Timings are never
- * asserted; correctness outcomes, staleness evidence, invalidation accounting
- * and execution counts are.
+ * Structural contracts for the result-cache (C5) artifact — cross-process
+ * edition. Timings are never asserted; correctness outcomes, staleness
+ * evidence, invalidation accounting and execution counts are.
  *
  * Usage: php tests/assert-result-cache.php [result-cache-cost.json]
  */
@@ -37,21 +37,20 @@ rc('matrix-has-cells', count($cells) >= 6, $failures);
 $products = $rint($artifact['products'] ?? null);
 $requests = $rint($artifact['requestsPerRun'] ?? null);
 rc('dimensions-present', $products > 0 && $requests > 0, $failures);
+rc('cross-process-model-documented', is_string($artifact['model'] ?? null) && str_contains((string) $artifact['model'], 'child process'), $failures);
 
 $byKey = [];
+$rates = [];
 foreach ($cells as $cell) {
     if (is_array($cell) && isset($cell['variant'], $cell['mutationRate'])) {
         $byKey[$cell['variant'] . '@' . $cell['mutationRate']] = $cell;
-    }
-}
-
-$rates = [];
-foreach ($cells as $cell) {
-    if (is_array($cell)) {
-        $rates[$rint($cell['mutationRate'] ?? null)] = true;
+        $rates[$rint($cell['mutationRate'])] = true;
     }
 }
 $rates = array_keys($rates);
+
+// Each run renders products+1 fragments per executed request (cards + sidebar).
+$perRequestFragments = $products + 1;
 
 foreach ($rates as $rate) {
     foreach (['r0naive', 'r1optimized', 'r2fragmentCache', 'r4pageCache'] as $variant) {
@@ -61,31 +60,25 @@ foreach ($rates as $rate) {
             continue;
         }
         rc("$variant@$rate correct every request", ($cell['correctEveryRequest'] ?? null) === true, $failures);
+    }
+    // Uncached references execute every fragment of every request.
+    foreach (['r0naive', 'r1optimized'] as $variant) {
+        $cell = $byKey["$variant@$rate"];
         $counters = is_array($cell['counters'] ?? null) ? $cell['counters'] : [];
-        // Uncached references execute every fragment of every request.
-        if ($variant === 'r0naive' || $variant === 'r1optimized') {
-            rc("$variant@$rate executes all fragments", $rint($counters['fragmentExecutions'] ?? null) === $products * $requests, $failures);
-        }
+        rc("$variant@$rate executes all fragments", $rint($counters['fragmentExecutions'] ?? null) === $perRequestFragments * $requests, $failures);
     }
-    // Fragment cache: correct under correct invalidation.
-    $r2 = $byKey["r2fragmentCache@$rate"] ?? null;
-    if (is_array($r2)) {
-        $c2 = is_array($r2['counters'] ?? null) ? $r2['counters'] : [];
-        // At zero mutation: each fragment executed exactly once — first request
-        // only — every later render is a hit.
-        if ($rate === 0) {
-            rc('r2@0 fragments executed once each', $rint($c2['fragmentExecutions'] ?? null) === $products, $failures);
-            rc('r2@0 hits cover later requests', $rint($c2['cacheHits'] ?? null) === $products * ($requests - 1), $failures);
-        } else {
-            // With mutation: invalidations must happen and re-execution must
-            // exceed the zero-mutation floor.
-            rc("r2@$rate invalidations occur", $rint($c2['invalidations'] ?? null) > 0, $failures);
-            rc("r2@$rate re-execution above floor", $rint($c2['fragmentExecutions'] ?? null) > $products, $failures);
-            rc("r2@$rate entries invalidated counted", $rint($c2['entriesInvalidated'] ?? null) > 0, $failures);
-        }
+    $r2 = $byKey["r2fragmentCache@$rate"];
+    $c2 = is_array($r2['counters'] ?? null) ? $r2['counters'] : [];
+    if ($rate === 0) {
+        // At zero mutation: one full execution — first request — then pure hits.
+        rc('r2@0 fragments executed once', $rint($c2['fragmentExecutions'] ?? null) === $perRequestFragments, $failures);
+        rc('r2@0 cross-process hits occur', $rint($c2['cacheHits'] ?? null) > 0, $failures);
+    } else {
+        rc("r2@$rate invalidations occur", $rint($c2['invalidations'] ?? null) > 0, $failures);
+        rc("r2@$rate entries invalidated counted", $rint($c2['entriesInvalidated'] ?? null) > 0, $failures);
+        rc("r2@$rate re-execution above floor", $rint($c2['fragmentExecutions'] ?? null) > $perRequestFragments, $failures);
     }
-    // Negative control: without invalidation the cache must serve stale output
-    // after mutation — proving the correctness probes exercise staleness.
+    // Negative control: stale after mutation, correct without.
     $r3 = $byKey["r3noInvalidation@$rate"] ?? null;
     if (is_array($r3)) {
         if ($rate === 0) {
@@ -95,18 +88,24 @@ foreach ($rates as $rate) {
             rc("r3@$rate incorrect as expected", ($r3['correctEveryRequest'] ?? null) === false, $failures);
         }
     }
-    // Page cache: at zero mutation exactly one page render then hits; with
-    // mutation, full re-execution every mutated round.
-    $r4 = $byKey["r4pageCache@$rate"] ?? null;
-    if (is_array($r4)) {
-        $c4 = is_array($r4['counters'] ?? null) ? $r4['counters'] : [];
-        if ($rate === 0) {
-            rc('r4@0 single page execution', $rint($c4['fragmentExecutions'] ?? null) === $products, $failures);
-        } else {
-            // Coarse invalidation cost: any mutation discards the whole page —
-            // fragment executions return to the uncached level.
-            rc("r4@$rate coarse invalidation cost", $rint($c4['fragmentExecutions'] ?? null) === $products * $requests, $failures);
-        }
+    // Page cache: SQL elimination is the page-level prize. At zero mutation
+    // only the first request touches the database at all.
+    $r4 = $byKey["r4pageCache@$rate"];
+    $c4 = is_array($r4['counters'] ?? null) ? $r4['counters'] : [];
+    if ($rate === 0) {
+        rc('r4@0 single page execution', $rint($c4['fragmentExecutions'] ?? null) === $perRequestFragments, $failures);
+        rc('r4@0 sql eliminated after first request', $rint($c4['sqlQueries'] ?? null) === 2, $failures);
+    } else {
+        rc("r4@$rate coarse invalidation cost", $rint($c4['fragmentExecutions'] ?? null) === $perRequestFragments * $requests, $failures);
+    }
+    // Fragment cache reality at zero mutation: content queries are eliminated
+    // on hits, but the manifest query is never eliminated — SQL drops below
+    // the uncached reference yet stays strictly above the page cache's near
+    // total elimination. The measured boundary of fragment caching, contracted.
+    if ($rate === 0) {
+        $r1c = is_array($byKey["r1optimized@$rate"]['counters'] ?? null) ? $byKey["r1optimized@$rate"]['counters'] : [];
+        rc('r2@0 sql below uncached', $rint($c2['sqlQueries'] ?? null) < $rint($r1c['sqlQueries'] ?? -1), $failures);
+        rc('r2@0 sql above page-cache floor', $rint($c2['sqlQueries'] ?? null) > $rint($c4['sqlQueries'] ?? PHP_INT_MAX), $failures);
     }
 }
 

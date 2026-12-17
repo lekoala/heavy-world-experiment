@@ -1,984 +1,582 @@
 {
     "suite": "result-cache-cost",
     "php": "8.4.15",
-    "products": 200,
-    "requestsPerRun": 10,
+    "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
+    "products": 100,
+    "pageSize": 100,
+    "requestsPerRun": 8,
     "cycles": 3,
+    "model": "fresh child process per request; shared filesystem cache backend; committed PostgreSQL mutations",
     "cells": [
         {
             "variant": "r0naive",
             "mutationRate": 0,
             "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
+                "sqlQueries": 16,
                 "cacheHits": 0,
                 "cacheMisses": 0,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 0,
+                "cacheWrites": 0
+            },
+            "phaseTotals": {
+                "sqlMs": 18.818,
+                "treatmentMs": 2.344,
+                "executionMs": 10.273,
+                "cacheIoMs": 0
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 50.511,
-                    "correct": true,
-                    "perRequestMs": [
-                        12.948,
-                        3.253,
-                        3.18,
-                        2.678,
-                        2.943,
-                        5.978,
-                        2.562,
-                        2.496,
-                        3.012,
-                        5.809
-                    ]
+                    "totalMs": 1451.349,
+                    "correct": true
                 },
                 {
-                    "totalMs": 35.347,
-                    "correct": true,
-                    "perRequestMs": [
-                        3.329,
-                        2.612,
-                        2.781,
-                        2.701,
-                        2.77,
-                        3.783,
-                        2.715,
-                        4.183,
-                        2.519,
-                        2.737
-                    ]
+                    "totalMs": 1353.318,
+                    "correct": true
                 },
                 {
-                    "totalMs": 31.395,
-                    "correct": true,
-                    "perRequestMs": [
-                        2.595,
-                        2.618,
-                        2.579,
-                        2.522,
-                        2.624,
-                        2.506,
-                        2.514,
-                        2.748,
-                        2.756,
-                        2.932
-                    ]
+                    "totalMs": 1562.645,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 35.347
+            "medianTotalMs": 1451.349
         },
         {
             "variant": "r1optimized",
             "mutationRate": 0,
             "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
+                "sqlQueries": 16,
                 "cacheHits": 0,
                 "cacheMisses": 0,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 0,
+                "cacheWrites": 0
+            },
+            "phaseTotals": {
+                "sqlMs": 17.271,
+                "treatmentMs": 1.893,
+                "executionMs": 0.315,
+                "cacheIoMs": 0
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 7.797,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.302,
-                        0.327,
-                        0.313,
-                        0.297,
-                        0.304,
-                        0.301,
-                        0.306,
-                        0.296,
-                        0.297,
-                        0.302
-                    ]
+                    "totalMs": 1395.764,
+                    "correct": true
                 },
                 {
-                    "totalMs": 10.273,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.291,
-                        2.097,
-                        0.381,
-                        0.366,
-                        0.307,
-                        0.365,
-                        0.301,
-                        0.423,
-                        0.318,
-                        0.304
-                    ]
+                    "totalMs": 1337.961,
+                    "correct": true
                 },
                 {
-                    "totalMs": 7.798,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.304,
-                        0.298,
-                        0.304,
-                        0.308,
-                        0.297,
-                        0.317,
-                        0.304,
-                        0.333,
-                        0.296,
-                        0.327
-                    ]
+                    "totalMs": 1318.329,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 7.798
+            "medianTotalMs": 1337.961
         },
         {
             "variant": "r2fragmentCache",
             "mutationRate": 0,
             "counters": {
-                "fragmentExecutions": 200,
-                "treatmentExecutions": 200,
-                "cacheHits": 1800,
-                "cacheMisses": 200,
+                "sqlQueries": 10,
+                "cacheHits": 707,
+                "cacheMisses": 101,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 101,
+                "treatmentExecutions": 106,
+                "cacheReads": 808,
+                "cacheWrites": 101
+            },
+            "phaseTotals": {
+                "sqlMs": 14.445,
+                "treatmentMs": 0.297,
+                "executionMs": 0.045,
+                "cacheIoMs": 13.855
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 5.404,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.342,
-                        0.037,
-                        0.036,
-                        0.036,
-                        0.035,
-                        0.036,
-                        0.035,
-                        0.036,
-                        0.035,
-                        0.036
-                    ]
+                    "totalMs": 1425.766,
+                    "correct": true
                 },
                 {
-                    "totalMs": 5.677,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.35,
-                        0.063,
-                        0.039,
-                        0.037,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.042,
-                        0.036
-                    ]
+                    "totalMs": 1496.585,
+                    "correct": true
                 },
                 {
-                    "totalMs": 5.748,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.412,
-                        0.037,
-                        0.036,
-                        0.036,
-                        0.069,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.035,
-                        0.036
-                    ]
+                    "totalMs": 1337.629,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 5.677
+            "medianTotalMs": 1425.766
         },
         {
             "variant": "r3noInvalidation",
             "mutationRate": 0,
             "counters": {
-                "fragmentExecutions": 200,
-                "treatmentExecutions": 200,
-                "cacheHits": 1800,
-                "cacheMisses": 200,
+                "sqlQueries": 10,
+                "cacheHits": 707,
+                "cacheMisses": 101,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 101,
+                "treatmentExecutions": 106,
+                "cacheReads": 808,
+                "cacheWrites": 101
+            },
+            "phaseTotals": {
+                "sqlMs": 14.149,
+                "treatmentMs": 0.311,
+                "executionMs": 0.045,
+                "cacheIoMs": 13.741
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 6.33,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.432,
-                        0.051,
-                        0.051,
-                        0.035,
-                        0.064,
-                        0.06,
-                        0.064,
-                        0.035,
-                        0.035,
-                        0.035
-                    ]
+                    "totalMs": 1362.307,
+                    "correct": true
                 },
                 {
-                    "totalMs": 5.636,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.36,
-                        0.039,
-                        0.063,
-                        0.036,
-                        0.059,
-                        0.036,
-                        0.042,
-                        0.036,
-                        0.036,
-                        0.041
-                    ]
+                    "totalMs": 1379.846,
+                    "correct": true
                 },
                 {
-                    "totalMs": 5.703,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.346,
-                        0.036,
-                        0.037,
-                        0.036,
-                        0.036,
-                        0.043,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.041
-                    ]
+                    "totalMs": 1315.946,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 5.703
+            "medianTotalMs": 1362.307
         },
         {
             "variant": "r4pageCache",
             "mutationRate": 0,
             "counters": {
-                "fragmentExecutions": 200,
-                "treatmentExecutions": 200,
-                "cacheHits": 9,
+                "sqlQueries": 2,
+                "cacheHits": 7,
                 "cacheMisses": 1,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 101,
+                "treatmentExecutions": 106,
+                "cacheReads": 8,
+                "cacheWrites": 1
+            },
+            "phaseTotals": {
+                "sqlMs": 2.17,
+                "treatmentMs": 0.232,
+                "executionMs": 0.038,
+                "cacheIoMs": 0.363
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 5.503,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.29,
-                        0.033,
-                        0.037,
-                        0.01,
-                        0.01,
-                        0.01,
-                        0.028,
-                        0.01,
-                        0.01,
-                        0.01
-                    ]
+                    "totalMs": 1437.001,
+                    "correct": true
                 },
                 {
-                    "totalMs": 5.29,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.361,
-                        0.011,
-                        0.011,
-                        0.01,
-                        0.01,
-                        0.012,
-                        0.01,
-                        0.01,
-                        0.01,
-                        0.01
-                    ]
+                    "totalMs": 1306.483,
+                    "correct": true
                 },
                 {
-                    "totalMs": 6.693,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.3,
-                        0.011,
-                        0.01,
-                        0.01,
-                        0.013,
-                        0.011,
-                        0.01,
-                        0.016,
-                        0.011,
-                        0.011
-                    ]
+                    "totalMs": 1292.002,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 5.503
+            "medianTotalMs": 1306.483
         },
         {
             "variant": "r0naive",
             "mutationRate": 1,
             "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
+                "sqlQueries": 16,
                 "cacheHits": 0,
                 "cacheMisses": 0,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 0,
+                "cacheWrites": 0
+            },
+            "phaseTotals": {
+                "sqlMs": 17.626,
+                "treatmentMs": 2.165,
+                "executionMs": 10.089,
+                "cacheIoMs": 0
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 45.731,
-                    "correct": true,
-                    "perRequestMs": [
-                        3.041,
-                        4.513,
-                        2.498,
-                        13.909,
-                        2.658,
-                        3.431,
-                        2.684,
-                        2.504,
-                        2.516,
-                        2.52
-                    ]
+                    "totalMs": 1323.733,
+                    "correct": true
                 },
                 {
-                    "totalMs": 29.637,
-                    "correct": true,
-                    "perRequestMs": [
-                        2.587,
-                        2.483,
-                        2.482,
-                        2.603,
-                        2.466,
-                        2.462,
-                        2.484,
-                        2.467,
-                        2.465,
-                        2.462
-                    ]
+                    "totalMs": 1378.759,
+                    "correct": true
                 },
                 {
-                    "totalMs": 47.746,
-                    "correct": true,
-                    "perRequestMs": [
-                        6.384,
-                        2.554,
-                        6.372,
-                        2.878,
-                        5.189,
-                        2.488,
-                        2.609,
-                        2.474,
-                        2.474,
-                        2.469
-                    ]
+                    "totalMs": 1357.948,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 45.731
+            "medianTotalMs": 1357.948
         },
         {
             "variant": "r1optimized",
             "mutationRate": 1,
             "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
+                "sqlQueries": 16,
                 "cacheHits": 0,
                 "cacheMisses": 0,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 0,
+                "cacheWrites": 0
+            },
+            "phaseTotals": {
+                "sqlMs": 18.465,
+                "treatmentMs": 1.953,
+                "executionMs": 0.336,
+                "cacheIoMs": 0
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 7.798,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.311,
-                        0.3,
-                        0.307,
-                        0.298,
-                        0.298,
-                        0.298,
-                        0.308,
-                        0.446,
-                        0.299,
-                        0.296
-                    ]
+                    "totalMs": 1387.347,
+                    "correct": true
                 },
                 {
-                    "totalMs": 7.599,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.297,
-                        0.296,
-                        0.297,
-                        0.3,
-                        0.305,
-                        0.298,
-                        0.296,
-                        0.299,
-                        0.306,
-                        0.298
-                    ]
+                    "totalMs": 1331.966,
+                    "correct": true
                 },
                 {
-                    "totalMs": 7.897,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.315,
-                        0.315,
-                        0.333,
-                        0.336,
-                        0.311,
-                        0.313,
-                        0.3,
-                        0.3,
-                        0.311,
-                        0.32
-                    ]
+                    "totalMs": 1350.03,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 7.798
+            "medianTotalMs": 1350.03
         },
         {
             "variant": "r2fragmentCache",
             "mutationRate": 1,
             "counters": {
-                "fragmentExecutions": 218,
+                "sqlQueries": 24,
+                "cacheHits": 693,
+                "cacheMisses": 115,
+                "invalidations": 7,
+                "entriesInvalidated": 14,
+                "fragmentExecutions": 115,
+                "treatmentExecutions": 155,
+                "cacheReads": 808,
+                "cacheWrites": 115
+            },
+            "phaseTotals": {
+                "sqlMs": 21.972,
+                "treatmentMs": 1.108,
+                "executionMs": 0.063,
+                "cacheIoMs": 14.855
+            },
+            "correctEveryRequest": true,
+            "staleObserved": false,
+            "perCycle": [
+                {
+                    "totalMs": 1361.335,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1433.141,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1364.551,
+                    "correct": true
+                }
+            ],
+            "medianTotalMs": 1364.551
+        },
+        {
+            "variant": "r3noInvalidation",
+            "mutationRate": 1,
+            "counters": {
+                "sqlQueries": 10,
+                "cacheHits": 707,
+                "cacheMisses": 101,
+                "invalidations": 0,
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 101,
+                "treatmentExecutions": 106,
+                "cacheReads": 808,
+                "cacheWrites": 101
+            },
+            "phaseTotals": {
+                "sqlMs": 14.1,
+                "treatmentMs": 0.291,
+                "executionMs": 0.046,
+                "cacheIoMs": 14.526
+            },
+            "correctEveryRequest": false,
+            "staleObserved": true,
+            "perCycle": [
+                {
+                    "totalMs": 1332.158,
+                    "correct": false
+                },
+                {
+                    "totalMs": 1365.845,
+                    "correct": false
+                },
+                {
+                    "totalMs": 1374.67,
+                    "correct": false
+                }
+            ],
+            "medianTotalMs": 1365.845
+        },
+        {
+            "variant": "r4pageCache",
+            "mutationRate": 1,
+            "counters": {
+                "sqlQueries": 16,
+                "cacheHits": 0,
+                "cacheMisses": 8,
+                "invalidations": 7,
+                "entriesInvalidated": 7,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 8,
+                "cacheWrites": 8
+            },
+            "phaseTotals": {
+                "sqlMs": 19.478,
+                "treatmentMs": 2.082,
+                "executionMs": 0.36,
+                "cacheIoMs": 1.25
+            },
+            "correctEveryRequest": true,
+            "staleObserved": false,
+            "perCycle": [
+                {
+                    "totalMs": 1603.495,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1360.682,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1481.5,
+                    "correct": true
+                }
+            ],
+            "medianTotalMs": 1481.5
+        },
+        {
+            "variant": "r0naive",
+            "mutationRate": 10,
+            "counters": {
+                "sqlQueries": 16,
+                "cacheHits": 0,
+                "cacheMisses": 0,
+                "invalidations": 0,
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 0,
+                "cacheWrites": 0
+            },
+            "phaseTotals": {
+                "sqlMs": 19.842,
+                "treatmentMs": 2.365,
+                "executionMs": 10.455,
+                "cacheIoMs": 0
+            },
+            "correctEveryRequest": true,
+            "staleObserved": false,
+            "perCycle": [
+                {
+                    "totalMs": 1402.64,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1389.055,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1352.676,
+                    "correct": true
+                }
+            ],
+            "medianTotalMs": 1389.055
+        },
+        {
+            "variant": "r1optimized",
+            "mutationRate": 10,
+            "counters": {
+                "sqlQueries": 16,
+                "cacheHits": 0,
+                "cacheMisses": 0,
+                "invalidations": 0,
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 0,
+                "cacheWrites": 0
+            },
+            "phaseTotals": {
+                "sqlMs": 20.293,
+                "treatmentMs": 2.069,
+                "executionMs": 0.35,
+                "cacheIoMs": 0
+            },
+            "correctEveryRequest": true,
+            "staleObserved": false,
+            "perCycle": [
+                {
+                    "totalMs": 1340.491,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1340.128,
+                    "correct": true
+                },
+                {
+                    "totalMs": 1503.338,
+                    "correct": true
+                }
+            ],
+            "medianTotalMs": 1340.491
+        },
+        {
+            "variant": "r2fragmentCache",
+            "mutationRate": 10,
+            "counters": {
+                "sqlQueries": 24,
+                "cacheHits": 630,
+                "cacheMisses": 178,
+                "invalidations": 70,
+                "entriesInvalidated": 77,
+                "fragmentExecutions": 178,
                 "treatmentExecutions": 218,
-                "cacheHits": 1782,
-                "cacheMisses": 218,
-                "invalidations": 18,
-                "entriesInvalidated": 18
+                "cacheReads": 808,
+                "cacheWrites": 178
+            },
+            "phaseTotals": {
+                "sqlMs": 22.664,
+                "treatmentMs": 1.273,
+                "executionMs": 0.097,
+                "cacheIoMs": 27.045
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 9.796,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.325,
-                        0.043,
-                        0.04,
-                        0.082,
-                        0.054,
-                        0.042,
-                        0.04,
-                        0.04,
-                        0.04,
-                        0.04
-                    ]
+                    "totalMs": 1396.439,
+                    "correct": true
                 },
                 {
-                    "totalMs": 5.386,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.35,
-                        0.042,
-                        0.041,
-                        0.066,
-                        0.041,
-                        0.041,
-                        0.041,
-                        0.04,
-                        0.04,
-                        0.041
-                    ]
+                    "totalMs": 1469.888,
+                    "correct": true
                 },
                 {
-                    "totalMs": 5.429,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.349,
-                        0.046,
-                        0.042,
-                        0.047,
-                        0.042,
-                        0.042,
-                        0.043,
-                        0.041,
-                        0.047,
-                        0.041
-                    ]
+                    "totalMs": 1429.223,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 5.429
-        },
-        {
-            "variant": "r3noInvalidation",
-            "mutationRate": 1,
-            "counters": {
-                "fragmentExecutions": 200,
-                "treatmentExecutions": 200,
-                "cacheHits": 1800,
-                "cacheMisses": 200,
-                "invalidations": 0,
-                "entriesInvalidated": 0
-            },
-            "correctEveryRequest": false,
-            "staleObserved": true,
-            "perCycle": [
-                {
-                    "totalMs": 7.164,
-                    "correct": false,
-                    "perRequestMs": [
-                        0.321,
-                        0.18,
-                        0.071,
-                        0.159,
-                        0.037,
-                        0.035,
-                        0.035,
-                        0.035,
-                        0.035,
-                        0.063
-                    ]
-                },
-                {
-                    "totalMs": 5.256,
-                    "correct": false,
-                    "perRequestMs": [
-                        0.348,
-                        0.037,
-                        0.036,
-                        0.035,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036
-                    ]
-                },
-                {
-                    "totalMs": 5.248,
-                    "correct": false,
-                    "perRequestMs": [
-                        0.325,
-                        0.036,
-                        0.041,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.037,
-                        0.036,
-                        0.036,
-                        0.036
-                    ]
-                }
-            ],
-            "medianTotalMs": 5.256
-        },
-        {
-            "variant": "r4pageCache",
-            "mutationRate": 1,
-            "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
-                "cacheHits": 0,
-                "cacheMisses": 10,
-                "invalidations": 18,
-                "entriesInvalidated": 9
-            },
-            "correctEveryRequest": true,
-            "staleObserved": false,
-            "perCycle": [
-                {
-                    "totalMs": 15.911,
-                    "correct": true,
-                    "perRequestMs": [
-                        1.057,
-                        0.985,
-                        1.143,
-                        0.32,
-                        0.589,
-                        0.748,
-                        0.758,
-                        0.48,
-                        0.606,
-                        0.402
-                    ]
-                },
-                {
-                    "totalMs": 13.528,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.292,
-                        0.304,
-                        0.919,
-                        0.346,
-                        0.668,
-                        0.327,
-                        0.307,
-                        0.305,
-                        0.301,
-                        0.303
-                    ]
-                },
-                {
-                    "totalMs": 7.712,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.291,
-                        0.298,
-                        0.306,
-                        0.334,
-                        0.3,
-                        0.299,
-                        0.336,
-                        0.3,
-                        0.299,
-                        0.3
-                    ]
-                }
-            ],
-            "medianTotalMs": 13.528
-        },
-        {
-            "variant": "r0naive",
-            "mutationRate": 10,
-            "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
-                "cacheHits": 0,
-                "cacheMisses": 0,
-                "invalidations": 0,
-                "entriesInvalidated": 0
-            },
-            "correctEveryRequest": true,
-            "staleObserved": false,
-            "perCycle": [
-                {
-                    "totalMs": 31.139,
-                    "correct": true,
-                    "perRequestMs": [
-                        2.511,
-                        2.514,
-                        2.586,
-                        2.885,
-                        2.498,
-                        2.444,
-                        2.859,
-                        2.502,
-                        2.477,
-                        2.544
-                    ]
-                },
-                {
-                    "totalMs": 29.816,
-                    "correct": true,
-                    "perRequestMs": [
-                        2.655,
-                        2.444,
-                        2.492,
-                        2.474,
-                        2.501,
-                        2.567,
-                        2.471,
-                        2.487,
-                        2.467,
-                        2.476
-                    ]
-                },
-                {
-                    "totalMs": 30.122,
-                    "correct": true,
-                    "perRequestMs": [
-                        2.584,
-                        2.459,
-                        2.534,
-                        2.468,
-                        2.849,
-                        2.468,
-                        2.481,
-                        2.45,
-                        2.488,
-                        2.458
-                    ]
-                }
-            ],
-            "medianTotalMs": 30.122
-        },
-        {
-            "variant": "r1optimized",
-            "mutationRate": 10,
-            "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
-                "cacheHits": 0,
-                "cacheMisses": 0,
-                "invalidations": 0,
-                "entriesInvalidated": 0
-            },
-            "correctEveryRequest": true,
-            "staleObserved": false,
-            "perCycle": [
-                {
-                    "totalMs": 8.368,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.334,
-                        0.362,
-                        0.3,
-                        0.336,
-                        0.315,
-                        0.311,
-                        0.303,
-                        0.304,
-                        0.317,
-                        0.341
-                    ]
-                },
-                {
-                    "totalMs": 7.996,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.302,
-                        0.303,
-                        0.301,
-                        0.321,
-                        0.31,
-                        0.304,
-                        0.309,
-                        0.313,
-                        0.315,
-                        0.313
-                    ]
-                },
-                {
-                    "totalMs": 7.9,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.289,
-                        0.3,
-                        0.306,
-                        0.302,
-                        0.303,
-                        0.303,
-                        0.305,
-                        0.316,
-                        0.309,
-                        0.338
-                    ]
-                }
-            ],
-            "medianTotalMs": 7.996
-        },
-        {
-            "variant": "r2fragmentCache",
-            "mutationRate": 10,
-            "counters": {
-                "fragmentExecutions": 380,
-                "treatmentExecutions": 380,
-                "cacheHits": 1620,
-                "cacheMisses": 380,
-                "invalidations": 180,
-                "entriesInvalidated": 180
-            },
-            "correctEveryRequest": true,
-            "staleObserved": false,
-            "perCycle": [
-                {
-                    "totalMs": 6.345,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.343,
-                        0.076,
-                        0.079,
-                        0.073,
-                        0.072,
-                        0.072,
-                        0.076,
-                        0.073,
-                        0.072,
-                        0.45
-                    ]
-                },
-                {
-                    "totalMs": 5.98,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.351,
-                        0.076,
-                        0.073,
-                        0.075,
-                        0.073,
-                        0.073,
-                        0.073,
-                        0.073,
-                        0.092,
-                        0.073
-                    ]
-                },
-                {
-                    "totalMs": 5.904,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.407,
-                        0.087,
-                        0.073,
-                        0.074,
-                        0.072,
-                        0.074,
-                        0.081,
-                        0.075,
-                        0.075,
-                        0.073
-                    ]
-                }
-            ],
-            "medianTotalMs": 5.98
+            "medianTotalMs": 1429.223
         },
         {
             "variant": "r3noInvalidation",
             "mutationRate": 10,
             "counters": {
-                "fragmentExecutions": 200,
-                "treatmentExecutions": 200,
-                "cacheHits": 1800,
-                "cacheMisses": 200,
+                "sqlQueries": 10,
+                "cacheHits": 707,
+                "cacheMisses": 101,
                 "invalidations": 0,
-                "entriesInvalidated": 0
+                "entriesInvalidated": 0,
+                "fragmentExecutions": 101,
+                "treatmentExecutions": 106,
+                "cacheReads": 808,
+                "cacheWrites": 101
+            },
+            "phaseTotals": {
+                "sqlMs": 21.741,
+                "treatmentMs": 0.305,
+                "executionMs": 0.045,
+                "cacheIoMs": 13.52
             },
             "correctEveryRequest": false,
             "staleObserved": true,
             "perCycle": [
                 {
-                    "totalMs": 6.556,
-                    "correct": false,
-                    "perRequestMs": [
-                        0.502,
-                        0.039,
-                        0.038,
-                        0.04,
-                        0.037,
-                        0.036,
-                        0.042,
-                        0.052,
-                        0.037,
-                        0.037
-                    ]
+                    "totalMs": 1430.632,
+                    "correct": false
                 },
                 {
-                    "totalMs": 5.384,
-                    "correct": false,
-                    "perRequestMs": [
-                        0.339,
-                        0.039,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036
-                    ]
+                    "totalMs": 1430.8,
+                    "correct": false
                 },
                 {
-                    "totalMs": 5.519,
-                    "correct": false,
-                    "perRequestMs": [
-                        0.32,
-                        0.039,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036,
-                        0.036
-                    ]
+                    "totalMs": 1329.654,
+                    "correct": false
                 }
             ],
-            "medianTotalMs": 5.519
+            "medianTotalMs": 1430.632
         },
         {
             "variant": "r4pageCache",
             "mutationRate": 10,
             "counters": {
-                "fragmentExecutions": 2000,
-                "treatmentExecutions": 2000,
+                "sqlQueries": 16,
                 "cacheHits": 0,
-                "cacheMisses": 10,
-                "invalidations": 180,
-                "entriesInvalidated": 9
+                "cacheMisses": 8,
+                "invalidations": 7,
+                "entriesInvalidated": 7,
+                "fragmentExecutions": 808,
+                "treatmentExecutions": 848,
+                "cacheReads": 8,
+                "cacheWrites": 8
+            },
+            "phaseTotals": {
+                "sqlMs": 18.766,
+                "treatmentMs": 2.07,
+                "executionMs": 0.34,
+                "cacheIoMs": 1.289
             },
             "correctEveryRequest": true,
             "staleObserved": false,
             "perCycle": [
                 {
-                    "totalMs": 8.147,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.299,
-                        0.324,
-                        0.302,
-                        0.318,
-                        0.313,
-                        0.318,
-                        0.354,
-                        0.305,
-                        0.323,
-                        0.309
-                    ]
+                    "totalMs": 1361.398,
+                    "correct": true
                 },
                 {
-                    "totalMs": 7.907,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.289,
-                        0.312,
-                        0.308,
-                        0.325,
-                        0.308,
-                        0.327,
-                        0.314,
-                        0.314,
-                        0.307,
-                        0.309
-                    ]
+                    "totalMs": 1389.97,
+                    "correct": true
                 },
                 {
-                    "totalMs": 8.143,
-                    "correct": true,
-                    "perRequestMs": [
-                        0.311,
-                        0.305,
-                        0.302,
-                        0.305,
-                        0.303,
-                        0.317,
-                        0.311,
-                        0.319,
-                        0.307,
-                        0.322
-                    ]
+                    "totalMs": 1436.363,
+                    "correct": true
                 }
             ],
-            "medianTotalMs": 8.143
+            "medianTotalMs": 1389.97
         }
     ]
 }
