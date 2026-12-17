@@ -1,0 +1,99 @@
+{
+    "suite": "orm-compile-cost",
+    "php": "8.4.15",
+    "versions": {
+        "doctrine\/dbal": "4.6.0",
+        "doctrine\/orm": "3.8.0",
+        "symfony\/cache": "v8.2.2"
+    },
+    "cycles": 5,
+    "distinctShapes": 10,
+    "repsPerShape": 20,
+    "results": {
+        "boot": {
+            "none": {
+                "medianMs": 23.526,
+                "perCycleMs": [
+                    23.255,
+                    23.28,
+                    23.526,
+                    23.85,
+                    27.425
+                ],
+                "model": "fresh-process-per-measurement (PHP-FPM request model)"
+            },
+            "filesystemCold": {
+                "medianMs": 25.557,
+                "perCycleMs": [
+                    25.225,
+                    25.387,
+                    25.557,
+                    25.781,
+                    26.722
+                ],
+                "model": "fresh-process-per-measurement (PHP-FPM request model)"
+            },
+            "filesystemWarm": {
+                "medianMs": 10.968,
+                "perCycleMs": [
+                    10.017,
+                    10.097,
+                    10.968,
+                    11.178,
+                    13.798
+                ],
+                "model": "fresh-process-per-measurement (PHP-FPM request model)"
+            }
+        },
+        "compile": {
+            "c1noCacheNewQuery": {
+                "medianMsPerCompilation": 0.0843,
+                "perCycleMs": [
+                    0.0742,
+                    0.0747,
+                    0.0843,
+                    0.0854,
+                    0.138
+                ],
+                "totalCompilationsPerCycle": 200,
+                "distinctShapes": 10,
+                "model": "in-process repetition \u2014 not a cross-request cache measurement"
+            },
+            "c2arrayCacheNewQuery": {
+                "medianMsPerCompilation": 0.0239,
+                "perCycleMs": [
+                    0.0191,
+                    0.0195,
+                    0.0239,
+                    0.0332,
+                    0.0409
+                ],
+                "totalCompilationsPerCycle": 200,
+                "distinctShapes": 10,
+                "model": "in-process repetition \u2014 not a cross-request cache measurement"
+            },
+            "c3reusedQuery": {
+                "medianMsPerCompilation": 0.01,
+                "perCycleMs": [
+                    0.0093,
+                    0.0096,
+                    0.01,
+                    0.0101,
+                    0.0143
+                ],
+                "totalCompilationsPerCycle": 200,
+                "distinctShapes": 10,
+                "model": "in-process repetition \u2014 not a cross-request cache measurement"
+            }
+        },
+        "compileCacheEvidence": {
+            "hits": 190,
+            "misses": 10,
+            "expectedHits": 190,
+            "expectedMisses": 10
+        },
+        "uncachedEvidence": {
+            "cacheTouchesWithUseQueryCacheFalse": 0
+        }
+    }
+}
