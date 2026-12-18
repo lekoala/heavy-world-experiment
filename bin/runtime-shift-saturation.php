@@ -261,6 +261,7 @@ $url = static function (int $port, string $workload, string $cellId, int $sequen
         'sequence' => (string) $sequence,
         'requestId' => 'saturation-' . $cellId . '-' . $sequence,
         'diagnosticsOff' => '1',
+        'stateCountsOff' => '1',
     ]);
 };
 
@@ -415,6 +416,9 @@ $continuousLoad = static function (
     $wallSeconds = 0.0;
     $clientCpuMilliseconds = 0.0;
     $maxLaneCpuUtilization = 0.0;
+    $globalStartUnixMs = null;
+    $globalEndUnixMs = null;
+    $laneWallSeconds = [];
     foreach ($results as $result) {
         foreach ($result['latenciesMs'] as $latency) {
             $latencies[] = (float) $latency;
@@ -438,9 +442,22 @@ $continuousLoad = static function (
         $jsonSamples += (int) $result['jsonSampledResponses'];
         $applicationErrors += (int) $result['applicationErrors'];
         $responseBytes += (int) $result['responseBytes'];
-        $wallSeconds = max($wallSeconds, (float) $result['wallSeconds']);
+        $laneWallSeconds[] = round((float) $result['wallSeconds'], 4);
+        $laneStart = (float) ($result['startedAtUnixMs'] ?? 0);
+        $laneEnd = (float) ($result['endedAtUnixMs'] ?? 0);
+        if ($laneStart > 0) {
+            $globalStartUnixMs = $globalStartUnixMs === null ? $laneStart : min($globalStartUnixMs, $laneStart);
+        }
+        if ($laneEnd > 0) {
+            $globalEndUnixMs = $globalEndUnixMs === null ? $laneEnd : max($globalEndUnixMs, $laneEnd);
+        }
         $clientCpuMilliseconds += (float) $result['clientCpuMilliseconds'];
         $maxLaneCpuUtilization = max($maxLaneCpuUtilization, (float) $result['clientCpuUtilizationPercent']);
+    }
+    if ($globalStartUnixMs !== null && $globalEndUnixMs !== null && $globalEndUnixMs > $globalStartUnixMs) {
+        $wallSeconds = ($globalEndUnixMs - $globalStartUnixMs) / 1000;
+    } else {
+        $wallSeconds = $laneWallSeconds === [] ? 0.0 : max($laneWallSeconds);
     }
     ksort($statusHistogram);
 
@@ -461,6 +478,8 @@ $continuousLoad = static function (
             : 0.0,
         'maxLaneCpuUtilizationPercent' => round($maxLaneCpuUtilization, 2),
         'clientLanes' => count($results),
+        'laneWallSeconds' => $laneWallSeconds,
+        'windowModel' => 'global window from the earliest observed lane start to the latest observed lane end',
         'throughputPerSecond' => $wallSeconds > 0 ? round($successful / $wallSeconds, 2) : 0.0,
         'peakObservedRssBytes' => $peakRss,
         'distinctWorkerBootsInJsonSamples' => count($workerBoots),
@@ -479,12 +498,13 @@ foreach ($runtimes as $runtime) {
     }
 }
 
-$fixturePdo = PDO::connect(
-    getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test',
-    getenv('HEAVY_WORLD_USER') ?: 'heavy',
-    getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy',
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
-);
+$fixtureDsn = getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
+$fixtureUser = getenv('HEAVY_WORLD_USER') ?: 'heavy';
+$fixturePassword = getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy';
+$connectFixture = static function () use ($fixtureDsn, $fixtureUser, $fixturePassword): PDO {
+    return PDO::connect($fixtureDsn, $fixtureUser, $fixturePassword, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+};
+$fixturePdo = $connectFixture();
 $fixtureSchema = getenv('RUNTIME_SHIFT_SCHEMA') ?: 'runtime_shift';
 $resetFixtureData = static function () use ($fixturePdo, $fixtureSchema): void {
     // Rebuild the schema once for the suite, then reset only mutable fixture
@@ -492,6 +512,16 @@ $resetFixtureData = static function () use ($fixturePdo, $fixtureSchema): void {
     // attributed to the measured workers.
     $fixturePdo->exec('SET search_path TO ' . $fixtureSchema);
     $fixturePdo->exec('TRUNCATE rs_orders, rs_order_lines RESTART IDENTITY CASCADE');
+};
+$fixtureStateCounts = static function () use ($connectFixture, $fixtureSchema): array {
+    // Verify mutable state through a fresh connection outside the measured
+    // worker. Counts are deliberately not part of the saturated W3 request.
+    $pdo = $connectFixture();
+    $pdo->exec('SET search_path TO ' . $fixtureSchema);
+    return [
+        'orders' => (int) $pdo->query('SELECT count(*) FROM rs_orders')->fetchColumn(),
+        'orderLines' => (int) $pdo->query('SELECT count(*) FROM rs_order_lines')->fetchColumn(),
+    ];
 };
 
 exec(
@@ -545,6 +575,7 @@ foreach ($workloads as $workload) {
                     );
                     $afterStats = $procStats($rootPids);
                     $afterSystemCpu = $systemCpuTimes();
+                    $fixtureAfter = $fixtureStateCounts();
                     $latencies = $load['latenciesMs'];
                     $cpuJiffies = max(0, (int) $afterStats['cpuJiffies'] - (int) $beforeStats['cpuJiffies']);
                     $cpuMilliseconds = $cpuJiffies * 10;
@@ -577,11 +608,22 @@ foreach ($workloads as $workload) {
                             'statusHistogram' => $load['statusHistogram'],
                         ],
                         'responseBytes' => $load['responseBytes'],
+                        'fixtureVerification' => [
+                            'ordersAfter' => $fixtureAfter['orders'],
+                            'orderLinesAfter' => $fixtureAfter['orderLines'],
+                            'expectedOrderRows' => $workload === 'w3' ? $successful : 0,
+                            'matchesSuccessfulWrites' =>
+                                $fixtureAfter['orders'] === ($workload === 'w3' ? $successful : 0)
+                                    && $fixtureAfter['orderLines'] === ($workload === 'w3' ? $successful : 0),
+                            'model' => 'fresh harness-side PostgreSQL connection after the measured window; W3 state counts are outside the measured request',
+                        ],
                         'clientLoadGenerator' => [
                             'cpuMilliseconds' => round((float) $load['clientCpuMilliseconds'], 3),
                             'cpuUtilizationPercent' => $load['clientCpuUtilizationPercent'],
                             'lanes' => $load['clientLanes'],
                             'maxLaneCpuUtilizationPercent' => $load['maxLaneCpuUtilizationPercent'],
+                            'laneWallSeconds' => $load['laneWallSeconds'],
+                            'windowModel' => $load['windowModel'],
                             'nearSingleCoreSaturation' => (float) $load['maxLaneCpuUtilizationPercent'] >= 85.0,
                         ],
                         'processResources' => [
@@ -701,7 +743,7 @@ try {
 $artifact = [
     'suite' => 'runtime-shift-saturation',
     'generatedAt' => gmdate('c'),
-    'measurementModel' => 'continuous closed-loop local HTTP load with unmeasured warmup requests per cell and reduced diagnostic response envelopes but unchanged business work for a fixed duration at increasing client concurrency; one PHP worker per runtime; runtime order is interleaved and reversed across repetitions to reduce time-order bias; throughput includes the drain tail after new issue stops; compare lifecycle cells only within the same runtime family, never as a server ranking',
+    'measurementModel' => 'continuous closed-loop local HTTP load with unmeasured warmup requests per cell and reduced diagnostic response envelopes for a fixed duration at increasing client concurrency; saturation W3 measures the transactional write while table cardinality is verified through a fresh harness-side connection after the cell rather than counted inside every measured request; one PHP worker per runtime; runtime order is interleaved and reversed across repetitions to reduce time-order bias; throughput uses the global lane window and includes the drain tail after new issue stops; compare lifecycle cells only within the same runtime family, never as a server ranking',
     'environment' => [
         'phpCliHarness' => PHP_VERSION,
         'node' => trim((string) shell_exec('node --version 2>/dev/null')),
@@ -720,10 +762,11 @@ $artifact = [
         'repetitions' => $repetitions,
         'fixtureReset' => 'one schema build per suite; mutable order rows are truncated after warmup and before each measured cell',
         'diagnosticsOff' => true,
+        'stateCountsOff' => true,
         'workloadLabels' => [
             'w0' => 'minimal HTTP response without PostgreSQL access',
             'w2' => 'PostgreSQL read of five products',
-            'w3' => 'transactional PostgreSQL order write plus state counts',
+            'w3' => 'transactional PostgreSQL order write; cardinality counts are verified externally after the cell',
         ],
     ],
     'cells' => $cells,

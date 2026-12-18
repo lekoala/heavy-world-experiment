@@ -65,7 +65,7 @@ Separate worker-count/client-concurrency probe:
 make bench-runtime-concurrency
 ```
 
-Continuous closed-loop saturation matrix (rebuilt vs persistent within each runtime family). It uses `diagnosticsOff=1` so the large observability envelope (including rebuilt-application boot metrics) is not serialized in every saturated response; business dispatch, database work, lifecycle reconstruction and reset behavior are unchanged:
+Continuous closed-loop saturation matrix (rebuilt vs persistent within each runtime family). It uses `diagnosticsOff=1` so the large observability envelope and unused metric snapshots/differentials are not computed or serialized in every saturated response. W3 uses `stateCountsOff=1`: the measured request keeps the transactional order write while the growing table cardinality is verified through a fresh harness-side connection after each cell, avoiding a cardinality-dependent scan in the hot path:
 
 ```bash
 make bench-runtime-saturation
@@ -83,7 +83,7 @@ Published raw artifacts live in `benchmarks/results/`:
 - `runtime-shift-longevity-100.json`, `runtime-shift-longevity-1000.json`, `runtime-shift-longevity-10000.json` — persistent-worker long-running behavior;
 - `runtime-shift-strategies.json` — server-independent lifecycle cost of S1–S4;
 - `runtime-shift-concurrency.json` — separate worker-count/client-concurrency probe for the correct persistent strategy;
-- `runtime-shift-saturation.json` — continuous closed-loop saturation matrix for W0/W2/W3 at client concurrency 1/4/16, three repetitions per cell.
+- `runtime-shift-saturation.json` — continuous closed-loop saturation matrix for W0/W2/W3 at client concurrency 1/4/16, three repetitions per cell, exact lane windows and external fixture-row verification.
 
 The matrix assertions validate lifecycle shape rather than speed: reconstruction counts, worker identity, application identity, reset counts, SQL-shape equality and exercise of the exception workload. They deliberately do not impose arbitrary millisecond thresholds.
 

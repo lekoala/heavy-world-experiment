@@ -21,6 +21,7 @@ const statusHistogram = {};
 const workerBoots = new Set();
 const workerPids = new Set();
 const applicationIds = new Set();
+const activeRequests = new Map();
 let sequence = 0;
 let successful = 0;
 let transportErrors = 0;
@@ -39,6 +40,7 @@ function urlFor(index) {
     sequence: String(index),
     requestId: `saturation-${cellId}-${index}`,
     diagnosticsOff: '1',
+    stateCountsOff: '1',
   });
   return `http://127.0.0.1:${port}/?${params}`;
 }
@@ -46,26 +48,43 @@ function urlFor(index) {
 function oneRequest(index) {
   return new Promise((resolve) => {
     const started = performance.now();
-    let failed = false;
-    const request = http.get(urlFor(index), { agent, timeout: 10000 }, (response) => {
+    let settled = false;
+    let request = null;
+
+    const finish = (status, body, transportFailed) => {
+      if (settled) {
+        return;
+      }
+      settled = true;
+      if (request !== null) {
+        activeRequests.delete(request);
+      }
+      record(performance.now() - started, status, body, transportFailed);
+      resolve();
+    };
+
+    request = http.get(urlFor(index), { agent, timeout: 10000 }, (response) => {
       const chunks = [];
+      let ended = false;
       response.on('data', (chunk) => chunks.push(chunk));
       response.on('end', () => {
-        const latencyMs = performance.now() - started;
-        const body = Buffer.concat(chunks).toString('utf8');
-        record(latencyMs, response.statusCode || 0, body, failed);
-        resolve();
+        ended = true;
+        finish(response.statusCode || 0, Buffer.concat(chunks).toString('utf8'), false);
+      });
+      response.on('error', () => {
+        finish(response.statusCode || 0, Buffer.concat(chunks).toString('utf8'), true);
+      });
+      response.on('close', () => {
+        if (!ended || !response.complete) {
+          finish(response.statusCode || 0, Buffer.concat(chunks).toString('utf8'), true);
+        }
       });
     });
-    request.on('timeout', () => request.destroy(new Error('request timeout')));
-    request.on('error', () => {
-      if (!request.destroyed) {
-        request.destroy();
-      }
-      const latencyMs = performance.now() - started;
-      record(latencyMs, 0, '', true);
-      resolve();
+    activeRequests.set(request, (transportFailed = true) => {
+      finish(0, '', transportFailed);
     });
+    request.on('timeout', () => request.destroy(new Error('request timeout')));
+    request.on('error', () => finish(0, '', true));
   });
 }
 
@@ -112,8 +131,16 @@ if (startAtUnixMs > Date.now()) {
   await new Promise((resolve) => setTimeout(resolve, startAtUnixMs - Date.now()));
 }
 const cpuStarted = process.cpuUsage();
+const startedUnixMs = Date.now();
 const startedAt = performance.now();
 const issueDeadline = startedAt + durationSeconds * 1000;
+const watchdog = setTimeout(() => {
+  for (const [request, finish] of [...activeRequests]) {
+    finish(true);
+    request.destroy(new Error('lane watchdog deadline'));
+  }
+}, durationSeconds * 1000 + 15000);
+
 async function slot() {
   while (performance.now() < issueDeadline) {
     const index = ++sequence;
@@ -121,8 +148,11 @@ async function slot() {
   }
 }
 await Promise.all(Array.from({ length: concurrency }, () => slot()));
+clearTimeout(watchdog);
 agent.destroy();
-const wallSeconds = (performance.now() - startedAt) / 1000;
+const endedAt = performance.now();
+const endedUnixMs = Date.now();
+const wallSeconds = (endedAt - startedAt) / 1000;
 const cpu = process.cpuUsage(cpuStarted);
 const clientCpuMilliseconds = (cpu.user + cpu.system) / 1000;
 const sortedKeys = Object.keys(statusHistogram).sort();
@@ -139,6 +169,8 @@ const result = {
   applicationErrors,
   statusHistogram: sortedHistogram,
   responseBytes,
+  startedAtUnixMs: startedUnixMs,
+  endedAtUnixMs: endedUnixMs,
   wallSeconds,
   clientCpuMilliseconds,
   clientCpuUtilizationPercent: wallSeconds > 0 ? Math.round((clientCpuMilliseconds / (wallSeconds * 1000)) * 10000) / 100 : 0,

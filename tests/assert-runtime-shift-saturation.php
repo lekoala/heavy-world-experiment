@@ -16,6 +16,9 @@ $workloads = $artifact['parameters']['workloads'] ?? [];
 if (!is_array($concurrencies) || !is_array($workloads) || $concurrencies === [] || $workloads === []) {
     throw new RuntimeException('Saturation artifact lacks parameter evidence');
 }
+if (($artifact['parameters']['stateCountsOff'] ?? false) !== true) {
+    throw new RuntimeException('Saturation artifact must keep W3 cardinality counts outside the measured request');
+}
 
 $seen = [];
 foreach ($artifact['cells'] as $cell) {
@@ -54,6 +57,9 @@ foreach ($artifact['cells'] as $cell) {
     }
     if (($cell['errors']['invalidJsonInSamples'] ?? 1) !== 0) {
         throw new RuntimeException('Sampled saturation responses were not valid JSON: ' . $key);
+    }
+    if (($cell['fixtureVerification']['matchesSuccessfulWrites'] ?? false) !== true) {
+        throw new RuntimeException('Saturation fixture rows do not match successful writes: ' . $key);
     }
 
     $identity = $cell['workerIdentity'] ?? [];

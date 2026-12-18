@@ -245,6 +245,8 @@ bench-cross-dirty:
 
 test-runtime-shift:
 	php bin/runtime-shift-setup.php
+	node --check bin/runtime-shift-saturation-client.mjs
+	node tests/test-runtime-shift-saturation-client.mjs
 	php -d zend.assertions=1 tests/runtime-shift-reset-contracts.php
 	php -d zend.assertions=1 tests/runtime-shift-worker-replacement.php
 	php -d zend.assertions=1 experiments/runtime-shift/probes/isolation.php --out=benchmarks/results/runtime-shift-isolation.json

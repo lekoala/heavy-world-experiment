@@ -29,9 +29,9 @@ final class RuntimeHttpKernel
         $rebuild = $this->config->strategy === 's1' || $this->application === null;
         $bootDiff = null;
         if ($rebuild) {
-            $beforeBoot = $this->metrics->export();
+            $beforeBoot = $input->diagnostics ? $this->metrics->export() : null;
             $this->application = new RuntimeApplication($this->config->export(), $this->metrics, $this->workerBootId);
-            $bootDiff = RuntimeMetrics::diff($beforeBoot, $this->metrics->export());
+            $bootDiff = $beforeBoot === null ? null : RuntimeMetrics::diff($beforeBoot, $this->metrics->export());
         }
         $result = $this->application->handle($input);
         if ($bootDiff !== null && $input->diagnostics) {

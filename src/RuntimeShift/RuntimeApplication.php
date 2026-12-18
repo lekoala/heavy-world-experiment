@@ -59,7 +59,7 @@ final class RuntimeApplication
     public function handle(RuntimeInput $input): array
     {
         $requestStarted = hrtime(true);
-        $before = $this->metrics->export();
+        $before = $input->diagnostics ? $this->metrics->export() : [];
         $strategy = $this->config['strategy'];
         $scope = $strategy === 's4' ? new RuntimeRequestScope() : $this->persistentScope;
         if ($strategy === 's4') {
@@ -97,26 +97,38 @@ final class RuntimeApplication
             $payload['error'] = $throwable->getMessage();
         }
 
-        // Probe observations are captured before cleanup: they describe what
-        // the business cycle actually saw, while reset metadata describes what
-        // was removed before the next cycle.
-        $snapshot = $scope->snapshot();
-        $retainedCallbacksBeforeReset = $this->callbackRetainer->retainedCount();
-        $reset = [
-            'attempted' => false,
-            'failed' => false,
-            'services' => [],
-            'lazyProbeRealized' => $this->resetCoordinator->lazyRealized('lazyProbe'),
-        ];
+        // Probe observations are captured before cleanup only when diagnostics
+        // are enabled: they describe what the business cycle actually saw,
+        // while reset metadata describes what was removed before the next cycle.
+        $snapshot = [];
+        $retainedCallbacksBeforeReset = 0;
+        $reset = [];
+        if ($input->diagnostics) {
+            $snapshot = $scope->snapshot();
+            $retainedCallbacksBeforeReset = $this->callbackRetainer->retainedCount();
+            $reset = [
+                'attempted' => false,
+                'failed' => false,
+                'services' => [],
+                'lazyProbeRealized' => $this->resetCoordinator->lazyRealized('lazyProbe'),
+            ];
+        }
         if ($strategy === 's3') {
-            $reset['attempted'] = true;
+            if ($input->diagnostics) {
+                $reset['attempted'] = true;
+            }
             $resetStarted = hrtime(true);
             try {
-                $reset['services'] = $this->resetCoordinator->reset();
+                $resetServices = $this->resetCoordinator->reset();
+                if ($input->diagnostics) {
+                    $reset['services'] = $resetServices;
+                }
                 $this->metrics->resets++;
-                $this->metrics->servicesReset += count(array_unique($reset['services']));
+                $this->metrics->servicesReset += count(array_unique($resetServices));
             } catch (Throwable $throwable) {
-                $reset['failed'] = true;
+                if ($input->diagnostics) {
+                    $reset['failed'] = true;
+                }
                 $this->unsafe = true;
                 $this->metrics->resetFailures++;
                 $status = 503;
@@ -174,10 +186,18 @@ final class RuntimeApplication
             ]),
             'w3' => $this->metrics->measure('workload', function () use ($input): array {
                 $reference = 'rs-' . ($input->requestId !== '' ? $input->requestId : bin2hex(random_bytes(4)));
-                return [
-                    'orderId' => $this->database->writeSyntheticOrder($reference, $input->user, $input->organization, false),
-                    'state' => $this->database->stateCounts(),
+                $result = [
+                    'orderId' => $this->database->writeSyntheticOrder(
+                        $reference,
+                        $input->user,
+                        $input->organization,
+                        false,
+                    ),
                 ];
+                if ($input->stateCounts) {
+                    $result['state'] = $this->database->stateCounts();
+                }
+                return $result;
             }),
             'w4' => $this->metrics->measure('workload', function () use ($scope): array {
                 $html = $this->renderer->renderCatalog($this->database->products(5), (string) $scope->user, (string) $scope->organization);
@@ -226,10 +246,8 @@ final class RuntimeApplication
         array $before,
         float $requestStarted,
     ): array {
-        $after = $this->metrics->export();
         $durationMs = ((float) hrtime(true) - $requestStarted) / 1e6;
         $this->metrics->recordPhase('request', $durationMs);
-        $after = $this->metrics->export();
         $payload['worker'] = [
             'pid' => getmypid(),
             'bootId' => $this->workerBootId,
@@ -238,6 +256,7 @@ final class RuntimeApplication
         ];
         $payload['timingMs'] = round($durationMs, 4);
         if ($input->diagnostics) {
+            $after = $this->metrics->export();
             $payload['runtimeConfiguration'] = [
                 'phpVersion' => PHP_VERSION,
                 'opcacheEnable' => ini_get('opcache.enable'),
