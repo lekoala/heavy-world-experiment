@@ -16,7 +16,7 @@ Repository mocks
 
 Same database. Same services. Same business invariants. Less unnecessary work.
 
-**Start here: [What Heavy World Taught Us](docs/overview.md)** — the five-phase synthesis (Lifecycle, Volume, Repetition, Transfer, Runtime) in a three-minute read. Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md); Phase V: [The Runtime Shift](docs/runtime-shift.md).
+**Start here: [What Heavy World Taught Us](docs/overview.md)** — the six-phase synthesis (Lifecycle, Volume, Repetition, Transfer, Runtime, Coordination) in a three-minute read. Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md); Phase V: [The Runtime Shift](docs/runtime-shift.md).
 
 Initial experiment — PostgreSQL 18.7, small profile, single worker. Raw reproducible benchmark results are available in [`benchmarks/results/`](benchmarks/results/).
 
@@ -70,6 +70,7 @@ make bench-cross-dirty        # current BEFORE-trigger overhead probe
 make test-transaction-cost    # transaction correctness/failure matrix
 make probe-transaction-cost   # transaction correctness artifact
 make bench-transaction-cost   # Small+Standard transaction-cost matrix
+make bench-coordination-tax   # concurrent contention, lock-scope and retry matrix
 
 make setup-js
 make check-cross       # PHP checks plus Playwright correctness, shuffle, negative-control and retry probes
@@ -101,6 +102,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 - [experiments/e2e-preparation/README.md](experiments/e2e-preparation/README.md) — the preparation tax of end-to-end scenarios, navigation depth and HTTP preparation;
 - [experiments/parallel-e2e/README.md](experiments/parallel-e2e/README.md) — parallelization speedup versus suite quality, fixture-cost multiplication and latency overlap;
 - [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
+- [experiments/coordination-tax/README.md](experiments/coordination-tax/README.md) — concurrent business-operation goodput, lock scope, transaction shape and deadlock retry economics;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;
