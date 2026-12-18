@@ -97,29 +97,29 @@ W0/W1 are already cheap in rebuilt PHP-FPM and FrankenPHP classic mode on this l
 
 ## 5. Dependency injection amortization
 
-The DI probe deliberately does not compare full frameworks. It compares direct PHP instantiation, dynamic Kaly DI and compiled Symfony DI for the same generated mixed graph of 50 services inside real RoadRunner HTTP workers.
+The DI probe deliberately does not compare full frameworks. It compares direct PHP instantiation, dynamic Kaly DI **0.8.1** and compiled Symfony DI **8.2.2** for the same generated mixed graph of 50 services inside real RoadRunner HTTP workers. Each cell executes 100 sequential local HTTP requests; the artifact stores raw steady-state samples plus medians and p95 values.
 
-Symfony compilation cost before the workers start: **22.927 ms**, producing a **5,681-byte** artifact for this graph.
+Symfony compilation cost before the workers start: **23.409 ms**, producing a **5,681-byte** artifact for this graph.
 
 Hot-container steady-state root resolution becomes nearly zero for every variant because the resolved root object is already retained:
 
-| Variant | Container lifecycle | first root resolution | steady root resolution | steady instantiations |
+| Variant | Container lifecycle | first root resolution | steady root median / p95 | steady instantiations |
 | --- | --- | ---: | ---: | ---: |
-| Direct PHP | hot | 0.8515 ms | 0.0003 ms | 0 |
-| Direct PHP | rebuilt per request | 1.5163 ms | 0.0104 ms | 50 |
-| Kaly DI dynamic | hot | 4.1440 ms | 0.0010 ms | 0 |
-| Kaly DI dynamic | rebuilt per request | 4.1377 ms | 0.1743 ms | 50 |
-| Symfony DI compiled | hot | 1.4999 ms | 0.0011 ms | 0 |
-| Symfony DI compiled | rebuilt per request | 1.5029 ms | 0.0110 ms | 50 |
+| Direct PHP | hot | 0.8479 ms | 0.0003 / 0.0004 ms | 0 |
+| Direct PHP | rebuilt per request | 0.8806 ms | 0.0113 / 0.0125 ms | 50 |
+| Kaly DI dynamic | hot | 4.0745 ms | 0.0011 / 0.0021 ms | 0 |
+| Kaly DI dynamic | rebuilt per request | 4.2965 ms | 0.1226 / 0.1584 ms | 50 |
+| Symfony DI compiled | hot | 1.6035 ms | 0.0010 / 0.0014 ms | 0 |
+| Symfony DI compiled | rebuilt per request | 1.6509 ms | 0.0113 / 0.0147 ms | 50 |
 
 The measured consequence is not “all containers become equal”. It is narrower:
 
-- compiled DI still helps when the container is reconstructed frequently;
-- a persistent hot container removes most per-request resolution cost regardless of whether resolution was dynamic or compiled;
+- compiled DI still helps when the container is reconstructed frequently: in this probe, steady rebuilt root resolution is about **10.8×** faster with compiled Symfony than with dynamic Kaly;
+- a persistent hot container removes almost all per-request resolution cost regardless of whether resolution was dynamic or compiled;
 - process cold still includes process spawn, autoloading, artifact loading and first resolution;
 - compilation remains a deployment/boot cost and may still matter for very large graphs, cold starts or frequently recycled workers.
 
-Thus the traditional need to compile a container specifically to amortize per-request dynamic resolution loses importance in a persistent application lifecycle. It does not become universally useless.
+The important architectural transfer is stronger than a library ranking: in the common steady-state hot path, the persistent worker does not merely make container compilation faster — it removes the need to repeat the container build/resolution pass at all. A dynamic container can therefore remain architecturally acceptable where a request-scoped lifecycle would have pushed the design toward a compiled container. This does not make compilation universally useless: it remains valuable at cold-start and rebuild boundaries, and the compiled artifact itself carries generation, deployment and cache-invalidation obligations.
 
 The generated DI services are stateless and expose no reset contract, so there is no meaningful container-reset work to compare in this probe; their measured cleanup is request teardown/GC only. Reset cost is therefore measured where resettable state actually exists: the main runtime matrix and the S1–S4 strategy harness below.
 
@@ -306,7 +306,7 @@ Within the exact implementation, versions and topology recorded in the raw artif
 
 - persistent workers eliminate repeated application graph construction and repeated PostgreSQL connection establishment; they do not eliminate the cost of the work itself;
 - the persistence benefit is separable from the HTTP-server benefit by comparing rebuilt and persistent cells in the same worker runtime;
-- compiled DI retains value for reconstructed containers and cold starts, but hot-container persistence removes almost all per-request resolution cost for dynamic and compiled containers alike;
+- compiled DI retains value for reconstructed containers and cold starts, but hot-container persistence removes almost all per-request resolution cost for dynamic and compiled containers alike; in steady state the architectural container build/resolution pass is not executed at all;
 - request identity, permissions, cache fragments, event buffers, callbacks, static state and SQL transactions demonstrably leak without cleanup;
 - targeted reset and explicit request context both pass the same isolation probes as full reconstruction;
 - targeted reset has a measurable but small lifecycle cost in this object graph;

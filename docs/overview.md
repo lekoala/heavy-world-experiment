@@ -76,7 +76,7 @@ Persistent runtimes remove repeated application composition and repeated Postgre
 
 Persistence also changes the correctness contract. User identity, permissions, cache entries, event buffers, callbacks and open SQL transactions verifiably leak across requests when no lifecycle boundary cleans them. A fast persistent implementation without cleanup is therefore invalid, not merely risky.
 
-Compiled dependency injection also changes role: it remains useful for cold starts and reconstructed containers, but a hot persistent container makes steady-state root resolution nearly free for direct, dynamic and compiled variants alike.
+Compiled dependency injection also changes role: it remains useful for cold starts and reconstructed containers, but a hot persistent container removes the repeated container build/resolution pass from the steady-state hot path for direct, dynamic and compiled variants alike.
 
 **Lesson:** Reuse only what has a safe lifetime. Make request context, transaction ownership, reset behavior and worker replacement explicit.
 

@@ -105,6 +105,17 @@ $median = static function (array $values): float {
     sort($values);
     return (float) $values[intdiv(count($values), 2)];
 };
+$percentile = static function (array $values, float $quantile): float {
+    if ($values === []) {
+        return 0.0;
+    }
+    sort($values);
+    $index = max(0, min(count($values) - 1, (int) ceil(count($values) * $quantile) - 1));
+    return (float) $values[$index];
+};
+$roundSeries = static function (array $values): array {
+    return array_map(static fn(float $value): float => round($value, 4), $values);
+};
 
 $variants = ['direct', 'kaly', 'symfony'];
 $cells = [];
@@ -130,6 +141,7 @@ foreach ($variants as $variant) {
         }
         try {
             $waitPort($port);
+            $workerReadyAt = microtime(true);
             $rows = [];
             $latencies = [];
             for ($i = 0; $i < $requests; $i++) {
@@ -139,13 +151,15 @@ foreach ($variants as $variant) {
             }
             $first = $rows[0];
             $steady = array_slice($rows, 2);
+            $steadyLatencies = array_slice($latencies, 2);
+            $steadyRootResolution = array_map(static fn(array $r): float => (float) $r['phasesMs']['rootResolution'], $steady);
             $samePid = count(array_unique(array_column($rows, 'workerPid'))) === 1;
             $sameRoot = $rebuild ? null : count(array_filter(array_column($rows, 'rootSameAsFirstRequest'))) === count($rows);
             $cells[$variant . ':' . ($rebuild ? 'rebuilt' : 'persistent')] = [
                 'variant' => $variant,
                 'containerLifecycle' => $rebuild ? 'rebuilt per request' : 'hot container reused',
-                'processColdMs' => round((microtime(true) - $spawnedAt) * 1000, 3),
-                'processColdModel' => 'process spawn plus TCP readiness plus the complete measured request series; conservative upper bound, not a precise boot phase',
+                'processColdMs' => round(($workerReadyAt - $spawnedAt) * 1000, 3),
+                'processColdModel' => 'process spawn plus TCP readiness; conservative upper bound, not a precise PHP boot phase',
                 'requests' => $requests,
                 'sameWorker' => $samePid,
                 'sameRootAcrossRequests' => $sameRoot,
@@ -158,8 +172,12 @@ foreach ($variants as $variant) {
                     'memoryBytes' => $first['memoryBytes'],
                 ],
                 'steadyState' => [
-                    'latencyMedianMs' => round($median(array_slice($latencies, 2)), 3),
-                    'rootResolutionMedianMs' => round($median(array_map(static fn(array $r): float => (float) $r['phasesMs']['rootResolution'], $steady)), 4),
+                    'latencyMedianMs' => round($median($steadyLatencies), 3),
+                    'latencyP95Ms' => round($percentile($steadyLatencies, 0.95), 3),
+                    'latencySamplesMs' => $roundSeries($steadyLatencies),
+                    'rootResolutionMedianMs' => round($median($steadyRootResolution), 4),
+                    'rootResolutionP95Ms' => round($percentile($steadyRootResolution, 0.95), 4),
+                    'rootResolutionSamplesMs' => $roundSeries($steadyRootResolution),
                     'cleanupMedianMs' => round($median(array_map(static fn(array $r): float => (float) $r['phasesMs']['requestCleanup'], $steady)), 4),
                     'definitionsMedianMs' => round($median(array_map(static fn(array $r): float => (float) $r['phasesMs']['definitions'], $steady)), 4),
                     'containerBuildMedianMs' => round($median(array_map(static fn(array $r): float => (float) $r['phasesMs']['containerBuild'], $steady)), 4),

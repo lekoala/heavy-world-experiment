@@ -267,7 +267,7 @@ bench-runtime-shift:
 
 bench-runtime-amortization:
 	php bin/runtime-shift-download-runtimes.php
-	php bin/runtime-shift-amortization.php --requests=20 --size=50 --out=benchmarks/results/runtime-shift-amortization.json
+	php bin/runtime-shift-amortization.php --requests=100 --size=50 --out=benchmarks/results/runtime-shift-amortization.json
 
 bench-runtime-longevity:
 	php bin/runtime-shift-download-runtimes.php

@@ -48,16 +48,16 @@
         },
         {
             "name": "lekoala/kaly-di",
-            "version": "0.7.1",
+            "version": "0.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-di.git",
-                "reference": "aa6e088bb3eb7cde6bff104415e7b05375629f57"
+                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/aa6e088bb3eb7cde6bff104415e7b05375629f57",
-                "reference": "aa6e088bb3eb7cde6bff104415e7b05375629f57",
+                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/53926442ce2d468afa27bc89d4c33d27419043b8",
+                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8",
                 "shasum": ""
             },
             "require": {
@@ -100,27 +100,27 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-di/issues",
-                "source": "https://github.com/lekoala/kaly-di/tree/0.7.1"
+                "source": "https://github.com/lekoala/kaly-di/tree/0.8.1"
             },
-            "time": "2026-12-14T20:43:13+00:00",
-            "published-time": "2026-12-14T20:43:38+00:00"
+            "time": "2026-12-18T08:19:24+00:00",
+            "published-time": "2026-12-18T08:21:56+00:00"
         },
         {
             "name": "lekoala/kaly-tests",
-            "version": "0.14.0",
+            "version": "0.14.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-tests.git",
-                "reference": "c9897e53de2b63f5d72689ae66c6f9a3e4a1071c"
+                "reference": "50af5c6771854e9fb50feac122168286946cded6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/c9897e53de2b63f5d72689ae66c6f9a3e4a1071c",
-                "reference": "c9897e53de2b63f5d72689ae66c6f9a3e4a1071c",
+                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/50af5c6771854e9fb50feac122168286946cded6",
+                "reference": "50af5c6771854e9fb50feac122168286946cded6",
                 "shasum": ""
             },
             "require": {
-                "lekoala/kaly-di": "^0.7",
+                "lekoala/kaly-di": "^0.7 || ^0.8",
                 "php": "^8.3"
             },
             "require-dev": {
@@ -175,10 +175,10 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-tests/issues",
-                "source": "https://github.com/lekoala/kaly-tests/tree/0.14.0"
+                "source": "https://github.com/lekoala/kaly-tests/tree/0.14.1"
             },
-            "time": "2026-12-13T17:46:13+00:00",
-            "published-time": "2026-12-13T17:51:22+00:00"
+            "time": "2026-12-17T17:46:01+00:00",
+            "published-time": "2026-12-17T17:46:24+00:00"
         },
         {
             "name": "psr/container",
