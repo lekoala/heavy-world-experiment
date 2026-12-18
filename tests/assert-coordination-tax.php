@@ -25,6 +25,7 @@ foreach (['deadlock_timeout', 'lock_timeout', 'statement_timeout', 'default_tran
 $cells = asArray($artifact['cells'] ?? null, 'cells');
 requireCondition($cells !== [], 'artifact contains no cells');
 $controlledWorkMs = asFloat($protocol['controlledWorkMs'] ?? null, 'controlledWorkMs');
+requireCondition(asInt($protocol['operationSeed'] ?? null, 'operationSeed') !== 0, 'operation seed must be non-zero');
 
 $groups = [];
 $distributions = [];
@@ -71,6 +72,13 @@ foreach ($cells as $cellValue) {
     requireCondition($failureTotal === $failed, $cellId . ' failure-kind accounting mismatch');
     requireCondition($attemptCount >= $observed, $cellId . ' attempt accounting mismatch');
     requireCondition($retryCount === $attemptCount - $observed, $cellId . ' retry accounting mismatch');
+    $productLineCounts = asArray($aggregate['productLineCounts'] ?? null, 'productLineCounts');
+    $productLineTotal = 0;
+    foreach ($productLineCounts as $count) {
+        $count = asInt($count, 'product line count');
+        requireCondition($count > 0, $cellId . ' invalid product line count');
+        $productLineTotal += $count;
+    }
     requireCondition(asInt($aggregate['operationsRecoveredByRetry'] ?? null, 'operationsRecoveredByRetry') >= 0, $cellId . ' invalid recovered count');
     requireCondition(asInt($aggregate['operationsFailedAfterRetries'] ?? null, 'operationsFailedAfterRetries') >= 0, $cellId . ' invalid failed-after-retry count');
     $cellDeadlockAttempts = asInt($aggregate['deadlockAttempts'] ?? null, 'deadlockAttempts');
@@ -111,6 +119,7 @@ foreach ($cells as $cellValue) {
     $expectedOperation = 0;
     $insideWork = 0.0;
     $outsideWork = 0.0;
+    $operationLineTotal = 0;
     foreach ($operations as $operationValue) {
         $operation = asArray($operationValue, 'operation');
         requireCondition(asInt($operation['operation'] ?? null, 'operation index') === $expectedOperation, $cellId . ' operation sequence mismatch');
@@ -121,6 +130,13 @@ foreach ($cells as $cellValue) {
         requireCondition($operationAttemptCount === count($attempts), $cellId . ' operation attempt count mismatch');
         requireCondition(asInt($operation['retryCount'] ?? null, 'operation retries') === $operationAttemptCount - 1, $cellId . ' operation retry count mismatch');
         requireCondition($operationAttemptCount <= $maxAttempts, $cellId . ' retry limit violated');
+        $lineCount = asInt($operation['lineCount'] ?? null, 'lineCount');
+        $operationLineTotal += $lineCount;
+        $productIds = asArray($operation['productIds'] ?? null, 'productIds');
+        requireCondition(count($productIds) === $lineCount, $cellId . ' product id count mismatch');
+        foreach ($productIds as $productId) {
+            requireCondition(is_int($productId) && $productId > 0, $cellId . ' invalid product id');
+        }
         $firstAttemptMs = asFloat($operation['firstAttemptMs'] ?? null, 'firstAttemptMs');
         $transactionMs = asFloat($operation['transactionMsEstimate'] ?? null, 'transactionMsEstimate');
         requireCondition($firstAttemptMs >= 0.0, $cellId . ' negative first attempt');
@@ -136,6 +152,24 @@ foreach ($cells as $cellValue) {
         requireCondition(abs($attemptSum - $transactionMs) < 0.01, $cellId . ' attempt sum mismatch');
         $insideWork += asFloat($operation['insideWorkMs'] ?? null, 'insideWorkMs');
         $outsideWork += asFloat($operation['outsideWorkMs'] ?? null, 'outsideWorkMs');
+    }
+    requireCondition($operationLineTotal === $productLineTotal, $cellId . ' product frequency total mismatch');
+    if ($distributionName === 'popular') {
+        rsort($productLineCounts);
+        $popularLines = (int) ($productLineCounts[0] ?? 0) + (int) ($productLineCounts[1] ?? 0);
+        $expectedPopularLines = (int) round($planned * 0.8);
+        requireCondition($popularLines === $expectedPopularLines, $cellId . ' popular product frequency mismatch');
+    }
+    if ($distributionName === 'hot') {
+        requireCondition(count($productLineCounts) === 1 && (int) array_values($productLineCounts)[0] === $planned, $cellId . ' hot product frequency mismatch');
+    }
+    if ($distributionName === 'uniform') {
+        $frequencyValues = array_map('intval', array_values($productLineCounts));
+        requireCondition(max($frequencyValues) - min($frequencyValues) <= 1, $cellId . ' uniform product frequency spread mismatch');
+    }
+    if ($distributionName === 'pair-hot') {
+        $frequencyValues = array_map('intval', array_values($productLineCounts));
+        requireCondition(count($frequencyValues) === 2 && $frequencyValues[0] === $planned && $frequencyValues[1] === $planned, $cellId . ' pair-hot product frequency mismatch');
     }
     if ($workShape === 'inside' && $controlledWorkMs > 0.0) {
         requireCondition($insideWork > 0.0, $cellId . ' did not measure inside-transaction work');

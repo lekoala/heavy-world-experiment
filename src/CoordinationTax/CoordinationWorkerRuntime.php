@@ -107,7 +107,10 @@ final class CoordinationWorkerRuntime
         int $operation,
         float &$insideWorkMs,
     ): array {
-        $lines = self::operationLines($world, $config->distribution, $operation);
+        $lines = $config->operationPlan[$operation] ?? null;
+        if (!is_array($lines) || $lines === []) {
+            throw new RuntimeException('Coordination operation plan lacks operation ' . $operation);
+        }
         $customerId = self::intWorldValue($world, 'customerFirstId') + ($operation % self::intWorldValue($world, 'customerCount'));
         $reference = $config->referencePrefix . 'w' . $config->workerId . '-op' . $operation;
         $operationStart = microtime(true);
@@ -160,6 +163,7 @@ final class CoordinationWorkerRuntime
             'reference' => $reference,
             'lineCount' => count($lines),
             'quantity' => array_sum(array_map(static fn (array $line): int => (int) $line['quantity'], $lines)),
+            'productIds' => array_map(static fn (array $line): int => (int) $line['productId'], $lines),
             'success' => $successful,
             'failureKind' => $failureKind,
             'errorClass' => $successful ? null : $errorClass,
@@ -174,46 +178,6 @@ final class CoordinationWorkerRuntime
             'insideWorkMs' => round($insideWorkMs - $insideBefore, 3),
             'attempts' => $attempts,
         ];
-    }
-
-    /**
-     * @param array<array-key,mixed> $world
-     * @return list<array{productId:int,quantity:int,warehouseId:int}>
-     */
-    private static function operationLines(array $world, string $distribution, int $operation): array
-    {
-        $first = self::intWorldValue($world, 'productFirstId');
-        $count = self::intWorldValue($world, 'productCount');
-        $warehouseId = self::intWorldValue($world, 'warehouseId');
-        if ($distribution === 'pair-hot') {
-            $a = $first;
-            $b = $first + 1;
-            $ordered = $operation % 2 === 0 ? [$a, $b] : [$b, $a];
-            return [
-                ['productId' => $ordered[0], 'warehouseId' => $warehouseId, 'quantity' => 1],
-                ['productId' => $ordered[1], 'warehouseId' => $warehouseId, 'quantity' => 1],
-            ];
-        }
-
-        if ($distribution === 'hot') {
-            $offset = 0;
-        } elseif ($distribution === 'popular') {
-            if ($operation % 10 < 8) {
-                $offset = ($operation * 7) % min(2, $count);
-            } else {
-                $offset = ($operation * 11) % $count;
-            }
-        } elseif ($distribution === 'uniform') {
-            $offset = $operation % $count;
-        } else {
-            throw new RuntimeException('Unknown coordination distribution: ' . $distribution);
-        }
-
-        return [[
-            'productId' => $first + $offset,
-            'warehouseId' => $warehouseId,
-            'quantity' => 1,
-        ]];
     }
 
     /** @param array<array-key,mixed> $world */

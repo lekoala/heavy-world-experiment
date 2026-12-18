@@ -86,11 +86,11 @@ Compiled dependency injection also changes role: it remains useful for cold star
 
 **What happens when efficient executions must coordinate?**
 
-Individual efficiency does not guarantee global throughput. When concurrent orders mostly touch different stock rows, placing 2 ms of controlled application work inside the lock-holding transaction leaves goodput essentially unchanged. When operations converge on popular or hot rows, the same lock-scoped work reduces measured goodput by 49% to 58% at eight workers and sharply inflates p95 latency.
+Individual efficiency does not guarantee global throughput. When concurrent orders mostly touch different stock rows, placing 2 ms of controlled application work inside the lock-holding transaction has only a small and unstable effect. When operations converge on popular or hot rows, the same lock-scoped work reduces measured goodput by 42.5% at four-worker popular-product contention and by about 60% on the hot row, while sharply inflating p95 latency. At already-convoyed eight-worker popular contention, the incremental effect can be masked rather than additive.
 
 Transaction architecture still matters structurally: use-case-owned transactions remove nested savepoint control, and native atomicity reduces inventory SQL. But under contention, the largest measured effect is the duration of the critical section itself.
 
-Deadlock recovery is also not economically neutral. In an adversarial opposing-order workload, immediate retries recovered additional orders but consumed so much repeated work that aggregate goodput fell rather than recovered. Retrying is therefore a designed trade-off, not a transparent scalability mechanism.
+Deadlock recovery is also not economically neutral. In an adversarial opposing-order workload, immediate retries raised successful operations from 1–3/18 to 9/18 but consumed 122.6–152.7 s of repeated post-first-attempt work across workers and still left half the operations unsuccessful. Retrying is therefore a designed trade-off: correctness recovery does not imply capacity recovery.
 
 **Lesson:** Measure successful business throughput under real contention. Keep critical sections short, make lock ordering and retry policy explicit, and do not confuse individual operation latency with coordinated system goodput.
 

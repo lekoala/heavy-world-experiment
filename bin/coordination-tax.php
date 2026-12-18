@@ -3,6 +3,7 @@
 
 declare(strict_types=1);
 
+use HeavyWorld\CoordinationTax\CoordinationOperationPlan;
 use HeavyWorld\Fixtures\WorldProfile;
 use HeavyWorld\Fixtures\WorldSeeder;
 use HeavyWorld\TransactionCost\TransactionCostSchema;
@@ -19,6 +20,7 @@ $options = getopt('', [
     'repetitions::',
     'groups::',
     'profile::',
+    'seed::',
     'out::',
 ]);
 $operationsTotal = max(1, (int) ($options['operations'] ?? 72));
@@ -30,6 +32,10 @@ if ($workMs < 0.0) {
 $repetitions = max(1, (int) ($options['repetitions'] ?? 2));
 $groups = array_values(array_filter(explode(',', (string) ($options['groups'] ?? 'distribution,architecture,retry'))));
 $profileName = (string) ($options['profile'] ?? 'coordination');
+$seed = (int) ($options['seed'] ?? 20261218);
+if ($seed === 0) {
+    throw new RuntimeException('seed must be non-zero so the xorshift operation plan is reproducible');
+}
 $out = (string) ($options['out'] ?? 'benchmarks/results/coordination-tax.json');
 $profile = match ($profileName) {
     'coordination' => WorldProfile::coordination(),
@@ -63,6 +69,7 @@ for ($repetition = 1; $repetition <= $repetitions; $repetition++) {
                 $workMs,
                 $repetition,
                 $executionIndex,
+                $seed,
             );
         }
     } finally {
@@ -78,7 +85,7 @@ $artifact = [
         'executionModel' => 'Each worker is an independent child PHP process with one independent PostgreSQL connection. Workers connect first, publish their backend pid, then wait on a common start file before executing a deterministic round-robin share of operations.',
         'distributions' => [
             'uniform' => 'one-line orders deterministically spread across every product',
-            'popular' => 'one-line orders with 80 percent of operations spread across two popular products and 20 percent across the catalogue',
+            'popular' => 'one-line orders with an exact rounded 80 percent share spread across two popular products and the complement spread across the rest of the catalogue; labels and product pools are precomputed once per cell with the recorded xorshift seed',
             'hot' => 'one-line orders all targeting the first product',
             'pair-hot' => 'two-line orders alternating product order A,B and B,A to create opposing lock acquisition orders',
         ],
@@ -101,6 +108,8 @@ $artifact = [
         'retryOperationsTotal' => min($operationsTotal, max(8, intdiv($operationsTotal, 4))),
         'workerCounts' => $workersList,
         'controlledWorkMs' => round($workMs, 3),
+        'operationSeed' => $seed,
+        'operationPlan' => 'the parent precomputes one deterministic line plan per cell; popular-product labels and per-product pools use exact target counts plus a reproducible xorshift shuffle, then every worker reads that shared plan',
         'profile' => $profile->name,
         'suiteIdentity' => 'coordination-tax-row-lock-goodput-v1',
         'cpuScope' => 'CPU time covers the PHP benchmark parent and child processes and excludes the PostgreSQL server process',
@@ -275,6 +284,7 @@ function runCell(
     float $workMs,
     int $repetition,
     int $executionIndex,
+    int $seed,
 ): array {
     $referencePrefix = sprintf('ctx-r%02d-c%03d-', $repetition, $executionIndex);
     $cellId = sprintf(
@@ -288,6 +298,12 @@ function runCell(
     );
     resetCoordinationState($schema, $world['baselineStock']);
     $before = coordinationState($schema, $referencePrefix);
+    $operationPlan = CoordinationOperationPlan::create(
+        $world,
+        (string) $cellConfig['distribution'],
+        $operationsTotal,
+        $seed,
+    );
 
     $runtimeDir = sys_get_temp_dir() . '/heavy-world-coordination-' . bin2hex(random_bytes(4));
     if (!mkdir($runtimeDir, 0777, true) && !is_dir($runtimeDir)) {
@@ -307,6 +323,8 @@ function runCell(
             $config = array_merge($cellConfig, [
                 'schema' => $schema->schema,
                 'world' => $world,
+                'operationPlan' => $operationPlan,
+                'seed' => $seed,
                 'operationsTotal' => $operationsTotal,
                 'workMs' => $workMs,
                 'workerId' => $workerId,
@@ -584,6 +602,7 @@ function aggregateWorkers(array $workers, int $operationsTotal, float $wallMs): 
     return [
         'operationsPlanned' => $operationsTotal,
         'operationsObserved' => count($operations),
+        'productLineCounts' => productLineCounts($operations),
         'operationsSucceeded' => count($successful),
         'operationsFailed' => count($failed),
         'operationsRecoveredByRetry' => $recoveredByRetry,
@@ -605,6 +624,23 @@ function aggregateWorkers(array $workers, int $operationsTotal, float $wallMs): 
         'transactionControlCount' => $transactionControlCount,
         'transactionControlMs' => round($transactionControlMs, 3),
     ];
+}
+
+/** @param list<array<string,mixed>> $operations @return array<string,int> */
+function productLineCounts(array $operations): array
+{
+    $counts = [];
+    foreach ($operations as $operation) {
+        foreach (($operation['productIds'] ?? []) as $productId) {
+            if (!is_int($productId)) {
+                throw new RuntimeException('Operation record lacks integer productIds');
+            }
+            $key = (string) $productId;
+            $counts[$key] = ($counts[$key] ?? 0) + 1;
+        }
+    }
+    ksort($counts, SORT_NUMERIC);
+    return $counts;
 }
 
 /** @param list<array<string,mixed>> $workers @return list<array<string,mixed>> */
