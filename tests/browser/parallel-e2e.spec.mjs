@@ -110,7 +110,15 @@ async function runScenario(browser, request, server, index) {
     }
     row.preparationMs = behaviorStart !== null ? behaviorStart - total0 : 0;
   } finally {
-    if (context) await context.close();
+    if (context) {
+      try {
+        await context.close();
+      } catch (error) {
+        if (!String(error).includes('Target page, context or browser has been closed')) {
+          throw error;
+        }
+      }
+    }
   }
   row.totalMs = performance.now() - total0;
   record(row);

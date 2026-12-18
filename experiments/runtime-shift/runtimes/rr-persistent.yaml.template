@@ -1,0 +1,14 @@
+version: "3"
+server:
+  command: "php8.4 -d opcache.enable_cli=1 -d opcache.jit=disable -d zend.assertions=-1 {ROOT}/experiments/runtime-shift/application/rr-worker.php"
+http:
+  address: 127.0.0.1:19006
+  pool:
+    num_workers: 1
+    max_jobs: 0
+    allocate_timeout: 10s
+    reset_timeout: 10s
+    destroy_timeout: 10s
+logs:
+  level: error
+  mode: production

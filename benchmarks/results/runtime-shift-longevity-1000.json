@@ -1,0 +1,263 @@
+{
+    "suite": "runtime-shift-matrix",
+    "generatedAt": "2026-12-18T10:08:38+00:00",
+    "environment": {
+        "phpCliHarness": "8.4.15",
+        "phpFpm": "PHP 8.4.28 (fpm-fcgi) (built: Nov 19 2026 20:03:14) (NTS)",
+        "phpCliRoadRunner": "PHP 8.4.28 (cli) (built: Nov 19 2026 20:03:14) (NTS)",
+        "frankenphp": "FrankenPHP v1.9.1 PHP 8.4.15 Caddy v2.10.2 h1:g/gTYjGMD0dec+UgMw8SnfmJ3I9+M2TdvoRL/Ovu6U8=",
+        "roadrunner": "rr version 3.5.0 (build time: 2026-12-15T16:41:12+0000, go1.27.5), OS: linux, arch: amd64",
+        "postgres": "18.7 (Ubuntu 18.7-1.pgdg22.04+5)",
+        "composer": {
+            "lekoala/kaly-db": "0.3.0.0",
+            "spiral/roadrunner-http": "3.6.1.0",
+            "nyholm/psr7": "1.8.3.0"
+        },
+        "opcache": "enabled for PHP-FPM and FrankenPHP server runtimes; RoadRunner workers run php8.4 with opcache.enable_cli=1; JIT disabled where configurable",
+        "jit": "disabled for the main matrix",
+        "assertions": "production mode for measured runtimes where configurable",
+        "workers": 1,
+        "cpuThreads": 8
+    },
+    "measurementModel": "one unmeasured runtime-readiness request, then sequential local HTTP requests, one worker, no concurrency; process-tree RSS sampled at most once per request and at most about 100 samples per series; CPU is the coarse proc-stat jiffies delta",
+    "workloads": [
+        "w0",
+        "w1",
+        "w2",
+        "w3",
+        "w4",
+        "w5"
+    ],
+    "cells": [
+        {
+            "runtime": "r4",
+            "label": "FrankenPHP worker, persistent application with reset",
+            "lifecycle": "persistent PHP worker process and application",
+            "strategy": "s3",
+            "startupPortWaitMs": 113,
+            "requestCount": 1000,
+            "firstRequestMs": 0.8174,
+            "steadyState": {
+                "p50Ms": 0.7979,
+                "p95Ms": 2.218,
+                "p99Ms": 5.3367
+            },
+            "allRequests": {
+                "p50Ms": 0.7979,
+                "p95Ms": 2.2111,
+                "p99Ms": 5.092
+            },
+            "throughputPerSecond": 912.88,
+            "measuredWallMs": 1095.434,
+            "processMemory": {
+                "sampleEveryRequests": 10,
+                "preWarmupRssBytes": 117682176,
+                "startRssBytes": 118460416,
+                "afterFirstRequestRssBytes": 118460416,
+                "endRssBytes": 123248640,
+                "peakObservedRssBytes": 123248640,
+                "initialLoadingGrowthBytes": 0,
+                "growthAfterWarmupBytes": 4788224
+            },
+            "processCpuJiffies": 77,
+            "workerPids": [
+                42334
+            ],
+            "workerBootIds": [
+                "0ac807c12ef25cd8"
+            ],
+            "workerRestartCount": 0,
+            "workerTransitions": [],
+            "applicationIds": [
+                1
+            ],
+            "structuralSums": {
+                "applicationBuilds": 0,
+                "containerBuilds": 0,
+                "serviceGraphBuilds": 0,
+                "serviceGraphNodes": 0,
+                "resets": 1000,
+                "resetFailures": 0,
+                "servicesReset": 4000,
+                "servicesRebuilt": 0,
+                "connectionsCreated": 1,
+                "connectionsReused": 832,
+                "sqlStatements": 1333,
+                "transactionControlStatements": 666,
+                "temporaryAllocations": 1000,
+                "rollbackRecoveries": 0,
+                "phasesMs.serviceGraphBuild": 0,
+                "phasesMs.applicationBuild": 0,
+                "phasesMs.reset": 5.8155,
+                "phasesMs.request": 504.3229,
+                "phaseCounts.serviceGraphBuild": 0,
+                "phaseCounts.applicationBuild": 0,
+                "phaseCounts.reset": 1000,
+                "phaseCounts.request": 1000,
+                "memoryBytes": 0,
+                "peakMemoryBytes": 0,
+                "phasesMs.workload": 480.0722,
+                "phaseCounts.workload": 833,
+                "phasesMs.sql": 287.3584,
+                "phaseCounts.sql": 1333,
+                "phasesMs.transactionLifetime": 281.8562,
+                "phaseCounts.transactionLifetime": 333
+            },
+            "perWorkload": {
+                "w0": {
+                    "count": 167,
+                    "p50Ms": 0.4814,
+                    "p95Ms": 0.7087,
+                    "p99Ms": 3.1314
+                },
+                "w1": {
+                    "count": 167,
+                    "p50Ms": 0.467,
+                    "p95Ms": 0.845,
+                    "p99Ms": 1.3292
+                },
+                "w2": {
+                    "count": 167,
+                    "p50Ms": 0.7869,
+                    "p95Ms": 1.5067,
+                    "p99Ms": 6.4968
+                },
+                "w3": {
+                    "count": 167,
+                    "p50Ms": 1.7494,
+                    "p95Ms": 3.3415,
+                    "p99Ms": 6.1776
+                },
+                "w4": {
+                    "count": 166,
+                    "p50Ms": 0.7762,
+                    "p95Ms": 1.0283,
+                    "p99Ms": 8.1162
+                },
+                "w5": {
+                    "count": 166,
+                    "p50Ms": 1.0787,
+                    "p95Ms": 1.8578,
+                    "p99Ms": 5.3367
+                }
+            },
+            "applicationErrorCount": 166,
+            "responses": "omitted for artifact size"
+        },
+        {
+            "runtime": "r6",
+            "label": "RoadRunner persistent worker",
+            "lifecycle": "persistent PHP worker process and application",
+            "strategy": "s3",
+            "startupPortWaitMs": 104.6,
+            "requestCount": 1000,
+            "firstRequestMs": 1.0929,
+            "steadyState": {
+                "p50Ms": 0.9704,
+                "p95Ms": 2.3306,
+                "p99Ms": 5.7548
+            },
+            "allRequests": {
+                "p50Ms": 0.9704,
+                "p95Ms": 2.3268,
+                "p99Ms": 5.5371
+            },
+            "throughputPerSecond": 797.69,
+            "measuredWallMs": 1253.626,
+            "processMemory": {
+                "sampleEveryRequests": 10,
+                "preWarmupRssBytes": 79867904,
+                "startRssBytes": 83259392,
+                "afterFirstRequestRssBytes": 83300352,
+                "endRssBytes": 91922432,
+                "peakObservedRssBytes": 91922432,
+                "initialLoadingGrowthBytes": 40960,
+                "growthAfterWarmupBytes": 8622080
+            },
+            "processCpuJiffies": 89,
+            "workerPids": [
+                42588
+            ],
+            "workerBootIds": [
+                "2bfd05c88bf39d6d"
+            ],
+            "workerRestartCount": 0,
+            "workerTransitions": [],
+            "applicationIds": [
+                1
+            ],
+            "structuralSums": {
+                "applicationBuilds": 0,
+                "containerBuilds": 0,
+                "serviceGraphBuilds": 0,
+                "serviceGraphNodes": 0,
+                "resets": 1000,
+                "resetFailures": 0,
+                "servicesReset": 4000,
+                "servicesRebuilt": 0,
+                "connectionsCreated": 1,
+                "connectionsReused": 832,
+                "sqlStatements": 1333,
+                "transactionControlStatements": 666,
+                "temporaryAllocations": 1000,
+                "rollbackRecoveries": 0,
+                "phasesMs.serviceGraphBuild": 0,
+                "phasesMs.applicationBuild": 0,
+                "phasesMs.reset": 5.7625,
+                "phasesMs.request": 529.335,
+                "phaseCounts.serviceGraphBuild": 0,
+                "phaseCounts.applicationBuild": 0,
+                "phaseCounts.reset": 1000,
+                "phaseCounts.request": 1000,
+                "memoryBytes": 0,
+                "peakMemoryBytes": 0,
+                "phasesMs.workload": 506.3646,
+                "phaseCounts.workload": 833,
+                "phasesMs.sql": 285.6447,
+                "phaseCounts.sql": 1333,
+                "phasesMs.transactionLifetime": 293.7367,
+                "phaseCounts.transactionLifetime": 333
+            },
+            "perWorkload": {
+                "w0": {
+                    "count": 167,
+                    "p50Ms": 0.5878,
+                    "p95Ms": 0.7645,
+                    "p99Ms": 3.0847
+                },
+                "w1": {
+                    "count": 167,
+                    "p50Ms": 0.6655,
+                    "p95Ms": 0.9844,
+                    "p99Ms": 2.7289
+                },
+                "w2": {
+                    "count": 167,
+                    "p50Ms": 0.9927,
+                    "p95Ms": 1.2205,
+                    "p99Ms": 4.4322
+                },
+                "w3": {
+                    "count": 167,
+                    "p50Ms": 1.9011,
+                    "p95Ms": 5.027,
+                    "p99Ms": 13.6343
+                },
+                "w4": {
+                    "count": 166,
+                    "p50Ms": 0.9209,
+                    "p95Ms": 1.4514,
+                    "p99Ms": 6.3567
+                },
+                "w5": {
+                    "count": 166,
+                    "p50Ms": 1.2336,
+                    "p95Ms": 1.8516,
+                    "p99Ms": 3.226
+                }
+            },
+            "applicationErrorCount": 166,
+            "responses": "omitted for artifact size"
+        }
+    ]
+}

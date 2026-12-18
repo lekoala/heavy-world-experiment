@@ -16,7 +16,7 @@ Repository mocks
 
 Same database. Same services. Same business invariants. Less unnecessary work.
 
-**Start here: [What Heavy World Taught Us](docs/overview.md)** — the four-phase synthesis (Lifecycle, Volume, Repetition, Transfer) in a three-minute read. Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md).
+**Start here: [What Heavy World Taught Us](docs/overview.md)** — the five-phase synthesis (Lifecycle, Volume, Repetition, Transfer, Runtime) in a three-minute read. Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md); Phase V: [The Runtime Shift](docs/runtime-shift.md).
 
 Initial experiment — PostgreSQL 18.7, small profile, single worker. Raw reproducible benchmark results are available in [`benchmarks/results/`](benchmarks/results/).
 
@@ -100,6 +100,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 - [experiments/infra-sensitivity/README.md](experiments/infra-sensitivity/README.md) — infrastructure latency as a transversal sensitivity dimension;
 - [experiments/e2e-preparation/README.md](experiments/e2e-preparation/README.md) — the preparation tax of end-to-end scenarios, navigation depth and HTTP preparation;
 - [experiments/parallel-e2e/README.md](experiments/parallel-e2e/README.md) — parallelization speedup versus suite quality, fixture-cost multiplication and latency overlap;
+- [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;

@@ -1,0 +1,17 @@
+{
+    admin off
+    frankenphp {
+        worker {
+            file {ROOT}/experiments/runtime-shift/application/franken-worker.php
+            num 1
+        }
+        php_ini opcache.enable 1
+        php_ini opcache.jit disable
+        php_ini zend.assertions -1
+    }
+}
+http://127.0.0.1:{PORT} {
+    root * {ROOT}/experiments/runtime-shift/application
+    rewrite /franken-worker.php
+    php_server
+}

@@ -15,7 +15,9 @@
         "doctrine/orm": "^3.8",
         "lekoala/kaly-mago": "^0.5",
         "lekoala/kaly-tpl": "^0.7.0",
+        "nyholm/psr7": "^1.8",
         "php-di/php-di": "^7.1",
+        "spiral/roadrunner-http": "^3.3",
         "symfony/cache": "^8.2",
         "symfony/dependency-injection": "^8.2",
         "twig/twig": "^3.31"

@@ -1,0 +1,186 @@
+<?php
+
+declare(strict_types=1);
+
+require dirname(__DIR__, 3) . '/vendor/autoload.php';
+
+$root = dirname(__DIR__, 3);
+$options = getopt('', ['out::', 'strategies::']);
+$out = (string) ($options['out'] ?? $root . '/benchmarks/results/runtime-shift-isolation.json');
+$strategies = array_map('trim', explode(',', (string) ($options['strategies'] ?? 's1,s2,s3,s4')));
+
+$sequence = [
+    ['sequence' => 'A', 'workload' => 'w0', 'user' => 'user-a', 'org' => 'org-a', 'requestId' => 'probe-a'],
+    ['sequence' => 'B', 'workload' => 'w0', 'user' => 'user-b', 'org' => 'org-b', 'requestId' => 'probe-b'],
+    ['sequence' => 'C', 'workload' => 'w0', 'user' => 'anonymous', 'org' => 'none', 'requestId' => 'probe-c'],
+    ['sequence' => 'D', 'workload' => 'w5', 'user' => 'user-a', 'org' => 'org-a', 'requestId' => 'probe-d'],
+    ['sequence' => 'E', 'workload' => 'w0', 'user' => 'user-a', 'org' => 'org-a', 'requestId' => 'probe-e'],
+];
+
+$spawn = static function (string $strategy) use ($root): array {
+    $command = 'RUNTIME_SHIFT_STRATEGY=' . escapeshellarg($strategy) . ' '
+        . escapeshellarg(PHP_BINARY) . ' -d zend.assertions=1 ' . escapeshellarg($root . '/experiments/runtime-shift/application/cli-worker.php');
+    $process = proc_open($command, [
+        0 => ['pipe', 'r'],
+        1 => ['pipe', 'w'],
+        2 => ['pipe', 'w'],
+    ], $pipes);
+    if (!is_resource($process)) {
+        throw new RuntimeException('Cannot spawn CLI worker');
+    }
+    return [$process, $pipes];
+};
+
+$roundTrip = static function (array $pipes, array $query): array {
+    fwrite($pipes[0], json_encode($query, JSON_THROW_ON_ERROR) . "\n");
+    fflush($pipes[0]);
+    $line = fgets($pipes[1]);
+    if (!is_string($line)) {
+        throw new RuntimeException('Worker closed stdout');
+    }
+    $decoded = json_decode($line, true, 512, JSON_THROW_ON_ERROR);
+    if (!is_array($decoded) || !isset($decoded['status'], $decoded['body'])) {
+        throw new RuntimeException('Invalid worker response');
+    }
+    return $decoded;
+};
+
+$closeWorker = static function (array $pipes, mixed $process): void {
+    fclose($pipes[0]);
+    fclose($pipes[1]);
+    fclose($pipes[2]);
+    proc_close($process);
+};
+
+$postgresProbe = static function (): array {
+    $pdo = PDO::connect(
+        getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test',
+        getenv('HEAVY_WORLD_USER') ?: 'heavy',
+        getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy',
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+    );
+    $schema = getenv('RUNTIME_SHIFT_SCHEMA') ?: 'runtime_shift';
+    $pdo->exec('SET search_path TO ' . $schema);
+    $committedRows = (int) $pdo->query("SELECT count(*) FROM rs_orders WHERE reference = 'rs-fail-probe-d'")->fetchColumn();
+    return [
+        'reference' => 'rs-fail-probe-d',
+        'externallyCommittedRows' => $committedRows,
+    ];
+};
+
+$cells = [];
+foreach ($strategies as $strategy) {
+    [$process, $pipes] = $spawn($strategy);
+    $responses = [];
+    $postgresState = null;
+    try {
+        foreach ($sequence as $query) {
+            $responses[] = $roundTrip($pipes, $query);
+        }
+        // Probe PostgreSQL through an independent connection while the worker
+        // is still alive. This distinguishes committed database state from
+        // state merely hidden inside an unfinished worker transaction.
+        $postgresState = $postgresProbe();
+    } finally {
+        $closeWorker($pipes, $process);
+    }
+
+    $sameWorker = true;
+    $firstPid = $responses[0]['body']['worker']['pid'] ?? null;
+    $firstBoot = $responses[0]['body']['worker']['bootId'] ?? null;
+    foreach ($responses as $response) {
+        $worker = $response['body']['worker'] ?? [];
+        if (($worker['pid'] ?? null) !== $firstPid || ($worker['bootId'] ?? null) !== $firstBoot) {
+            $sameWorker = false;
+        }
+    }
+
+    // Index responses explicitly by their request sequence rather than deriving
+    // it from mutable identity fields (the negative control deliberately lies).
+    $bySequence = [];
+    foreach ($responses as $i => $response) {
+        $bySequence[$sequence[$i]['sequence']] = $response;
+    }
+
+    $violations = [];
+    $expectCorrect = $strategy !== 's2';
+    $expected = [
+        'A' => ['user-a', 'org-a', true, 200],
+        'B' => ['user-b', 'org-b', false, 200],
+        'C' => ['anonymous', 'none', false, 200],
+        'D' => ['user-a', 'org-a', true, 500],
+        'E' => ['user-a', 'org-a', true, 200],
+    ];
+    foreach ($expected as $letter => [$user, $org, $permission, $status]) {
+        $response = $bySequence[$letter];
+        $body = $response['body'];
+        if (!$expectCorrect) {
+            continue;
+        }
+        if (($body['observedIdentity']['user'] ?? null) !== $user || ($body['observedIdentity']['organization'] ?? null) !== $org) {
+            $violations[] = $letter . ':identity';
+        }
+        if (($body['permissionOrder.read'] ?? null) !== $permission) {
+            $violations[] = $letter . ':permission';
+        }
+        if (($response['status'] ?? null) !== $status) {
+            $violations[] = $letter . ':status';
+        }
+        if (($body['transactionOpenAtEnd'] ?? true) !== false) {
+            $violations[] = $letter . ':transaction-open';
+        }
+        if ($letter !== 'D' && ($body['eventCount'] ?? 0) !== 1) {
+            $violations[] = $letter . ':event-accumulation';
+        }
+        if (($body['cache']['catalog.banner'] ?? null) !== 'banner-for-' . $user . '@' . $org) {
+            $violations[] = $letter . ':cache';
+        }
+    }
+
+    $negativeEvidence = !$expectCorrect && (
+        ($bySequence['B']['body']['observedIdentity']['user'] ?? null) === 'user-a'
+        || (($bySequence['D']['body']['transactionOpenAtEnd'] ?? false) === true)
+        || (($bySequence['E']['body']['eventCount'] ?? 0) > 1)
+    );
+    $applicationIds = array_values(array_unique(array_map(static fn(array $r): int => (int) ($r['body']['worker']['applicationId'] ?? 0), $responses)));
+    $firstMemory = $responses[0]['body']['memory'] ?? [];
+    $lastMemory = $responses[count($responses) - 1]['body']['memory'] ?? [];
+    $memoryEvidence = [
+        'firstPhpUsedBytes' => $firstMemory['phpUsedBytes'] ?? null,
+        'lastPhpUsedBytes' => $lastMemory['phpUsedBytes'] ?? null,
+        'phpUsedGrowthBytes' => is_int($firstMemory['phpUsedBytes'] ?? null) && is_int($lastMemory['phpUsedBytes'] ?? null)
+            ? $lastMemory['phpUsedBytes'] - $firstMemory['phpUsedBytes']
+            : null,
+        'firstRssBytes' => $firstMemory['rssBytes'] ?? null,
+        'lastRssBytes' => $lastMemory['rssBytes'] ?? null,
+        'rssGrowthBytes' => is_int($firstMemory['rssBytes'] ?? null) && is_int($lastMemory['rssBytes'] ?? null)
+            ? $lastMemory['rssBytes'] - $firstMemory['rssBytes']
+            : null,
+    ];
+    $cells[] = [
+        'strategy' => $strategy,
+        'sameWorkerProof' => $sameWorker,
+        'workerPid' => $firstPid,
+        'applicationIds' => $applicationIds,
+        'correct' => $expectCorrect ? ($sameWorker && $violations === []) : false,
+        'violations' => $violations,
+        'negativeControlFailedAsExpected' => $strategy !== 's2' ? null : $negativeEvidence,
+        'postgresState' => $postgresState,
+        'memoryEvidence' => $memoryEvidence,
+        'responses' => $responses,
+    ];
+}
+
+$artifact = [
+    'suite' => 'runtime-shift-isolation',
+    'generatedAt' => gmdate('c'),
+    'php' => PHP_VERSION,
+    'model' => 'one persistent CLI worker process per strategy; newline-delimited synthetic requests; PostgreSQL state through real PDO',
+    'sequence' => $sequence,
+    'cells' => $cells,
+];
+if (!is_dir(dirname($out))) {
+    mkdir(dirname($out), 0777, true);
+}
+file_put_contents($out, json_encode($artifact, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
+echo 'wrote ' . $out . "\n";
