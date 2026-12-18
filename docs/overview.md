@@ -1,6 +1,6 @@
 # What Heavy World Taught Us
 
-*Six phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
+*Seven phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
 
 Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering and runtime profiling.
 
@@ -96,6 +96,20 @@ Deadlock recovery is also not economically neutral. In an adversarial opposing-o
 
 [Coordination tax experiment](../experiments/coordination-tax/README.md)
 
+## Phase VII — The Representation Tax
+
+**What does it cost to represent the same correct read result?**
+
+The number of SQL statements does not determine read cost by itself. For a canonical page of 100 orders with 10 lines and 3 payment attempts per order, independent to-many joins reduce the statement count to one but multiply transferred rows from 1,400 to 3,000. In the measured detailed multi-collection read, the Doctrine fetch join transferred 9.7× the logical payload of grouped loading and was slower despite executing fewer statements.
+
+The largest summary optimization is different again: not loading unnecessary detail. Entity, join and grouped strategies transferred the same rows for summary as for detailed because they still materialized collections. Dedicated projections reduced the same canonical summary to 100–200 rows and a few kilobytes of logical payload, while PostgreSQL JSON aggregation reduced rows but not payload bytes for free.
+
+Representation also becomes runtime state. Releasing the canonical result does not release Doctrine entities retained by the identity map; after the detailed multi-collection read, about 1.77–1.84 MB remained associated with 1,400 identity-map entries until reset.
+
+**Lesson:** Model rows, transferred payload, materialized objects, transformation work and retention separately. Load necessary data better, and do not load detail that the requested view does not need.
+
+[Representation tax experiment](../experiments/representation-tax/README.md)
+
 ## Four dimensions of execution cost
 
 | Dimension  | Question                                   | Typical improvement                                 |
@@ -148,4 +162,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Raw evidence](../benchmarks/results/)
+[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
