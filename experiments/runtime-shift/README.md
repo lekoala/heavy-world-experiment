@@ -65,7 +65,13 @@ Separate worker-count/client-concurrency probe:
 make bench-runtime-concurrency
 ```
 
-Runtime binaries are downloaded into the ignored `runtime/bin/` directory by `bin/runtime-shift-download-runtimes.php`. They are pinned to FrankenPHP 1.9.1 (PHP 8.4.15) and RoadRunner 3.5.0, with SHA256 verification of the downloaded artifacts. The large binaries are not committed.
+Continuous closed-loop saturation matrix (rebuilt vs persistent within each runtime family). It uses `diagnosticsOff=1` so the large observability envelope and unused metric snapshots/differentials are not computed or serialized in every saturated response. W3 uses `stateCountsOff=1`: the measured request keeps the transactional order write while the growing table cardinality is verified through a fresh harness-side connection after each cell, avoiding a cardinality-dependent scan in the hot path:
+
+```bash
+make bench-runtime-saturation
+```
+
+Runtime binaries are downloaded into the ignored `runtime/bin/` directory by `bin/runtime-shift-download-runtimes.php`. They are pinned to FrankenPHP 1.9.1 (PHP 8.4.15) and RoadRunner 3.5.0, with SHA256 verification of the downloaded artifacts. The large binaries are not committed. The saturation load client additionally uses the Node.js already required by the repository browser benchmarks.
 
 ## Evidence
 
@@ -76,7 +82,8 @@ Published raw artifacts live in `benchmarks/results/`:
 - `runtime-shift-amortization.json` — direct PHP, Kaly DI dynamic and Symfony DI compiled in hot-container and rebuilt-container persistent HTTP workers;
 - `runtime-shift-longevity-100.json`, `runtime-shift-longevity-1000.json`, `runtime-shift-longevity-10000.json` — persistent-worker long-running behavior;
 - `runtime-shift-strategies.json` — server-independent lifecycle cost of S1–S4;
-- `runtime-shift-concurrency.json` — separate worker-count/client-concurrency probe for the correct persistent strategy.
+- `runtime-shift-concurrency.json` — separate worker-count/client-concurrency probe for the correct persistent strategy;
+- `runtime-shift-saturation.json` — continuous closed-loop saturation matrix for W0/W2/W3 at client concurrency 1/4/16, three repetitions per cell, exact lane windows and external fixture-row verification.
 
 The matrix assertions validate lifecycle shape rather than speed: reconstruction counts, worker identity, application identity, reset counts, SQL-shape equality and exercise of the exception workload. They deliberately do not impose arbitrary millisecond thresholds.
 

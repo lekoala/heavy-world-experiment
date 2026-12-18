@@ -14,6 +14,8 @@ final readonly class RuntimeInput
         public bool $failAfterWrite = false,
         public bool $resetFailure = false,
         public string $requestId = '',
+        public bool $diagnostics = true,
+        public bool $stateCounts = true,
     ) {}
 
     /** @param array<string,mixed> $query */
@@ -27,6 +29,8 @@ final readonly class RuntimeInput
             failAfterWrite: self::boolValue($query, 'failAfterWrite'),
             resetFailure: self::boolValue($query, 'resetFailure'),
             requestId: self::stringValue($query, 'requestId', ''),
+            diagnostics: !self::boolValue($query, 'diagnosticsOff'),
+            stateCounts: !self::boolValue($query, 'stateCountsOff'),
         );
     }
 

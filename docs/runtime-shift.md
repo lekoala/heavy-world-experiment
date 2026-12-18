@@ -59,7 +59,8 @@ Published artifacts:
 - [`runtime-shift-strategies.json`](../benchmarks/results/runtime-shift-strategies.json) — server-independent lifecycle cost of S1–S4;
 - [`runtime-shift-amortization.json`](../benchmarks/results/runtime-shift-amortization.json) — direct PHP, dynamic Kaly DI and compiled Symfony DI in persistent HTTP workers;
 - [`runtime-shift-longevity-100.json`](../benchmarks/results/runtime-shift-longevity-100.json), [`runtime-shift-longevity-1000.json`](../benchmarks/results/runtime-shift-longevity-1000.json), [`runtime-shift-longevity-10000.json`](../benchmarks/results/runtime-shift-longevity-10000.json) — persistent-worker behavior;
-- [`runtime-shift-concurrency.json`](../benchmarks/results/runtime-shift-concurrency.json) — separate worker-count/client-concurrency probe.
+- [`runtime-shift-concurrency.json`](../benchmarks/results/runtime-shift-concurrency.json) — separate worker-count/client-concurrency probe;
+- [`runtime-shift-saturation.json`](../benchmarks/results/runtime-shift-saturation.json) — continuous closed-loop saturation matrix with repetitions, exact lane windows, machine CPU, client-saturation evidence, external fixture-row verification and raw latency samples.
 
 Structural counters are primary evidence. Timings are single-machine measurements and include local HTTP, PostgreSQL and process noise.
 
@@ -233,7 +234,38 @@ Concurrency is deliberately outside the one-worker main matrix. The separate pro
 
 The probe uses batched `curl_multi` requests, so throughput is not a continuous-load measurement. It demonstrates worker distribution and records the cost of concurrent mixed workloads; it does not establish a universal scaling law or server ranking. Sequential traffic may observe only one boot identity even when two workers exist because the runtime scheduler is not required to round-robin idle workers.
 
-## 11. Developer-experience consequences
+## 11. Continuous saturation
+
+The finite-batch concurrency probe does not answer what happens when client slots are never allowed to become idle. The saturation matrix therefore runs W0 (no PostgreSQL), W2 (PostgreSQL read) and W3 (transactional PostgreSQL write) for two seconds at client concurrency 1, 4 and 16, with three repetitions per cell. One application worker is used so the measurement isolates the lifecycle cost before horizontal scaling. Runtimes are restarted and measured one at a time, but their order is interleaved within each repetition and reversed on the next repetition to reduce time-order bias. Each cell performs one unmeasured warmup attempt (retried only while the runtime is still starting), then truncates the mutable order fixture rows before the timed window, so this is steady-state saturation rather than cold-start measurement. The schema itself is built once per suite; repeatedly dropping and recreating it would attribute fixture-provisioning noise to the measured workers. The load is closed-loop and continuous: every completion immediately releases another request. At concurrency 4/16 the client is split into synchronized Node.js lanes so one load-generator event loop is less likely to become the measured ceiling; lane start/end timestamps define the aggregate measurement window rather than assuming perfectly synchronized starts.
+
+The saturation requests use `diagnosticsOff=1`: the large observability envelope is omitted and unused boot/metrics snapshots and differentials are not computed, while structural counters, dispatch, lifecycle reconstruction and reset behavior remain unchanged. W3 additionally uses `stateCountsOff=1`: the measured request performs the transactional order write, but does not scan the growing tables for a count after every insert. A fresh harness-side PostgreSQL connection verifies order/order-line cardinality after each cell and the raw artifact checks it against successful writes. The original write-plus-count W3 remains the default in the correctness and strategy suites. Average response sizes are within a few bytes of one another for rebuilt and persistent cells. Absolute throughput nevertheless cannot be compared with the main matrix or with a production response shape. Comparisons remain valid only inside each runtime family.
+
+Removing those counts is methodologically required rather than neutral: `count(*)` cost grows with the number of rows written during the cell, and the faster runtime writes more rows. Keeping it inside W3 would therefore assign more work per request to the persistent side and confound lifecycle cost with fixture cardinality. The external post-cell check still proves that every successful write committed one order and one order line.
+
+Median throughput of three repetitions, rebuilt → persistent:
+
+| Runtime family | Workload | concurrency 1 | concurrency 4 | concurrency 16 |
+| --- | --- | ---: | ---: | ---: |
+| FrankenPHP worker | W0 no PostgreSQL | 1,952 → 2,176/s (**1.11×**) | 9,449 → 9,795/s (**1.04×**) | 22,932 → 23,614/s (**1.03×**) |
+| FrankenPHP worker | W2 PostgreSQL read | 96 → 1,068/s (**11.1×**) | 45 → 1,323/s (**29.3×**) | 43 → 1,588/s (**36.6×**) |
+| FrankenPHP worker | W3 transaction write | 80 → 539/s (**6.7×**) | 79 → 682/s (**8.7×**) | 77 → 972/s (**12.6×**) |
+| RoadRunner | W0 no PostgreSQL | 21 → 1,373/s (**64.6×**) | 23 → 3,435/s (**146×**) | 24 → 3,668/s (**154×**) |
+| RoadRunner | W2 PostgreSQL read | 16 → 758/s (**46.4×**) | 9 → 548/s (**64.2×**) | 9 → 618/s (**72.3×**) |
+| RoadRunner | W3 transaction write | 15 → 499/s (**32.6×**) | 15 → 415/s (**28.5×**) | 15 → 490/s (**32.4×**) |
+
+At concurrency 1 the closed loop is serial, so its ratio is the closest approximation to per-request lifecycle cost before queueing amplifies the difference. The FrankenPHP read/write contrast is clear: persistence is about 11.1× faster for the PostgreSQL read but 6.7× for the transaction write. The transaction does not remove the lifecycle benefit; it compresses it because real SQL work remains in both implementations. RoadRunner shows the same shape more coarsely: 64.6× without PostgreSQL, 46.4× for the read and 32.6× for the write. Its much larger absolute ratios are the cost of replacing a PHP process after every request, not a general server claim.
+
+Concurrency 4/16 ratios are capacity ratios under queueing, not pure per-request cost ratios. They can rise when the rebuilt side saturates and queues while the persistent side still has unused capacity. That is why the FrankenPHP read ratio moves from about 11× serially to about 29–37× at higher concurrency. These higher ratios should not be read as a larger per-request reconstruction cost.
+
+W0 isolates the small object-graph rebuild when no PostgreSQL connection is opened. After unused diagnostic snapshots and differentials are removed, its FrankenPHP advantage becomes narrow and repeatable rather than dramatic: paired repetition ratios at concurrency 1 are 1.10, 1.14 and 1.12; at concurrency 16 they are 0.98, 1.03 and 1.04. The stable conclusion is narrower and more interesting: rebuilding this small object graph is a minor cost compared with rebuilding a PostgreSQL connection or a PHP process, and queueing can erase the remaining difference. At this graph size, reconstruction without reset and reuse plus targeted reset are nearly cost-equivalent. Process-tree CPU per successful request supports that interpretation: at concurrency 16 the FrankenPHP W0 medians are 0.138 ms rebuilt versus 0.134 ms persistent, while W2 diverges sharply at 12.574 ms versus 0.791 ms.
+
+Saturation appears primarily as queueing and tail-latency expansion rather than failed requests. No transport or application errors were recorded in any of the 108 cells. Persistent FrankenPHP W2 throughput gains only about 20% between concurrency 4 and 16 (1,323/s versus 1,588/s) while median p95 nearly triples from 7.04 ms to 19.60 ms. Persistent RoadRunner W2 similarly gains only about 13% (548/s versus 618/s), while median p95 rises from 15.01 ms to 37.57 ms. The corresponding rebuilt concurrency-16 p95 values are 420 ms for FrankenPHP and 1,928 ms for RoadRunner. More queued client work does not create proportional capacity in one synchronous worker; it mostly lengthens the tail.
+
+Resource evidence is directional. At concurrency 16 W0, whole-machine busy CPU spans about 51–53% across the FrankenPHP repetitions, while the busiest load-generator lane stays below 66%; the high-throughput cells are therefore machine- and client-sensitive. CPU for `max_jobs=1` is not meaningful evidence because short-lived descendants can exit before `/proc` observation. Whole-machine busy CPU excludes IO wait; this matters for the transactional write cells. RSS deltas are retained in the raw artifact as diagnostic evidence only; they are not leak attribution.
+
+The repetitions are part of the evidence. Exact ratios are not universal constants, especially for W0 and IO-bound writes, but the workload ordering and the queueing behavior are visible across repetitions. Raw per-cell throughput values, p95 values, latency samples, status histograms, client CPU and machine CPU are stored in [`runtime-shift-saturation.json`](../benchmarks/results/runtime-shift-saturation.json).
+
+## 12. Developer-experience consequences
 
 These are qualitative observations, deliberately not converted into a numeric DX score.
 
@@ -259,7 +291,7 @@ These are qualitative observations, deliberately not converted into a numeric DX
 - File-watch/restart workflows can address code reloading in development, but they do not remove the production requirement to replace workers deliberately.
 - Debugging a single request remains possible; debugging contamination requires reproducing the sequence, not just the failing request.
 
-## 12. Architectural implications
+## 13. Architectural implications
 
 The measured results favor these design rules:
 
@@ -276,18 +308,21 @@ The measured results favor these design rules:
 
 Possible static-analysis rules follow directly from the leak mechanisms: retained request-context objects in singleton services, mutable static arrays appended per request, closures capturing request state stored in durable services, unbounded in-memory caches without lifecycle policy, and transactional resources owned by request-scoped services but retained by worker-scoped services. No Mago plugin is implemented in this phase.
 
-## 13. Limits
+## 14. Limits
 
 - PHP version parity is imperfect: PHP-FPM/RoadRunner use system PHP 8.4.28 while FrankenPHP 1.9.1 embeds PHP 8.4.15. Cross-runtime timing differences must therefore not be treated as pure server comparisons.
 - The PostgreSQL service is local PostgreSQL 18.7; Docker Compose describes the disposable database topology but local execution does not validate a complete all-container deployment.
 - The main matrix is sequential and local. It does not measure network latency, TLS, multiple machines or production traffic shape.
 - The longevity memory signal is process RSS and cannot by itself distinguish application leakage from allocator/server retention.
-- CPU is coarse `/proc` jiffies, not high-resolution attribution.
-- The concurrency probe uses finite batches rather than continuous load.
+- CPU is coarse `/proc` jiffies, not high-resolution attribution; CPU for frequently recycled short-lived workers is especially incomplete.
+- The older concurrency probe uses finite batches. The saturation matrix uses continuous closed-loop load, but not open-loop fixed offered rates, multiple machines, TLS, WAN latency or an error-rate target; throughput includes the short drain tail after issue stops.
+- The saturation matrix uses one synchronous application worker. It measures lifecycle cost and queueing before horizontal scaling, not multi-worker production capacity or concurrent database contention. Runtimes are restarted between short cells, so it is not a longevity or memory-retention measurement; interleaving reduces but does not eliminate machine-time drift.
+- Saturation responses omit the large diagnostic envelope and per-request W3 cardinality scans while preserving the measured transactional write; external fixture verification checks the resulting rows after each cell. Their absolute throughput is therefore not comparable to the main matrix, the correctness-suite W3 shape or production response shapes.
+- High-throughput saturation cells remain sensitive to client and whole-machine CPU. Aggregate client CPU can exceed 100% because lanes use multiple cores; per-lane CPU is therefore the single-core validity signal, but distributing the load client does not make it an infinitely capable client.
 - The application is deliberately small and synthetic. It demonstrates mechanisms; it does not predict the absolute benefit for a large framework application.
 - W5 exercises deterministic business failures and reset cleanup, not every possible crash mode. A fatal error or process kill still requires worker supervision.
 
-## 14. Reproduction
+## 15. Reproduction
 
 ```bash
 make test-runtime-shift
@@ -296,15 +331,17 @@ make bench-runtime-amortization
 make probe-runtime-isolation
 make bench-runtime-longevity
 make bench-runtime-concurrency
+make bench-runtime-saturation
 ```
 
 `make test-runtime-shift-ci` runs correctness-oriented probes without arbitrary millisecond thresholds. Benchmark targets regenerate raw JSON artifacts in `benchmarks/results/`.
 
-## 15. Verified conclusions inside this perimeter
+## 16. Verified conclusions inside this perimeter
 
 Within the exact implementation, versions and topology recorded in the raw artifacts:
 
 - persistent workers eliminate repeated application graph construction and repeated PostgreSQL connection establishment; they do not eliminate the cost of the work itself;
+- under continuous closed-loop load, the same lifecycle benefit is workload-dependent and queueing-bound: FrankenPHP persistent throughput is only about 1.03–1.11× reconstruction for minimal W0, but 11.1–36.6× for PostgreSQL reads and 6.7–12.6× for transaction writes; adding queued concurrency to one persistent worker yields little extra read capacity while p95 grows;
 - the persistence benefit is separable from the HTTP-server benefit by comparing rebuilt and persistent cells in the same worker runtime;
 - compiled DI retains value for reconstructed containers and cold starts, but hot-container persistence removes almost all per-request resolution cost for dynamic and compiled containers alike; in steady state the architectural container build/resolution pass is not executed at all;
 - request identity, permissions, cache fragments, event buffers, callbacks, static state and SQL transactions demonstrably leak without cleanup;
