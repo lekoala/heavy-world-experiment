@@ -1,0 +1,115 @@
+{
+    "suite": "runtime-shift-concurrency",
+    "generatedAt": "2026-12-18T10:09:13+00:00",
+    "measurementModel": "separate concurrency/worker-count probe: persistent correct strategy S3, sequential batches of concurrent local HTTP requests, mixed W0-W5 workload; not part of the main one-worker matrix",
+    "environment": {
+        "frankenphp": "FrankenPHP v1.9.1 PHP 8.4.15 Caddy v2.10.2 h1:g/gTYjGMD0dec+UgMw8SnfmJ3I9+M2TdvoRL/Ovu6U8=",
+        "roadrunner": "rr version 3.5.0 (build time: 2026-12-15T16:41:12+0000, go1.27.5), OS: linux, arch: amd64"
+    },
+    "cells": [
+        {
+            "runtime": "r4",
+            "workers": 1,
+            "clientConcurrency": 1,
+            "requests": 96,
+            "throughputPerSecond": 928.43,
+            "p50Ms": 0.721,
+            "p95Ms": 2.502,
+            "p99Ms": 16.1662,
+            "distinctWorkerBoots": 1,
+            "applicationErrorCount": 16,
+            "wallMs": 103.4
+        },
+        {
+            "runtime": "r4",
+            "workers": 1,
+            "clientConcurrency": 4,
+            "requests": 96,
+            "throughputPerSecond": 1203.63,
+            "p50Ms": 1.48,
+            "p95Ms": 2.919,
+            "p99Ms": 19.627,
+            "distinctWorkerBoots": 1,
+            "applicationErrorCount": 16,
+            "wallMs": 79.759
+        },
+        {
+            "runtime": "r4",
+            "workers": 2,
+            "clientConcurrency": 1,
+            "requests": 96,
+            "throughputPerSecond": 1068.63,
+            "p50Ms": 0.6669,
+            "p95Ms": 1.6601,
+            "p99Ms": 16.099,
+            "distinctWorkerBoots": 1,
+            "applicationErrorCount": 16,
+            "wallMs": 89.835
+        },
+        {
+            "runtime": "r4",
+            "workers": 2,
+            "clientConcurrency": 4,
+            "requests": 96,
+            "throughputPerSecond": 1383.48,
+            "p50Ms": 0.937,
+            "p95Ms": 2.548,
+            "p99Ms": 18.979,
+            "distinctWorkerBoots": 2,
+            "applicationErrorCount": 16,
+            "wallMs": 69.39
+        },
+        {
+            "runtime": "r6",
+            "workers": 1,
+            "clientConcurrency": 1,
+            "requests": 96,
+            "throughputPerSecond": 734.46,
+            "p50Ms": 0.8969,
+            "p95Ms": 3.13,
+            "p99Ms": 20.9448,
+            "distinctWorkerBoots": 1,
+            "applicationErrorCount": 16,
+            "wallMs": 130.709
+        },
+        {
+            "runtime": "r6",
+            "workers": 1,
+            "clientConcurrency": 4,
+            "requests": 96,
+            "throughputPerSecond": 830.84,
+            "p50Ms": 2.054,
+            "p95Ms": 7.79,
+            "p99Ms": 22.714,
+            "distinctWorkerBoots": 1,
+            "applicationErrorCount": 16,
+            "wallMs": 115.546
+        },
+        {
+            "runtime": "r6",
+            "workers": 2,
+            "clientConcurrency": 1,
+            "requests": 96,
+            "throughputPerSecond": 622.03,
+            "p50Ms": 0.8521,
+            "p95Ms": 2.007,
+            "p99Ms": 22.589,
+            "distinctWorkerBoots": 2,
+            "applicationErrorCount": 16,
+            "wallMs": 154.333
+        },
+        {
+            "runtime": "r6",
+            "workers": 2,
+            "clientConcurrency": 4,
+            "requests": 96,
+            "throughputPerSecond": 994.68,
+            "p50Ms": 1.364,
+            "p95Ms": 18.294,
+            "p99Ms": 22.171,
+            "distinctWorkerBoots": 2,
+            "applicationErrorCount": 16,
+            "wallMs": 96.513
+        }
+    ]
+}

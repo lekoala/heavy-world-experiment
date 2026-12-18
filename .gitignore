@@ -17,6 +17,7 @@
 /node_modules/
 /playwright-report/
 /runtime/
+/caddy/
 /test-results/
 /vendor/
 benchmarks/results/ci-memoization-cost.json

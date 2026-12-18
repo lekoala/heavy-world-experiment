@@ -1,0 +1,232 @@
+{
+    "suite": "runtime-shift-amortization",
+    "generatedAt": "2026-12-18T10:05:53+00:00",
+    "environment": {
+        "phpCliHarness": "8.4.15",
+        "phpCliRoadRunner": "8.4.28",
+        "roadrunner": "rr version 3.5.0 (build time: 2026-12-15T16:41:12+0000, go1.27.5), OS: linux, arch: amd64",
+        "kalyDi": "0.7.1.0",
+        "symfonyDi": "8.2.2.0",
+        "opcache": "cli enabled for workers, JIT disabled, assertions disabled"
+    },
+    "graph": {
+        "shape": "mixed",
+        "size": 50,
+        "services": 50,
+        "symfonyCompileMs": 22.927,
+        "symfonyCompiledBytes": 5681
+    },
+    "lifecycleModel": {
+        "processCold": "new PHP worker process",
+        "runtimeWarm": "PHP and OPcache already initialized; PHP engine warm-up is not separately observable from userland",
+        "containerHot": "definitions/container and resolved root graph retained by the worker",
+        "steadyState": "requests after the first two requests"
+    },
+    "measurementModel": "sequential local HTTP requests against one persistent RoadRunner worker per cell; timings are environment-dependent, instantiation counts are structural",
+    "cells": {
+        "direct:persistent": {
+            "variant": "direct",
+            "containerLifecycle": "hot container reused",
+            "processColdMs": 91.242,
+            "processColdModel": "process spawn plus TCP readiness plus the complete measured request series; conservative upper bound, not a precise boot phase",
+            "requests": 20,
+            "sameWorker": true,
+            "sameRootAcrossRequests": true,
+            "firstRequest": {
+                "latencyMs": 21.696,
+                "processBootstrapMs": 9.0178,
+                "autoloadMs": 5.4269,
+                "phasesMs": {
+                    "artifactLoad": 0,
+                    "definitions": 0,
+                    "containerBuild": 0.1356,
+                    "rootResolution": 0.8515,
+                    "requestCleanup": 0.0702,
+                    "handlerTotal": 2.3512
+                },
+                "resolutionInstantiations": 50,
+                "memoryBytes": 2097152
+            },
+            "steadyState": {
+                "latencyMedianMs": 0.429,
+                "rootResolutionMedianMs": 0.0003,
+                "cleanupMedianMs": 0.0347,
+                "definitionsMedianMs": 0,
+                "containerBuildMedianMs": 0,
+                "resolutionInstantiationMedian": 0,
+                "memoryEndBytes": 2097152,
+                "memoryGrowthAfterFirstBytes": 0
+            }
+        },
+        "direct:rebuilt": {
+            "variant": "direct",
+            "containerLifecycle": "rebuilt per request",
+            "processColdMs": 113.163,
+            "processColdModel": "process spawn plus TCP readiness plus the complete measured request series; conservative upper bound, not a precise boot phase",
+            "requests": 20,
+            "sameWorker": true,
+            "sameRootAcrossRequests": null,
+            "firstRequest": {
+                "latencyMs": 43.123,
+                "processBootstrapMs": 9.0591,
+                "autoloadMs": 5.5761,
+                "phasesMs": {
+                    "artifactLoad": 0,
+                    "definitions": 0,
+                    "containerBuild": 0.2475,
+                    "rootResolution": 1.5163,
+                    "requestCleanup": 0.0758,
+                    "handlerTotal": 3.1205
+                },
+                "resolutionInstantiations": 50,
+                "memoryBytes": 2097152
+            },
+            "steadyState": {
+                "latencyMedianMs": 0.449,
+                "rootResolutionMedianMs": 0.0104,
+                "cleanupMedianMs": 0.0361,
+                "definitionsMedianMs": 0,
+                "containerBuildMedianMs": 0.0007,
+                "resolutionInstantiationMedian": 50,
+                "memoryEndBytes": 2097152,
+                "memoryGrowthAfterFirstBytes": 0
+            }
+        },
+        "kaly:persistent": {
+            "variant": "kaly",
+            "containerLifecycle": "hot container reused",
+            "processColdMs": 95.789,
+            "processColdModel": "process spawn plus TCP readiness plus the complete measured request series; conservative upper bound, not a precise boot phase",
+            "requests": 20,
+            "sameWorker": true,
+            "sameRootAcrossRequests": true,
+            "firstRequest": {
+                "latencyMs": 27.099,
+                "processBootstrapMs": 8.9709,
+                "autoloadMs": 5.4355,
+                "phasesMs": {
+                    "artifactLoad": 0,
+                    "definitions": 1.5683,
+                    "containerBuild": 0.7845,
+                    "rootResolution": 4.144,
+                    "requestCleanup": 0.0892,
+                    "handlerTotal": 7.9483
+                },
+                "resolutionInstantiations": 50,
+                "memoryBytes": 2097152
+            },
+            "steadyState": {
+                "latencyMedianMs": 0.399,
+                "rootResolutionMedianMs": 0.001,
+                "cleanupMedianMs": 0.0346,
+                "definitionsMedianMs": 0,
+                "containerBuildMedianMs": 0,
+                "resolutionInstantiationMedian": 0,
+                "memoryEndBytes": 2097152,
+                "memoryGrowthAfterFirstBytes": 0
+            }
+        },
+        "kaly:rebuilt": {
+            "variant": "kaly",
+            "containerLifecycle": "rebuilt per request",
+            "processColdMs": 100.536,
+            "processColdModel": "process spawn plus TCP readiness plus the complete measured request series; conservative upper bound, not a precise boot phase",
+            "requests": 20,
+            "sameWorker": true,
+            "sameRootAcrossRequests": null,
+            "firstRequest": {
+                "latencyMs": 27.006,
+                "processBootstrapMs": 8.8902,
+                "autoloadMs": 5.4181,
+                "phasesMs": {
+                    "artifactLoad": 0,
+                    "definitions": 1.5703,
+                    "containerBuild": 0.7766,
+                    "rootResolution": 4.1377,
+                    "requestCleanup": 0.0872,
+                    "handlerTotal": 7.9117
+                },
+                "resolutionInstantiations": 50,
+                "memoryBytes": 2097152
+            },
+            "steadyState": {
+                "latencyMedianMs": 0.649,
+                "rootResolutionMedianMs": 0.1743,
+                "cleanupMedianMs": 0.0413,
+                "definitionsMedianMs": 0.0134,
+                "containerBuildMedianMs": 0.0007,
+                "resolutionInstantiationMedian": 50,
+                "memoryEndBytes": 2097152,
+                "memoryGrowthAfterFirstBytes": 0
+            }
+        },
+        "symfony:persistent": {
+            "variant": "symfony",
+            "containerLifecycle": "hot container reused",
+            "processColdMs": 92.794,
+            "processColdModel": "process spawn plus TCP readiness plus the complete measured request series; conservative upper bound, not a precise boot phase",
+            "requests": 20,
+            "sameWorker": true,
+            "sameRootAcrossRequests": true,
+            "firstRequest": {
+                "latencyMs": 23.642,
+                "processBootstrapMs": 8.9919,
+                "autoloadMs": 5.5337,
+                "phasesMs": {
+                    "artifactLoad": 2.3161,
+                    "definitions": 0,
+                    "containerBuild": 0,
+                    "rootResolution": 1.4999,
+                    "requestCleanup": 0.0664,
+                    "handlerTotal": 5.1547
+                },
+                "resolutionInstantiations": 50,
+                "memoryBytes": 2097152
+            },
+            "steadyState": {
+                "latencyMedianMs": 0.411,
+                "rootResolutionMedianMs": 0.0011,
+                "cleanupMedianMs": 0.0335,
+                "definitionsMedianMs": 0,
+                "containerBuildMedianMs": 0,
+                "resolutionInstantiationMedian": 0,
+                "memoryEndBytes": 2097152,
+                "memoryGrowthAfterFirstBytes": 0
+            }
+        },
+        "symfony:rebuilt": {
+            "variant": "symfony",
+            "containerLifecycle": "rebuilt per request",
+            "processColdMs": 93.271,
+            "processColdModel": "process spawn plus TCP readiness plus the complete measured request series; conservative upper bound, not a precise boot phase",
+            "requests": 20,
+            "sameWorker": true,
+            "sameRootAcrossRequests": null,
+            "firstRequest": {
+                "latencyMs": 24.208,
+                "processBootstrapMs": 8.9343,
+                "autoloadMs": 5.457,
+                "phasesMs": {
+                    "artifactLoad": 2.3123,
+                    "definitions": 0,
+                    "containerBuild": 0,
+                    "rootResolution": 1.5029,
+                    "requestCleanup": 0.0738,
+                    "handlerTotal": 5.153
+                },
+                "resolutionInstantiations": 50,
+                "memoryBytes": 2097152
+            },
+            "steadyState": {
+                "latencyMedianMs": 0.416,
+                "rootResolutionMedianMs": 0.011,
+                "cleanupMedianMs": 0.033,
+                "definitionsMedianMs": 0,
+                "containerBuildMedianMs": 0,
+                "resolutionInstantiationMedian": 50,
+                "memoryEndBytes": 2097152,
+                "memoryGrowthAfterFirstBytes": 0
+            }
+        }
+    }
+}

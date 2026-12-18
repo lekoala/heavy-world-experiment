@@ -1,6 +1,6 @@
 # What Heavy World Taught Us
 
-*Four phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
+*Five phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
 
 Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering and runtime profiling.
 
@@ -68,6 +68,20 @@ Runtime profiling also revealed additional redundant work, leading to further im
 
 [Dependency injection experiment](../experiments/di-transfer/README.md) · [Template rendering experiment](../experiments/tpl-transfer/README.md)
 
+## Phase V — The Runtime Shift
+
+**What changes when the application survives across requests?**
+
+Persistent runtimes remove repeated application composition and repeated PostgreSQL connection establishment, but they do not remove the cost or ownership of the work itself. In the measured worker matrix, persistence reduced the all-workload median from 13.93 ms to 1.37 ms in FrankenPHP worker mode and from 64.33 ms to 1.58 ms in the RoadRunner reconstruction pair, while SQL work remained identical.
+
+Persistence also changes the correctness contract. User identity, permissions, cache entries, event buffers, callbacks and open SQL transactions verifiably leak across requests when no lifecycle boundary cleans them. A fast persistent implementation without cleanup is therefore invalid, not merely risky.
+
+Compiled dependency injection also changes role: it remains useful for cold starts and reconstructed containers, but a hot persistent container makes steady-state root resolution nearly free for direct, dynamic and compiled variants alike.
+
+**Lesson:** Reuse only what has a safe lifetime. Make request context, transaction ownership, reset behavior and worker replacement explicit.
+
+[Runtime shift experiment](runtime-shift.md)
+
 ## Four dimensions of execution cost
 
 | Dimension  | Question                                   | Typical improvement                                 |
@@ -120,4 +134,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Raw evidence](../benchmarks/results/)
+[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Raw evidence](../benchmarks/results/)

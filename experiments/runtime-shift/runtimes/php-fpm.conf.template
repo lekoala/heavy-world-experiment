@@ -1,0 +1,22 @@
+[global]
+pid = {RUNTIME_DIR}/php-fpm.pid
+error_log = {RUNTIME_DIR}/php-fpm-error.log
+daemonize = no
+
+[www]
+user = {USER}
+group = {USER}
+listen = 127.0.0.1:19101
+pm = static
+pm.max_children = 1
+pm.max_requests = 0
+clear_env = no
+catch_workers_output = yes
+php_admin_value[opcache.enable] = 1
+php_admin_value[opcache.enable_cli] = 0
+php_admin_value[opcache.jit] = disable
+php_admin_value[zend.assertions] = -1
+env[RUNTIME_SHIFT_STRATEGY] = s3
+env[HEAVY_WORLD_DSN] = "pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test"
+env[HEAVY_WORLD_USER] = "heavy"
+env[HEAVY_WORLD_PASSWORD] = "heavy"

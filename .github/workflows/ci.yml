@@ -35,7 +35,7 @@ jobs:
         run: composer install --no-interaction --prefer-dist
 
       - name: Correctness gates
-        run: make check
+        run: make check test-runtime-shift-ci
 
       - uses: actions/setup-node@v4
         with:
