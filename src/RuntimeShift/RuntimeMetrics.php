@@ -16,6 +16,7 @@ final class RuntimeMetrics
     public int $servicesRebuilt = 0;
     public int $connectionsCreated = 0;
     public int $connectionsReused = 0;
+    public int $connectionsReleased = 0;
     public int $sqlStatements = 0;
     public int $transactionControlStatements = 0;
     public int $temporaryAllocations = 0;
@@ -62,6 +63,7 @@ final class RuntimeMetrics
             'servicesRebuilt' => $this->servicesRebuilt,
             'connectionsCreated' => $this->connectionsCreated,
             'connectionsReused' => $this->connectionsReused,
+            'connectionsReleased' => $this->connectionsReleased,
             'sqlStatements' => $this->sqlStatements,
             'transactionControlStatements' => $this->transactionControlStatements,
             'temporaryAllocations' => $this->temporaryAllocations,

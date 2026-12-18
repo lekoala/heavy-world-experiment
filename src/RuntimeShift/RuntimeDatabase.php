@@ -22,6 +22,7 @@ final class RuntimeDatabase implements ResetInterface
         private readonly string $password,
         private readonly string $schema,
         private readonly RuntimeMetrics $metrics,
+        private readonly bool $persistentPdo = false,
     ) {}
 
     public function database(): Database
@@ -38,6 +39,7 @@ final class RuntimeDatabase implements ResetInterface
                 $pdo = PDO::connect($this->dsn, $this->user, $this->password, [
                     PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_PERSISTENT => $this->persistentPdo,
                 ]);
                 $pdo->exec('SET search_path TO ' . $this->schema);
                 $this->connected = true;
@@ -108,6 +110,11 @@ final class RuntimeDatabase implements ResetInterface
         return $result;
     }
 
+    public function backendPid(): int
+    {
+        return (int) $this->database()->fetchValue('SELECT pg_backend_pid()');
+    }
+
     /** @return array<string,int> */
     public function stateCounts(): array
     {
@@ -134,5 +141,19 @@ final class RuntimeDatabase implements ResetInterface
             $this->metrics->transactionControlStatements++;
             $this->metrics->rollbackRecoveries++;
         }
+    }
+
+    /** Release the current connection resource while retaining this worker-level manager. */
+    public function rotateConnection(): void
+    {
+        if ($this->database === null) {
+            return;
+        }
+        if ($this->connected) {
+            $this->reset();
+            $this->metrics->connectionsReleased++;
+        }
+        $this->database = null;
+        $this->connected = false;
     }
 }

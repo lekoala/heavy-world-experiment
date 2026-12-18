@@ -8,14 +8,14 @@ declare(strict_types=1);
  * counters, latency dispersion, memory and process-tree CPU. No arbitrary
  * timing threshold is enforced here; assertion gates validate lifecycle shape.
  *
- * Usage: php bin/runtime-shift-matrix.php [--runtimes=r1,r2,r3,r4,r5,r6] [--requests=36] [--out=path]
+ * Usage: php bin/runtime-shift-matrix.php [--runtimes=r1,r2,r3,r4,r5,r6,r7,r8] [--requests=36] [--out=path]
  */
 
 $root = dirname(__DIR__);
 require $root . '/vendor/autoload.php';
 
 $options = getopt('', ['runtimes::', 'requests::', 'workloads::', 'out::', 'omit-responses']);
-$runtimeIds = array_map('trim', explode(',', (string) ($options['runtimes'] ?? 'r1,r2,r3,r4,r5,r6')));
+$runtimeIds = array_map('trim', explode(',', (string) ($options['runtimes'] ?? 'r1,r2,r3,r4,r5,r6,r7,r8')));
 $requestCount = (int) ($options['requests'] ?? 36);
 $workloads = array_map('trim', explode(',', (string) ($options['workloads'] ?? 'w0,w1,w2,w3,w4,w5')));
 $out = (string) ($options['out'] ?? $root . '/benchmarks/results/runtime-shift-matrix.json');
@@ -133,6 +133,8 @@ $writeFile($runtimeDir . '/rr-rebuilt.yaml', $rrConfig(19005, 1));
 $writeFile($runtimeDir . '/rr-persistent.yaml', $rrConfig(19006, 0));
 $writeFile($runtimeDir . '/Caddyfile-r3', $caddyWorkerConfig(19003));
 $writeFile($runtimeDir . '/Caddyfile-r4', $caddyWorkerConfig(19004));
+$writeFile($runtimeDir . '/Caddyfile-r7', $caddyWorkerConfig(19007));
+$writeFile($runtimeDir . '/Caddyfile-r8', $caddyWorkerConfig(19008));
 $frankenClassicIniDir = $runtimeDir . '/franken-classic-ini';
 if (!is_dir($frankenClassicIniDir) && !mkdir($frankenClassicIniDir, 0777, true)) {
     throw new RuntimeException('Cannot create FrankenPHP classic ini directory');
@@ -209,6 +211,26 @@ $runtimes = [
         'path' => '/',
         'commands' => [
             [$rr, 'serve', '-c', $runtimeDir . '/rr-persistent.yaml'],
+        ],
+    ],
+    'r7' => [
+        'label' => 'FrankenPHP worker, rebuilt application with reused connection',
+        'lifecycle' => 'persistent PHP worker process, reconstructed application, worker-lifetime PostgreSQL connection',
+        'port' => 19007,
+        'strategy' => 's5',
+        'path' => '/',
+        'commands' => [
+            [$franken, 'run', '--adapter', 'caddyfile', '--config', $runtimeDir . '/Caddyfile-r7'],
+        ],
+    ],
+    'r8' => [
+        'label' => 'FrankenPHP worker, persistent application with rebuilt connection',
+        'lifecycle' => 'persistent PHP worker process and application, PostgreSQL connection rotated per request',
+        'port' => 19008,
+        'strategy' => 's6',
+        'path' => '/',
+        'commands' => [
+            [$franken, 'run', '--adapter', 'caddyfile', '--config', $runtimeDir . '/Caddyfile-r8'],
         ],
     ],
 ];

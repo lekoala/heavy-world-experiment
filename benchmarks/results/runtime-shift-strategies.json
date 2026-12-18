@@ -1,17 +1,17 @@
 {
     "suite": "runtime-shift-strategies",
-    "generatedAt": "2026-12-18T10:08:16+00:00",
+    "generatedAt": "2026-12-18T18:00:14+00:00",
     "php": "8.4.15",
-    "measurementModel": "newline-delimited requests to one persistent CLI worker per strategy; server-independent application lifecycle cost; s2 is a negative control, never a valid strategy",
+    "measurementModel": "newline-delimited requests to one persistent CLI worker per strategy; fixture state is rebuilt before every strategy so W3 table cardinality starts equal; server-independent application/resource lifecycle cost; s2 is a negative control, never a valid strategy; s5 rebuilds the application around a reused connection while s6 retains the application and rotates the connection",
     "cells": {
         "s1": {
             "strategy": "s1",
-            "requests": 30,
-            "externalLatencyMedianMs": 15.6589,
-            "applicationTimeMedianMs": 15.2543,
+            "requests": 60,
+            "externalLatencyMedianMs": 11.4992,
+            "applicationTimeMedianMs": 11.2518,
             "resetTimeMedianMs": 0,
             "resetTimeTotalMs": 0,
-            "distinctApplicationIds": 30,
+            "distinctApplicationIds": 60,
             "structuralSums": {
                 "applicationBuilds": 0,
                 "containerBuilds": 0,
@@ -21,37 +21,65 @@
                 "resetFailures": 0,
                 "servicesReset": 0,
                 "servicesRebuilt": 0,
-                "connectionsCreated": 20,
-                "connectionsReused": 5,
-                "sqlStatements": 40,
-                "transactionControlStatements": 20,
-                "temporaryAllocations": 30,
+                "connectionsCreated": 40,
+                "connectionsReused": 10,
+                "connectionsReleased": 0,
+                "sqlStatements": 80,
+                "transactionControlStatements": 40,
+                "temporaryAllocations": 60,
                 "rollbackRecoveries": 0,
                 "memoryBytes": 0,
                 "peakMemoryBytes": 0,
-                "boot.applicationBuilds": 30,
-                "boot.containerBuilds": 30,
-                "boot.serviceGraphBuilds": 30,
+                "boot.applicationBuilds": 60,
+                "boot.containerBuilds": 60,
+                "boot.serviceGraphBuilds": 60,
                 "boot.serviceGraphNodes": 85,
                 "boot.resets": 0,
                 "boot.resetFailures": 0,
                 "boot.servicesReset": 0,
-                "boot.servicesRebuilt": 210,
+                "boot.servicesRebuilt": 420,
                 "boot.connectionsCreated": 0,
                 "boot.connectionsReused": 0,
+                "boot.connectionsReleased": 0,
                 "boot.sqlStatements": 0,
                 "boot.transactionControlStatements": 0,
-                "boot.temporaryAllocations": 2550,
+                "boot.temporaryAllocations": 5100,
                 "boot.rollbackRecoveries": 0,
                 "boot.memoryBytes": 0,
                 "boot.peakMemoryBytes": 0
+            },
+            "perWorkload": {
+                "w0": {
+                    "externalLatencyMedianMs": 0.1369,
+                    "applicationTimeMedianMs": 0.0079
+                },
+                "w1": {
+                    "externalLatencyMedianMs": 0.097,
+                    "applicationTimeMedianMs": 0.0097
+                },
+                "w2": {
+                    "externalLatencyMedianMs": 11.728,
+                    "applicationTimeMedianMs": 11.4371
+                },
+                "w3": {
+                    "externalLatencyMedianMs": 12.758,
+                    "applicationTimeMedianMs": 12.4613
+                },
+                "w4": {
+                    "externalLatencyMedianMs": 11.4992,
+                    "applicationTimeMedianMs": 11.326
+                },
+                "w5": {
+                    "externalLatencyMedianMs": 12.136,
+                    "applicationTimeMedianMs": 11.8319
+                }
             }
         },
         "s2": {
             "strategy": "s2",
-            "requests": 30,
-            "externalLatencyMedianMs": 0.289,
-            "applicationTimeMedianMs": 0.2077,
+            "requests": 60,
+            "externalLatencyMedianMs": 0.2,
+            "applicationTimeMedianMs": 0.1376,
             "resetTimeMedianMs": 0,
             "resetTimeTotalMs": 0,
             "distinctApplicationIds": 1,
@@ -65,95 +93,10 @@
                 "servicesReset": 0,
                 "servicesRebuilt": 0,
                 "connectionsCreated": 1,
-                "connectionsReused": 20,
-                "sqlStatements": 19,
+                "connectionsReused": 40,
+                "connectionsReleased": 0,
+                "sqlStatements": 34,
                 "transactionControlStatements": 3,
-                "temporaryAllocations": 30,
-                "rollbackRecoveries": 0,
-                "memoryBytes": 0,
-                "peakMemoryBytes": 0,
-                "boot.applicationBuilds": 1,
-                "boot.containerBuilds": 1,
-                "boot.serviceGraphBuilds": 1,
-                "boot.serviceGraphNodes": 85,
-                "boot.resets": 0,
-                "boot.resetFailures": 0,
-                "boot.servicesReset": 0,
-                "boot.servicesRebuilt": 7,
-                "boot.connectionsCreated": 0,
-                "boot.connectionsReused": 0,
-                "boot.sqlStatements": 0,
-                "boot.transactionControlStatements": 0,
-                "boot.temporaryAllocations": 85,
-                "boot.rollbackRecoveries": 0,
-                "boot.memoryBytes": 0,
-                "boot.peakMemoryBytes": 0
-            }
-        },
-        "s3": {
-            "strategy": "s3",
-            "requests": 30,
-            "externalLatencyMedianMs": 0.387,
-            "applicationTimeMedianMs": 0.2836,
-            "resetTimeMedianMs": 0.0043,
-            "resetTimeTotalMs": 0.1439,
-            "distinctApplicationIds": 1,
-            "structuralSums": {
-                "applicationBuilds": 0,
-                "containerBuilds": 0,
-                "serviceGraphBuilds": 0,
-                "serviceGraphNodes": 0,
-                "resets": 30,
-                "resetFailures": 0,
-                "servicesReset": 120,
-                "servicesRebuilt": 0,
-                "connectionsCreated": 1,
-                "connectionsReused": 24,
-                "sqlStatements": 40,
-                "transactionControlStatements": 20,
-                "temporaryAllocations": 30,
-                "rollbackRecoveries": 0,
-                "memoryBytes": 0,
-                "peakMemoryBytes": 0,
-                "boot.applicationBuilds": 1,
-                "boot.containerBuilds": 1,
-                "boot.serviceGraphBuilds": 1,
-                "boot.serviceGraphNodes": 85,
-                "boot.resets": 0,
-                "boot.resetFailures": 0,
-                "boot.servicesReset": 0,
-                "boot.servicesRebuilt": 7,
-                "boot.connectionsCreated": 0,
-                "boot.connectionsReused": 0,
-                "boot.sqlStatements": 0,
-                "boot.transactionControlStatements": 0,
-                "boot.temporaryAllocations": 85,
-                "boot.rollbackRecoveries": 0,
-                "boot.memoryBytes": 0,
-                "boot.peakMemoryBytes": 0
-            }
-        },
-        "s4": {
-            "strategy": "s4",
-            "requests": 30,
-            "externalLatencyMedianMs": 0.3769,
-            "applicationTimeMedianMs": 0.2506,
-            "resetTimeMedianMs": 0,
-            "resetTimeTotalMs": 0,
-            "distinctApplicationIds": 1,
-            "structuralSums": {
-                "applicationBuilds": 0,
-                "containerBuilds": 0,
-                "serviceGraphBuilds": 0,
-                "serviceGraphNodes": 0,
-                "resets": 0,
-                "resetFailures": 0,
-                "servicesReset": 0,
-                "servicesRebuilt": 0,
-                "connectionsCreated": 1,
-                "connectionsReused": 24,
-                "sqlStatements": 40,
-                "transactionControlStatements": 20,
                 "temporaryAllocations": 60,
                 "rollbackRecoveries": 0,
                 "memoryBytes": 0,
@@ -168,12 +111,323 @@
                 "boot.servicesRebuilt": 7,
                 "boot.connectionsCreated": 0,
                 "boot.connectionsReused": 0,
+                "boot.connectionsReleased": 0,
                 "boot.sqlStatements": 0,
                 "boot.transactionControlStatements": 0,
                 "boot.temporaryAllocations": 85,
                 "boot.rollbackRecoveries": 0,
                 "boot.memoryBytes": 0,
                 "boot.peakMemoryBytes": 0
+            },
+            "perWorkload": {
+                "w0": {
+                    "externalLatencyMedianMs": 0.0579,
+                    "applicationTimeMedianMs": 0.005
+                },
+                "w1": {
+                    "externalLatencyMedianMs": 0.0648,
+                    "applicationTimeMedianMs": 0.0098
+                },
+                "w2": {
+                    "externalLatencyMedianMs": 0.2239,
+                    "applicationTimeMedianMs": 0.1595
+                },
+                "w3": {
+                    "externalLatencyMedianMs": 0.0641,
+                    "applicationTimeMedianMs": 0.0087
+                },
+                "w4": {
+                    "externalLatencyMedianMs": 0.211,
+                    "applicationTimeMedianMs": 0.1524
+                },
+                "w5": {
+                    "externalLatencyMedianMs": 0.2241,
+                    "applicationTimeMedianMs": 0.1674
+                }
+            }
+        },
+        "s3": {
+            "strategy": "s3",
+            "requests": 60,
+            "externalLatencyMedianMs": 0.2511,
+            "applicationTimeMedianMs": 0.1786,
+            "resetTimeMedianMs": 0.0024,
+            "resetTimeTotalMs": 0.1688,
+            "distinctApplicationIds": 1,
+            "structuralSums": {
+                "applicationBuilds": 0,
+                "containerBuilds": 0,
+                "serviceGraphBuilds": 0,
+                "serviceGraphNodes": 0,
+                "resets": 60,
+                "resetFailures": 0,
+                "servicesReset": 240,
+                "servicesRebuilt": 0,
+                "connectionsCreated": 1,
+                "connectionsReused": 49,
+                "connectionsReleased": 0,
+                "sqlStatements": 80,
+                "transactionControlStatements": 40,
+                "temporaryAllocations": 60,
+                "rollbackRecoveries": 0,
+                "memoryBytes": 0,
+                "peakMemoryBytes": 0,
+                "boot.applicationBuilds": 1,
+                "boot.containerBuilds": 1,
+                "boot.serviceGraphBuilds": 1,
+                "boot.serviceGraphNodes": 85,
+                "boot.resets": 0,
+                "boot.resetFailures": 0,
+                "boot.servicesReset": 0,
+                "boot.servicesRebuilt": 7,
+                "boot.connectionsCreated": 0,
+                "boot.connectionsReused": 0,
+                "boot.connectionsReleased": 0,
+                "boot.sqlStatements": 0,
+                "boot.transactionControlStatements": 0,
+                "boot.temporaryAllocations": 85,
+                "boot.rollbackRecoveries": 0,
+                "boot.memoryBytes": 0,
+                "boot.peakMemoryBytes": 0
+            },
+            "perWorkload": {
+                "w0": {
+                    "externalLatencyMedianMs": 0.0641,
+                    "applicationTimeMedianMs": 0.0079
+                },
+                "w1": {
+                    "externalLatencyMedianMs": 0.062,
+                    "applicationTimeMedianMs": 0.011
+                },
+                "w2": {
+                    "externalLatencyMedianMs": 0.2348,
+                    "applicationTimeMedianMs": 0.1698
+                },
+                "w3": {
+                    "externalLatencyMedianMs": 0.9608,
+                    "applicationTimeMedianMs": 0.8753
+                },
+                "w4": {
+                    "externalLatencyMedianMs": 0.258,
+                    "applicationTimeMedianMs": 0.1907
+                },
+                "w5": {
+                    "externalLatencyMedianMs": 0.4542,
+                    "applicationTimeMedianMs": 0.3857
+                }
+            }
+        },
+        "s4": {
+            "strategy": "s4",
+            "requests": 60,
+            "externalLatencyMedianMs": 0.277,
+            "applicationTimeMedianMs": 0.1848,
+            "resetTimeMedianMs": 0,
+            "resetTimeTotalMs": 0,
+            "distinctApplicationIds": 1,
+            "structuralSums": {
+                "applicationBuilds": 0,
+                "containerBuilds": 0,
+                "serviceGraphBuilds": 0,
+                "serviceGraphNodes": 0,
+                "resets": 0,
+                "resetFailures": 0,
+                "servicesReset": 0,
+                "servicesRebuilt": 0,
+                "connectionsCreated": 1,
+                "connectionsReused": 49,
+                "connectionsReleased": 0,
+                "sqlStatements": 80,
+                "transactionControlStatements": 40,
+                "temporaryAllocations": 120,
+                "rollbackRecoveries": 0,
+                "memoryBytes": 0,
+                "peakMemoryBytes": 0,
+                "boot.applicationBuilds": 1,
+                "boot.containerBuilds": 1,
+                "boot.serviceGraphBuilds": 1,
+                "boot.serviceGraphNodes": 85,
+                "boot.resets": 0,
+                "boot.resetFailures": 0,
+                "boot.servicesReset": 0,
+                "boot.servicesRebuilt": 7,
+                "boot.connectionsCreated": 0,
+                "boot.connectionsReused": 0,
+                "boot.connectionsReleased": 0,
+                "boot.sqlStatements": 0,
+                "boot.transactionControlStatements": 0,
+                "boot.temporaryAllocations": 85,
+                "boot.rollbackRecoveries": 0,
+                "boot.memoryBytes": 0,
+                "boot.peakMemoryBytes": 0
+            },
+            "perWorkload": {
+                "w0": {
+                    "externalLatencyMedianMs": 0.061,
+                    "applicationTimeMedianMs": 0.0051
+                },
+                "w1": {
+                    "externalLatencyMedianMs": 0.0591,
+                    "applicationTimeMedianMs": 0.0088
+                },
+                "w2": {
+                    "externalLatencyMedianMs": 0.248,
+                    "applicationTimeMedianMs": 0.1758
+                },
+                "w3": {
+                    "externalLatencyMedianMs": 1.6758,
+                    "applicationTimeMedianMs": 1.5813
+                },
+                "w4": {
+                    "externalLatencyMedianMs": 0.283,
+                    "applicationTimeMedianMs": 0.2038
+                },
+                "w5": {
+                    "externalLatencyMedianMs": 0.4869,
+                    "applicationTimeMedianMs": 0.4164
+                }
+            }
+        },
+        "s5": {
+            "strategy": "s5",
+            "requests": 60,
+            "externalLatencyMedianMs": 0.289,
+            "applicationTimeMedianMs": 0.1779,
+            "resetTimeMedianMs": 0.0006,
+            "resetTimeTotalMs": 0.0407,
+            "distinctApplicationIds": 60,
+            "structuralSums": {
+                "applicationBuilds": 0,
+                "containerBuilds": 0,
+                "serviceGraphBuilds": 0,
+                "serviceGraphNodes": 0,
+                "resets": 60,
+                "resetFailures": 0,
+                "servicesReset": 60,
+                "servicesRebuilt": 0,
+                "connectionsCreated": 1,
+                "connectionsReused": 49,
+                "connectionsReleased": 0,
+                "sqlStatements": 80,
+                "transactionControlStatements": 40,
+                "temporaryAllocations": 60,
+                "rollbackRecoveries": 0,
+                "memoryBytes": 0,
+                "peakMemoryBytes": 0,
+                "boot.applicationBuilds": 60,
+                "boot.containerBuilds": 60,
+                "boot.serviceGraphBuilds": 60,
+                "boot.serviceGraphNodes": 85,
+                "boot.resets": 0,
+                "boot.resetFailures": 0,
+                "boot.servicesReset": 0,
+                "boot.servicesRebuilt": 420,
+                "boot.connectionsCreated": 0,
+                "boot.connectionsReused": 0,
+                "boot.connectionsReleased": 0,
+                "boot.sqlStatements": 0,
+                "boot.transactionControlStatements": 0,
+                "boot.temporaryAllocations": 5100,
+                "boot.rollbackRecoveries": 0,
+                "boot.memoryBytes": 0,
+                "boot.peakMemoryBytes": 0
+            },
+            "perWorkload": {
+                "w0": {
+                    "externalLatencyMedianMs": 0.0932,
+                    "applicationTimeMedianMs": 0.0059
+                },
+                "w1": {
+                    "externalLatencyMedianMs": 0.0858,
+                    "applicationTimeMedianMs": 0.009
+                },
+                "w2": {
+                    "externalLatencyMedianMs": 0.272,
+                    "applicationTimeMedianMs": 0.1711
+                },
+                "w3": {
+                    "externalLatencyMedianMs": 0.953,
+                    "applicationTimeMedianMs": 0.8586
+                },
+                "w4": {
+                    "externalLatencyMedianMs": 0.2711,
+                    "applicationTimeMedianMs": 0.178
+                },
+                "w5": {
+                    "externalLatencyMedianMs": 0.5,
+                    "applicationTimeMedianMs": 0.4095
+                }
+            }
+        },
+        "s6": {
+            "strategy": "s6",
+            "requests": 60,
+            "externalLatencyMedianMs": 12.1319,
+            "applicationTimeMedianMs": 11.8267,
+            "resetTimeMedianMs": 0.0726,
+            "resetTimeTotalMs": 3.3627,
+            "distinctApplicationIds": 1,
+            "structuralSums": {
+                "applicationBuilds": 0,
+                "containerBuilds": 0,
+                "serviceGraphBuilds": 0,
+                "serviceGraphNodes": 0,
+                "resets": 60,
+                "resetFailures": 0,
+                "servicesReset": 240,
+                "servicesRebuilt": 0,
+                "connectionsCreated": 40,
+                "connectionsReused": 10,
+                "connectionsReleased": 40,
+                "sqlStatements": 80,
+                "transactionControlStatements": 40,
+                "temporaryAllocations": 60,
+                "rollbackRecoveries": 0,
+                "memoryBytes": 0,
+                "peakMemoryBytes": 0,
+                "boot.applicationBuilds": 1,
+                "boot.containerBuilds": 1,
+                "boot.serviceGraphBuilds": 1,
+                "boot.serviceGraphNodes": 85,
+                "boot.resets": 0,
+                "boot.resetFailures": 0,
+                "boot.servicesReset": 0,
+                "boot.servicesRebuilt": 7,
+                "boot.connectionsCreated": 0,
+                "boot.connectionsReused": 0,
+                "boot.connectionsReleased": 0,
+                "boot.sqlStatements": 0,
+                "boot.transactionControlStatements": 0,
+                "boot.temporaryAllocations": 85,
+                "boot.rollbackRecoveries": 0,
+                "boot.memoryBytes": 0,
+                "boot.peakMemoryBytes": 0
+            },
+            "perWorkload": {
+                "w0": {
+                    "externalLatencyMedianMs": 0.1211,
+                    "applicationTimeMedianMs": 0.0171
+                },
+                "w1": {
+                    "externalLatencyMedianMs": 0.0901,
+                    "applicationTimeMedianMs": 0.0171
+                },
+                "w2": {
+                    "externalLatencyMedianMs": 12.2721,
+                    "applicationTimeMedianMs": 12.1328
+                },
+                "w3": {
+                    "externalLatencyMedianMs": 13.9689,
+                    "applicationTimeMedianMs": 13.8121
+                },
+                "w4": {
+                    "externalLatencyMedianMs": 12.563,
+                    "applicationTimeMedianMs": 12.408
+                },
+                "w5": {
+                    "externalLatencyMedianMs": 13.119,
+                    "applicationTimeMedianMs": 12.7074
+                }
             }
         }
     }

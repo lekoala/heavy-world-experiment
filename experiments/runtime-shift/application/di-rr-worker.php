@@ -106,7 +106,18 @@ while ($request = $worker->waitRequest()) {
             static fn(): object => $reuseRetainedDirectRoot ? $rootObject : $resolveRoot($container)
         );
         $resolutionInstantiations = InstantiationRegistry::count() - $beforeResolutionInstantiations;
-        $rootObject ??= $candidateRoot;
+        $rootIsExpectedClass = $candidateRoot::class === ltrim($rootClass, '\\');
+        if (!$rebuild) {
+            $rootObject ??= $candidateRoot;
+        }
+        $rootSameAsFirstRequest = $rootObject !== null && $candidateRoot === $rootObject;
+        unset($candidateRoot);
+        if ($rebuild) {
+            // Rebuilt-request teardown must be able to release both the
+            // container and the root graph; retaining the first root here
+            // would turn GC into a measurement of an already retained object.
+            $container = null;
+        }
         [$cleanupMs] = $timed(static function (): null {
             gc_collect_cycles();
             return null;
@@ -130,8 +141,8 @@ while ($request = $worker->waitRequest()) {
             ],
             'resolutionInstantiations' => $resolutionInstantiations,
             'cumulativeInstantiations' => InstantiationRegistry::count(),
-            'rootIsExpectedClass' => $candidateRoot::class === ltrim($rootClass, '\\'),
-            'rootSameAsFirstRequest' => $candidateRoot === $rootObject,
+            'rootIsExpectedClass' => $rootIsExpectedClass,
+            'rootSameAsFirstRequest' => $rootSameAsFirstRequest,
             'memoryBytes' => memory_get_usage(true),
             'peakMemoryBytes' => memory_get_peak_usage(true),
         ], JSON_UNESCAPED_SLASHES));

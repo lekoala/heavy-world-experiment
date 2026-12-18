@@ -111,7 +111,11 @@ foreach ($strategies as $strategy) {
         'D' => ['user-a', 'org-a', true, 500],
         'E' => ['user-a', 'org-a', true, 200],
     ];
+    $usesResetLifecycle = in_array($strategy, ['s3', 's6'], true);
+    $createsRetainedCallbacks = in_array($strategy, ['s2', 's3', 's6'], true);
+    $sequencePosition = 0;
     foreach ($expected as $letter => [$user, $org, $permission, $status]) {
+        $sequencePosition++;
         $response = $bySequence[$letter];
         $body = $response['body'];
         if (!$expectCorrect) {
@@ -129,19 +133,57 @@ foreach ($strategies as $strategy) {
         if (($body['transactionOpenAtEnd'] ?? true) !== false) {
             $violations[] = $letter . ':transaction-open';
         }
-        if ($letter !== 'D' && ($body['eventCount'] ?? 0) !== 1) {
+        if (($body['eventCount'] ?? 0) !== 1) {
             $violations[] = $letter . ':event-accumulation';
         }
         if (($body['cache']['catalog.banner'] ?? null) !== 'banner-for-' . $user . '@' . $org) {
             $violations[] = $letter . ':cache';
         }
+
+        $beforeCallbacks = (int) ($body['retainedCallbacksBeforeReset'] ?? -1);
+        $afterCallbacks = (int) ($body['retainedCallbacksAfterReset'] ?? -1);
+        if ($usesResetLifecycle) {
+            if ($beforeCallbacks !== 1 || $afterCallbacks !== 0) {
+                $violations[] = $letter . ':callback-reset';
+            }
+        } elseif ($createsRetainedCallbacks || $beforeCallbacks !== 0 || $afterCallbacks !== 0) {
+            $violations[] = $letter . ':callback-lifetime';
+        }
+
+        $staticBefore = $body['staticStateBeforeReset'] ?? [];
+        $staticAfter = $body['staticState'] ?? [];
+        if ($usesResetLifecycle) {
+            if (($staticBefore['firstUser'] ?? null) !== $user
+                || (int) ($staticBefore['writes'] ?? 0) !== 1
+                || (int) ($staticBefore['totalWrites'] ?? 0) !== $sequencePosition
+                || ($staticAfter['firstUser'] ?? null) !== null
+                || ($staticAfter['lastUser'] ?? null) !== null
+                || (int) ($staticAfter['writes'] ?? -1) !== 0
+                || (($body['reset']['staticStateReset'] ?? false) !== true)) {
+                $violations[] = $letter . ':static-reset';
+            }
+        } elseif ((int) ($staticAfter['totalWrites'] ?? -1) !== 0 || (int) ($staticAfter['writes'] ?? -1) !== 0) {
+            $violations[] = $letter . ':static-lifetime';
+        }
     }
 
-    $negativeEvidence = !$expectCorrect && (
-        ($bySequence['B']['body']['observedIdentity']['user'] ?? null) === 'user-a'
-        || (($bySequence['D']['body']['transactionOpenAtEnd'] ?? false) === true)
-        || (($bySequence['E']['body']['eventCount'] ?? 0) > 1)
-    );
+    $negativeMechanismEvidence = null;
+    $negativeEvidence = false;
+    if (!$expectCorrect) {
+        $negativeMechanismEvidence = [
+            'identityLeak' => ($bySequence['B']['body']['observedIdentity']['user'] ?? null) === 'user-a',
+            'permissionLeak' => ($bySequence['B']['body']['permissionOrder.read'] ?? null) === true,
+            'cacheLeak' => ($bySequence['B']['body']['cache']['catalog.banner'] ?? null) === 'banner-for-user-a@org-a',
+            'eventAccumulation' => ($bySequence['E']['body']['eventCount'] ?? 0) === 5,
+            'callbackRetention' => ($bySequence['E']['body']['retainedCallbacksAfterReset'] ?? 0) === 5,
+            'staticStateRetention' => (($bySequence['E']['body']['staticState']['firstUser'] ?? null) === 'user-a'
+                && ($bySequence['E']['body']['staticState']['writes'] ?? 0) === 5
+                && ($bySequence['E']['body']['staticState']['totalWrites'] ?? 0) === 5),
+            'transactionLeftOpen' => ($bySequence['D']['body']['transactionOpenAtEnd'] ?? false) === true,
+            'uncommittedWriteInvisibleExternally' => ($postgresState['externallyCommittedRows'] ?? -1) === 0,
+        ];
+        $negativeEvidence = !in_array(false, $negativeMechanismEvidence, true);
+    }
     $applicationIds = array_values(array_unique(array_map(static fn(array $r): int => (int) ($r['body']['worker']['applicationId'] ?? 0), $responses)));
     $firstMemory = $responses[0]['body']['memory'] ?? [];
     $lastMemory = $responses[count($responses) - 1]['body']['memory'] ?? [];
@@ -165,6 +207,11 @@ foreach ($strategies as $strategy) {
         'correct' => $expectCorrect ? ($sameWorker && $violations === []) : false,
         'violations' => $violations,
         'negativeControlFailedAsExpected' => $strategy !== 's2' ? null : $negativeEvidence,
+        'negativeMechanismEvidence' => $negativeMechanismEvidence,
+        'mechanismModes' => [
+            'callbacks' => $createsRetainedCallbacks ? ($usesResetLifecycle ? 'created-and-reset' : 'created-without-reset') : 'not-created-by-design',
+            'staticState' => $createsRetainedCallbacks ? ($usesResetLifecycle ? 'created-and-reset' : 'created-without-reset') : 'not-created-by-design',
+        ],
         'postgresState' => $postgresState,
         'memoryEvidence' => $memoryEvidence,
         'responses' => $responses,

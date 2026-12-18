@@ -1,4 +1,4 @@
-.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy test-runtime-shift test-runtime-shift-ci bench-runtime-shift bench-runtime-amortization probe-runtime-isolation bench-runtime-longevity bench-runtime-concurrency bench-runtime-saturation lint analyze check check-cross
+.PHONY: setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy test-runtime-shift test-runtime-shift-ci bench-runtime-shift bench-runtime-amortization probe-runtime-isolation probe-runtime-persistent-pdo bench-runtime-longevity bench-runtime-concurrency bench-runtime-saturation lint analyze check check-cross
 
 setup:
 	composer install
@@ -251,7 +251,7 @@ test-runtime-shift:
 	php -d zend.assertions=1 tests/runtime-shift-worker-replacement.php
 	php -d zend.assertions=1 experiments/runtime-shift/probes/isolation.php --out=benchmarks/results/runtime-shift-isolation.json
 	php tests/assert-runtime-shift-isolation.php benchmarks/results/runtime-shift-isolation.json
-	php -d zend.assertions=1 bin/runtime-shift-strategies.php --requests=30 --out=benchmarks/results/runtime-shift-strategies.json
+	php -d zend.assertions=1 bin/runtime-shift-strategies.php --requests=60 --out=benchmarks/results/runtime-shift-strategies.json
 	php tests/assert-runtime-shift-strategies.php benchmarks/results/runtime-shift-strategies.json
 
 test-runtime-shift-ci: test-runtime-shift
@@ -266,10 +266,15 @@ bench-runtime-shift:
 	php bin/runtime-shift-setup.php
 	php bin/runtime-shift-matrix.php --requests=36 --out=benchmarks/results/runtime-shift-matrix.json
 	php tests/assert-runtime-shift-matrix.php benchmarks/results/runtime-shift-matrix.json
+	php tests/runtime-shift-worker-supervision.php benchmarks/results/runtime-shift-worker-supervision.json
 
 bench-runtime-amortization:
 	php bin/runtime-shift-download-runtimes.php
 	php bin/runtime-shift-amortization.php --requests=100 --size=50 --out=benchmarks/results/runtime-shift-amortization.json
+
+probe-runtime-persistent-pdo:
+	php bin/runtime-shift-setup.php
+	php bin/runtime-shift-persistent-pdo.php benchmarks/results/runtime-shift-persistent-pdo.json
 
 bench-runtime-longevity:
 	php bin/runtime-shift-download-runtimes.php

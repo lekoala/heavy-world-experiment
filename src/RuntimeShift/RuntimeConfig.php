@@ -12,6 +12,7 @@ final readonly class RuntimeConfig
         public string $user,
         public string $password,
         public string $schema,
+        public bool $persistentPdo = false,
     ) {}
 
     public static function fromEnvironment(): self
@@ -22,10 +23,11 @@ final readonly class RuntimeConfig
             user: getenv('HEAVY_WORLD_USER') ?: 'heavy',
             password: getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy',
             schema: getenv('RUNTIME_SHIFT_SCHEMA') ?: 'runtime_shift',
+            persistentPdo: in_array(strtolower(getenv('RUNTIME_SHIFT_PERSISTENT_PDO') ?: '0'), ['1', 'true', 'yes'], true),
         );
     }
 
-    /** @return array{strategy:string,dsn:string,user:string,password:string,schema:string} */
+    /** @return array{strategy:string,dsn:string,user:string,password:string,schema:string,persistentPdo:bool} */
     public function export(): array
     {
         return [
@@ -34,6 +36,7 @@ final readonly class RuntimeConfig
             'user' => $this->user,
             'password' => $this->password,
             'schema' => $this->schema,
+            'persistentPdo' => $this->persistentPdo,
         ];
     }
 }

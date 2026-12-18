@@ -17,7 +17,7 @@ The results of Phases I–IV are unchanged. No product change is proposed for `k
 
 ## 2. Laboratory
 
-The laboratory lives in [`experiments/runtime-shift`](../experiments/runtime-shift/README.md). It runs one synthetic HTTP application through six runtime cells.
+The laboratory lives in [`experiments/runtime-shift`](../experiments/runtime-shift/README.md). It runs one synthetic HTTP application through eight runtime cells.
 
 | Cell | Runtime | Application lifecycle | Corrective strategy |
 | --- | --- | --- | --- |
@@ -27,19 +27,22 @@ The laboratory lives in [`experiments/runtime-shift`](../experiments/runtime-shi
 | R4 | FrankenPHP worker | application retained and reset after every request | S3 reset |
 | R5 | RoadRunner 3.5.0, `max_jobs=1` | worker/application reconstructed after every request | S1 reconstruction |
 | R6 | RoadRunner persistent worker | application retained and reset after every request | S3 reset |
+| R7 | FrankenPHP worker | application rebuilt for every request; worker-level PostgreSQL connection reused | S5 resource reuse |
+| R8 | FrankenPHP worker | application retained and reset; PostgreSQL connection rotated after every request | S6 resource rotation |
 
-The application exposes six workloads:
+The application exposes seven workloads; the main matrix uses W0–W5:
 
 - **W0** minimal HTTP response;
 - **W1** resolution/use of an existing synthetic service graph;
 - **W2** PostgreSQL read;
 - **W3** transactional PostgreSQL write;
 - **W4** HTML rendering;
-- **W5** mutation followed by a business exception.
+- **W5** mutation followed by a business exception;
+- **W6** PostgreSQL backend identity, used only by the persistent-PDO probe.
 
 The main matrix uses one worker, sequential local HTTP requests and no client concurrency. Concurrency and worker count are measured separately. Each runtime receives 6 requests for each of the 6 workloads, 36 measured requests in total.
 
-Configuration evidence is returned by the application itself in every matrix response: OPcache is enabled, JIT is `disable`, `zend.assertions` is `-1`, and `opcache_get_status(false)` is available in all six measured runtimes. RoadRunner workers use CLI PHP with `opcache.enable_cli=1`. Correctness CLI probes spawn their workers with `zend.assertions=1`. The exact runtime and package versions are recorded in the raw artifact.
+Configuration evidence is returned by the application itself in every matrix response: OPcache is enabled, JIT is `disable`, `zend.assertions` is `-1`, and `opcache_get_status(false)` is available in all eight measured runtimes. RoadRunner workers use CLI PHP with `opcache.enable_cli=1`. Correctness CLI probes spawn their workers with `zend.assertions=1`. The exact runtime and package versions are recorded in the raw artifact.
 
 ### Lifecycle states
 
@@ -54,9 +57,11 @@ The DI amortization experiment distinguishes:
 
 Published artifacts:
 
-- [`runtime-shift-matrix.json`](../benchmarks/results/runtime-shift-matrix.json) — six-runtime HTTP matrix;
+- [`runtime-shift-matrix.json`](../benchmarks/results/runtime-shift-matrix.json) — eight-runtime HTTP matrix;
 - [`runtime-shift-isolation.json`](../benchmarks/results/runtime-shift-isolation.json) — same-worker A/B/C/D/E probes;
-- [`runtime-shift-strategies.json`](../benchmarks/results/runtime-shift-strategies.json) — server-independent lifecycle cost of S1–S4;
+- [`runtime-shift-strategies.json`](../benchmarks/results/runtime-shift-strategies.json) — server-independent lifecycle cost of S1–S6;
+- [`runtime-shift-worker-supervision.json`](../benchmarks/results/runtime-shift-worker-supervision.json) — supervised replacement after an injected reset failure;
+- [`runtime-shift-persistent-pdo.json`](../benchmarks/results/runtime-shift-persistent-pdo.json) — PHP-FPM persistent-PDO backend identity and latency probe;
 - [`runtime-shift-amortization.json`](../benchmarks/results/runtime-shift-amortization.json) — direct PHP, dynamic Kaly DI and compiled Symfony DI in persistent HTTP workers;
 - [`runtime-shift-longevity-100.json`](../benchmarks/results/runtime-shift-longevity-100.json), [`runtime-shift-longevity-1000.json`](../benchmarks/results/runtime-shift-longevity-1000.json), [`runtime-shift-longevity-10000.json`](../benchmarks/results/runtime-shift-longevity-10000.json) — persistent-worker behavior;
 - [`runtime-shift-concurrency.json`](../benchmarks/results/runtime-shift-concurrency.json) — separate worker-count/client-concurrency probe;
@@ -74,55 +79,92 @@ Second, retaining the application inside the same worker removes repeated applic
 
 | Runtime | p50 all requests | p95 | app builds in measured requests | services rebuilt | services reset | worker transitions |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| R1 PHP-FPM rebuilt | 16.16 ms | 23.16 ms | 36 | 252 | 144 | 35 expected request lifecycles |
-| R2 Franken classic rebuilt | 14.23 ms | 19.87 ms | 36 | 252 | 144 | 35 expected request lifecycles |
-| R3 Franken worker rebuilt | 13.93 ms | 17.05 ms | 36 | 252 | 0 | 0 process restarts |
-| R4 Franken worker persistent | 1.37 ms | 17.03 ms | 0 | 0 | 144 | 0 |
-| R5 RoadRunner `max_jobs=1` | 64.33 ms | 91.44 ms | 36 | 252 | 0 | 35 process recycles |
-| R6 RoadRunner persistent | 1.58 ms | 8.25 ms | 0 | 0 | 144 | 0 |
+| R1 PHP-FPM rebuilt | 12.83 ms | 17.09 ms | 36 | 252 | 144 | 35 expected request lifecycles |
+| R2 Franken classic rebuilt | 10.80 ms | 16.43 ms | 36 | 252 | 144 | 35 expected request lifecycles |
+| R3 Franken worker rebuilt | 10.46 ms | 14.35 ms | 36 | 252 | 0 | 0 process restarts |
+| R4 Franken worker persistent | 1.00 ms | 3.30 ms | 0 | 0 | 144 | 0 |
+| R5 RoadRunner `max_jobs=1` | 55.04 ms | 83.11 ms | 36 | 252 | 0 | 35 process recycles |
+| R6 RoadRunner persistent | 1.02 ms | 3.24 ms | 0 | 0 | 144 | 0 |
+| R7 Franken rebuilt app / reused connection | 1.82 ms | 8.57 ms | 36 | 252 | 36 | 0 process restarts |
+| R8 Franken persistent app / rotated connection | 15.96 ms | 26.57 ms | 0 | 0 | 144 | 0 |
 
-The persistent R4/R6 cells create one PostgreSQL connection and reuse it. Rebuilt cells create a fresh connection for each reconstructed application. In this small application, connection establishment is a larger repeated cost than construction of the 85-node synthetic service graph. The elimination of per-request connection establishment is therefore a central measured benefit of persistence, but it also creates a new lifecycle obligation: the connection is now a worker resource whose transaction state must be cleaned.
+The persistent R4/R6 cells create one PostgreSQL connection and reuse it. Connection-rebuilding cells create a fresh connection for each application or resource reconstruction. In this small application, connection establishment is a larger repeated cost than construction of the 85-node synthetic service graph. The elimination of per-request connection establishment is therefore a central measured benefit of persistence, but it also creates a new lifecycle obligation: the connection is now a worker resource whose transaction state must be cleaned.
 
 Per-workload medians make the boundary visible:
 
 | Runtime | W0 | W1 | W2 read | W3 write | W4 render | W5 exception |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| R1 | 0.81 ms | 0.82 ms | 16.16 ms | 18.35 ms | 16.66 ms | 16.68 ms |
-| R2 | 1.24 ms | 1.19 ms | 14.23 ms | 15.69 ms | 13.95 ms | 15.52 ms |
-| R3 | 0.87 ms | 0.86 ms | 13.86 ms | 15.33 ms | 13.93 ms | 14.45 ms |
-| R4 | 0.83 ms | 0.83 ms | 1.36 ms | 2.59 ms | 1.37 ms | 1.83 ms |
-| R5 | 45.53 ms | 46.05 ms | 65.04 ms | 66.96 ms | 64.33 ms | 69.84 ms |
-| R6 | 1.03 ms | 0.94 ms | 1.51 ms | 2.61 ms | 1.67 ms | 2.00 ms |
+| R1 | 0.83 ms | 0.63 ms | 12.83 ms | 14.77 ms | 13.61 ms | 13.15 ms |
+| R2 | 0.97 ms | 0.83 ms | 11.61 ms | 14.30 ms | 10.65 ms | 11.35 ms |
+| R3 | 0.58 ms | 0.57 ms | 10.23 ms | 12.30 ms | 11.17 ms | 11.27 ms |
+| R4 | 0.65 ms | 0.57 ms | 0.97 ms | 2.09 ms | 1.00 ms | 1.74 ms |
+| R5 | 36.59 ms | 36.53 ms | 56.23 ms | 55.76 ms | 55.04 ms | 54.56 ms |
+| R6 | 0.68 ms | 0.69 ms | 1.01 ms | 2.01 ms | 1.03 ms | 1.29 ms |
+| R7 | 1.03 ms | 0.94 ms | 1.80 ms | 3.27 ms | 1.75 ms | 2.57 ms |
+| R8 | 1.06 ms | 1.51 ms | 18.58 ms | 17.36 ms | 16.81 ms | 25.14 ms |
 
-W0/W1 are already cheap in rebuilt PHP-FPM and FrankenPHP classic mode on this loopback topology. The large difference appears when the request touches PostgreSQL because persistence removes repeated connection creation, not because the HTTP server alone is faster. R5's high cost is dominated by process recycling under `max_jobs=1`; it is evidence for the cost of the reconstruction lifecycle, not a general RoadRunner performance claim.
+W0/W1 are already cheap in rebuilt PHP-FPM and FrankenPHP classic mode on this loopback topology. The large difference appears when the request touches PostgreSQL because persistence removes repeated connection creation, not because the HTTP server alone is faster. R5's high cost is dominated by process recycling under `max_jobs=1`; it is evidence for the cost of the reconstruction lifecycle, not a general RoadRunner performance claim. The eight cells are still measured in one fixed order, so exact millisecond ordering is weaker evidence than the structural connection/application counts. The resource decomposition below uses the server-independent CLI harness for the cleaner attribution.
+
+### Resource lifetime decomposition
+
+R3/R7/R8/R4 form the missing two-factor matrix inside the same FrankenPHP worker runtime:
+
+| Variant | Application | PostgreSQL connection | Runtime cell |
+| --- | --- | --- | --- |
+| A | rebuilt | rebuilt | R3 / S1 |
+| B | rebuilt | reused | R7 / S5 |
+| C | persistent | rebuilt | R8 / S6 |
+| D | persistent | reused | R4 / S3 |
+
+The structural evidence is exact: A/C create 24 connections during the 36-request mixed matrix while B/D create 1 and reuse it; C additionally records 24 explicit connection releases. The server-independent CLI harness gives a server-independent attribution for the same four lifecycle variants:
+
+| Variant | distinct applications | connections created / released | W2 read median | W3 write median |
+| --- | ---: | ---: | ---: | ---: |
+| A — S1 rebuilt/rebuilt | 60 | 40 / 0 | 11.73 ms | 12.76 ms |
+| B — S5 rebuilt/reused | 60 | 1 / 0 | 0.27 ms | 0.95 ms |
+| C — S6 persistent/rebuilt | 1 | 40 / 40 | 12.27 ms | 13.97 ms |
+| D — S3 persistent/reused | 1 | 1 / 0 | 0.23 ms | 0.96 ms |
+
+In this small synthetic application, nearly all of the millisecond reduction on SQL-touching workloads is already obtained when only the connection survives: B and D are both in the sub-millisecond/one-millisecond class while A/C remain in the 11–14 ms connection-establishment class. Arithmetic on this single run attributes roughly 99% of the A→D W2 and W3 reduction to connection reuse, within the residual noise and cleanup-boundary difference. These percentages are not universal constants—they are single-machine, single-run arithmetic on one small graph—but the structural separation is unambiguous. Application persistence still removes object-graph/container work and becomes more important as that graph grows; it simply is not the dominant cost in this SQL connection-bound world. B pays only the retained connection cleanup/rollback boundary rather than the full persistent application reset, but it also cannot retain in-memory application services or a hot container.
+
+The PHP-FPM persistent-PDO probe tests the pragmatic version of the same question. The PHP object graph remains necessarily request-scoped; only `PDO::ATTR_PERSISTENT` can reuse the backend inside one FPM worker. W6 reports `pg_backend_pid()`:
+
+| PHP-FPM cell | backend PostgreSQL pids over 12 requests | median W6 latency |
+| --- | ---: | ---: |
+| normal PDO | 12 distinct backends | 12.11 ms |
+| persistent PDO | 1 backend | 0.59 ms |
+
+Thus a large part of the measured connection-establishment benefit is accessible without adopting a persistent application runtime, provided the application can use persistent PDO safely. This is not proof that the whole persistent-runtime benefit transfers: hot containers, object graphs and in-memory caches still require a persistent application. Persistent PDO is also per-FPM-worker rather than global; multiple workers retain multiple PostgreSQL backends. The probe reapplies `SET search_path` whenever it obtains the PDO handle, and that conservative checkout cost is included in the persistent median.
+
+The same artifact contains an unfinished-transaction control. The defective S2 mutation ends its own request with a transaction open; the next use of the same persistent backend observes no open transaction, `pg_stat_activity` reports `idle`, and an independent connection sees zero committed rows for the failed mutation. This measured PHP/PDO/PostgreSQL combination therefore did not leave that transaction open across the next use. It is not a general guarantee that every kind of session state is safe: persistent connections can still retain settings, prepared statements, temporary objects or other session state unless the application explicitly re-establishes or cleans them. PgBouncer is a different backend-sharing mechanism and is not measured here.
 
 ## 5. Dependency injection amortization
 
 The DI probe deliberately does not compare full frameworks. It compares direct PHP instantiation, dynamic Kaly DI **0.8.1** and compiled Symfony DI **8.2.2** for the same generated mixed graph of 50 services inside real RoadRunner HTTP workers. Each cell executes 100 sequential local HTTP requests; the artifact stores raw steady-state samples plus medians and p95 values.
 
-Symfony compilation cost before the workers start: **23.409 ms**, producing a **5,681-byte** artifact for this graph.
+Symfony compilation cost before the workers start: **18.928 ms**, producing a **5,681-byte** artifact for this graph.
 
 Hot-container steady-state root resolution becomes nearly zero for every variant because the resolved root object is already retained:
 
 | Variant | Container lifecycle | first root resolution | steady root median / p95 | steady instantiations |
 | --- | --- | ---: | ---: | ---: |
-| Direct PHP | hot | 0.8479 ms | 0.0003 / 0.0004 ms | 0 |
-| Direct PHP | rebuilt per request | 0.8806 ms | 0.0113 / 0.0125 ms | 50 |
-| Kaly DI dynamic | hot | 4.0745 ms | 0.0011 / 0.0021 ms | 0 |
-| Kaly DI dynamic | rebuilt per request | 4.2965 ms | 0.1226 / 0.1584 ms | 50 |
-| Symfony DI compiled | hot | 1.6035 ms | 0.0010 / 0.0014 ms | 0 |
-| Symfony DI compiled | rebuilt per request | 1.6509 ms | 0.0113 / 0.0147 ms | 50 |
+| Direct PHP | hot | 0.7707 ms | 0.0003 / 0.0004 ms | 0 |
+| Direct PHP | rebuilt per request | 0.6740 ms | 0.0143 / 0.0162 ms | 50 |
+| Kaly DI dynamic | hot | 3.5615 ms | 0.0009 / 0.0018 ms | 0 |
+| Kaly DI dynamic | rebuilt per request | 3.1221 ms | 0.1000 / 0.1395 ms | 50 |
+| Symfony DI compiled | hot | 1.4046 ms | 0.0011 / 0.0022 ms | 0 |
+| Symfony DI compiled | rebuilt per request | 1.0386 ms | 0.0081 / 0.0174 ms | 50 |
 
 The measured consequence is not “all containers become equal”. It is narrower:
 
-- compiled DI still helps when the container is reconstructed frequently: in this probe, steady rebuilt root resolution is about **10.8×** faster with compiled Symfony than with dynamic Kaly;
+- compiled DI still helps when the container is reconstructed frequently: in this probe, steady rebuilt root resolution is about **12.3×** faster with compiled Symfony than with dynamic Kaly;
 - a persistent hot container removes almost all per-request resolution cost regardless of whether resolution was dynamic or compiled;
 - process cold still includes process spawn, autoloading, artifact loading and first resolution;
 - compilation remains a deployment/boot cost and may still matter for very large graphs, cold starts or frequently recycled workers.
 
 The important architectural transfer is stronger than a library ranking: in the common steady-state hot path, the persistent worker does not merely make container compilation faster — it removes the need to repeat the container build/resolution pass at all. A dynamic container can therefore remain architecturally acceptable where a request-scoped lifecycle would have pushed the design toward a compiled container. This does not make compilation universally useless: it remains valuable at cold-start and rebuild boundaries, and the compiled artifact itself carries generation, deployment and cache-invalidation obligations.
 
-The generated DI services are stateless and expose no reset contract, so there is no meaningful container-reset work to compare in this probe; their measured cleanup is request teardown/GC only. Reset cost is therefore measured where resettable state actually exists: the main runtime matrix and the S1–S4 strategy harness below.
+The generated DI services are stateless and expose no reset contract, so there is no meaningful container-reset work to compare in this probe. Their measured cleanup is explicit container/root release plus request GC: the rebuilt variant no longer accidentally retains the first root graph, so cleanup and memory measurements represent reconstruction followed by destruction rather than hidden retention. Reset cost is therefore measured where resettable state actually exists: the main runtime matrix and the S1–S6 strategy harness below.
 
 ## 6. Isolation must become explicit
 
@@ -134,7 +176,7 @@ The isolation probe runs the required sequence through one worker and proves tha
 4. **D** mutation followed by an exception;
 5. **E** user A again.
 
-It uses only synthetic identities and data. It checks identity, authorization, response cache content, event-buffer length, retained callbacks, static state, transaction state and PostgreSQL state after the exception. The PostgreSQL check uses an independent connection while the worker is still alive; correct strategies expose zero externally committed rows for the mutation that precedes the business exception. Each cell also records PHP-used-memory and RSS growth across A–E as diagnostic evidence; no arbitrary growth threshold is used because allocator retention and response construction are not application-state proof.
+It uses only synthetic identities and data. It checks identity, authorization, response cache content, event-buffer length, retained callbacks, static state, transaction state and PostgreSQL state after the exception. Callbacks and static state are not merely observed: S3 deliberately creates one retained callback and one static capture per request, and the probe independently asserts their pre-reset presence and post-reset removal. S1/S4 avoid creating those two probe mechanisms by design; the artifact labels that distinction instead of treating avoidance as cleanup proof. The PostgreSQL check uses an independent connection while the worker is still alive; correct strategies expose zero externally committed rows for the mutation that precedes the business exception. Each cell also records PHP-used-memory and RSS growth across A–E as diagnostic evidence; no arbitrary growth threshold is used because allocator retention and response construction are not application-state proof.
 
 Observed cross-request identity/state summary:
 
@@ -145,22 +187,24 @@ Observed cross-request identity/state summary:
 | S3 reset | user A, 1 event | user B, 1 event | anonymous, 1 event | user A, no open transaction | user A, 1 event | correct |
 | S4 explicit context | user A, 1 event | user B, 1 event | anonymous, 1 event | user A, no open transaction | user A, 1 event | correct |
 
-S2 is intentionally preserved as a counterexample. It is not a valid strategy even when it is fastest. It leaks the previous user into authorization and response content, accumulates events and callbacks, and leaves a transaction open after the failing mutation.
+S2 is intentionally preserved as a counterexample. It is not a valid strategy even when it is fastest. It leaks the previous user into identity, authorization and response cache content, accumulates events and callbacks, retains the first static user, and leaves a transaction open after the failing mutation. The negative control passes only when every one of those independent mechanism checks fails as expected; one accidental leak is no longer sufficient evidence.
 
 The important negative result is that many leaks are invisible to a single-request test. They appear only when several logical requests execute in one worker.
 
 ## 7. Strategy costs
 
-The server-independent lifecycle harness sends 30 sequential request cycles through newline-delimited CLI workers. It measures application time externally and counts lifecycle work structurally.
+The server-independent lifecycle harness sends 60 sequential request cycles through newline-delimited CLI workers. It measures application time externally and counts lifecycle work structurally. Fixture state is rebuilt before every strategy cell because the original W3 shape intentionally includes cardinality-dependent count queries; without that reset, later strategies would measure larger tables created by earlier strategies.
 
-| Strategy | distinct applications | application median | reset median / total | services rebuilt at boot | services reset | connections created | temporary allocations |
+| Strategy | distinct applications | external median | reset median / total | services rebuilt at boot | services reset | connections created / released | temporary allocations |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| S1 reconstruction | 30 | 15.254 ms | — | 210 | 0 | 20 | 30 request + 2,550 boot |
-| S2 no cleanup | 1 | 0.208 ms | — | 7 | 0 | 1 | 30 request + 85 boot |
-| S3 targeted reset | 1 | 0.284 ms | 0.0043 / 0.1439 ms | 7 | 120 | 1 | 30 request + 85 boot |
-| S4 explicit context | 1 | 0.251 ms | — | 7 | 0 | 1 | 60 request + 85 boot |
+| S1 reconstruction | 60 | 11.50 ms | — | 420 | 0 | 40 / 0 | 60 request + 5,100 boot |
+| S2 no cleanup | 1 | 0.20 ms | — | 7 | 0 | 1 / 0 | 60 request + 85 boot |
+| S3 targeted reset | 1 | 0.25 ms | 0.0024 / 0.1688 ms | 7 | 240 | 1 / 0 | 60 request + 85 boot |
+| S4 explicit context | 1 | 0.28 ms | — | 7 | 0 | 1 / 0 | 120 request + 85 boot |
+| S5 rebuilt app / reused connection | 60 | 0.29 ms | 0.0006 / 0.0407 ms | 420 | 60 | 1 / 0 | 60 request + 5,100 boot |
+| S6 persistent app / rotated connection | 1 | 12.13 ms | 0.0726 / 3.3627 ms | 7 | 240 | 40 / 40 | 60 request + 85 boot |
 
-S1 is expensive because every cycle constructs the application and opens database connections. S3 adds only the explicit cleanup boundary in this small object graph: four resettable service instances per request, 120 service resets over 30 requests. S4 avoids reset calls but allocates explicit request context objects; it is not allocation-free.
+S1 and S6 are expensive because every SQL-touching cycle opens a fresh database connection. S5 shows the inverse separation: rebuilding the application around a worker-lifetime connection removes nearly all of that cost in this small graph, without making the application itself persistent; the retained connection still has an explicit rollback/cleanup boundary. S3 adds only the explicit cleanup boundary: four resettable service instances per request, 240 service resets over 60 requests. S4 avoids reset calls but allocates explicit request context objects; it is not allocation-free. The mixed external median is dominated by SQL-touching workloads; per-workload medians are stored in the artifact and the W2/W3 decomposition is discussed above.
 
 The exact millisecond values are environment-dependent. The structural result is stable: targeted reset replaces repeated graph and connection construction with a small explicit cleanup contract.
 
@@ -196,9 +240,12 @@ Executable tests cover:
 - an interrupted PostgreSQL transaction is rolled back without committing its work;
 - reset of a never-connected lazy database does not create a connection;
 - reset of an unavailable database does not mask the connection failure as a successful cleanup;
-- after a failed reset, the same worker keeps returning 503 rather than serving presumed-safe requests, while a replacement worker with a new boot identity recovers.
+- after a failed reset, the worker emits a 503 marked non-reusable and then retires itself instead of serving further presumed-safe requests;
+- FrankenPHP and RoadRunner supervisors automatically replace that retired worker without the test killing or restarting it manually.
 
 This is a lifecycle contract experiment, not a proposed upstream API. Any product implication must be evaluated separately.
+
+The supervision artifact makes the two operational guarantees distinct. Refusal is application-level: the failed request returns 503 with `workerReuseAllowed=false`. Replacement is runtime-level: the worker script exits after flushing that response and the supervisor supplies a fresh boot. In the measured probe FrankenPHP recovered in 52 ms with a changed boot identity but the same operating-system pid while the supervising OS process id remains unchanged; RoadRunner recovered in 1,176 ms with both a new pid and boot identity after one transient 500 during process replacement. Recovery timing is environment-dependent evidence, not a latency SLA.
 
 ## 9. Long-running behavior
 
@@ -215,7 +262,7 @@ The longevity series runs the correct persistent strategies R4/R6 for 100, 1,000
 
 The RSS growth is measured evidence, not proof of a semantic leak. PHP allocator retention, runtime buffers and HTTP server state can retain memory even when application state is correctly reset. The artifact records process-tree RSS, PHP memory counters, reset counts, worker identity and latency dispersion so that a real leak investigation can separate those layers.
 
-Periodic recycling remains an operational safety mechanism. It must not be used as evidence that isolation is correct. Worker replacement after failed reset is covered by the correctness suite; reconstruction-cell process recycles in the matrix additionally expose the latency cost of frequent worker replacement.
+Periodic recycling remains an operational safety mechanism. It must not be used as evidence that isolation is correct. Supervised replacement after failed reset is covered by the dedicated runtime probe; reconstruction-cell process recycles in the matrix additionally expose the latency cost of frequent worker replacement.
 
 ## 10. Concurrency and worker count
 
@@ -296,15 +343,16 @@ These are qualitative observations, deliberately not converted into a numeric DX
 The measured results favor these design rules:
 
 1. Prefer stateless services whose behavior depends only on inputs and worker configuration.
-2. Distinguish worker-lifetime resources (database connections, compiled definitions, immutable infrastructure clients) from request-lifetime state.
+2. Distinguish worker-lifetime resources (database connections, compiled definitions, immutable infrastructure clients) from request-lifetime state; do not couple the lifetime of the application graph and the lifetime of its resources by accident.
 3. Pass user, organization, permissions and correlation contexts explicitly rather than storing them in durable services.
 4. Give every transaction an owner. If an exception escapes before commit/rollback, the lifecycle boundary must recover or retire the worker.
 5. Make reset-needing services explicit and small. Do not instantiate lazy unused services merely to reset them.
 6. Avoid singletons or static properties that capture request state, append events indefinitely, retain closures, or cache user/organization data without an explicit lifecycle.
 7. Treat callbacks/listeners as state if they capture request objects.
 8. Run multi-cycle application tests; a one-request green test does not validate worker reuse.
-9. If safe reuse cannot be guaranteed, stop or replace the worker. Do not continue serving requests on presumed state.
-10. Start with explicit lifetimes and minimal orchestration. This experiment did not need a generic scope system.
+9. If safe reuse cannot be guaranteed, stop or replace the worker. Do not continue serving requests on presumed state; automatic replacement must be verified against the actual supervisor, not assumed from process supervision documentation.
+10. Reusing a connection can be evaluated independently from persisting the application. Under PHP-FPM, persistent PDO may capture connection-establishment savings, but only with explicit session-state hygiene and worker-count-aware backend capacity planning.
+11. Start with explicit lifetimes and minimal orchestration. This experiment did not need a generic scope system.
 
 Possible static-analysis rules follow directly from the leak mechanisms: retained request-context objects in singleton services, mutable static arrays appended per request, closures capturing request state stored in durable services, unbounded in-memory caches without lifecycle policy, and transactional resources owned by request-scoped services but retained by worker-scoped services. No Mago plugin is implemented in this phase.
 
@@ -312,7 +360,9 @@ Possible static-analysis rules follow directly from the leak mechanisms: retaine
 
 - PHP version parity is imperfect: PHP-FPM/RoadRunner use system PHP 8.4.28 while FrankenPHP 1.9.1 embeds PHP 8.4.15. Cross-runtime timing differences must therefore not be treated as pure server comparisons.
 - The PostgreSQL service is local PostgreSQL 18.7; Docker Compose describes the disposable database topology but local execution does not validate a complete all-container deployment.
-- The main matrix is sequential and local. It does not measure network latency, TLS, multiple machines or production traffic shape.
+- The main matrix is sequential, local and executed in fixed cell order. It does not measure network latency, TLS, multiple machines or production traffic shape; exact cell-to-cell millisecond ordering is weaker evidence than structural counters because machine load can drift during the suite.
+- The resource-attribution percentages are single-run arithmetic on one small synthetic graph. They establish the direction and mechanism separation, not a universal proportion. Larger object graphs, slower containers or remote databases can shift the boundary.
+- The persistent-PDO probe measures a simple backend-identity query in one FPM worker. It proves backend reuse and connection-establishment savings in that shape; it does not measure multi-worker backend capacity, PgBouncer, every PostgreSQL session-state feature or a production page.
 - The longevity memory signal is process RSS and cannot by itself distinguish application leakage from allocator/server retention.
 - CPU is coarse `/proc` jiffies, not high-resolution attribution; CPU for frequently recycled short-lived workers is especially incomplete.
 - The older concurrency probe uses finite batches. The saturation matrix uses continuous closed-loop load, but not open-loop fixed offered rates, multiple machines, TLS, WAN latency or an error-rate target; throughput includes the short drain tail after issue stops.
@@ -320,7 +370,7 @@ Possible static-analysis rules follow directly from the leak mechanisms: retaine
 - Saturation responses omit the large diagnostic envelope and per-request W3 cardinality scans while preserving the measured transactional write; external fixture verification checks the resulting rows after each cell. Their absolute throughput is therefore not comparable to the main matrix, the correctness-suite W3 shape or production response shapes.
 - High-throughput saturation cells remain sensitive to client and whole-machine CPU. Aggregate client CPU can exceed 100% because lanes use multiple cores; per-lane CPU is therefore the single-core validity signal, but distributing the load client does not make it an infinitely capable client.
 - The application is deliberately small and synthetic. It demonstrates mechanisms; it does not predict the absolute benefit for a large framework application.
-- W5 exercises deterministic business failures and reset cleanup, not every possible crash mode. A fatal error or process kill still requires worker supervision.
+- W5 exercises deterministic business failures and reset cleanup, not every possible crash mode. The supervision probe covers controlled reset failure followed by worker retirement/replacement; fatal PHP errors, segmentation faults, process kills and deployment draining still require their own production evidence.
 
 ## 15. Reproduction
 
@@ -328,6 +378,7 @@ Possible static-analysis rules follow directly from the leak mechanisms: retaine
 make test-runtime-shift
 make bench-runtime-shift
 make bench-runtime-amortization
+make probe-runtime-persistent-pdo
 make probe-runtime-isolation
 make bench-runtime-longevity
 make bench-runtime-concurrency
@@ -340,12 +391,13 @@ make bench-runtime-saturation
 
 Within the exact implementation, versions and topology recorded in the raw artifacts:
 
-- persistent workers eliminate repeated application graph construction and repeated PostgreSQL connection establishment; they do not eliminate the cost of the work itself;
+- persistent workers eliminate repeated application graph construction and repeated PostgreSQL connection establishment; these two mechanisms are separable, and in this connection-bound synthetic world most SQL-touching latency reduction is already accessible by reusing the connection while rebuilding the application;
 - under continuous closed-loop load, the same lifecycle benefit is workload-dependent and queueing-bound: FrankenPHP persistent throughput is only about 1.03–1.11× reconstruction for minimal W0, but 11.1–36.6× for PostgreSQL reads and 6.7–12.6× for transaction writes; adding queued concurrency to one persistent worker yields little extra read capacity while p95 grows;
 - the persistence benefit is separable from the HTTP-server benefit by comparing rebuilt and persistent cells in the same worker runtime;
+- persistent PDO under PHP-FPM reused one PostgreSQL backend across 12 measured requests while normal PDO used 12 backends, but this resource reuse does not make the application object graph persistent and does not remove session-state hygiene obligations;
 - compiled DI retains value for reconstructed containers and cold starts, but hot-container persistence removes almost all per-request resolution cost for dynamic and compiled containers alike; in steady state the architectural container build/resolution pass is not executed at all;
 - request identity, permissions, cache fragments, event buffers, callbacks, static state and SQL transactions demonstrably leak without cleanup;
 - targeted reset and explicit request context both pass the same isolation probes as full reconstruction;
 - targeted reset has a measurable but small lifecycle cost in this object graph;
-- failed reset must make worker reuse unsafe;
+- failed reset must make worker reuse unsafe; the verified operational path is a non-reusable 503 followed by worker retirement and supervisor-provided replacement, not continued service on the corrupted worker;
 - memory growth must be monitored, but periodic recycling is not proof of isolation.

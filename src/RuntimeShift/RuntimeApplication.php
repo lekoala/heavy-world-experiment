@@ -23,12 +23,13 @@ final class RuntimeApplication
     private bool $unsafe = false;
 
     /**
-     * @param array{strategy:string,dsn:string,user:string,password:string,schema:string} $config
+     * @param array{strategy:string,dsn:string,user:string,password:string,schema:string,persistentPdo?:bool} $config
      */
     public function __construct(
         private readonly array $config,
         private readonly RuntimeMetrics $metrics,
         private readonly string $workerBootId,
+        ?RuntimeDatabase $database = null,
     ) {
         $this->applicationId = self::$nextApplicationId++;
         $metrics->applicationBuilds++;
@@ -37,7 +38,7 @@ final class RuntimeApplication
         $this->callbackRetainer = new CallbackRetainer();
         $this->controlledReset = new ControlledResetService();
         $this->resetCoordinator = new ResetCoordinator();
-        $this->database = new RuntimeDatabase($config['dsn'], $config['user'], $config['password'], $config['schema'], $metrics);
+        $this->database = $database ?? new RuntimeDatabase($config['dsn'], $config['user'], $config['password'], $config['schema'], $metrics, $config['persistentPdo'] ?? false);
         $this->serviceGraph = new RuntimeServiceGraph($metrics);
         $this->renderer = new TemplateRenderer();
 
@@ -73,11 +74,11 @@ final class RuntimeApplication
         }
 
         $scope->begin($input->user, $input->organization);
-        if ($strategy === 's2') {
+        if ($strategy === 's2' || $strategy === 's3' || $strategy === 's6') {
             StaticStateProbe::captureUser($input->user);
         }
         $capturedUser = $input->user;
-        if ($strategy === 's2' || $strategy === 's3') {
+        if ($strategy === 's2' || $strategy === 's3' || $strategy === 's6') {
             $this->callbackRetainer->register(static function () use ($capturedUser, $scope): string {
                 return $capturedUser . '@' . (string) $scope->organization;
             });
@@ -101,27 +102,62 @@ final class RuntimeApplication
         // are enabled: they describe what the business cycle actually saw,
         // while reset metadata describes what was removed before the next cycle.
         $snapshot = [];
+        $staticStateBeforeReset = [];
         $retainedCallbacksBeforeReset = 0;
         $reset = [];
         if ($input->diagnostics) {
             $snapshot = $scope->snapshot();
+            $staticStateBeforeReset = StaticStateProbe::snapshot();
             $retainedCallbacksBeforeReset = $this->callbackRetainer->retainedCount();
             $reset = [
                 'attempted' => false,
                 'failed' => false,
                 'services' => [],
                 'lazyProbeRealized' => $this->resetCoordinator->lazyRealized('lazyProbe'),
+                'staticStateReset' => false,
             ];
         }
-        if ($strategy === 's3') {
+        if ($strategy === 's5') {
+            // S5 deliberately rebuilds the disposable application objects,
+            // but its injected database connection is worker-lifetime state.
+            // That resource therefore keeps its own explicit cleanup boundary
+            // even though the rest of the graph does not need reset.
+            if ($input->diagnostics) {
+                $reset['attempted'] = true;
+            }
+            $resetStarted = hrtime(true);
+            try {
+                $this->database->reset();
+                if ($input->diagnostics) {
+                    $reset['services'] = ['database'];
+                }
+                $this->metrics->resets++;
+                $this->metrics->servicesReset++;
+            } catch (Throwable $throwable) {
+                if ($input->diagnostics) {
+                    $reset['failed'] = true;
+                }
+                $this->unsafe = true;
+                $this->metrics->resetFailures++;
+                $status = 503;
+                $payload['error'] = $throwable->getMessage();
+            } finally {
+                $this->metrics->recordPhase('reset', ((float) hrtime(true) - $resetStarted) / 1e6);
+            }
+        } elseif ($strategy === 's3' || $strategy === 's6') {
             if ($input->diagnostics) {
                 $reset['attempted'] = true;
             }
             $resetStarted = hrtime(true);
             try {
                 $resetServices = $this->resetCoordinator->reset();
+                StaticStateProbe::reset();
+                if ($strategy === 's6') {
+                    $this->database->rotateConnection();
+                }
                 if ($input->diagnostics) {
                     $reset['services'] = $resetServices;
+                    $reset['staticStateReset'] = true;
                 }
                 $this->metrics->resets++;
                 $this->metrics->servicesReset += count(array_unique($resetServices));
@@ -148,10 +184,11 @@ final class RuntimeApplication
                 'eventCount' => $snapshot['eventCount'],
                 'retainedCallbacksBeforeReset' => $retainedCallbacksBeforeReset,
                 'retainedCallbacksAfterReset' => $this->callbackRetainer->retainedCount(),
+                'staticStateBeforeReset' => $staticStateBeforeReset,
                 'staticState' => StaticStateProbe::snapshot(),
                 'transactionOpenAtEnd' => $this->database->transactionOpen(),
                 'reset' => $reset,
-                'workerReuseAllowed' => !$this->unsafe && !$this->resetCoordinator->unsafe(),
+                'workerReuseAllowed' => $this->workerReuseAllowed(),
             ];
         }
         if ($failure !== null) {
@@ -159,6 +196,11 @@ final class RuntimeApplication
         }
 
         return $this->response($status, $input, $scope, $payload, $before, $requestStarted);
+    }
+
+    public function workerReuseAllowed(): bool
+    {
+        return !$this->unsafe && !$this->resetCoordinator->unsafe();
     }
 
     /** @return array<string,mixed> */
@@ -204,6 +246,10 @@ final class RuntimeApplication
                 return ['htmlHash' => hash('sha256', $html), 'htmlBytes' => strlen($html)];
             }),
             'w5' => $this->metrics->measure('workload', fn(): array => $this->failingMutation($input)),
+            'w6' => $this->metrics->measure('workload', fn(): array => [
+                'backendPid' => $this->database->backendPid(),
+                'permissionObservedDuringWork' => $permission,
+            ]),
             default => throw new RuntimeException('Unknown workload: ' . $input->workload),
         };
     }

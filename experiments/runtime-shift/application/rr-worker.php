@@ -41,4 +41,7 @@ while (true) {
         ));
     }
     gc_collect_cycles();
+    if (!$kernel->workerReuseAllowed()) {
+        break;
+    }
 }

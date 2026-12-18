@@ -1,0 +1,76 @@
+{
+    "suite": "runtime-shift-worker-supervision",
+    "generatedAt": "2026-12-18T18:00:16+00:00",
+    "model": "one worker per runtime; the test injects one reset failure and only observes HTTP recovery; it never kills or restarts the worker process manually",
+    "results": [
+        {
+            "runtime": "frankenphp",
+            "beforeWorker": {
+                "pid": 149550,
+                "bootId": "4f08f8440f1420a3",
+                "applicationId": 1,
+                "strategy": "s3"
+            },
+            "failure": {
+                "status": 503,
+                "workerReuseAllowed": false
+            },
+            "recoveryMs": 51.547,
+            "recoveryAttempts": [
+                {
+                    "status": 200,
+                    "transportOk": true,
+                    "workerBootId": "baf54b6389f21cf6",
+                    "workerPid": 149550,
+                    "workerReuseAllowed": true
+                }
+            ],
+            "afterWorker": {
+                "pid": 149550,
+                "bootId": "baf54b6389f21cf6",
+                "applicationId": 1,
+                "strategy": "s3"
+            },
+            "pidChanged": false,
+            "bootIdChanged": true
+        },
+        {
+            "runtime": "roadrunner",
+            "beforeWorker": {
+                "pid": 149590,
+                "bootId": "521d07c6713d35a3",
+                "applicationId": 1,
+                "strategy": "s3"
+            },
+            "failure": {
+                "status": 503,
+                "workerReuseAllowed": false
+            },
+            "recoveryMs": 1176.272,
+            "recoveryAttempts": [
+                {
+                    "status": 500,
+                    "transportOk": true,
+                    "workerBootId": null,
+                    "workerPid": null,
+                    "workerReuseAllowed": null
+                },
+                {
+                    "status": 200,
+                    "transportOk": true,
+                    "workerBootId": "e9c98e7c50d7a405",
+                    "workerPid": 149592,
+                    "workerReuseAllowed": true
+                }
+            ],
+            "afterWorker": {
+                "pid": 149592,
+                "bootId": "e9c98e7c50d7a405",
+                "applicationId": 1,
+                "strategy": "s3"
+            },
+            "pidChanged": true,
+            "bootIdChanged": true
+        }
+    ]
+}
