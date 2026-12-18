@@ -1,6 +1,6 @@
 {
     "suite": "runtime-shift-isolation",
-    "generatedAt": "2026-12-18T10:08:15+00:00",
+    "generatedAt": "2026-12-18T18:00:11+00:00",
     "php": "8.4.15",
     "model": "one persistent CLI worker process per strategy; newline-delimited synthetic requests; PostgreSQL state through real PDO",
     "sequence": [
@@ -44,7 +44,7 @@
         {
             "strategy": "s1",
             "sameWorkerProof": true,
-            "workerPid": 40998,
+            "workerPid": 149417,
             "applicationIds": [
                 1,
                 2,
@@ -55,17 +55,22 @@
             "correct": true,
             "violations": [],
             "negativeControlFailedAsExpected": null,
+            "negativeMechanismEvidence": null,
+            "mechanismModes": {
+                "callbacks": "not-created-by-design",
+                "staticState": "not-created-by-design"
+            },
             "postgresState": {
                 "reference": "rs-fail-probe-d",
                 "externallyCommittedRows": 0
             },
             "memoryEvidence": {
-                "firstPhpUsedBytes": 976480,
-                "lastPhpUsedBytes": 1118544,
-                "phpUsedGrowthBytes": 142064,
-                "firstRssBytes": 31780864,
-                "lastRssBytes": 33366016,
-                "rssGrowthBytes": 1585152
+                "firstPhpUsedBytes": 1004008,
+                "lastPhpUsedBytes": 1146576,
+                "phpUsedGrowthBytes": 142568,
+                "firstRssBytes": 31825920,
+                "lastRssBytes": 33419264,
+                "rssGrowthBytes": 1593344
             },
             "responses": [
                 {
@@ -89,25 +94,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 40998,
-                            "bootId": "8b481044ec287735",
+                            "pid": 149417,
+                            "bootId": "bd344efedec08cb7",
                             "applicationId": 1,
                             "strategy": "s1"
                         },
-                        "timingMs": 0.0555,
+                        "timingMs": 0.0443,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -118,9 +132,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 976480,
+                            "phpUsedBytes": 1004008,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31780864
+                            "rssBytes": 31825920
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -133,6 +147,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -140,7 +155,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0555
+                                "request": 0.0443
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -161,14 +176,15 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 86,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0134,
-                                "applicationBuild": 0.6424,
-                                "request": 0.0555
+                                "serviceGraphBuild": 0.0122,
+                                "applicationBuild": 0.4267,
+                                "request": 0.0443
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -189,13 +205,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0134,
-                                "applicationBuild": 0.6424
+                                "serviceGraphBuild": 0.0122,
+                                "applicationBuild": 0.4267
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -227,25 +244,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 40998,
-                            "bootId": "8b481044ec287735",
+                            "pid": 149417,
+                            "bootId": "bd344efedec08cb7",
                             "applicationId": 2,
                             "strategy": "s1"
                         },
-                        "timingMs": 0.0113,
+                        "timingMs": 0.012,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -256,9 +282,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 999400,
+                            "phpUsedBytes": 1027336,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31866880
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -271,6 +297,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -278,7 +305,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0113
+                                "request": 0.0119
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -299,14 +326,15 @@
                             "servicesRebuilt": 14,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 172,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0244,
-                                "applicationBuild": 0.6585,
-                                "request": 0.0668
+                                "serviceGraphBuild": 0.0232,
+                                "applicationBuild": 0.4443,
+                                "request": 0.0562
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 2,
@@ -327,13 +355,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
                                 "serviceGraphBuild": 0.011,
-                                "applicationBuild": 0.0161,
+                                "applicationBuild": 0.0176,
                                 "request": 0
                             },
                             "phaseCounts": {
@@ -367,25 +396,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 40998,
-                            "bootId": "8b481044ec287735",
+                            "pid": 149417,
+                            "bootId": "bd344efedec08cb7",
                             "applicationId": 3,
                             "strategy": "s1"
                         },
-                        "timingMs": 0.0109,
+                        "timingMs": 0.0058,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -396,9 +434,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1010792,
+                            "phpUsedBytes": 1038760,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31866880
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -411,6 +449,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -418,7 +457,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0109
+                                "request": 0.0059
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -439,14 +478,15 @@
                             "servicesRebuilt": 21,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 258,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0362,
-                                "applicationBuild": 0.6761,
-                                "request": 0.0777
+                                "serviceGraphBuild": 0.0323,
+                                "applicationBuild": 0.4564,
+                                "request": 0.0621
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 3,
@@ -467,13 +507,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0118,
-                                "applicationBuild": 0.0176,
+                                "serviceGraphBuild": 0.0091,
+                                "applicationBuild": 0.0121,
                                 "request": 0
                             },
                             "phaseCounts": {
@@ -506,26 +547,35 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "exceptionClass": "RuntimeException",
                         "worker": {
-                            "pid": 40998,
-                            "bootId": "8b481044ec287735",
+                            "pid": 149417,
+                            "bootId": "bd344efedec08cb7",
                             "applicationId": 4,
                             "strategy": "s1"
                         },
-                        "timingMs": 18.1846,
+                        "timingMs": 15.402,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -536,9 +586,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1114488,
+                            "phpUsedBytes": 1142488,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33366016
+                            "rssBytes": 33419264
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -551,6 +601,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 1,
@@ -558,10 +609,10 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 18.1846,
-                                "sql": 2.1971,
-                                "transactionLifetime": 2.4729,
-                                "workload": 18.1558
+                                "request": 15.4019,
+                                "sql": 1.9077,
+                                "transactionLifetime": 2.1175,
+                                "workload": 15.3885
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -585,17 +636,18 @@
                             "servicesRebuilt": 28,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 344,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0457,
-                                "applicationBuild": 0.6889,
-                                "request": 18.2623,
-                                "sql": 2.1971,
-                                "transactionLifetime": 2.4729,
-                                "workload": 18.1558
+                                "serviceGraphBuild": 0.0406,
+                                "applicationBuild": 0.4668,
+                                "request": 15.464,
+                                "sql": 1.9077,
+                                "transactionLifetime": 2.1175,
+                                "workload": 15.3885
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 4,
@@ -619,13 +671,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0095,
-                                "applicationBuild": 0.0128,
+                                "serviceGraphBuild": 0.0083,
+                                "applicationBuild": 0.0104,
                                 "request": 0
                             },
                             "phaseCounts": {
@@ -659,25 +712,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 40998,
-                            "bootId": "8b481044ec287735",
+                            "pid": 149417,
+                            "bootId": "bd344efedec08cb7",
                             "applicationId": 5,
                             "strategy": "s1"
                         },
-                        "timingMs": 0.0129,
+                        "timingMs": 0.0076,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -688,9 +750,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1118544,
+                            "phpUsedBytes": 1146576,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33366016
+                            "rssBytes": 33419264
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -703,6 +765,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -710,7 +773,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0129,
+                                "request": 0.0076,
                                 "sql": 0,
                                 "transactionLifetime": 0,
                                 "workload": 0
@@ -737,17 +800,18 @@
                             "servicesRebuilt": 35,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 430,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0582,
-                                "applicationBuild": 0.7093,
-                                "request": 18.2752,
-                                "sql": 2.1971,
-                                "transactionLifetime": 2.4729,
-                                "workload": 18.1558
+                                "serviceGraphBuild": 0.0508,
+                                "applicationBuild": 0.4816,
+                                "request": 15.4716,
+                                "sql": 1.9077,
+                                "transactionLifetime": 2.1175,
+                                "workload": 15.3885
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 5,
@@ -771,13 +835,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0125,
-                                "applicationBuild": 0.0204,
+                                "serviceGraphBuild": 0.0102,
+                                "applicationBuild": 0.0148,
                                 "request": 0,
                                 "sql": 0,
                                 "transactionLifetime": 0,
@@ -801,24 +866,38 @@
         {
             "strategy": "s2",
             "sameWorkerProof": true,
-            "workerPid": 41002,
+            "workerPid": 149421,
             "applicationIds": [
                 1
             ],
             "correct": false,
             "violations": [],
             "negativeControlFailedAsExpected": true,
+            "negativeMechanismEvidence": {
+                "identityLeak": true,
+                "permissionLeak": true,
+                "cacheLeak": true,
+                "eventAccumulation": true,
+                "callbackRetention": true,
+                "staticStateRetention": true,
+                "transactionLeftOpen": true,
+                "uncommittedWriteInvisibleExternally": true
+            },
+            "mechanismModes": {
+                "callbacks": "created-without-reset",
+                "staticState": "created-without-reset"
+            },
             "postgresState": {
                 "reference": "rs-fail-probe-d",
                 "externallyCommittedRows": 0
             },
             "memoryEvidence": {
-                "firstPhpUsedBytes": 977456,
-                "lastPhpUsedBytes": 1072960,
-                "phpUsedGrowthBytes": 95504,
-                "firstRssBytes": 31780864,
-                "lastRssBytes": 33353728,
-                "rssGrowthBytes": 1572864
+                "firstPhpUsedBytes": 1004984,
+                "lastPhpUsedBytes": 1100864,
+                "phpUsedGrowthBytes": 95880,
+                "firstRssBytes": 31825920,
+                "lastRssBytes": 33374208,
+                "rssGrowthBytes": 1548288
             },
             "responses": [
                 {
@@ -842,25 +921,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 1,
                         "retainedCallbacksAfterReset": 1,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
                             "lastUser": "user-a",
-                            "writes": 1
+                            "writes": 1,
+                            "totalWrites": 1
+                        },
+                        "staticState": {
+                            "firstUser": "user-a",
+                            "lastUser": "user-a",
+                            "writes": 1,
+                            "totalWrites": 1
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41002,
-                            "bootId": "bafa150c11fb5a40",
+                            "pid": 149421,
+                            "bootId": "75a1b78779d1b278",
                             "applicationId": 1,
                             "strategy": "s2"
                         },
-                        "timingMs": 0.0522,
+                        "timingMs": 0.0554,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -871,9 +959,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 977456,
+                            "phpUsedBytes": 1004984,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31780864
+                            "rssBytes": 31825920
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -886,6 +974,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -893,7 +982,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0522
+                                "request": 0.0554
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -914,14 +1003,15 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 86,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0133,
-                                "applicationBuild": 0.545,
-                                "request": 0.0522
+                                "serviceGraphBuild": 0.0119,
+                                "applicationBuild": 0.4519,
+                                "request": 0.0554
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -942,13 +1032,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0133,
-                                "applicationBuild": 0.545
+                                "serviceGraphBuild": 0.0119,
+                                "applicationBuild": 0.4519
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -980,25 +1071,34 @@
                         "eventCount": 2,
                         "retainedCallbacksBeforeReset": 2,
                         "retainedCallbacksAfterReset": 2,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
                             "lastUser": "user-b",
-                            "writes": 2
+                            "writes": 2,
+                            "totalWrites": 2
+                        },
+                        "staticState": {
+                            "firstUser": "user-a",
+                            "lastUser": "user-b",
+                            "writes": 2,
+                            "totalWrites": 2
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41002,
-                            "bootId": "bafa150c11fb5a40",
+                            "pid": 149421,
+                            "bootId": "75a1b78779d1b278",
                             "applicationId": 1,
                             "strategy": "s2"
                         },
-                        "timingMs": 0.0128,
+                        "timingMs": 0.009,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1009,9 +1109,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 986144,
+                            "phpUsedBytes": 1014048,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31870976
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1024,6 +1124,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -1031,7 +1132,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0128
+                                "request": 0.009
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -1052,14 +1153,15 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 87,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0133,
-                                "applicationBuild": 0.545,
-                                "request": 0.065
+                                "serviceGraphBuild": 0.0119,
+                                "applicationBuild": 0.4519,
+                                "request": 0.0644
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1092,25 +1194,34 @@
                         "eventCount": 3,
                         "retainedCallbacksBeforeReset": 3,
                         "retainedCallbacksAfterReset": 3,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
                             "lastUser": "anonymous",
-                            "writes": 3
+                            "writes": 3,
+                            "totalWrites": 3
+                        },
+                        "staticState": {
+                            "firstUser": "user-a",
+                            "lastUser": "anonymous",
+                            "writes": 3,
+                            "totalWrites": 3
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41002,
-                            "bootId": "bafa150c11fb5a40",
+                            "pid": 149421,
+                            "bootId": "75a1b78779d1b278",
                             "applicationId": 1,
                             "strategy": "s2"
                         },
-                        "timingMs": 0.0074,
+                        "timingMs": 0.0049,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1121,9 +1232,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 985384,
+                            "phpUsedBytes": 1013288,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31870976
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1136,6 +1247,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -1143,7 +1255,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0073
+                                "request": 0.0049
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -1164,14 +1276,15 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 88,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0133,
-                                "applicationBuild": 0.545,
-                                "request": 0.0723
+                                "serviceGraphBuild": 0.0119,
+                                "applicationBuild": 0.4519,
+                                "request": 0.0693
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1203,26 +1316,35 @@
                         "eventCount": 4,
                         "retainedCallbacksBeforeReset": 4,
                         "retainedCallbacksAfterReset": 4,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
                             "lastUser": "user-a",
-                            "writes": 4
+                            "writes": 4,
+                            "totalWrites": 4
+                        },
+                        "staticState": {
+                            "firstUser": "user-a",
+                            "lastUser": "user-a",
+                            "writes": 4,
+                            "totalWrites": 4
                         },
                         "transactionOpenAtEnd": true,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "exceptionClass": "RuntimeException",
                         "worker": {
-                            "pid": 41002,
-                            "bootId": "bafa150c11fb5a40",
+                            "pid": 149421,
+                            "bootId": "75a1b78779d1b278",
                             "applicationId": 1,
                             "strategy": "s2"
                         },
-                        "timingMs": 16.82,
+                        "timingMs": 13.6633,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1233,9 +1355,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1076256,
+                            "phpUsedBytes": 1104160,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33353728
+                            "rssBytes": 33374208
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1248,6 +1370,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 1,
                             "transactionControlStatements": 1,
                             "temporaryAllocations": 1,
@@ -1255,9 +1378,9 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 16.8201,
-                                "sql": 1.1711,
-                                "workload": 16.7904
+                                "request": 13.6634,
+                                "sql": 1.0257,
+                                "workload": 13.6466
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -1280,16 +1403,17 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 1,
                             "transactionControlStatements": 1,
                             "temporaryAllocations": 89,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0133,
-                                "applicationBuild": 0.545,
-                                "request": 16.8924,
-                                "sql": 1.1711,
-                                "workload": 16.7904
+                                "serviceGraphBuild": 0.0119,
+                                "applicationBuild": 0.4519,
+                                "request": 13.7327,
+                                "sql": 1.0257,
+                                "workload": 13.6466
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1324,25 +1448,34 @@
                         "eventCount": 5,
                         "retainedCallbacksBeforeReset": 5,
                         "retainedCallbacksAfterReset": 5,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
                             "lastUser": "user-a",
-                            "writes": 5
+                            "writes": 5,
+                            "totalWrites": 5
+                        },
+                        "staticState": {
+                            "firstUser": "user-a",
+                            "lastUser": "user-a",
+                            "writes": 5,
+                            "totalWrites": 5
                         },
                         "transactionOpenAtEnd": true,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41002,
-                            "bootId": "bafa150c11fb5a40",
+                            "pid": 149421,
+                            "bootId": "75a1b78779d1b278",
                             "applicationId": 1,
                             "strategy": "s2"
                         },
-                        "timingMs": 0.015,
+                        "timingMs": 0.0112,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1353,9 +1486,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1072960,
+                            "phpUsedBytes": 1100864,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33353728
+                            "rssBytes": 33374208
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1368,6 +1501,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -1375,7 +1509,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0149,
+                                "request": 0.0111,
                                 "sql": 0,
                                 "workload": 0
                             },
@@ -1400,16 +1534,17 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 1,
                             "transactionControlStatements": 1,
                             "temporaryAllocations": 90,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0133,
-                                "applicationBuild": 0.545,
-                                "request": 16.9073,
-                                "sql": 1.1711,
-                                "workload": 16.7904
+                                "serviceGraphBuild": 0.0119,
+                                "applicationBuild": 0.4519,
+                                "request": 13.7438,
+                                "sql": 1.0257,
+                                "workload": 13.6466
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1428,24 +1563,29 @@
         {
             "strategy": "s3",
             "sameWorkerProof": true,
-            "workerPid": 41006,
+            "workerPid": 149425,
             "applicationIds": [
                 1
             ],
             "correct": true,
             "violations": [],
             "negativeControlFailedAsExpected": null,
+            "negativeMechanismEvidence": null,
+            "mechanismModes": {
+                "callbacks": "created-and-reset",
+                "staticState": "created-and-reset"
+            },
             "postgresState": {
                 "reference": "rs-fail-probe-d",
                 "externallyCommittedRows": 0
             },
             "memoryEvidence": {
-                "firstPhpUsedBytes": 976064,
-                "lastPhpUsedBytes": 1067048,
-                "phpUsedGrowthBytes": 90984,
-                "firstRssBytes": 31780864,
-                "lastRssBytes": 33345536,
-                "rssGrowthBytes": 1564672
+                "firstPhpUsedBytes": 1003592,
+                "lastPhpUsedBytes": 1094952,
+                "phpUsedGrowthBytes": 91360,
+                "firstRssBytes": 31825920,
+                "lastRssBytes": 33378304,
+                "rssGrowthBytes": 1552384
             },
             "responses": [
                 {
@@ -1469,9 +1609,17 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 1,
                         "retainedCallbacksAfterReset": 0,
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
+                            "lastUser": "user-a",
+                            "writes": 1,
+                            "totalWrites": 1
+                        },
                         "staticState": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 1
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
@@ -1483,16 +1631,17 @@
                                 "database",
                                 "controlled"
                             ],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": true
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41006,
-                            "bootId": "cd7efd39e3887626",
+                            "pid": 149425,
+                            "bootId": "e8787716fdbc13e1",
                             "applicationId": 1,
                             "strategy": "s3"
                         },
-                        "timingMs": 0.0656,
+                        "timingMs": 0.0538,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1503,9 +1652,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 976064,
+                            "phpUsedBytes": 1003592,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31780864
+                            "rssBytes": 31825920
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1518,6 +1667,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -1525,8 +1675,8 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "reset": 0.011,
-                                "request": 0.0656
+                                "reset": 0.0058,
+                                "request": 0.0538
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -1548,15 +1698,16 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 86,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0136,
-                                "applicationBuild": 0.5683,
-                                "reset": 0.011,
-                                "request": 0.0656
+                                "serviceGraphBuild": 0.0125,
+                                "applicationBuild": 0.4326,
+                                "reset": 0.0058,
+                                "request": 0.0538
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1578,13 +1729,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0136,
-                                "applicationBuild": 0.5683
+                                "serviceGraphBuild": 0.0125,
+                                "applicationBuild": 0.4326
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1616,9 +1768,17 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 1,
                         "retainedCallbacksAfterReset": 0,
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-b",
+                            "lastUser": "user-b",
+                            "writes": 1,
+                            "totalWrites": 2
+                        },
                         "staticState": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 2
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
@@ -1630,16 +1790,17 @@
                                 "database",
                                 "controlled"
                             ],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": true
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41006,
-                            "bootId": "cd7efd39e3887626",
+                            "pid": 149425,
+                            "bootId": "e8787716fdbc13e1",
                             "applicationId": 1,
                             "strategy": "s3"
                         },
-                        "timingMs": 0.019,
+                        "timingMs": 0.0238,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1650,9 +1811,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 984136,
+                            "phpUsedBytes": 1012040,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31866880
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1665,6 +1826,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -1672,8 +1834,8 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "reset": 0.0042,
-                                "request": 0.0191
+                                "reset": 0.0054,
+                                "request": 0.0238
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -1695,15 +1857,16 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 87,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0136,
-                                "applicationBuild": 0.5683,
-                                "reset": 0.0152,
-                                "request": 0.0847
+                                "serviceGraphBuild": 0.0125,
+                                "applicationBuild": 0.4326,
+                                "reset": 0.0112,
+                                "request": 0.0776
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1737,9 +1900,17 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 1,
                         "retainedCallbacksAfterReset": 0,
+                        "staticStateBeforeReset": {
+                            "firstUser": "anonymous",
+                            "lastUser": "anonymous",
+                            "writes": 1,
+                            "totalWrites": 3
+                        },
                         "staticState": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 3
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
@@ -1751,16 +1922,17 @@
                                 "database",
                                 "controlled"
                             ],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": true
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41006,
-                            "bootId": "cd7efd39e3887626",
+                            "pid": 149425,
+                            "bootId": "e8787716fdbc13e1",
                             "applicationId": 1,
                             "strategy": "s3"
                         },
-                        "timingMs": 0.0109,
+                        "timingMs": 0.008,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1771,9 +1943,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 982064,
+                            "phpUsedBytes": 1009968,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31866880
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1786,6 +1958,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -1793,8 +1966,8 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "reset": 0.0026,
-                                "request": 0.0109
+                                "reset": 0.0021,
+                                "request": 0.0079
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -1816,15 +1989,16 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 88,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0136,
-                                "applicationBuild": 0.5683,
-                                "reset": 0.0178,
-                                "request": 0.0956
+                                "serviceGraphBuild": 0.0125,
+                                "applicationBuild": 0.4326,
+                                "reset": 0.0133,
+                                "request": 0.0855
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1857,9 +2031,17 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 1,
                         "retainedCallbacksAfterReset": 0,
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
+                            "lastUser": "user-a",
+                            "writes": 1,
+                            "totalWrites": 4
+                        },
                         "staticState": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 4
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
@@ -1871,17 +2053,18 @@
                                 "database",
                                 "controlled"
                             ],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": true
                         },
                         "workerReuseAllowed": true,
                         "exceptionClass": "RuntimeException",
                         "worker": {
-                            "pid": 41006,
-                            "bootId": "cd7efd39e3887626",
+                            "pid": 149425,
+                            "bootId": "e8787716fdbc13e1",
                             "applicationId": 1,
                             "strategy": "s3"
                         },
-                        "timingMs": 18.3872,
+                        "timingMs": 15.0029,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -1892,9 +2075,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1074384,
+                            "phpUsedBytes": 1102288,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33345536
+                            "rssBytes": 33378304
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -1907,6 +2090,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 1,
@@ -1914,11 +2098,11 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "reset": 0.0131,
-                                "request": 18.3871,
-                                "sql": 2.317,
-                                "transactionLifetime": 2.7037,
-                                "workload": 18.347
+                                "reset": 0.0075,
+                                "request": 15.0029,
+                                "sql": 1.8426,
+                                "transactionLifetime": 2.0474,
+                                "workload": 14.9822
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -1943,18 +2127,19 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 89,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0136,
-                                "applicationBuild": 0.5683,
-                                "reset": 0.0309,
-                                "request": 18.4827,
-                                "sql": 2.317,
-                                "transactionLifetime": 2.7037,
-                                "workload": 18.347
+                                "serviceGraphBuild": 0.0125,
+                                "applicationBuild": 0.4326,
+                                "reset": 0.0208,
+                                "request": 15.0884,
+                                "sql": 1.8426,
+                                "transactionLifetime": 2.0474,
+                                "workload": 14.9822
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -1991,9 +2176,17 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 1,
                         "retainedCallbacksAfterReset": 0,
+                        "staticStateBeforeReset": {
+                            "firstUser": "user-a",
+                            "lastUser": "user-a",
+                            "writes": 1,
+                            "totalWrites": 5
+                        },
                         "staticState": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 5
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
@@ -2005,16 +2198,17 @@
                                 "database",
                                 "controlled"
                             ],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": true
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41006,
-                            "bootId": "cd7efd39e3887626",
+                            "pid": 149425,
+                            "bootId": "e8787716fdbc13e1",
                             "applicationId": 1,
                             "strategy": "s3"
                         },
-                        "timingMs": 0.0252,
+                        "timingMs": 0.0134,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -2025,9 +2219,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1067048,
+                            "phpUsedBytes": 1094952,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33345536
+                            "rssBytes": 33378304
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -2040,6 +2234,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 1,
@@ -2047,8 +2242,8 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "reset": 0.0062,
-                                "request": 0.0253,
+                                "reset": 0.003,
+                                "request": 0.0134,
                                 "sql": 0,
                                 "transactionLifetime": 0,
                                 "workload": 0
@@ -2076,18 +2271,19 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 90,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0136,
-                                "applicationBuild": 0.5683,
-                                "reset": 0.0371,
-                                "request": 18.508,
-                                "sql": 2.317,
-                                "transactionLifetime": 2.7037,
-                                "workload": 18.347
+                                "serviceGraphBuild": 0.0125,
+                                "applicationBuild": 0.4326,
+                                "reset": 0.0238,
+                                "request": 15.1018,
+                                "sql": 1.8426,
+                                "transactionLifetime": 2.0474,
+                                "workload": 14.9822
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -2108,24 +2304,29 @@
         {
             "strategy": "s4",
             "sameWorkerProof": true,
-            "workerPid": 41010,
+            "workerPid": 149429,
             "applicationIds": [
                 1
             ],
             "correct": true,
             "violations": [],
             "negativeControlFailedAsExpected": null,
+            "negativeMechanismEvidence": null,
+            "mechanismModes": {
+                "callbacks": "not-created-by-design",
+                "staticState": "not-created-by-design"
+            },
             "postgresState": {
                 "reference": "rs-fail-probe-d",
                 "externallyCommittedRows": 0
             },
             "memoryEvidence": {
-                "firstPhpUsedBytes": 976640,
-                "lastPhpUsedBytes": 1067408,
-                "phpUsedGrowthBytes": 90768,
-                "firstRssBytes": 31784960,
-                "lastRssBytes": 33349632,
-                "rssGrowthBytes": 1564672
+                "firstPhpUsedBytes": 1004168,
+                "lastPhpUsedBytes": 1095312,
+                "phpUsedGrowthBytes": 91144,
+                "firstRssBytes": 31825920,
+                "lastRssBytes": 33378304,
+                "rssGrowthBytes": 1552384
             },
             "responses": [
                 {
@@ -2149,25 +2350,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41010,
-                            "bootId": "779ab0269d503e61",
+                            "pid": 149429,
+                            "bootId": "20990b161f445679",
                             "applicationId": 1,
                             "strategy": "s4"
                         },
-                        "timingMs": 0.054,
+                        "timingMs": 0.0442,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -2178,9 +2388,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 976640,
+                            "phpUsedBytes": 1004168,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31784960
+                            "rssBytes": 31825920
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -2193,6 +2403,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 2,
@@ -2200,7 +2411,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.054
+                                "request": 0.0442
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -2221,14 +2432,15 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 87,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0622,
-                                "applicationBuild": 0.5964,
-                                "request": 0.054
+                                "serviceGraphBuild": 0.012,
+                                "applicationBuild": 0.4448,
+                                "request": 0.0442
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -2249,13 +2461,14 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 85,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0622,
-                                "applicationBuild": 0.5964
+                                "serviceGraphBuild": 0.012,
+                                "applicationBuild": 0.4448
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -2287,25 +2500,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41010,
-                            "bootId": "779ab0269d503e61",
+                            "pid": 149429,
+                            "bootId": "20990b161f445679",
                             "applicationId": 1,
                             "strategy": "s4"
                         },
-                        "timingMs": 0.0118,
+                        "timingMs": 0.0099,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -2316,9 +2538,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 984496,
+                            "phpUsedBytes": 1012400,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31870976
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -2331,6 +2553,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 2,
@@ -2338,7 +2561,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0118
+                                "request": 0.0099
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -2359,14 +2582,15 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 89,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0622,
-                                "applicationBuild": 0.5964,
-                                "request": 0.0658
+                                "serviceGraphBuild": 0.012,
+                                "applicationBuild": 0.4448,
+                                "request": 0.0541
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -2399,25 +2623,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41010,
-                            "bootId": "779ab0269d503e61",
+                            "pid": 149429,
+                            "bootId": "20990b161f445679",
                             "applicationId": 1,
                             "strategy": "s4"
                         },
-                        "timingMs": 0.0069,
+                        "timingMs": 0.0056,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -2428,9 +2661,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 982424,
+                            "phpUsedBytes": 1010328,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 31870976
+                            "rssBytes": 31911936
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -2443,6 +2676,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 2,
@@ -2450,7 +2684,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.007
+                                "request": 0.0055
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -2471,14 +2705,15 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 91,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0622,
-                                "applicationBuild": 0.5964,
-                                "request": 0.0728
+                                "serviceGraphBuild": 0.012,
+                                "applicationBuild": 0.4448,
+                                "request": 0.0596
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -2510,26 +2745,35 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "exceptionClass": "RuntimeException",
                         "worker": {
-                            "pid": 41010,
-                            "bootId": "779ab0269d503e61",
+                            "pid": 149429,
+                            "bootId": "20990b161f445679",
                             "applicationId": 1,
                             "strategy": "s4"
                         },
-                        "timingMs": 22.6693,
+                        "timingMs": 14.9347,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -2540,9 +2784,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1074744,
+                            "phpUsedBytes": 1102648,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33349632
+                            "rssBytes": 33378304
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -2555,6 +2799,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 2,
@@ -2562,10 +2807,10 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 22.6692,
-                                "sql": 2.0731,
-                                "transactionLifetime": 2.3786,
-                                "workload": 22.6401
+                                "request": 14.9347,
+                                "sql": 1.6897,
+                                "transactionLifetime": 1.9077,
+                                "workload": 14.918
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 0,
@@ -2589,17 +2834,18 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 93,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0622,
-                                "applicationBuild": 0.5964,
-                                "request": 22.742,
-                                "sql": 2.0731,
-                                "transactionLifetime": 2.3786,
-                                "workload": 22.6401
+                                "serviceGraphBuild": 0.012,
+                                "applicationBuild": 0.4448,
+                                "request": 14.9943,
+                                "sql": 1.6897,
+                                "transactionLifetime": 1.9077,
+                                "workload": 14.918
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,
@@ -2635,25 +2881,34 @@
                         "eventCount": 1,
                         "retainedCallbacksBeforeReset": 0,
                         "retainedCallbacksAfterReset": 0,
-                        "staticState": {
+                        "staticStateBeforeReset": {
+                            "firstUser": null,
                             "lastUser": null,
-                            "writes": 0
+                            "writes": 0,
+                            "totalWrites": 0
+                        },
+                        "staticState": {
+                            "firstUser": null,
+                            "lastUser": null,
+                            "writes": 0,
+                            "totalWrites": 0
                         },
                         "transactionOpenAtEnd": false,
                         "reset": {
                             "attempted": false,
                             "failed": false,
                             "services": [],
-                            "lazyProbeRealized": false
+                            "lazyProbeRealized": false,
+                            "staticStateReset": false
                         },
                         "workerReuseAllowed": true,
                         "worker": {
-                            "pid": 41010,
-                            "bootId": "779ab0269d503e61",
+                            "pid": 149429,
+                            "bootId": "20990b161f445679",
                             "applicationId": 1,
                             "strategy": "s4"
                         },
-                        "timingMs": 0.0185,
+                        "timingMs": 0.0102,
                         "runtimeConfiguration": {
                             "phpVersion": "8.4.15",
                             "opcacheEnable": false,
@@ -2664,9 +2919,9 @@
                         },
                         "memory": {
                             "phpUsageBytes": 2097152,
-                            "phpUsedBytes": 1067408,
+                            "phpUsedBytes": 1095312,
                             "phpPeakBytes": 2097152,
-                            "rssBytes": 33349632
+                            "rssBytes": 33378304
                         },
                         "metricsDelta": {
                             "applicationBuilds": 0,
@@ -2679,6 +2934,7 @@
                             "servicesRebuilt": 0,
                             "connectionsCreated": 0,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 0,
                             "transactionControlStatements": 0,
                             "temporaryAllocations": 2,
@@ -2686,7 +2942,7 @@
                             "phasesMs": {
                                 "serviceGraphBuild": 0,
                                 "applicationBuild": 0,
-                                "request": 0.0185,
+                                "request": 0.0102,
                                 "sql": 0,
                                 "transactionLifetime": 0,
                                 "workload": 0
@@ -2713,17 +2969,18 @@
                             "servicesRebuilt": 7,
                             "connectionsCreated": 1,
                             "connectionsReused": 0,
+                            "connectionsReleased": 0,
                             "sqlStatements": 2,
                             "transactionControlStatements": 2,
                             "temporaryAllocations": 95,
                             "rollbackRecoveries": 0,
                             "phasesMs": {
-                                "serviceGraphBuild": 0.0622,
-                                "applicationBuild": 0.5964,
-                                "request": 22.7605,
-                                "sql": 2.0731,
-                                "transactionLifetime": 2.3786,
-                                "workload": 22.6401
+                                "serviceGraphBuild": 0.012,
+                                "applicationBuild": 0.4448,
+                                "request": 15.0045,
+                                "sql": 1.6897,
+                                "transactionLifetime": 1.9077,
+                                "workload": 14.918
                             },
                             "phaseCounts": {
                                 "serviceGraphBuild": 1,

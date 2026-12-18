@@ -12,6 +12,7 @@ $assert = static function (bool $condition, string $message): void {
 };
 
 $spawn = static function () use ($root): array {
+    $pipes = [];
     $process = proc_open(
         [PHP_BINARY, '-d', 'zend.assertions=1', $root . '/experiments/runtime-shift/application/cli-worker.php'],
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
@@ -47,17 +48,23 @@ $close = static function (array $pipes, mixed $process): void {
 };
 
 [$process, $pipes] = $spawn();
-try {
-    $healthy = $roundTrip($pipes, ['workload' => 'w0', 'user' => 'user-a', 'org' => 'org-a', 'requestId' => 'replacement-before']);
-    $failedReset = $roundTrip($pipes, ['workload' => 'w0', 'user' => 'user-a', 'org' => 'org-a', 'resetFailure' => '1', 'requestId' => 'replacement-reset-failure']);
-    $afterFailure = $roundTrip($pipes, ['workload' => 'w0', 'user' => 'user-a', 'org' => 'org-a', 'requestId' => 'replacement-after-failure']);
-} finally {
-    $close($pipes, $process);
-}
+$healthy = $roundTrip($pipes, ['workload' => 'w0', 'user' => 'user-a', 'org' => 'org-a', 'requestId' => 'replacement-before']);
+$failedReset = $roundTrip($pipes, ['workload' => 'w0', 'user' => 'user-a', 'org' => 'org-a', 'resetFailure' => '1', 'requestId' => 'replacement-reset-failure']);
 
 $assert($healthy['status'] === 200, 'initial worker request was not healthy');
 $assert($failedReset['status'] === 503 && ($failedReset['body']['workerReuseAllowed'] ?? true) === false, 'failed reset did not forbid worker reuse');
-$assert($afterFailure['status'] === 503 && str_contains((string) ($afterFailure['body']['error'] ?? ''), 'unsafe'), 'unsafe worker continued serving presumed-safe requests');
+$retired = false;
+$deadline = microtime(true) + 2.0;
+while (microtime(true) < $deadline) {
+    $status = proc_get_status($process);
+    if (!$status['running']) {
+        $retired = true;
+        break;
+    }
+    usleep(50000);
+}
+$close($pipes, $process);
+$assert($retired, 'unsafe worker did not retire after sending the reset-failure response');
 
 [$replacementProcess, $replacementPipes] = $spawn();
 try {

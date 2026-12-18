@@ -1,0 +1,217 @@
+{
+    "suite": "runtime-shift-persistent-pdo",
+    "generatedAt": "2026-12-18T18:00:17+00:00",
+    "environment": {
+        "phpFpm": "PHP 8.4.28 (fpm-fcgi) (built: Nov 19 2026 20:03:14) (NTS)",
+        "postgres": "pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test"
+    },
+    "measurementModel": "one nginx + one static PHP-FPM worker per cell; one unmeasured W6 warmup then 12 sequential W6 backend-identity requests; no concurrency; timings are evidence but backend-pid identity is the structural result",
+    "cells": [
+        {
+            "cell": "php-fpm-normal-pdo",
+            "requests": 12,
+            "backendPids": [
+                149599,
+                149600,
+                149601,
+                149602,
+                149603,
+                149604,
+                149605,
+                149606,
+                149607,
+                149608,
+                149609,
+                149610
+            ],
+            "distinctBackendPids": 12,
+            "phpWorkerPids": [
+                149597
+            ],
+            "latencyMedianMs": 12.1059,
+            "samples": [
+                {
+                    "latencyMs": 13.3619,
+                    "backendPid": 149599,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 11.0841,
+                    "backendPid": 149600,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 11.657,
+                    "backendPid": 149601,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 11.642,
+                    "backendPid": 149602,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 11.806,
+                    "backendPid": 149603,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 12.723,
+                    "backendPid": 149604,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 13.4208,
+                    "backendPid": 149605,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 12.434,
+                    "backendPid": 149606,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 12.0361,
+                    "backendPid": 149607,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 12.2671,
+                    "backendPid": 149608,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 11.0669,
+                    "backendPid": 149609,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 12.1059,
+                    "backendPid": 149610,
+                    "phpWorkerPid": 149597,
+                    "transactionOpenAtEnd": false
+                }
+            ]
+        },
+        {
+            "cell": "php-fpm-persistent-pdo",
+            "requests": 12,
+            "backendPids": [
+                149615
+            ],
+            "distinctBackendPids": 1,
+            "phpWorkerPids": [
+                149614
+            ],
+            "latencyMedianMs": 0.586,
+            "samples": [
+                {
+                    "latencyMs": 0.783,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.6151,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 2.0978,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.7401,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.586,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.5729,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.622,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.5531,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.535,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.5219,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.5329,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                },
+                {
+                    "latencyMs": 0.5131,
+                    "backendPid": 149615,
+                    "phpWorkerPid": 149614,
+                    "transactionOpenAtEnd": false
+                }
+            ]
+        }
+    ],
+    "unfinishedTransactionControl": {
+        "cell": "php-fpm-persistent-pdo-unfinished-transaction",
+        "before": {
+            "backendPid": 149620,
+            "transactionOpenAtEnd": false
+        },
+        "failure": {
+            "error": "Synthetic business failure with unfinished transaction",
+            "backendPid": null,
+            "transactionOpenAtEnd": true
+        },
+        "after": {
+            "backendPid": 149620,
+            "transactionOpenAtEnd": false
+        },
+        "pgStatActivityAfter": {
+            "state": "idle",
+            "wait_event_type": "Client",
+            "wait_event": "ClientRead",
+            "query": "DEALLOCATE pdo_stmt_00000003"
+        },
+        "externallyCommittedRows": 0
+    }
+}

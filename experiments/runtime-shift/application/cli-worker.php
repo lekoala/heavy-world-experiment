@@ -15,4 +15,8 @@ while (($line = fgets(STDIN)) !== false) {
     }
     $result = $kernel->handleQuery($query);
     echo json_encode($result, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), "\n";
+    fflush(STDOUT);
+    if (!$kernel->workerReuseAllowed()) {
+        exit(0);
+    }
 }

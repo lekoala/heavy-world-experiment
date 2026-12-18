@@ -24,7 +24,7 @@ foreach ($cellList as $cell) {
         $cells[$cell['runtime']] = $cell;
     }
 }
-foreach (['r1', 'r2', 'r3', 'r4', 'r5', 'r6'] as $runtime) {
+foreach (['r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7', 'r8'] as $runtime) {
     $assert(isset($cells[$runtime]), 'missing runtime cell ' . $runtime);
     $assert(($cells[$runtime]['requestCount'] ?? 0) > 0, $runtime . ' has no requests');
 }
@@ -52,6 +52,21 @@ foreach (['r4', 'r6'] as $runtime) {
 }
 $assert((int) ($cells['r5']['structuralSums']['boot.applicationBuilds'] ?? 0) === $requests, 'r5 did not reconstruct the worker/application per request');
 $assert(count($cells['r5']['workerPids']) === $requests, 'r5 max_jobs=1 did not recycle the worker process per request');
+
+// FrankenPHP resource-lifetime decomposition: r3=A (application and
+// connection rebuilt), r7=B (application rebuilt, connection reused), r8=C
+// (application persistent, connection rotated), r4=D (both persistent).
+$assert((int) ($cells['r7']['structuralSums']['boot.applicationBuilds'] ?? 0) === $requests, 'r7 did not rebuild the application per request');
+$assert(count($cells['r7']['applicationIds']) === $requests, 'r7 application identity did not change per request');
+$assert(count($cells['r7']['workerBootIds'] ?? []) === 1, 'r7 worker boot identity changed');
+$assert((int) ($cells['r7']['structuralSums']['connectionsCreated'] ?? 0) <= 1, 'r7 did not reuse the worker-lifetime connection');
+$assert((int) ($cells['r7']['structuralSums']['connectionsReused'] ?? 0) > 0, 'r7 has no connection reuse evidence');
+$assert((int) ($cells['r7']['structuralSums']['resets'] ?? 0) === $requests, 'r7 did not reset the retained connection once per request');
+$assert((int) ($cells['r7']['structuralSums']['servicesReset'] ?? 0) === $requests, 'r7 retained-resource reset count mismatch');
+$assert(count($cells['r8']['applicationIds']) === 1, 'r8 did not retain one application');
+$assert((int) ($cells['r8']['structuralSums']['resets'] ?? 0) === $requests, 'r8 did not reset once per request');
+$assert((int) ($cells['r8']['structuralSums']['connectionsCreated'] ?? -1) === (int) ($cells['r3']['structuralSums']['connectionsCreated'] ?? -2), 'r8 did not rotate connections at the same boundary as r3');
+$assert((int) ($cells['r8']['structuralSums']['connectionsReleased'] ?? -1) === (int) ($cells['r8']['structuralSums']['connectionsCreated'] ?? -2), 'r8 connection releases do not match creations');
 
 $sqlByRuntime = [];
 foreach ($cells as $runtime => $cell) {

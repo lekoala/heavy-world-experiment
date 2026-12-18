@@ -25,7 +25,15 @@ $median = static function (array $values): float {
 };
 
 $cells = [];
-foreach (['s1', 's2', 's3', 's4'] as $strategy) {
+foreach (['s1', 's2', 's3', 's4', 's5', 's6'] as $strategy) {
+    // Reset mutable fixture state before every lifecycle cell. W3 includes
+    // cardinality-dependent count queries by design; without a per-cell reset,
+    // later strategies would measure larger tables merely because earlier
+    // strategies already wrote rows.
+    exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($root . '/bin/runtime-shift-setup.php') . ' >/dev/null', $setupOutput, $setupCode);
+    if ($setupCode !== 0) {
+        throw new RuntimeException('Runtime-shift fixture setup failed');
+    }
     $process = proc_open(
         'RUNTIME_SHIFT_STRATEGY=' . escapeshellarg($strategy) . ' ' . escapeshellarg(PHP_BINARY) . ' -d zend.assertions=1 ' . escapeshellarg($root . '/experiments/runtime-shift/application/cli-worker.php'),
         [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']],
@@ -37,6 +45,8 @@ foreach (['s1', 's2', 's3', 's4'] as $strategy) {
     }
     $latencies = [];
     $applicationTimes = [];
+    $latenciesByWorkload = [];
+    $applicationTimesByWorkload = [];
     $resetTimes = [];
     $structural = [];
     $applicationIds = [];
@@ -51,8 +61,11 @@ foreach (['s1', 's2', 's3', 's4'] as $strategy) {
                 'requestId' => $strategy . '-' . $i,
             ]);
             $latencies[] = (microtime(true) - $started) * 1000;
+            $workload = $workloads[$i % count($workloads)];
+            $latenciesByWorkload[$workload][] = end($latencies);
             $body = $response['body'];
             $applicationTimes[] = (float) ($body['timingMs'] ?? 0.0);
+            $applicationTimesByWorkload[$workload][] = end($applicationTimes);
             $applicationIds[] = (int) ($body['worker']['applicationId'] ?? 0);
             $delta = $body['metricsDelta'] ?? [];
             $resetTimes[] = (float) ($delta['phasesMs']['reset'] ?? 0.0);
@@ -75,6 +88,13 @@ foreach (['s1', 's2', 's3', 's4'] as $strategy) {
         }
         proc_close($process);
     }
+    $perWorkload = [];
+    foreach ($workloads as $workload) {
+        $perWorkload[$workload] = [
+            'externalLatencyMedianMs' => round($median($latenciesByWorkload[$workload] ?? []), 4),
+            'applicationTimeMedianMs' => round($median($applicationTimesByWorkload[$workload] ?? []), 4),
+        ];
+    }
     $cells[$strategy] = [
         'strategy' => $strategy,
         'requests' => $requestCount,
@@ -84,6 +104,7 @@ foreach (['s1', 's2', 's3', 's4'] as $strategy) {
         'resetTimeTotalMs' => round(array_sum($resetTimes), 4),
         'distinctApplicationIds' => count(array_unique($applicationIds)),
         'structuralSums' => $structural,
+        'perWorkload' => $perWorkload,
     ];
 }
 
@@ -91,7 +112,7 @@ $artifact = [
     'suite' => 'runtime-shift-strategies',
     'generatedAt' => gmdate('c'),
     'php' => PHP_VERSION,
-    'measurementModel' => 'newline-delimited requests to one persistent CLI worker per strategy; server-independent application lifecycle cost; s2 is a negative control, never a valid strategy',
+    'measurementModel' => 'newline-delimited requests to one persistent CLI worker per strategy; fixture state is rebuilt before every strategy so W3 table cardinality starts equal; server-independent application/resource lifecycle cost; s2 is a negative control, never a valid strategy; s5 rebuilds the application around a reused connection while s6 retains the application and rotates the connection',
     'cells' => $cells,
 ];
 if (!is_dir(dirname($out))) {

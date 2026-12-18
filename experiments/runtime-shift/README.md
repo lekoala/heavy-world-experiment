@@ -16,6 +16,8 @@ Runtimes:
 | R4 | FrankenPHP worker mode | persistent application, explicit reset |
 | R5 | RoadRunner `max_jobs=1` | worker process reconstructed after every request |
 | R6 | RoadRunner `max_jobs=0` | persistent application, explicit reset |
+| R7 | FrankenPHP worker mode | application rebuilt per request, worker-level PostgreSQL connection reused |
+| R8 | FrankenPHP worker mode | persistent application reset per request, PostgreSQL connection rotated per request |
 
 Lifecycle strategies in the shared application:
 
@@ -25,8 +27,10 @@ Lifecycle strategies in the shared application:
 | S2 | persistence without cleanup | intentional negative control; it must fail isolation |
 | S3 | persistence with targeted reset | candidate persistent lifecycle |
 | S4 | stateless persistent services with explicit per-request context | candidate persistent lifecycle |
+| S5 | rebuilt application around a worker-lifetime connection with an explicit connection cleanup boundary | resource-lifetime decomposition cell B |
+| S6 | persistent application with a rotated connection | resource-lifetime decomposition cell C |
 
-Workloads: minimal HTTP response (`w0`), service-graph resolution (`w1`), PostgreSQL read (`w2`), transactional write (`w3`), HTML rendering (`w4`), and application exception after mutation (`w5`).
+Workloads: minimal HTTP response (`w0`), service-graph resolution (`w1`), PostgreSQL read (`w2`), transactional write (`w3`), HTML rendering (`w4`), application exception after mutation (`w5`), and backend identity (`w6`, reserved for the PHP-FPM persistent-PDO probe).
 
 The shared implementation lives in `src/RuntimeShift/` and `application/`. It uses synthetic users, organizations, products and orders only. PostgreSQL state is recreated by `bin/runtime-shift-setup.php` in the disposable `runtime_shift` schema.
 
@@ -65,6 +69,12 @@ Separate worker-count/client-concurrency probe:
 make bench-runtime-concurrency
 ```
 
+Persistent-PDO resource probe under PHP-FPM, including backend identity and an unfinished-transaction control:
+
+```bash
+make probe-runtime-persistent-pdo
+```
+
 Continuous closed-loop saturation matrix (rebuilt vs persistent within each runtime family). It uses `diagnosticsOff=1` so the large observability envelope and unused metric snapshots/differentials are not computed or serialized in every saturated response. W3 uses `stateCountsOff=1`: the measured request keeps the transactional order write while the growing table cardinality is verified through a fresh harness-side connection after each cell, avoiding a cardinality-dependent scan in the hot path:
 
 ```bash
@@ -77,11 +87,13 @@ Runtime binaries are downloaded into the ignored `runtime/bin/` directory by `bi
 
 Published raw artifacts live in `benchmarks/results/`:
 
-- `runtime-shift-isolation.json` — same-worker A/B/C/D/E isolation sequence for S1–S4;
-- `runtime-shift-matrix.json` — six-runtime HTTP matrix with structural counters, latency dispersion, memory and process CPU evidence;
+- `runtime-shift-isolation.json` — same-worker A/B/C/D/E isolation sequence for S1–S4, with independent callback/static-state mechanism evidence;
+- `runtime-shift-matrix.json` — eight-runtime HTTP matrix with structural counters, latency dispersion, memory and process CPU evidence;
 - `runtime-shift-amortization.json` — direct PHP, Kaly DI dynamic and Symfony DI compiled in hot-container and rebuilt-container persistent HTTP workers;
 - `runtime-shift-longevity-100.json`, `runtime-shift-longevity-1000.json`, `runtime-shift-longevity-10000.json` — persistent-worker long-running behavior;
-- `runtime-shift-strategies.json` — server-independent lifecycle cost of S1–S4;
+- `runtime-shift-strategies.json` — server-independent lifecycle cost of S1–S6;
+- `runtime-shift-worker-supervision.json` — automatic worker replacement after controlled reset failure in FrankenPHP and RoadRunner;
+- `runtime-shift-persistent-pdo.json` — PHP-FPM persistent-PDO backend reuse and session-state hazard control;
 - `runtime-shift-concurrency.json` — separate worker-count/client-concurrency probe for the correct persistent strategy;
 - `runtime-shift-saturation.json` — continuous closed-loop saturation matrix for W0/W2/W3 at client concurrency 1/4/16, three repetitions per cell, exact lane windows and external fixture-row verification.
 
