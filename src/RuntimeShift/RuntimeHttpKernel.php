@@ -15,8 +15,9 @@ final class RuntimeHttpKernel
     private readonly string $workerBootId;
     private ?RuntimeApplication $application = null;
 
-    public function __construct(private readonly RuntimeConfig $config)
-    {
+    public function __construct(
+        private readonly RuntimeConfig $config,
+    ) {
         $this->metrics = new RuntimeMetrics();
         $this->workerBootId = bin2hex(random_bytes(8));
     }
@@ -33,7 +34,7 @@ final class RuntimeHttpKernel
             $bootDiff = RuntimeMetrics::diff($beforeBoot, $this->metrics->export());
         }
         $result = $this->application->handle($input);
-        if ($bootDiff !== null) {
+        if ($bootDiff !== null && $input->diagnostics) {
             $result['body']['applicationBoot'] = $bootDiff;
         }
         return $result;

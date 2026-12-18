@@ -126,20 +126,22 @@ final class RuntimeApplication
             }
         }
 
-        $payload += [
-            'workload' => $input->workload,
-            'requestedIdentity' => ['user' => $input->user, 'organization' => $input->organization],
-            'observedIdentity' => ['user' => $snapshot['user'], 'organization' => $snapshot['organization']],
-            'permissionOrder.read' => $snapshot['permissions']['order.read'] ?? null,
-            'cache' => $snapshot['cache'],
-            'eventCount' => $snapshot['eventCount'],
-            'retainedCallbacksBeforeReset' => $retainedCallbacksBeforeReset,
-            'retainedCallbacksAfterReset' => $this->callbackRetainer->retainedCount(),
-            'staticState' => StaticStateProbe::snapshot(),
-            'transactionOpenAtEnd' => $this->database->transactionOpen(),
-            'reset' => $reset,
-            'workerReuseAllowed' => !$this->unsafe && !$this->resetCoordinator->unsafe(),
-        ];
+        $payload['workload'] = $input->workload;
+        if ($input->diagnostics) {
+            $payload += [
+                'requestedIdentity' => ['user' => $input->user, 'organization' => $input->organization],
+                'observedIdentity' => ['user' => $snapshot['user'], 'organization' => $snapshot['organization']],
+                'permissionOrder.read' => $snapshot['permissions']['order.read'] ?? null,
+                'cache' => $snapshot['cache'],
+                'eventCount' => $snapshot['eventCount'],
+                'retainedCallbacksBeforeReset' => $retainedCallbacksBeforeReset,
+                'retainedCallbacksAfterReset' => $this->callbackRetainer->retainedCount(),
+                'staticState' => StaticStateProbe::snapshot(),
+                'transactionOpenAtEnd' => $this->database->transactionOpen(),
+                'reset' => $reset,
+                'workerReuseAllowed' => !$this->unsafe && !$this->resetCoordinator->unsafe(),
+            ];
+        }
         if ($failure !== null) {
             $payload['exceptionClass'] = $failure::class;
         }
@@ -235,22 +237,24 @@ final class RuntimeApplication
             'strategy' => $this->config['strategy'],
         ];
         $payload['timingMs'] = round($durationMs, 4);
-        $payload['runtimeConfiguration'] = [
-            'phpVersion' => PHP_VERSION,
-            'opcacheEnable' => ini_get('opcache.enable'),
-            'opcacheEnableCli' => ini_get('opcache.enable_cli'),
-            'opcacheJit' => ini_get('opcache.jit'),
-            'zendAssertions' => ini_get('zend.assertions'),
-            'opcacheStatusAvailable' => function_exists('opcache_get_status') && is_array(opcache_get_status(false)),
-        ];
-        $payload['memory'] = [
-            'phpUsageBytes' => memory_get_usage(true),
-            'phpUsedBytes' => memory_get_usage(),
-            'phpPeakBytes' => memory_get_peak_usage(true),
-            'rssBytes' => self::residentMemoryBytes(),
-        ];
-        $payload['metricsDelta'] = RuntimeMetrics::diff($before, $after);
-        $payload['metricsCumulative'] = $after;
+        if ($input->diagnostics) {
+            $payload['runtimeConfiguration'] = [
+                'phpVersion' => PHP_VERSION,
+                'opcacheEnable' => ini_get('opcache.enable'),
+                'opcacheEnableCli' => ini_get('opcache.enable_cli'),
+                'opcacheJit' => ini_get('opcache.jit'),
+                'zendAssertions' => ini_get('zend.assertions'),
+                'opcacheStatusAvailable' => function_exists('opcache_get_status') && is_array(opcache_get_status(false)),
+            ];
+            $payload['memory'] = [
+                'phpUsageBytes' => memory_get_usage(true),
+                'phpUsedBytes' => memory_get_usage(),
+                'phpPeakBytes' => memory_get_peak_usage(true),
+                'rssBytes' => self::residentMemoryBytes(),
+            ];
+            $payload['metricsDelta'] = RuntimeMetrics::diff($before, $after);
+            $payload['metricsCumulative'] = $after;
+        }
         return ['status' => $status, 'body' => $payload];
     }
 
