@@ -31,7 +31,6 @@ $distributions = [];
 $variants = [];
 $workShapes = [];
 $deadlockAttempts = 0;
-$retrySuccesses = 0;
 
 foreach ($cells as $cellValue) {
     $cell = asArray($cellValue, 'cell');
@@ -39,7 +38,7 @@ foreach ($cells as $cellValue) {
     $distributionName = asString($cell['distribution'] ?? null, 'distribution');
     $workShape = asString($cell['workShape'] ?? null, 'workShape');
     $variant = asString($cell['variant'] ?? null, 'variant');
-    asString($cell['retryPolicy'] ?? null, 'retryPolicy');
+    $retryPolicy = asString($cell['retryPolicy'] ?? null, 'retryPolicy');
     $cellId = asString($cell['cellId'] ?? null, 'cellId');
     $workerCount = asInt($cell['workerCount'] ?? null, 'workerCount');
     $maxAttempts = asInt($cell['maxAttempts'] ?? null, 'maxAttempts');
@@ -74,7 +73,11 @@ foreach ($cells as $cellValue) {
     requireCondition($retryCount === $attemptCount - $observed, $cellId . ' retry accounting mismatch');
     requireCondition(asInt($aggregate['operationsRecoveredByRetry'] ?? null, 'operationsRecoveredByRetry') >= 0, $cellId . ' invalid recovered count');
     requireCondition(asInt($aggregate['operationsFailedAfterRetries'] ?? null, 'operationsFailedAfterRetries') >= 0, $cellId . ' invalid failed-after-retry count');
-    requireCondition(asInt($aggregate['deadlockAttempts'] ?? null, 'deadlockAttempts') >= 0, $cellId . ' invalid deadlock attempts');
+    $cellDeadlockAttempts = asInt($aggregate['deadlockAttempts'] ?? null, 'deadlockAttempts');
+    requireCondition($cellDeadlockAttempts >= 0, $cellId . ' invalid deadlock attempts');
+    if ($retryPolicy === 'deadlock-retry' && $cellDeadlockAttempts > 0) {
+        requireCondition($retryCount > 0, $cellId . ' deadlocks must produce retry attempts under the retry policy');
+    }
     requireCondition(asInt($aggregate['serializationFailureAttempts'] ?? null, 'serializationFailureAttempts') >= 0, $cellId . ' invalid serialization attempts');
     requireCondition(asFloat($aggregate['goodputPerSecond'] ?? null, 'goodput') > 0.0, $cellId . ' has no goodput');
     assertDistribution(asArray($aggregate['operationLatencyMs'] ?? null, 'operation latency'), $observed, $cellId);
@@ -133,9 +136,6 @@ foreach ($cells as $cellValue) {
         requireCondition(abs($attemptSum - $transactionMs) < 0.01, $cellId . ' attempt sum mismatch');
         $insideWork += asFloat($operation['insideWorkMs'] ?? null, 'insideWorkMs');
         $outsideWork += asFloat($operation['outsideWorkMs'] ?? null, 'outsideWorkMs');
-        if (asBool($operation['success'] ?? null, 'operation success') && asInt($operation['retryCount'] ?? null, 'operation retries') > 0) {
-            $retrySuccesses++;
-        }
     }
     if ($workShape === 'inside' && $controlledWorkMs > 0.0) {
         requireCondition($insideWork > 0.0, $cellId . ' did not measure inside-transaction work');
@@ -164,7 +164,6 @@ foreach (['baseline', 'outside', 'inside'] as $shape) {
     requireCondition(isset($workShapes[$shape]), 'missing work shape ' . $shape);
 }
 requireCondition($deadlockAttempts > 0, 'the pair-hot retry workload did not exercise PostgreSQL deadlocks');
-requireCondition($retrySuccesses > 0, 'the deadlock-retry workload did not produce a successful retried operation');
 
 echo 'coordination-tax artifact ok: ' . count($cells) . " cells\n";
 

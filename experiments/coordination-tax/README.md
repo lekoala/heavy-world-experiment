@@ -98,7 +98,7 @@ The artifact assertion requires, for every cell:
 - `reserved <= on_hand` remains true;
 - every worker completes without stderr;
 - controlled inside/outside work is actually observed in the shapes that declare it;
-- the pair-hot workload exercises real PostgreSQL deadlocks and the retry policy produces at least one recovered operation.
+- the pair-hot workload exercises real PostgreSQL deadlocks and the retry policy records retry attempts; whether any operation is recovered is a measured result, not a structural invariant.
 
 These are structural contracts. The CI gate does not assume that any timing ratio is stable across machines.
 
