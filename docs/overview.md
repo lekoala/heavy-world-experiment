@@ -1,6 +1,6 @@
 # What Heavy World Taught Us
 
-*Five phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
+*Six phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
 
 Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering and runtime profiling.
 
@@ -82,6 +82,20 @@ Compiled dependency injection also changes role: it remains useful for cold star
 
 [Runtime shift experiment](runtime-shift.md)
 
+## Phase VI — The Coordination Tax
+
+**What happens when efficient executions must coordinate?**
+
+Individual efficiency does not guarantee global throughput. When concurrent orders mostly touch different stock rows, placing 2 ms of controlled application work inside the lock-holding transaction has only a small and unstable effect. When operations converge on popular or hot rows, the same lock-scoped work reduces measured goodput by 42.5% at four-worker popular-product contention and by about 60% on the hot row, while sharply inflating p95 latency. At already-convoyed eight-worker popular contention, the incremental effect can be masked rather than additive.
+
+Transaction architecture still matters structurally: use-case-owned transactions remove nested savepoint control, and native atomicity reduces inventory SQL. But under contention, the largest measured effect is the duration of the critical section itself.
+
+Deadlock recovery is also not economically neutral. In an adversarial opposing-order workload, immediate retries raised successful operations from 1–3/18 to 9/18 but consumed 122.6–152.7 s of repeated post-first-attempt work across workers and still left half the operations unsuccessful. Retrying is therefore a designed trade-off: correctness recovery does not imply capacity recovery.
+
+**Lesson:** Measure successful business throughput under real contention. Keep critical sections short, make lock ordering and retry policy explicit, and do not confuse individual operation latency with coordinated system goodput.
+
+[Coordination tax experiment](../experiments/coordination-tax/README.md)
+
 ## Four dimensions of execution cost
 
 | Dimension  | Question                                   | Typical improvement                                 |
@@ -134,4 +148,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Raw evidence](../benchmarks/results/)
+[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Raw evidence](../benchmarks/results/)

@@ -1,6 +1,7 @@
 /benchmarks/results/benchmark.json
 /benchmarks/results/ci-benchmark.json
 /benchmarks/results/ci-cross-process-http-matrix.json
+/benchmarks/results/ci-coordination-tax.json
 /benchmarks/results/ci-di-resolution-cost.json
 /benchmarks/results/ci-e2e-preparation.json
 /benchmarks/results/ci-e2e-preparation.jsonl
