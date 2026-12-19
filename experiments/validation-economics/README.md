@@ -291,6 +291,52 @@ arms stay flat around 0.5-0.7 s).
   Runtime API should expose amortized probing directly is a demonstrated-need
   input to a future engine decision — not evidence that the engine is wrong.
 
+### Workflow E advisory (probe-level, single iteration, small)
+
+`measure-advisory.php` measures what callgraph `impact` + mago explain about
+each defect at the moment the developer is about to commit — as explanation
+and prioritization evidence, never as selection. Verdicts compare impact's
+flagged test files against the qualified failure signatures.
+
+| defect (mutation site) | depth 1 | depth 3 | fanout (files) |
+|---|---|---|---|
+| transfer-guard (Inventory) | hit | hit | 4 |
+| order-total-quantity (OrderService) | hit | hit | 2 |
+| cancel-no-release (OrderService) | hit | hit | 3 |
+| double-payment (OrderService) | hit | hit | 2 |
+| seeded-price-formula (fixtures) | hit | hit | 6 |
+| release-over-reserved (Inventory) | hit | hit | 3 |
+| boundary-no-transaction (src/Infra) | partial | partial | 1 |
+
+Measured advisory facts:
+
+- **Direct service-coupling mutations are well explained**: impact flags the
+  signature test files with small fan-out (2–4 files) already at depth 1 —
+  the advisory correctly answers "why is this validation relevant".
+- **The fixture mutation is flagged through fixture-adjacent support files**
+  (resources.php, matrix files) with the signature isolation test among them,
+  at the cost of noise — correctness through widening.
+- **Preserved anomaly**: the `boundary-no-transaction` mutation shows a
+  context-dependent discrepancy the harness does not explain. In isolation
+  (single mutation in a clean worktree), impact at depth 3 correctly fans out
+  to 46 tests across 14 files — the universal usage of the transaction
+  boundary is itself the widening signal, and impact even emits a widened
+  phpunit filter. Inside the cumulative corpus replay the same mutation flags
+  only one unrelated test file at any depth. Whether this is graph staleness
+  in long-lived incremental indexes, truncation of middot-separated test
+  lists, or a corpus-context artifact is unresolved; the discrepancy is
+  published rather than explained away, and it reinforces the protocol rule:
+  advisory output may prioritize but must never select exhaustively.
+- **Mago contributes nothing to these mutations** (~400 ms per checkpoint,
+  zero diagnostics): the injected regressions are semantic, not static.
+  Static analysis time is pure cost in this corpus — its value belongs to
+  defect classes this corpus does not contain.
+- **Advisory cost is real but small**: ~140 ms warm per checkpoint against
+  ~500 ms validation. The cold/warm index measurement in this harness is
+  unreliable — callgraph's graph store is global per project path, not
+  in-tree, so a harness cannot control cache state by wiping the worktree.
+  Cold-index cost is therefore unmeasured, not zero.
+
 ## Non-goals
 
 - Not a framework comparison for its own sake: PHPUnit is the incumbent
