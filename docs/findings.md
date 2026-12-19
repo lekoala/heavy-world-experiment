@@ -54,10 +54,26 @@ Directly consumable verified conclusions. Before proposing a new measurement for
 | Does a guarantee established once propagate automatically across consumers? | No — reuse works only inside the perimeter where the established representation cannot be silently invalidated: trusted-array boundary implementations propagated a post-establishment negative quantity silently, repeated defensive narrowing rejected it only in consumers, and readonly validated DTO construction rejected/prohibited the tested mutation paths | Small end-to-end pipeline, explicit trusted producer, harness-controlled post-establishment and post-boundary defects; not a proof that immutable objects establish batch invariants | [guarantee-propagation](../experiments/guarantee-propagation/README.md) |
 | Does analyzer-clean consumption prove a guarantee was preserved? | No — precise PHPDoc and documented suppression had zero raw Mago diagnostics while semantic defects propagated silently from untrusted input; migration-time “redundant” checks can be technically correct relative to a docblock yet still missing evidence when the docblock only records an assumption | Exact pipeline variants, Mago 1.66.3, injected-defect matrix; diagnostic classifications are manual interpretations anchored to measured outcomes | [guarantee-propagation](../experiments/guarantee-propagation/README.md) |
 | Does contract evolution cost depend on where the guarantee is owned? | Yes — a stricter sku invariant touched one or two centralized boundary/DTO source locations versus four independent defensive consumer locations; decimal representation conversion touched one or two boundary/DTO locations versus five defensive locations, while a consumer-scoped uniqueness rule touched one consumer location in every implementation | Focused executable migration copies, one plausible minimal remediation per implementation, measured diff locations rather than total lines alone | [guarantee-propagation](../experiments/guarantee-propagation/README.md) |
+| Can observation cost, fidelity and utility be measured separately? | Yes at feasibility scope — in-contract O2/O3/O4 structural counts matched independent reference facts exactly while collection, retained-memory, aggregate-export and event-export costs were separable; detailed instrumentation preserved workload rankings but distorted cost ratios, so rank preservation alone does not prove measurement fidelity | Small local SQL/loop probe, canonical output verified in 150 samples, PostgreSQL 18.7/PHP 8.4.15; SQL wall-time overhead remains noise-sensitive and no concurrency or Zendtop matrix was run | [observation-tax](../experiments/observation-tax/README.md) |
 
 How to consume this index: a question already studied here does not need a new benchmark — verify that the application respects the validity conditions instead. Produce a new experiment only when a significant uncertainty remains, and follow the same contract: comparable implementations, explicit invariants, negative controls, structural measurements, limitations and a reproduction command.
 
 
+
+
+## Observation tax — feasibility probe
+
+Source: [../experiments/observation-tax/README.md](../experiments/observation-tax/README.md) and [`benchmarks/results/observation-tax.json`](../benchmarks/results/observation-tax.json).
+
+On PHP 8.4.15, PostgreSQL 18.7, 100 orders × 10 lines × 3 payment attempts, five alternating repetitions and 20,000 loop items:
+
+- all 150 child samples preserved the independently established canonical SQL digest or loop checksum; every in-contract O2/O3/O4 sample exactly matched independently computed statement, row and column-count facts, with byte/fingerprint matching where those facts belong to the observer contract;
+- lightweight counters detect SQL amplification without localizing it, detailed fingerprints localize repeated SQL or redundant loop operations, and retained events add explanatory sequences at the largest cost; missing evidence in O0/O1 is treated as a contract boundary rather than a defect;
+- SQL wall-time overhead is real but noise-sensitive at this scale: negative overhead cells are preserved as noise evidence, while retained SQL events add about 574 kB in the grouped read and 1.2 MB in the join-multiplied read plus 131–312 kB of event JSON;
+- tight-loop observation separates collection/retention/export structurally (while inline aggregation CPU cost remains fused with collection): detailed per-call accounting and retained events are orders of magnitude costlier than the uninstrumented loop, while event export adds 2.6–3.9 MB artifacts with 16.1–32.5 ms measured serialization time in the local environment; exact tight-loop timing percentages remain noise-sensitive;
+- workload rankings survived every observer, but cost ratios did not: repeated-SQL cost relative to the grouped reference was 8.9× uninstrumented versus 9.0× under detailed aggregation and 6.4× under retained/exported events. Rank preservation alone therefore does not prove measurement fidelity.
+
+Feasibility conclusion: a narrow full Observation Tax experiment is justified around SQL/representation and PHP tight-loop observation. Concurrency polling and Zendtop should remain small annexes, not a Cartesian expansion.
 
 ## Guarantee propagation and contract evolution — measured experiment
 

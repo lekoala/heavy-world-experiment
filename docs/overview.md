@@ -135,6 +135,19 @@ Filesystem guarantees make the boundary problem concrete. A checked non-atomic w
 
 [Rigor tax feasibility prototype](../experiments/rigor-tax/README.md)
 
+
+## Exploratory annex — The Observation Tax
+
+**What does it cost to know where the work happens?**
+
+Observation is not free, but its cost is not uniform either. The feasibility probe separates structural fidelity, collection cost, retention, export and decision utility. Lightweight counters can detect repeated SQL or amplified row transfer without localizing their source; detailed fingerprints localize the repeated query or redundant operation; retained event sequences explain recurrence and ordering but dominate memory and artifact size.
+
+The probe also demonstrates the fidelity trap: workload rankings survived instrumentation, yet the cost ratio of repeated SQL to grouped SQL was 8.9× uninstrumented, 9.0× under detailed aggregation and 6.4× under retained/exported events. Preserved ranking does not prove that an observed execution represents the unobserved one.
+
+**Lesson:** Treat observation as a contract with a cost and a decision value. Measure what is collected, what is retained, what is exported and what decision each level actually supports.
+
+[Observation tax feasibility probe](../experiments/observation-tax/README.md)
+
 ## Four dimensions of execution cost
 
 | Dimension  | Question                                   | Typical improvement                                 |
@@ -187,4 +200,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Guarantee propagation](../experiments/guarantee-propagation/README.md) · [Rigor tax prototype](../experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Guarantee propagation](../experiments/guarantee-propagation/README.md) · [Rigor tax prototype](../experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Observation tax](../experiments/observation-tax/README.md) · [Raw evidence](../benchmarks/results/)
