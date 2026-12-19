@@ -1,0 +1,533 @@
+{
+    "tool": "validation-economics qualification",
+    "profile": "small",
+    "php": "8.4.15",
+    "timestamp": "2026-12-19T11:55:57+00:00",
+    "baseCommit": "d447340646ea219f1b0b893b9aed08afd464c44b",
+    "error": null,
+    "violations": [],
+    "detectionMatrix": {
+        "transfer-guard": {
+            "introducedAt": "c02",
+            "fixedAt": "c04",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/inventory.test.php::an excessive transfer leaves source and destination unchanged"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
+        },
+        "order-total-quantity": {
+            "introducedAt": "c05",
+            "fixedAt": "c08",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/orders.test.php::a multi-line order total is the sum of unit prices times quantities"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
+        },
+        "cancel-no-release": {
+            "introducedAt": "c06",
+            "fixedAt": "c15",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
+        },
+        "double-payment": {
+            "introducedAt": "c09",
+            "fixedAt": "c11",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/orders.test.php::a paid order cannot be paid twice"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
+        },
+        "seeded-price-formula": {
+            "introducedAt": "c10",
+            "fixedAt": "c16",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
+        },
+        "release-over-reserved": {
+            "introducedAt": "c12",
+            "fixedAt": "c14",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/inventory.test.php::releasing a reservation restores availability",
+                        "tests\/Integration\/inventory.test.php::releasing more than the reserved quantity is rejected"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
+        }
+    },
+    "commits": [
+        {
+            "commit": "c01",
+            "kind": "clean",
+            "depth": "cosmetic",
+            "intent": "Rename the order total accumulator for clarity",
+            "introduces": null,
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "pass",
+                    "testsExecuted": 39,
+                    "failedTests": []
+                },
+                "kaly": {
+                    "category": "pass",
+                    "testsExecuted": 50,
+                    "failedTests": []
+                }
+            }
+        },
+        {
+            "commit": "c02",
+            "kind": "regression",
+            "depth": "repository-query",
+            "intent": "Transfer no longer checks available stock at the source warehouse",
+            "introduces": "transfer-guard",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/inventory.test.php::an excessive transfer leaves source and destination unchanged"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c03",
+            "kind": "clean",
+            "depth": "additive",
+            "intent": "Add a read-only projection of stock movements for a product",
+            "introduces": null,
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/inventory.test.php::an excessive transfer leaves source and destination unchanged"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c04",
+            "kind": "fix",
+            "depth": "repository-query",
+            "intent": "Restore the available-stock guard on transfers",
+            "introduces": null,
+            "fixes": "transfer-guard",
+            "verdicts": {
+                "phpunit": {
+                    "category": "pass",
+                    "testsExecuted": 39,
+                    "failedTests": []
+                },
+                "kaly": {
+                    "category": "pass",
+                    "testsExecuted": 50,
+                    "failedTests": []
+                }
+            }
+        },
+        {
+            "commit": "c05",
+            "kind": "regression",
+            "depth": "service-logic",
+            "intent": "Order totals ignore line quantities (applied to the renamed accumulator)",
+            "introduces": "order-total-quantity",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/orders.test.php::a multi-line order total is the sum of unit prices times quantities"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c06",
+            "kind": "regression",
+            "depth": "cross-service",
+            "intent": "Cancellation no longer releases reserved stock (cross-service effect: inventory tests never exercise cancellation)",
+            "introduces": "cancel-no-release",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock",
+                        "tests\/Integration\/orders.test.php::a multi-line order total is the sum of unit prices times quantities"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c07",
+            "kind": "clean",
+            "depth": "cosmetic",
+            "intent": "Document the atomicity contract of order placement",
+            "introduces": null,
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock",
+                        "tests\/Integration\/orders.test.php::a multi-line order total is the sum of unit prices times quantities"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c08",
+            "kind": "fix",
+            "depth": "service-logic",
+            "intent": "Restore quantity-aware order totals",
+            "introduces": null,
+            "fixes": "order-total-quantity",
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c09",
+            "kind": "regression",
+            "depth": "transaction-boundary",
+            "intent": "Payment confirmation no longer requires a pending order",
+            "introduces": "double-payment",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock",
+                        "tests\/Integration\/orders.test.php::a paid order cannot be paid twice"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c10",
+            "kind": "regression",
+            "depth": "fixture-adjacent",
+            "intent": "Seeded product prices lose their deterministic variation",
+            "introduces": "seeded-price-formula",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary",
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock",
+                        "tests\/Integration\/orders.test.php::a paid order cannot be paid twice"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c11",
+            "kind": "fix",
+            "depth": "transaction-boundary",
+            "intent": "Restore the pending-status precondition on payment confirmation",
+            "introduces": null,
+            "fixes": "double-payment",
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary",
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c12",
+            "kind": "regression",
+            "depth": "repository-query",
+            "intent": "Release no longer checks the reserved quantity",
+            "introduces": "release-over-reserved",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/inventory.test.php::releasing a reservation restores availability",
+                        "tests\/Integration\/inventory.test.php::releasing more than the reserved quantity is rejected",
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary",
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c13",
+            "kind": "clean",
+            "depth": "service-logic",
+            "intent": "Extract the line total multiplication (behavior-preserving)",
+            "introduces": null,
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/inventory.test.php::releasing a reservation restores availability",
+                        "tests\/Integration\/inventory.test.php::releasing more than the reserved quantity is rejected",
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary",
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c14",
+            "kind": "fix",
+            "depth": "repository-query",
+            "intent": "Restore the reserved-quantity guard on release",
+            "introduces": null,
+            "fixes": "release-over-reserved",
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary",
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c15",
+            "kind": "fix",
+            "depth": "cross-service",
+            "intent": "Restore stock release on cancellation",
+            "introduces": null,
+            "fixes": "cancel-no-release",
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c16",
+            "kind": "fix",
+            "depth": "fixture-adjacent",
+            "intent": "Restore deterministic seeded price variation",
+            "introduces": null,
+            "fixes": "seeded-price-formula",
+            "verdicts": {
+                "phpunit": {
+                    "category": "pass",
+                    "testsExecuted": 39,
+                    "failedTests": []
+                },
+                "kaly": {
+                    "category": "pass",
+                    "testsExecuted": 50,
+                    "failedTests": []
+                }
+            }
+        }
+    ]
+}

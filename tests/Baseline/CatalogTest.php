@@ -121,4 +121,15 @@ final class CatalogTest extends HeavyWorldTestCase
     {
         self::assertSame(0, (int) $this->case->db->fetchValue('SELECT COUNT(*) FROM products WHERE active = FALSE'));
     }
+
+    public function testSeededProductPricesAreDeterministic(): void
+    {
+        // The reference world derives each product price from its index with
+        // a fixed formula; the kaly suite checks the same behavior in its
+        // isolation scenarios. Both suites must cover it — a suite that
+        // cannot detect a fixture-adjacent regression cannot be compared on
+        // targeting quality for that regression.
+        $product = $this->case->catalog->productBySku('sku-00013');
+        self::assertSame(500 + ((13 * 37) % 9000), (int) $product['price_minor']);
+    }
 }
