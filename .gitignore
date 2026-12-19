@@ -38,3 +38,6 @@ benchmarks/results/ci-parallel-e2e.json
 
 # validation economics measurement artifacts (regenerate, do not edit)
 experiments/validation-economics/results/
+
+# local GitHub Pages build cache
+docs/.jekyll-cache/

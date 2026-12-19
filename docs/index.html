@@ -4,48 +4,150 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Heavy World Experiment — verified architectural knowledge</title>
-<style>
-:root{color-scheme:light;--bg:#f4f6f7;--paper:#fff;--ink:#1b2935;--muted:#586875;--line:#dce4e8;--accent:#176c60;--soft:#eef5f3;--track:#edf1f3}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:970px;margin:auto;padding:42px 32px 64px}header{padding:24px 0 25px;border-bottom:1px solid var(--line);margin-bottom:28px}.eyebrow{font-size:.77rem;letter-spacing:.15em;font-weight:700;text-transform:uppercase;color:var(--accent)}h1{font-size:clamp(2rem,4.6vw,3.35rem);line-height:1.12;letter-spacing:-.045em;margin:12px 0}h2{font-size:clamp(1.45rem,3vw,2rem);line-height:1.25;letter-spacing:-.025em;margin:0 0 18px}h3{font-size:1.16rem;line-height:1.35;margin:25px 0 12px}p{margin:0 0 15px}a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}a:hover{text-decoration:none}code{background:var(--track);padding:2px 5px;border-radius:4px;font-size:.88em;overflow-wrap:anywhere}section{margin:38px 0;padding-top:26px;border-top:1px solid var(--line);scroll-margin-top:18px}.subtitle{font-size:1.25rem;color:var(--muted);font-style:italic}.card{padding:22px 24px;border:1px solid var(--line);background:var(--paper);border-radius:12px;margin:20px 0;break-inside:avoid}.card h3{margin:0 0 5px;font-size:1.12rem}.caption,small,.source{font-size:.86rem;color:var(--muted)}.caption{margin-bottom:13px}.source{margin-top:16px}.metric-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px}.metric{display:flex;flex-direction:column;gap:3px}.metric strong{font-size:clamp(1.55rem,4vw,2.1rem);letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1.25;color:var(--accent)}.metric small{line-height:1.4}.foot{border-top:1px solid var(--line);padding-top:12px;margin-top:18px;font-size:.84rem;color:var(--muted)}.bars{display:grid;gap:14px;margin:18px 0}.bar-label{display:flex;align-items:baseline;justify-content:space-between;gap:12px;line-height:1.4;font-size:.94rem;margin-bottom:6px}.bar-label strong{white-space:nowrap;font-variant-numeric:tabular-nums}.track{height:23px;background:var(--track);border-radius:5px;overflow:hidden}.bar,.stack{height:100%;border-radius:5px;overflow:hidden}.stack{display:flex}.bar-row small{display:block;margin-top:3px}.legend{display:flex;flex-wrap:wrap;gap:9px 18px;font-size:.83rem;color:var(--muted);margin:10px 0}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:3px;display:inline-block;flex:none}.plot{display:block;width:100%;height:auto}.plot text{fill:var(--muted);font-size:13px;font-family:inherit}.gridline{stroke:var(--line);stroke-width:1}.lesson{font-weight:600;margin-top:20px}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:12px 0}.dots i{aspect-ratio:1;border-radius:2px;background:#dce4e8}.dots i.hit{background:#258575}.nested{border:1px solid var(--line);padding:14px;border-radius:8px;margin-top:10px}.nested:last-child{margin-bottom:0}.nested p{margin:3px 0;font-size:.89rem;color:var(--muted)}.nested .nested .nested{background:var(--soft)}.switch{display:flex;gap:5px;background:var(--track);padding:4px;border-radius:8px;margin:14px 0;flex-wrap:wrap;width:fit-content}.switch button{border:0;border-radius:5px;background:transparent;color:var(--muted);padding:9px 13px;font:inherit;font-size:.85rem;cursor:pointer}.switch button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 1px 3px #0002}.switch button:focus-visible{outline:2px solid var(--accent)}.pair{display:grid;grid-template-columns:70px 1fr;gap:12px;margin:14px 0;align-items:center}.pair .track{height:16px}.pairline{display:grid;grid-template-columns:1fr 65px;align-items:center;gap:10px;font-size:.84rem;font-variant-numeric:tabular-nums}.pairline+.pairline{margin-top:4px}.pairline b{text-align:right}.cpu{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;text-align:center;padding:18px 0 0}.cpu-pair{display:flex;align-items:flex-end;justify-content:center;height:155px;gap:8px;border-bottom:1px solid var(--line)}.cpu-bar{width:35%;position:relative;min-width:24px;border-radius:4px 4px 0 0}.cpu-bar span{position:absolute;top:-23px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.78rem;color:var(--ink);font-variant-numeric:tabular-nums}.dimension{display:grid;grid-template-columns:37px 1fr auto;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.dimension:last-child{border:0}.dimension .num{color:var(--accent);font-weight:700;font-size:.83rem}.dimension p{font-size:.9rem;margin:3px 0 0;color:var(--muted)}.dimension small{font-weight:700}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:.8rem;color:var(--muted);font-weight:700}td:first-child{width:39%;font-weight:600}ol.method{padding-left:24px;margin:0}ol.method li{padding:5px 0 12px 6px}ol.method p{font-size:.9rem;color:var(--muted);margin:2px 0}blockquote{font-size:1.2rem;line-height:1.55;border-left:3px solid var(--accent);margin:22px 0;padding:4px 0 4px 20px;font-style:italic}nav.toc{display:flex;gap:6px 12px;flex-wrap:wrap;margin:15px 0 26px;font-size:.82rem}nav.toc a{padding:4px 9px;border:1px solid var(--line);border-radius:5px;text-decoration:none;background:var(--paper)}footer{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:18px}ul{padding-left:24px}li{margin:5px 0}.tag{display:inline-block;color:var(--accent);font-weight:700;font-size:.8rem;letter-spacing:.08em;margin-bottom:6px} @media(max-width:600px){main{padding:22px 16px 40px}.card{padding:16px}.metric-grid,.two{gap:16px}.metric strong{font-size:1.55rem}.bar-label{font-size:.84rem}.plot text{font-size:16px}.cpu{gap:8px}.pair{grid-template-columns:55px 1fr}.pairline{grid-template-columns:1fr 54px}.dimension{grid-template-columns:26px 1fr auto}} @media print{body{background:white;font-size:11pt}main{max-width:none;padding:0}nav,.switch{display:none}header{padding-top:0}section{margin:18px 0;padding-top:12px}h2,h3{break-after:avoid}.card{box-shadow:none;padding:14px;break-inside:avoid}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}a{text-decoration:none}.source a{color:var(--muted)}}
-</style>
+<meta name="description" content="An empirical laboratory for the cost of correctness, work placement, guarantees and observation in PHP applications.">
+<link rel="stylesheet" href="assets/heavy-world.css">
 </head>
 <body><main>
-<header><div class="eyebrow">Heavy World · Experiment reviews</div><h1>Heavy World Experiment</h1><p class="subtitle">An empirical laboratory for the cost of correctness.</p><small>Verified architectural knowledge, backed by executable code</small></header>
-<nav class="toc"><a href="pages/phase-1.html">Phase I — Fixture lifecycle</a><a href="pages/phase-2.html">Phase II — Anatomy of cost</a><a href="pages/phase-3.html">Phase III — The Cache Tax</a><a href="pages/phase-4.html">Phase IV — The Optimization Transfer</a><a href="https://github.com/lekoala/heavy-world-experiment/blob/main/docs/overview.md">What Heavy World Taught Us ↗</a><a href="https://github.com/lekoala/heavy-world-experiment">Repository ↗</a><a href="https://github.com/lekoala/heavy-world-experiment/blob/main/docs/findings.md">findings.md ↗</a></nav>
+<header>
+  <div class="eyebrow">Heavy World · Verified architectural knowledge</div>
+  <h1>Heavy World Experiment</h1>
+  <p class="subtitle">Testing real applications without paying for unnecessary work.</p>
+  <small>Real services, real PostgreSQL, canonical equivalence, negative controls and explicit validity conditions</small>
+</header>
+
+<nav class="toc" aria-label="Main documentation">
+  <a href="overview.html">Start here</a>
+  <a href="synthesis.html">Developer synthesis</a>
+  <a href="findings.html">Verified conclusions</a>
+  <a href="#phases">Measured phases</a>
+  <a href="#active-frontier">Active frontier</a>
+  <a href="https://github.com/lekoala/heavy-world-experiment">Repository ↗</a>
+</nav>
+
 <section class="intro">
-<p>Heavy World is an empirical laboratory, not a fixture framework. Every claim published here is backed by executable experiments against a real PostgreSQL database — real services, real constraints, real contention — with counterexamples and negative results preserved rather than discarded.</p>
-<p>The experiments answer one family of questions: <strong>what does correctness actually cost, and which parts of that cost are necessary?</strong> Each phase is reviewed as a standalone illustrated report:</p>
+<p>Heavy World is an empirical laboratory, not a fixture framework or a benchmark showcase. Every published claim is backed by executable experiments against real services and a real PostgreSQL database. Counterexamples, inconclusive measurements and negative results are preserved because they define the perimeter of the conclusions.</p>
+<p>The central question is not <em>which implementation wins?</em> It is: <strong>what work is required to produce the same result and guarantees, where should that work happen, and who should own it?</strong></p>
 </section>
+
+<section>
+<h2>The consolidated lesson</h2>
+<div class="card">
+<span class="tag">Boundary alignment</span>
+<p>The experiments repeatedly show the same pattern in different forms: cost appears when the boundary of a mechanism no longer matches the lifetime of its inputs, the granularity of demand, the consumer's actual contract, the owner of its guarantee or the coordination it imposes on others.</p>
+<div class="bars">
+  <div class="bar-row"><div class="bar-label"><span>Fixture lifecycle</span><strong>57 → 1 world construction</strong></div><small>Reuse the reference world at worker scope; isolate each case at the smaller valid boundary.</small></div>
+  <div class="bar-row"><div class="bar-label"><span>Representation</span><strong>3,000 rows vs 1,400 rows</strong></div><small>One independent to-many join can transfer more rows than several grouped queries for the same canonical result.</small></div>
+  <div class="bar-row"><div class="bar-label"><span>Coordination</span><strong>−42.5% goodput</strong></div><small>Individually correct work can reduce system throughput when it executes inside a contended critical section.</small></div>
+  <div class="bar-row"><div class="bar-label"><span>Observation</span><strong>12.7× → 7.0× cost ratio</strong></div><small>Instrumentation can preserve ranking while changing the measured magnitude; rank preservation is not fidelity proof.</small></div>
+</div>
+<p class="lesson">Practical rule: before optimizing an operation, define the result, the guarantees and the boundary in which they must hold. Then choose the smallest mechanism that provides exactly that.</p>
+<p class="source"><a href="synthesis.html">Read the practical synthesis</a> · <a href="overview.html">Read the short narrative</a> · <a href="findings.html">Inspect the verified-conclusions index</a></p>
+</div>
+</section>
+
+<section id="phases">
+<h2>Measured phases</h2>
+<p class="caption">Phases I–IV have standalone illustrated reviews. Later phases have concise public reports linked to their reproducible evidence.</p>
 <div class="two">
 <div class="card">
-<h3><a href="pages/phase-1.html">Phase I — What the fixture lifecycle costs</a></h3>
-<p>Three lifecycle strategies for 50 integration scenarios, the price of isolation, scale probes up to a 5,000-order world, parallelism locality, cross-process restoration, and two upstream changes that the evidence justified.</p>
-<p class="foot">36.1× wall-time ratio between rebuilding per case and sharing correctly — with the invalid fast counterexample preserved.</p>
+<h3><a href="pages/phase-1.html">Phase I — The Lifecycle Tax</a></h3>
+<p>How often expensive work is performed. Rebuilding a fixture world per test is often unnecessary when the world's inputs have not changed; isolation can belong to a smaller boundary.</p>
+<p class="foot">36.1× measured wall-time ratio, 50/50 scenarios preserved, invalid fast counterexample retained.</p>
 </div>
 <div class="card">
-<h3><a href="pages/phase-2.html">Phase II — An anatomy of software cost</a></h3>
-<p>Seven experiments, P0–P6: restoration guarantees, transaction boundaries, query counts, query plans, infrastructure latency, E2E preparation tax, and the parallelism paradox. Each starts from a reasonable-looking metric and shows the conditions where it becomes misleading.</p>
-<p class="foot">Including the replicated proof that an inefficient suite parallelizes better than an optimized one — while remaining more expensive.</p>
+<h3><a href="pages/phase-2.html">Phase II — The Amount of Work</a></h3>
+<p>How much work equivalent architectures generate: transaction control, query demand, query plans, infrastructure latency, browser preparation and parallelism.</p>
+<p class="foot">Correct results can hide radically different structural costs.</p>
 </div>
 <div class="card">
 <h3><a href="pages/phase-3.html">Phase III — The Cache Tax</a></h3>
-<p>Six experiments, C0–C5: memoization as concealment, scoped-cache correctness across invalidation policies, container compilation as an investment, template compilation and OPcache, the statement lifecycle, and result caching measured cross-process against an optimized uncached reference.</p>
-<p class="foot">A 99% hit rate that rewards redundancy, a correctness matrix where passing can mean blindness — and the traps the laboratory itself fell into, preserved as evidence.</p>
+<p>What avoiding repeated work actually costs. Cache hit rate alone does not prove value; invalidation, ownership and transaction visibility are part of the mechanism.</p>
+<p class="foot">A cache can conceal demand rather than remove it.</p>
 </div>
 <div class="card">
 <h3><a href="pages/phase-4.html">Phase IV — The Optimization Transfer</a></h3>
-<p>Two longitudinal iterations: does a library optimization survive in the complete workload? Dependency resolution revisited against kaly-di 0.8.0, template rendering revisited against kaly-tpl 0.8.0 — with attribution controls, runtime profiling, and the feedback loop that improved the libraries themselves.</p>
-<p class="foot">−27% of all function calls that barely moves the cold lifecycle; a granularity change worth 6× that was always possible; and one upstream patch justified by the evidence.</p>
+<p>How much of a library-level improvement survives in the complete workload. Implementation optimization and consumer granularity are different levers.</p>
+<p class="foot">A 27% call reduction can transfer weakly when class loading dominates; a granularity change can transfer strongly.</p>
+</div>
+<div class="card">
+<h3><a href="runtime-shift.html">Phase V — The Runtime Shift</a></h3>
+<p>What changes when the application survives across requests. Persistence removes repeated initialization but makes request context, transaction ownership, reset contracts and worker replacement explicit.</p>
+<p class="foot">A fast persistent implementation without cleanup is invalid, not merely risky.</p>
+<p class="source"><a href="runtime-shift.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/tree/main/experiments/runtime-shift">experiment evidence ↗</a></p>
+</div>
+<div class="card">
+<h3><a href="coordination-tax.html">Phase VI — The Coordination Tax</a></h3>
+<p>What happens when efficient executions must coordinate. Lock scope is a system-level cost: independent work performed while holding contended rows reduces goodput and inflates tail latency.</p>
+<p class="foot">Deadlock retry correctness does not imply throughput recovery.</p>
+<p class="source"><a href="coordination-tax.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md">experiment evidence ↗</a></p>
+</div>
+<div class="card">
+<h3><a href="representation-tax.html">Phase VII — The Representation Tax</a></h3>
+<p>What the shape of the same correct read result costs. Statement count alone cannot price a read; rows, payload, materialization, transformation and retained identity-map state must be separated.</p>
+<p class="foot">The largest summary win was not loading detail the view did not need.</p>
+<p class="source"><a href="representation-tax.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md">experiment evidence ↗</a></p>
+</div>
+<div class="card">
+<h3><a href="guarantee-propagation.html">Guarantees — propagation and evolution</a></h3>
+<p>What it costs to establish a guarantee once, preserve it across consumers and maintain it when contracts evolve. Analyzer confidence, runtime enforcement and semantic preservation are distinct.</p>
+<p class="foot">A guarantee has a scope, an owner and a lifetime.</p>
+<p class="source"><a href="guarantee-propagation.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md">experiment evidence ↗</a> · <a href="rigor-tax.html">rigor prototype report</a></p>
+</div>
+<div class="card">
+<h3><a href="observation-tax.html">Observation — cost, fidelity and evidence</a></h3>
+<p>What it costs to know where work happens. Counters, fingerprints and retained events provide different evidence under different contracts; collection, retention and export must be measured separately.</p>
+<p class="foot">Feasibility demonstrated; the independent diagnostic-consumer follow-up is not yet run.</p>
+<p class="source"><a href="observation-tax.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md">experiment evidence ↗</a></p>
 </div>
 </div>
+</section>
+
+<section id="reading-paths">
+<h2>Choose a reading path</h2>
+<div class="two">
+<div class="card">
+<h3>For application developers</h3>
+<p>Start with <a href="synthesis.html">The Cost of Work You Didn't Need to Do</a>. It is organized as decision playbooks: fixtures, transactions, SQL demand, representations, caching, persistent runtimes and coordination.</p>
+</div>
+<div class="card">
+<h3>For evidence auditors</h3>
+<p>Use <a href="findings.html">the findings index</a>. Every conclusion links to evidence and states its validity perimeter rather than presenting universal benchmark ratios.</p>
+</div>
+<div class="card">
+<h3>For architecture reviews</h3>
+<p>Read <a href="overview.html#from-cost-dimensions-to-boundary-alignment">the boundary-alignment checklist</a>, then inspect the phase that matches the mechanism under review. Do not transplant a conclusion without checking its conditions.</p>
+</div>
+<div class="card">
+<h3>For experiment reproduction</h3>
+<p>Use the <a href="https://github.com/lekoala/heavy-world-experiment">repository</a>: executable protocols, raw JSON artifacts, structural assertions, dependency revisions and environment details are part of the evidence.</p>
+</div>
+</div>
+</section>
+
+<section id="active-frontier">
+<h2>Active frontier — validation economics</h2>
+<div class="card">
+<p><strong>Validation economics is active measured work, not yet a consolidated public conclusion.</strong> Its question is different from application execution cost: how much validation evidence does a change-driven workflow need in the editing loop, when does that evidence become trustworthy, and what may partial validation never claim?</p>
+<p>The current work is intentionally not summarized here while the experiment is being completed. This separation preserves the laboratory rule that scaffolding, probe evidence and partial measurements are not published conclusions.</p>
+<p class="source"><a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md">Follow the experiment protocol and current evidence ↗</a></p>
+</div>
+</section>
+
 <section>
 <h2>How to read the evidence</h2>
 <ul>
-<li><strong>Structural counters are facts.</strong> World builds, SQL statement counts, restoration decisions: deterministic and asserted.</li>
-<li><strong>Timings are evidence.</strong> Medians or single-run probes, always labelled, never contractualized as CI thresholds.</li>
-<li><strong>Counterexamples are preserved.</strong> Strategies that fail — unisolated shared worlds, missing indexes, broken measurement proxies — are part of the knowledge base.</li>
+<li><strong>Structural counters are the durable facts.</strong> World builds, SQL statements, rows, transferred logical payload, events and transaction-control operations are deterministic inside their protocols.</li>
+<li><strong>Timings are local evidence.</strong> Medians, probes and noise-sensitive cells are labelled; CI validates structural invariants rather than arbitrary wall-time thresholds.</li>
+<li><strong>Equivalence is checked outside the measured path.</strong> Canonical output, final-state digests, business invariants and independently computed structural facts come before performance comparison.</li>
+<li><strong>Counterexamples are knowledge.</strong> Invalid fast paths, unisolated worlds, broken measurements and inconclusive timings define the perimeter of valid conclusions.</li>
 </ul>
-<p>For targeted consultation, the <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/docs/findings.md">verified-conclusions index</a> lists every finding with its evidence artifact and validity conditions.</p>
+<p>For targeted consultation, the <a href="findings.html">verified-conclusions index</a> lists each finding with its evidence artifact and validity conditions.</p>
 </section>
+
+<footer>
+<p><a href="overview.html">What Heavy World Taught Us</a> · <a href="synthesis.html">The Cost of Work You Didn't Need to Do</a> · <a href="findings.html">Findings index</a> · <a href="https://github.com/lekoala/heavy-world-experiment">GitHub repository ↗</a></p>
+<p>Heavy World does not claim that one framework, ORM, runtime or cache policy is universally best. It studies where work is created, repeated, displaced, retained or merely concealed — and which guarantees make that work necessary.</p>
+</footer>
 </main>
 </body>
 </html>
