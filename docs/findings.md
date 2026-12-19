@@ -1,6 +1,6 @@
 # Findings
 
-This file is the concise cross-experiment index and the verified-conclusion knowledge base of the laboratory. Detailed protocol, raw artifacts and limitations live with each experiment.
+This file is the concise cross-experiment index and the verified-conclusion knowledge base of the laboratory. Detailed protocol, raw artifacts and limitations live with each experiment. For architectural interpretation rather than conclusion lookup, see [the cross-phase synthesis](synthesis.md).
 
 ## Conclusions index
 

@@ -16,7 +16,7 @@ Repository mocks
 
 Same database. Same services. Same business invariants. Less unnecessary work.
 
-**Start here: [What Heavy World Taught Us](docs/overview.md)** — the seven-phase synthesis (Lifecycle, Volume, Repetition, Transfer, Runtime, Coordination, Representation) in a three-minute read. Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md); Phase V: [The Runtime Shift](docs/runtime-shift.md).
+**Start here: [What Heavy World Taught Us](docs/overview.md)** — the seven-phase narrative in a three-minute read. For the practical architectural synthesis, evidence map and developer checklist, read [The Cost of Work You Didn't Need to Do](docs/synthesis.md). Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md); Phase V: [The Runtime Shift](docs/runtime-shift.md).
 
 Initial experiment — PostgreSQL 18.7, small profile, single worker. Raw reproducible benchmark results are available in [`benchmarks/results/`](benchmarks/results/).
 
@@ -105,6 +105,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 - [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
 - [experiments/coordination-tax/README.md](experiments/coordination-tax/README.md) — concurrent business-operation goodput, lock scope, transaction shape and deadlock retry economics;
 - [experiments/representation-tax/README.md](experiments/representation-tax/README.md) — relational, transfer, materialization, transformation and memory-retention costs of canonical read representations;
+- [docs/synthesis.md](docs/synthesis.md) — cross-phase architectural synthesis, practical playbooks, evidence map and research gaps;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;
