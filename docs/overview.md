@@ -4,7 +4,7 @@
 
 Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering and runtime profiling.
 
-Its objective is not to identify the fastest framework or library. It is to understand why software performs unnecessary work, how to detect it, and how to remove it without compromising correctness.
+Its objective is not to identify the fastest framework or library. It is to understand why software performs unnecessary work, how to detect it, and how to remove it without compromising correctness. For the cross-phase architectural interpretation and practical decision framework, see [The Cost of Work You Didn't Need to Do](synthesis.md).
 
 ## Phase I — The Lifecycle Tax
 
@@ -162,4 +162,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
