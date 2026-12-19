@@ -133,6 +133,20 @@ supporting evidence, labeled as such per the laboratory rules.
 
 Each phase is a separate artifact; no conclusion is published before P2.
 
+## Probe observations (P1 machinery validation — NOT conclusions)
+
+Single-iteration, single-environment probe runs of the harness over the
+initial 10-change corpus, workflows A/B/C only. These numbers validate the
+machinery and shape the next questions; they are not measurements and support
+no conclusion.
+
+| Signal | Observation | Question it opens |
+| --- | --- | --- |
+| Amplification differs, wall time does not | Total test executions over the sequence: A=380, B=155, C=279 — yet median wall times are statistically indistinguishable (~0.9 s) because per-process world preparation dominates | At what suite size or preparation cost does amplification reduction become visible in the editing loop? |
+| No missed regressions on this corpus | B's fixed heuristic catches every service-file regression because the corpus mutations live in directly mapped files; C's conservative widening catches everything including the fixture-adjacent one | The corpus is too easy: it lacks regressions whose effects surface outside the obviously mapped tests (cross-service effects, transaction-boundary behavior). Corpus v2 must include them |
+| Suite detection coverage diverges | Regression 09 (seeded price formula) is caught by the kaly full suite but undetectable by the PHPUnit baseline, because the behavior lives in isolation scenarios that were not ported as non-business probes | Corpus validity requires a documented per-suite detection matrix; a regression undetectable by a family's full suite cannot measure that family's targeting quality |
+| firstByteMs is a weak TTFE probe | First output byte is a runner-startup artifact, not a verdict signal | Time to first evidence needs a semantics-aware measurement (first completed test verdict), which neither runner streams uniformly — measurement design problem for P2 |
+
 ## Non-goals
 
 - Not a framework comparison for its own sake: PHPUnit is the incumbent
