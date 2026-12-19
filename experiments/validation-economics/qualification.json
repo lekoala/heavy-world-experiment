@@ -2,12 +2,10 @@
     "tool": "validation-economics qualification",
     "profile": "small",
     "php": "8.4.15",
-    "timestamp": "2026-12-19T11:54:58+00:00",
-    "baseCommit": "9ea21928fd85d205771e04d8322b5e27f87ba124",
+    "timestamp": "2026-12-19T11:55:57+00:00",
+    "baseCommit": "d447340646ea219f1b0b893b9aed08afd464c44b",
     "error": null,
-    "violations": [
-        "defect seeded-price-formula: no NEW failing test in phpunit at c10 \u2014 undetectable or shadowed defects cannot measure targeting quality"
-    ],
+    "violations": [],
     "detectionMatrix": {
         "transfer-guard": {
             "introducedAt": "c02",
@@ -94,9 +92,11 @@
             "fixedAt": "c16",
             "suites": {
                 "phpunit": {
-                    "detectedAtIntroduction": false,
-                    "signature": [],
-                    "repairedAtFix": false
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic"
+                    ],
+                    "repairedAtFix": true
                 },
                 "kaly": {
                     "detectedAtIntroduction": true,
@@ -141,7 +141,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": []
                 },
                 "kaly": {
@@ -161,7 +161,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
                     ]
@@ -185,7 +185,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
                     ]
@@ -209,7 +209,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": []
                 },
                 "kaly": {
@@ -229,7 +229,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
                     ]
@@ -253,7 +253,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
@@ -279,7 +279,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
@@ -305,7 +305,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
                     ]
@@ -329,7 +329,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice"
@@ -355,8 +355,9 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice"
                     ]
@@ -382,8 +383,9 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
                     ]
                 },
@@ -407,8 +409,9 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
@@ -436,8 +439,9 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
@@ -465,8 +469,9 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
                     ]
                 },
@@ -489,9 +494,11 @@
             "fixes": "cancel-no-release",
             "verdicts": {
                 "phpunit": {
-                    "category": "pass",
-                    "testsExecuted": 38,
-                    "failedTests": []
+                    "category": "test-failure",
+                    "testsExecuted": 39,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic"
+                    ]
                 },
                 "kaly": {
                     "category": "test-failure",
@@ -512,7 +519,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 38,
+                    "testsExecuted": 39,
                     "failedTests": []
                 },
                 "kaly": {
