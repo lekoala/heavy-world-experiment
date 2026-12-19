@@ -12,6 +12,7 @@ includes = [
   "vendor/psr/cache/src",
   "vendor/symfony/cache",
   "vendor/lekoala/kaly/src",
+  "vendor/phpunit/phpunit/src",
   "vendor/symfony/filesystem",
 ]
 

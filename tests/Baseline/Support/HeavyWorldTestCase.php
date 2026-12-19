@@ -32,19 +32,26 @@ abstract class HeavyWorldTestCase extends TestCase
 
     public static function world(): SharedWorld
     {
-        if (self::$world === null) {
-            $runId = getenv('HEAVY_WORLD_PHPUNIT_RUN') ?: 'phpunit' . getmypid();
-            $context = new WorkerContext(new RunContext($runId, 'phpunit-baseline', 1), 1, getmypid());
-            self::$schema = WorldSchema::prepare($context);
-            self::$world = SharedWorld::prepare(self::$schema, $context);
-            register_shutdown_function(static function (): void {
-                self::$world?->release();
-                self::$schema?->drop();
-                self::$world = null;
-                self::$schema = null;
-            });
+        $world = self::$world;
+        if ($world !== null) {
+            return $world;
         }
-        return self::$world;
+        $pid = getmypid();
+        if ($pid === false) {
+            $pid = 1;
+        }
+        $runId = getenv('HEAVY_WORLD_PHPUNIT_RUN') ?: 'phpunit' . $pid;
+        $context = new WorkerContext(new RunContext($runId, 'phpunit-baseline', 1), 1, $pid);
+        self::$schema = WorldSchema::prepare($context);
+        $world = SharedWorld::prepare(self::$schema, $context);
+        self::$world = $world;
+        register_shutdown_function(static function (): void {
+            self::$world?->release();
+            self::$schema?->drop();
+            self::$world = null;
+            self::$schema = null;
+        });
+        return $world;
     }
 
     protected function setUp(): void
