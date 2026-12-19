@@ -53,6 +53,12 @@ This discipline explains why negative results are valuable. A committed shared w
 
 **Practical rule:** if two implementations do not provide the same result and guarantees, do not compare their speed. First make the difference in guarantees explicit.
 
+A second rule follows:
+
+> **A mechanism is correct only relative to the guarantees it claims and the boundary within which those guarantees hold.**
+
+A transaction, cache, persistent worker or restoration mechanism can be correct inside its intended perimeter and incorrect when that perimeter is silently widened. Conversely, work cannot be classified as avoidable until the guarantees that make it necessary have been defined. Guarantee scope is therefore not an implementation detail: it is part of the result being compared.
+
 ## 3. Boundary alignment as the unifying principle
 
 ### 3.1 Lifetime alignment is real
@@ -423,6 +429,14 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 
 ## 7. A compact decision framework
 
+The detailed framework reduces to three questions:
+
+1. **Is the work necessary?**
+2. **Does it happen at the right boundary?**
+3. **Does it preserve the required guarantees?**
+
+Those are enough for an initial design review. The fourteen questions below are not additional terminology to memorize; they are prompts for answering the three questions rigorously.
+
 Before adding or optimizing a mechanism, answer these questions in writing:
 
 1. **Result:** what exact output or state transition is required?
@@ -546,7 +560,18 @@ A suitable article outline:
 9. **What this does not prove** — no universal claims about ORMs, workers, caches, CQRS or frameworks.
 10. **The cheapest operation** — the best improvement may be an architecture in which the operation no longer needs to exist.
 
-The article can remain accessible if each mechanism is introduced through one concrete example and the evidence tables link out to the detailed experiment rather than reproducing every number.
+The article can remain accessible if each mechanism is introduced through one concrete example and the evidence tables link out to the detailed experiment rather than reproducing every number. Its terminology should remain equally compact: the reader needs the three review questions — necessity, boundary and guarantees — while the finer taxonomy explains the answers instead of becoming a classification system to memorize.
+
+The repository documents should keep distinct editorial roles:
+
+| Document or output | Role |
+| --- | --- |
+| [`overview.md`](overview.md) | quick discovery and narrative entry point |
+| [`findings.md`](findings.md) | verified conclusions, validity conditions and evidence lookup |
+| `synthesis.md` | architectural interpretation, practical reference and evidence map |
+| Future article | much shorter narrative built around three or four concrete examples |
+
+This file is therefore intentionally a reference manual rather than the article itself.
 
 ## 11. What this research does not claim
 
