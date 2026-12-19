@@ -9,6 +9,7 @@
 /benchmarks/results/ci-query-cost.json
 /benchmarks/results/ci-representation-tax.json
 /benchmarks/results/ci-rigor-tax.json
+/benchmarks/results/ci-guarantee-propagation.json
 /benchmarks/results/ci-query-plans.json
 /benchmarks/results/ci-template-cost.json
 /benchmarks/results/ci-transaction-cost.json
