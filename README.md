@@ -34,6 +34,7 @@ The permanent experimental axes are:
 | Cross-process isolation | Which committed-world restoration lifecycle fits each mutation workload? | Measured experiment plus P0 restoration consolidation |
 | Query cost | How can SQL work amplification be detected? | Axis reserved for measured experiments |
 | Query plans | How can data-access strategies be protected? | Axis reserved for measured experiments |
+| Validation economics | How can developers and agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? | Protocol under review ([validation-economics](experiments/validation-economics/README.md)) |
 
 No conclusion is published for an axis without measured artifacts. Results must distinguish measurements from extrapolations, preserve counterexamples and keep business invariants constant across compared strategies.
 
