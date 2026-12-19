@@ -35,3 +35,6 @@ benchmarks/results/ci-parallel-e2e.json
 /experiments/di-transfer/sources/
 /experiments/tpl-transfer/sources/
 /benchmarks/results/ci-tpl-transfer-cost.json
+
+# validation economics measurement artifacts (regenerate, do not edit)
+experiments/validation-economics/results/

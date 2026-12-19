@@ -110,10 +110,19 @@ supporting evidence, labeled as such per the laboratory rules.
 
 ## Protocol phases
 
-- **P0 — Scaffolding**: upgrade the laboratory to kaly-tests 0.16; build the
-  PHPUnit baseline suite covering the same business behaviors as the existing
-  integration scenarios, with no mock substitutions; document its optimized
-  configuration.
+- **P0 — Scaffolding** *(implemented)*: laboratory upgraded to kaly-tests
+  0.16 with zero test changes required; PHPUnit 12 baseline in
+  `tests/Baseline/` (38 tests, 3 classes) porting the catalog, inventory and
+  order business behaviors — no mocks, same real services and PostgreSQL.
+  Fixture construction deliberately reuses the laboratory's validated
+  shared-world lifecycle (one world per process, per-test transaction or
+  savepoint rollback through `WorldCase::open()/close()`), because fixture
+  quality must be held constant across workflows: what differs is the
+  validation strategy, not the competence of the fixtures. The isolation
+  scenarios of the kaly suite are fixture-strategy probes, not business
+  behaviors, and are not ported. Configuration documented in
+  `phpunit.xml.dist`: no process isolation, no coverage, result cache
+  disabled (no failure-history reordering — fresh evidence only).
 - **P1 — Corpus and harness**: implement the change corpus as scripted git
   operations with seeded mutations; implement the measurement harness that
   drives each workflow through the corpus and records the metrics table.
@@ -123,6 +132,20 @@ supporting evidence, labeled as such per the laboratory rules.
   negative results preserved.
 
 Each phase is a separate artifact; no conclusion is published before P2.
+
+## Probe observations (P1 machinery validation — NOT conclusions)
+
+Single-iteration, single-environment probe runs of the harness over the
+initial 10-change corpus, workflows A/B/C only. These numbers validate the
+machinery and shape the next questions; they are not measurements and support
+no conclusion.
+
+| Signal | Observation | Question it opens |
+| --- | --- | --- |
+| Amplification differs, wall time does not | Total test executions over the sequence: A=380, B=155, C=279 — yet median wall times are statistically indistinguishable (~0.9 s) because per-process world preparation dominates | At what suite size or preparation cost does amplification reduction become visible in the editing loop? |
+| No missed regressions on this corpus | B's fixed heuristic catches every service-file regression because the corpus mutations live in directly mapped files; C's conservative widening catches everything including the fixture-adjacent one | The corpus is too easy: it lacks regressions whose effects surface outside the obviously mapped tests (cross-service effects, transaction-boundary behavior). Corpus v2 must include them |
+| Suite detection coverage diverges | Regression 09 (seeded price formula) is caught by the kaly full suite but undetectable by the PHPUnit baseline, because the behavior lives in isolation scenarios that were not ported as non-business probes | Corpus validity requires a documented per-suite detection matrix; a regression undetectable by a family's full suite cannot measure that family's targeting quality |
+| firstByteMs is a weak TTFE probe | First output byte is a runner-startup artifact, not a verdict signal | Time to first evidence needs a semantics-aware measurement (first completed test verdict), which neither runner streams uniformly — measurement design problem for P2 |
 
 ## Non-goals
 
