@@ -39,7 +39,7 @@ The experimental map is now broader than the original fixture-lifecycle axis:
 | Representation tax | What does the shape of the same correct read result cost? | Measured experiment |
 | Rigor and guarantee propagation | What does it cost to establish, preserve and evolve correctness guarantees? | Feasibility prototype plus measured propagation experiment |
 | Observation tax | What does measurement cost, distort and reveal? | Feasibility probe measured; focused follow-up not yet run |
-| Validation economics | How can developers and agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? | Active measured experiment; conclusions not yet consolidated ([validation-economics](experiments/validation-economics/README.md)) |
+| Validation economics | How can developers and agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? | Measured experiment ([public report](docs/validation-economics.md), [evidence](experiments/validation-economics/README.md)) |
 
 No conclusion is published for an axis without measured artifacts. Results must distinguish measurements from extrapolations, preserve counterexamples and keep business invariants constant across compared strategies.
 

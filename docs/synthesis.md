@@ -437,6 +437,40 @@ The detailed framework reduces to three questions:
 2. **Does it happen at the right boundary?**
 3. **Does it preserve the required guarantees?**
 
+### 6.9 Validation workflows in the editing loop
+
+**Symptoms**
+
+- every editing-loop validation reruns the full suite or rebuilds the full environment;
+- a developer runs only the test file they believe relevant and trusts the result;
+- validation feedback is fast because nothing actually ran;
+- a coding agent performs many intermediate validations and pays full preparation for each.
+
+**Measure first**
+
+- preparation cost versus test execution cost per validation — they are separable and preparation often dominates;
+- validations per editing loop, not only time per suite;
+- amplification: tests executed per change;
+- missed regressions defined against a qualified ground truth, never against the validating workflow itself;
+- validation artifacts created and deleted: temporary probe tests are test debt.
+
+**Likely responses**
+
+- batch validation probes inside one prepared process at constant code revision — the preparation economy is a batching property, not a framework property, and grouped PHPUnit obtains it without migration;
+- keep the full suite as the integration proof in every workflow, including selective ones;
+- treat targeted selection as prioritization whose misses are invisible until integration; non-widening selection saves money precisely by not validating;
+- use static impact analysis to explain and prioritize validation, never to decide it is unnecessary — its exhaustive-selection claim is not established;
+- between code revisions, validate in fresh processes: persistence cannot span revisions of loaded classes.
+
+**Guarantees to preserve**
+
+- evidence classified as infrastructure error, harness error or test failure — never merged;
+- a verdict always carries its declared scope; partial validation is not integration authorization;
+- isolation between probes verified including after failure injection;
+- counterexamples and negative results preserved as perimeter knowledge.
+
+**Evidence:** [validation economics](validation-economics.md), [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md).
+
 Those are enough for an initial design review. The fourteen questions below are not additional terminology to memorize; they are prompts for answering the three questions rigorously.
 
 Before adding or optimizing a mechanism, answer these questions in writing:
@@ -487,6 +521,9 @@ Classification meanings:
 | Guarantee propagation depends on representation ownership and mutation perimeter | Demonstrated within the small pipeline | trusted-array reuse propagated post-establishment breaches silently, repeated defensive narrowing caught them locally, and validated readonly DTO construction prevented the tested post-construction mutation in [guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) | Small pipeline and harness-controlled defects; does not prove batch invariants or all object designs |
 | Contract-evolution ripple follows guarantee ownership | Demonstrated within focused migration copies | strict sku: one or two boundary/DTO source locations versus four defensive consumer locations; decimal representation: one or two boundary/DTO locations versus five defensive locations in the same experiment | One plausible minimal migration per implementation; textual diff locations, not total complexity |
 | Eliminate/reuse/displace/conceal is a useful response taxonomy | Supported interpretation | examples in optimization transfer, memoization, runtime, restoration and representation phases | Categories overlap and do not replace measurement |
+| Preparation amortization in the editing loop is a batching property, not a framework property | Demonstrated at constant code revision | independent 51.5 s vs grouped PHPUnit 6.0 s vs runtime 5.1 s at ten probes, zero isolation violations including after failure injection, in [validation economics](validation-economics.md) | Constant revision per arm, small application, medians of 2-3 repetitions; transfer to a real application unmeasured |
+| Non-widening targeted selection saves cost precisely by not validating | Demonstrated in the qualified corpus | Bfocus missed exactly the two documented deferred-evidence defects; its missing world builds were the commits where nothing ran, same report | Frozen heuristics, single-iteration corpus probe, small SQL-coupled application |
+| Static impact analysis may prioritize validation but never select exhaustively | Demonstrated with a preserved counterexample | direct-coupling hits at small fan-out, correct infrastructure widening in isolation, unresolved corpus-replay anomaly in the same report | Advisory probe, single iteration; cold-index cost unmeasured |
 | Lock ordering, backoff, admission control and hot-row redesign improve coordination economics | Open hypothesis | motivated but not measured by coordination phase | Requires targeted follow-up experiments |
 | Observation cost, fidelity and evidence availability are separable | Demonstrated at feasibility scope | exact in-contract structural fidelity with distinct collection/retention/export costs in [observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md); detailed instrumentation preserved rankings but distorted ratios | Small local SQL/loop probe; no full diagnostic-consumer, concurrency or Zendtop matrix |
 | Asynchronous delivery displaces rather than eliminates work | Open hypothesis | proposed Delivery Tax | No outbox/job-matrix evidence exists |
@@ -540,7 +577,7 @@ The existing evidence does not answer every important question. The following di
 
 **Why not redundant:** fixture lifecycle measures application state preparation; execution-boundary verification asks which checks are necessary. Validation economics asks how much validation evidence a change-driven workflow needs, when that evidence becomes trustworthy, and what partial validation may never claim.
 
-**Useful question:** how can developers and coding agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? See the in-progress [validation economics experiment](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md); do not treat its scaffolding or partial measurements as consolidated conclusions until the experiment is complete.
+**Useful question:** how can developers and coding agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? The laboratory phase is now measured — see the [validation economics report](validation-economics.md): preparation dominates validation cost, amortization is a batching property available to grouped PHPUnit without migration, and advisory static analysis may prioritize but never select. What remains open is transfer: a real PHPUnit application where suite size, preparation shape and change distribution differ by construction.
 
 ### Abstraction boundaries
 
