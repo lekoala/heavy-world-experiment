@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "80686433714a90ede1c22a6cdcf97e65",
+    "content-hash": "4d818dd387067ffbdd66af2108197171",
     "packages": [
         {
             "name": "lekoala/kaly-db",
@@ -1170,6 +1170,108 @@
             "published-time": "2026-11-10T16:11:08+00:00"
         },
         {
+            "name": "lekoala/kaly",
+            "version": "0.21.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly.git",
+                "reference": "3f641d54b3f3a78b9ff3b6b627cdcf0643de1642"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/3f641d54b3f3a78b9ff3b6b627cdcf0643de1642",
+                "reference": "3f641d54b3f3a78b9ff3b6b627cdcf0643de1642",
+                "shasum": ""
+            },
+            "require": {
+                "ext-fileinfo": "*",
+                "ext-mbstring": "*",
+                "lekoala/kaly-contracts": "^1.2",
+                "lekoala/kaly-di": "^0.8",
+                "php": "^8.3",
+                "psr/clock": "^1.0",
+                "psr/container": "^1.1.2|^2.0.2",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0",
+                "psr/log": "^1.0 || ^2.0 || ^3.0",
+                "symfony/polyfill-php84": "^1.30"
+            },
+            "conflict": {
+                "latte/latte": "<3.1",
+                "lekoala/kaly-tpl": "<0.4"
+            },
+            "require-dev": {
+                "carthage-software/mago": "^1.66.3",
+                "composer/ca-bundle": "^1.5",
+                "infection/infection": "^0.35.8",
+                "latte/latte": "^3.1",
+                "lekoala/kaly-mago": "^0.4",
+                "lekoala/kaly-tpl": "^0.8",
+                "nyholm/psr7": "^1.8",
+                "nyholm/psr7-server": "^1.1",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^12",
+                "symfony/translation": "^7.1",
+                "symfony/var-dumper": "^7.1",
+                "twig/twig": "^3.0"
+            },
+            "suggest": {
+                "bakame/tokei": "Local times, durations and circular time intervals",
+                "ext-intl": "Better slug transliteration in Kaly\\Util\\Str::slug",
+                "kriswallsmith/buzz": "Small PSR-18 HTTP client, through the http-client recipe",
+                "latte/latte": "Template language with automatic contextual escaping, through Kaly\\View\\Adapter\\LatteRenderer (requires ^3.1)",
+                "lekoala/kaly-forms": "Server-rendered HTML forms with progressive enhancement, through the kaly-forms recipe",
+                "lekoala/kaly-tpl": "Default zero-configuration template engine once installed: lightweight native PHP templates through Kaly\\View\\Adapter\\KalyTplRenderer (^0.6 for civil date and money formatting)",
+                "nesbot/carbon": "Rich DateTime-compatible date and time manipulation",
+                "nyholm/psr7": "Recommended PSR-7 implementation for your application",
+                "phpunit/phpunit": "Required only for the fluent Kaly\\Test\\TestResponse assertions",
+                "spomky-labs/otphp": "TOTP/HOTP second-factor authentication",
+                "symfony/http-client": "Full featured HTTP client, PSR-18 through Psr18Client, through the http-client recipe",
+                "symfony/mailer": "Email delivery through SMTP, sendmail or supported providers",
+                "symfony/rate-limiter": "Shared rate limits in a PSR-15 middleware, through the rate-limiting recipe",
+                "symfony/translation": "Full featured translations (ICU, loaders), through Kaly\\I18n\\Adapter\\SymfonyTranslator",
+                "twig/twig": "Supported template engine, through Kaly\\View\\Adapter\\TwigRenderer",
+                "web-auth/webauthn-lib": "WebAuthn/FIDO2 strong authentication and passkeys"
+            },
+            "bin": [
+                "bin/kaly"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "A small modular PSR HTTP framework with convention-based routing and first-class dependency injection",
+            "keywords": [
+                "PSR-11",
+                "framework",
+                "http",
+                "middleware",
+                "psr-15",
+                "psr-7",
+                "router"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly/issues",
+                "source": "https://github.com/lekoala/kaly/tree/0.21.0"
+            },
+            "time": "2026-12-17T17:53:49+00:00",
+            "published-time": "2026-12-17T17:54:15+00:00"
+        },
+        {
             "name": "lekoala/kaly-contracts",
             "version": "1.2.0",
             "source": {
@@ -1585,6 +1687,55 @@
             "published-time": "2021-02-03T23:27:34+00:00"
         },
         {
+            "name": "psr/clock",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/clock.git",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.0 || ^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Clock\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for reading the clock.",
+            "homepage": "https://github.com/php-fig/clock",
+            "keywords": [
+                "clock",
+                "now",
+                "psr",
+                "psr-20",
+                "time"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/clock/issues",
+                "source": "https://github.com/php-fig/clock/tree/1.0.0"
+            },
+            "time": "2022-11-25T14:36:26+00:00",
+            "published-time": "2022-11-25T14:59:22+00:00"
+        },
+        {
             "name": "psr/http-factory",
             "version": "1.1.0",
             "source": {
@@ -1693,6 +1844,121 @@
             },
             "time": "2023-04-04T09:54:51+00:00",
             "published-time": "2023-04-04T09:55:35+00:00"
+        },
+        {
+            "name": "psr/http-server-handler",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-server-handler.git",
+                "reference": "84c4fb66179be4caaf8e97bd239203245302e7d4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-server-handler/zipball/84c4fb66179be4caaf8e97bd239203245302e7d4",
+                "reference": "84c4fb66179be4caaf8e97bd239203245302e7d4",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.0",
+                "psr/http-message": "^1.0 || ^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Server\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP server-side request handler",
+            "keywords": [
+                "handler",
+                "http",
+                "http-interop",
+                "psr",
+                "psr-15",
+                "psr-7",
+                "request",
+                "response",
+                "server"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-server-handler/tree/1.0.2"
+            },
+            "time": "2023-04-10T20:06:20+00:00",
+            "published-time": "2023-04-10T20:07:30+00:00"
+        },
+        {
+            "name": "psr/http-server-middleware",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-server-middleware.git",
+                "reference": "c1481f747daaa6a0782775cd6a8c26a1bf4a3829"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-server-middleware/zipball/c1481f747daaa6a0782775cd6a8c26a1bf4a3829",
+                "reference": "c1481f747daaa6a0782775cd6a8c26a1bf4a3829",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.0",
+                "psr/http-message": "^1.0 || ^2.0",
+                "psr/http-server-handler": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Server\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP server-side middleware",
+            "keywords": [
+                "http",
+                "http-interop",
+                "middleware",
+                "psr",
+                "psr-15",
+                "psr-7",
+                "request",
+                "response"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/http-server-middleware/issues",
+                "source": "https://github.com/php-fig/http-server-middleware/tree/1.0.2"
+            },
+            "time": "2023-04-11T06:14:47+00:00",
+            "published-time": "2023-04-11T06:15:22+00:00"
         },
         {
             "name": "psr/log",
@@ -2721,6 +2987,78 @@
             "published-time": "2026-11-04T11:25:34+00:00"
         },
         {
+            "name": "symfony/filesystem",
+            "version": "v8.2.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/filesystem.git",
+                "reference": "600ad97ef5c2c8eebc200f0e962b049b1a1df43a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/filesystem/zipball/600ad97ef5c2c8eebc200f0e962b049b1a1df43a",
+                "reference": "600ad97ef5c2c8eebc200f0e962b049b1a1df43a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4.1",
+                "symfony/deprecation-contracts": "^2.5|^3",
+                "symfony/polyfill-ctype": "~1.8",
+                "symfony/polyfill-mbstring": "~1.8"
+            },
+            "require-dev": {
+                "symfony/process": "^7.4|^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Symfony\\Component\\Filesystem\\": ""
+                },
+                "exclude-from-classmap": [
+                    "/Tests/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Fabien Potencier",
+                    "email": "fabien@symfony.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Provides basic utilities for the filesystem",
+            "homepage": "https://symfony.com",
+            "support": {
+                "source": "https://github.com/symfony/filesystem/tree/v8.2.2"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-12-15T14:03:18+00:00",
+            "published-time": "2026-12-16T08:39:34+00:00"
+        },
+        {
             "name": "symfony/polyfill-ctype",
             "version": "v1.37.0",
             "source": {
@@ -3227,6 +3565,87 @@
             ],
             "time": "2026-12-05T12:29:41+00:00",
             "published-time": "2026-12-05T15:40:21+00:00"
+        },
+        {
+            "name": "symfony/polyfill-php84",
+            "version": "v1.43.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-php84.git",
+                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/polyfill-php84/zipball/22c6548499cbe5c5bb072fc0c42312dff062a015",
+                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2"
+            },
+            "type": "library",
+            "extra": {
+                "thanks": {
+                    "url": "https://github.com/symfony/polyfill",
+                    "name": "symfony/polyfill"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Polyfill\\Php84\\": ""
+                },
+                "classmap": [
+                    "Resources/stubs"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony polyfill backporting some PHP 8.4+ features to lower PHP versions",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "compatibility",
+                "polyfill",
+                "portable",
+                "shim"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/polyfill-php84/tree/v1.43.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-09-23T22:01:09+00:00",
+            "published-time": "2026-09-30T10:23:33+00:00"
         },
         {
             "name": "symfony/polyfill-php85",
