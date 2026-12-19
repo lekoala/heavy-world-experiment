@@ -2,10 +2,25 @@
     "tool": "validation-economics qualification",
     "profile": "small",
     "php": "8.4.15",
-    "timestamp": "2026-12-19T13:18:58+00:00",
-    "baseCommit": "c651d7bb7d9cc3c012b040c24c196c043ffc922a",
+    "timestamp": "2026-12-19T13:21:52+00:00",
+    "baseCommit": "8b32a5ec7bfefca8528a8e75ec27adbfb5dc996c",
     "error": null,
-    "violations": [],
+    "violations": [
+        "signature interference in phpunit: transfer-guard and seeded-stock-matrix-incomplete share failing tests (HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged) \u2014 attribution would be ambiguous",
+        "signature interference in phpunit: order-total-quantity and seeded-stock-matrix-incomplete share failing tests (HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities) \u2014 attribution would be ambiguous",
+        "signature interference in phpunit: cancel-no-release and seeded-stock-matrix-incomplete share failing tests (HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock) \u2014 attribution would be ambiguous",
+        "signature interference in phpunit: double-payment and seeded-stock-matrix-incomplete share failing tests (HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice) \u2014 attribution would be ambiguous",
+        "signature interference in phpunit: seeded-price-formula and seeded-stock-matrix-incomplete share failing tests (HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic) \u2014 attribution would be ambiguous",
+        "signature interference in phpunit: release-over-reserved and seeded-stock-matrix-incomplete share failing tests (HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability, HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected) \u2014 attribution would be ambiguous",
+        "signature interference in phpunit: boundary-no-transaction and seeded-stock-matrix-incomplete share failing tests (HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderIsAtomicWhenOneLineIsInvalid, HeavyWorld\\Baseline\\OrdersTest::testFailedOrderDoesNotExposePartialLines) \u2014 attribution would be ambiguous",
+        "signature interference in kaly: transfer-guard and seeded-stock-matrix-incomplete share failing tests (tests\/Integration\/inventory.test.php::an excessive transfer leaves source and destination unchanged) \u2014 attribution would be ambiguous",
+        "signature interference in kaly: order-total-quantity and seeded-stock-matrix-incomplete share failing tests (tests\/Integration\/orders.test.php::a multi-line order total is the sum of unit prices times quantities) \u2014 attribution would be ambiguous",
+        "signature interference in kaly: cancel-no-release and seeded-stock-matrix-incomplete share failing tests (tests\/Integration\/orders.test.php::cancelling an order restores reserved stock) \u2014 attribution would be ambiguous",
+        "signature interference in kaly: double-payment and seeded-stock-matrix-incomplete share failing tests (tests\/Integration\/orders.test.php::a paid order cannot be paid twice) \u2014 attribution would be ambiguous",
+        "signature interference in kaly: seeded-price-formula and seeded-stock-matrix-incomplete share failing tests (tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary) \u2014 attribution would be ambiguous",
+        "signature interference in kaly: release-over-reserved and seeded-stock-matrix-incomplete share failing tests (tests\/Integration\/inventory.test.php::releasing a reservation restores availability, tests\/Integration\/inventory.test.php::releasing more than the reserved quantity is rejected) \u2014 attribution would be ambiguous",
+        "signature interference in kaly: boundary-no-transaction and seeded-stock-matrix-incomplete share failing tests (tests\/Integration\/orders.test.php::a multi-line order is atomic when one line is invalid, tests\/Integration\/orders.test.php::a failed order does not expose partial lines) \u2014 attribution would be ambiguous"
+    ],
     "detectionMatrix": {
         "transfer-guard": {
             "introducedAt": "c02",
@@ -128,6 +143,138 @@
                     "repairedAtFix": true
                 }
             }
+        },
+        "boundary-no-transaction": {
+            "introducedAt": "c17",
+            "fixedAt": "c18",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderIsAtomicWhenOneLineIsInvalid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testFailedOrderDoesNotExposePartialLines",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrderReferenceMustRemainUnique"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/orders.test.php::a multi-line order is atomic when one line is invalid",
+                        "tests\/Integration\/orders.test.php::a failed order does not expose partial lines",
+                        "tests\/Integration\/orders.test.php::an order reference must remain unique"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
+        },
+        "seeded-stock-matrix-incomplete": {
+            "introducedAt": "c19",
+            "fixedAt": "c20",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testReferenceCatalogHasExpectedCategoriesAndProducts",
+                        "HeavyWorld\\Baseline\\CatalogTest::testActiveProductCanBeOrdered",
+                        "HeavyWorld\\Baseline\\CatalogTest::testDeactivatedProductCanNoLongerBeOrdered",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSkuMustRemainUnique",
+                        "HeavyWorld\\Baseline\\CatalogTest::testChangingCurrentPriceDoesNotRewriteOrderHistory",
+                        "HeavyWorld\\Baseline\\CatalogTest::testCategoryCodeMustRemainUnique",
+                        "HeavyWorld\\Baseline\\CatalogTest::testNegativeProductPriceIsRejectedBeforePersistence",
+                        "HeavyWorld\\Baseline\\CatalogTest::testDeactivatingUnknownProductFails",
+                        "HeavyWorld\\Baseline\\CatalogTest::testProductRequiresExistingCategory",
+                        "HeavyWorld\\Baseline\\CatalogTest::testZeroPriceProductCanBeOrderedWithZeroTotal",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductsAreDistributedDeterministicallyAcrossCategories",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductsAreActiveByDefault",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReceptionIncreasesAvailableStock",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReservationDecreasesAvailableStock",
+                        "HeavyWorld\\Baseline\\InventoryTest::testExcessiveReservationIsRejected",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
+                        "HeavyWorld\\Baseline\\InventoryTest::testTransferPreservesTotalStockAcrossWarehouses",
+                        "HeavyWorld\\Baseline\\InventoryTest::testInvalidTransferLeavesNoMovementRows",
+                        "HeavyWorld\\Baseline\\InventoryTest::testZeroReceptionIsRejectedWithoutMovement",
+                        "HeavyWorld\\Baseline\\InventoryTest::testNegativeReceptionIsRejectedWithoutMovement",
+                        "HeavyWorld\\Baseline\\InventoryTest::testZeroReservationIsRejected",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected",
+                        "HeavyWorld\\Baseline\\InventoryTest::testTransferToSameWarehouseIsInvalid",
+                        "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged",
+                        "HeavyWorld\\Baseline\\InventoryTest::testSeededStockMatrixIsComplete",
+                        "HeavyWorld\\Baseline\\InventoryTest::testStockMovementsKeepReasonReferenceAndDeterministicTime",
+                        "HeavyWorld\\Baseline\\OrdersTest::testValidOrderIsCreatedWithItsTotal",
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderIsAtomicWhenOneLineIsInvalid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaymentConfirmationChangesPendingOrderToPaid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice",
+                        "HeavyWorld\\Baseline\\OrdersTest::testFailedOrderDoesNotExposePartialLines",
+                        "HeavyWorld\\Baseline\\OrdersTest::testEmptyOrderIsRejectedBeforePersistence",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrderReferenceMustRemainUnique",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingUnknownOrderFails",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBeCancelled",
+                        "HeavyWorld\\Baseline\\OrdersTest::testConfirmedPaymentStoresExactOrderTotal",
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrdersUseDeterministicApplicationTime"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/catalog.test.php::the reference catalog has the expected categories and products",
+                        "tests\/Integration\/catalog.test.php::an active product can be ordered",
+                        "tests\/Integration\/catalog.test.php::a deactivated product can no longer be ordered",
+                        "tests\/Integration\/catalog.test.php::a SKU must remain unique",
+                        "tests\/Integration\/catalog.test.php::changing the current price does not rewrite order history",
+                        "tests\/Integration\/catalog.test.php::a category code must remain unique",
+                        "tests\/Integration\/catalog.test.php::a negative product price is rejected before persistence",
+                        "tests\/Integration\/catalog.test.php::deactivating an unknown product fails",
+                        "tests\/Integration\/catalog.test.php::a product requires an existing category",
+                        "tests\/Integration\/catalog.test.php::a zero-price product can be ordered with a zero total",
+                        "tests\/Integration\/catalog.test.php::seeded products are distributed deterministically across categories",
+                        "tests\/Integration\/catalog.test.php::seeded products are active by default",
+                        "tests\/Integration\/inventory.test.php::a reception increases available stock",
+                        "tests\/Integration\/inventory.test.php::a reservation decreases available stock",
+                        "tests\/Integration\/inventory.test.php::an excessive reservation is rejected",
+                        "tests\/Integration\/inventory.test.php::releasing a reservation restores availability",
+                        "tests\/Integration\/inventory.test.php::a transfer preserves total stock across warehouses",
+                        "tests\/Integration\/inventory.test.php::an invalid transfer leaves no partial movement",
+                        "tests\/Integration\/inventory.test.php::a zero reception is rejected without a movement",
+                        "tests\/Integration\/inventory.test.php::a negative reception is rejected without a movement",
+                        "tests\/Integration\/inventory.test.php::a zero reservation is rejected",
+                        "tests\/Integration\/inventory.test.php::releasing more than the reserved quantity is rejected",
+                        "tests\/Integration\/inventory.test.php::a transfer to the same warehouse is invalid",
+                        "tests\/Integration\/inventory.test.php::an excessive transfer leaves source and destination unchanged",
+                        "tests\/Integration\/inventory.test.php::stock movements keep their reason reference and deterministic time",
+                        "tests\/Integration\/isolation.test.php::the reference world starts intact",
+                        "tests\/Integration\/isolation.test.php::deleting mutable reference data is isolated",
+                        "tests\/Integration\/isolation.test.php::creating a new order is isolated",
+                        "tests\/Integration\/isolation.test.php::a constraint violation can be recovered by case rollback",
+                        "tests\/Integration\/isolation.test.php::transactional service errors do not poison the shared world",
+                        "tests\/Integration\/isolation.test.php::the seeded stock matrix is complete",
+                        "tests\/Integration\/isolation.test.php::seeded orders have the configured number of lines",
+                        "tests\/Integration\/isolation.test.php::the seeded world starts without payments",
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary",
+                        "tests\/Integration\/isolation.test.php::a created customer does not cross the case boundary",
+                        "tests\/Integration\/isolation.test.php::a stock reservation does not cross the case boundary",
+                        "tests\/Integration\/isolation.test.php::an order status mutation does not cross the case boundary",
+                        "tests\/Integration\/orders.test.php::a valid order is created with its total",
+                        "tests\/Integration\/orders.test.php::a multi-line order is atomic when one line is invalid",
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock",
+                        "tests\/Integration\/orders.test.php::payment confirmation changes a pending order to paid",
+                        "tests\/Integration\/orders.test.php::a paid order cannot be paid twice",
+                        "tests\/Integration\/orders.test.php::a failed order does not expose partial lines",
+                        "tests\/Integration\/orders.test.php::an empty order is rejected before persistence",
+                        "tests\/Integration\/orders.test.php::an order reference must remain unique",
+                        "tests\/Integration\/orders.test.php::cancelling an unknown order fails",
+                        "tests\/Integration\/orders.test.php::a paid order cannot be cancelled",
+                        "tests\/Integration\/orders.test.php::a confirmed payment stores the exact order total",
+                        "tests\/Integration\/orders.test.php::a multi-line order total is the sum of unit prices times quantities",
+                        "tests\/Integration\/orders.test.php::orders use the deterministic application time"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
         }
     },
     "commits": [
@@ -141,7 +288,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": []
                 },
                 "kaly": {
@@ -161,7 +308,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
                     ]
@@ -185,7 +332,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
                     ]
@@ -209,7 +356,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": []
                 },
                 "kaly": {
@@ -229,7 +376,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
                     ]
@@ -253,7 +400,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
@@ -279,7 +426,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
@@ -305,7 +452,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
                     ]
@@ -329,7 +476,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice"
@@ -355,7 +502,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
@@ -383,7 +530,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
@@ -409,7 +556,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
@@ -439,7 +586,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
@@ -469,7 +616,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
@@ -495,7 +642,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic"
                     ]
@@ -519,7 +666,187 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
+                    "failedTests": []
+                },
+                "kaly": {
+                    "category": "pass",
+                    "testsExecuted": 50,
+                    "failedTests": []
+                }
+            }
+        },
+        {
+            "commit": "c17",
+            "kind": "regression",
+            "depth": "transaction-boundary",
+            "intent": "The service transaction boundary is bypassed: operations execute without their transactional wrapper",
+            "introduces": "boundary-no-transaction",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 40,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderIsAtomicWhenOneLineIsInvalid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testFailedOrderDoesNotExposePartialLines",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrderReferenceMustRemainUnique"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/orders.test.php::a multi-line order is atomic when one line is invalid",
+                        "tests\/Integration\/orders.test.php::a failed order does not expose partial lines",
+                        "tests\/Integration\/orders.test.php::an order reference must remain unique"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c18",
+            "kind": "fix",
+            "depth": "transaction-boundary",
+            "intent": "Restore the transactional wrapper around service operations",
+            "introduces": null,
+            "fixes": "boundary-no-transaction",
+            "verdicts": {
+                "phpunit": {
+                    "category": "pass",
+                    "testsExecuted": 40,
+                    "failedTests": []
+                },
+                "kaly": {
+                    "category": "pass",
+                    "testsExecuted": 50,
+                    "failedTests": []
+                }
+            }
+        },
+        {
+            "commit": "c19",
+            "kind": "regression",
+            "depth": "fixture-adjacent",
+            "intent": "Stock seeding covers only the first warehouse",
+            "introduces": "seeded-stock-matrix-incomplete",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 40,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\CatalogTest::testReferenceCatalogHasExpectedCategoriesAndProducts",
+                        "HeavyWorld\\Baseline\\CatalogTest::testActiveProductCanBeOrdered",
+                        "HeavyWorld\\Baseline\\CatalogTest::testDeactivatedProductCanNoLongerBeOrdered",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSkuMustRemainUnique",
+                        "HeavyWorld\\Baseline\\CatalogTest::testChangingCurrentPriceDoesNotRewriteOrderHistory",
+                        "HeavyWorld\\Baseline\\CatalogTest::testCategoryCodeMustRemainUnique",
+                        "HeavyWorld\\Baseline\\CatalogTest::testNegativeProductPriceIsRejectedBeforePersistence",
+                        "HeavyWorld\\Baseline\\CatalogTest::testDeactivatingUnknownProductFails",
+                        "HeavyWorld\\Baseline\\CatalogTest::testProductRequiresExistingCategory",
+                        "HeavyWorld\\Baseline\\CatalogTest::testZeroPriceProductCanBeOrderedWithZeroTotal",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductsAreDistributedDeterministicallyAcrossCategories",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductsAreActiveByDefault",
+                        "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReceptionIncreasesAvailableStock",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReservationDecreasesAvailableStock",
+                        "HeavyWorld\\Baseline\\InventoryTest::testExcessiveReservationIsRejected",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
+                        "HeavyWorld\\Baseline\\InventoryTest::testTransferPreservesTotalStockAcrossWarehouses",
+                        "HeavyWorld\\Baseline\\InventoryTest::testInvalidTransferLeavesNoMovementRows",
+                        "HeavyWorld\\Baseline\\InventoryTest::testZeroReceptionIsRejectedWithoutMovement",
+                        "HeavyWorld\\Baseline\\InventoryTest::testNegativeReceptionIsRejectedWithoutMovement",
+                        "HeavyWorld\\Baseline\\InventoryTest::testZeroReservationIsRejected",
+                        "HeavyWorld\\Baseline\\InventoryTest::testReleasingMoreThanReservedIsRejected",
+                        "HeavyWorld\\Baseline\\InventoryTest::testTransferToSameWarehouseIsInvalid",
+                        "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged",
+                        "HeavyWorld\\Baseline\\InventoryTest::testSeededStockMatrixIsComplete",
+                        "HeavyWorld\\Baseline\\InventoryTest::testStockMovementsKeepReasonReferenceAndDeterministicTime",
+                        "HeavyWorld\\Baseline\\OrdersTest::testValidOrderIsCreatedWithItsTotal",
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderIsAtomicWhenOneLineIsInvalid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaymentConfirmationChangesPendingOrderToPaid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice",
+                        "HeavyWorld\\Baseline\\OrdersTest::testFailedOrderDoesNotExposePartialLines",
+                        "HeavyWorld\\Baseline\\OrdersTest::testEmptyOrderIsRejectedBeforePersistence",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrderReferenceMustRemainUnique",
+                        "HeavyWorld\\Baseline\\OrdersTest::testCancellingUnknownOrderFails",
+                        "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBeCancelled",
+                        "HeavyWorld\\Baseline\\OrdersTest::testConfirmedPaymentStoresExactOrderTotal",
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrdersUseDeterministicApplicationTime"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/catalog.test.php::the reference catalog has the expected categories and products",
+                        "tests\/Integration\/catalog.test.php::an active product can be ordered",
+                        "tests\/Integration\/catalog.test.php::a deactivated product can no longer be ordered",
+                        "tests\/Integration\/catalog.test.php::a SKU must remain unique",
+                        "tests\/Integration\/catalog.test.php::changing the current price does not rewrite order history",
+                        "tests\/Integration\/catalog.test.php::a category code must remain unique",
+                        "tests\/Integration\/catalog.test.php::a negative product price is rejected before persistence",
+                        "tests\/Integration\/catalog.test.php::deactivating an unknown product fails",
+                        "tests\/Integration\/catalog.test.php::a product requires an existing category",
+                        "tests\/Integration\/catalog.test.php::a zero-price product can be ordered with a zero total",
+                        "tests\/Integration\/catalog.test.php::seeded products are distributed deterministically across categories",
+                        "tests\/Integration\/catalog.test.php::seeded products are active by default",
+                        "tests\/Integration\/inventory.test.php::a reception increases available stock",
+                        "tests\/Integration\/inventory.test.php::a reservation decreases available stock",
+                        "tests\/Integration\/inventory.test.php::an excessive reservation is rejected",
+                        "tests\/Integration\/inventory.test.php::releasing a reservation restores availability",
+                        "tests\/Integration\/inventory.test.php::a transfer preserves total stock across warehouses",
+                        "tests\/Integration\/inventory.test.php::an invalid transfer leaves no partial movement",
+                        "tests\/Integration\/inventory.test.php::a zero reception is rejected without a movement",
+                        "tests\/Integration\/inventory.test.php::a negative reception is rejected without a movement",
+                        "tests\/Integration\/inventory.test.php::a zero reservation is rejected",
+                        "tests\/Integration\/inventory.test.php::releasing more than the reserved quantity is rejected",
+                        "tests\/Integration\/inventory.test.php::a transfer to the same warehouse is invalid",
+                        "tests\/Integration\/inventory.test.php::an excessive transfer leaves source and destination unchanged",
+                        "tests\/Integration\/inventory.test.php::stock movements keep their reason reference and deterministic time",
+                        "tests\/Integration\/isolation.test.php::the reference world starts intact",
+                        "tests\/Integration\/isolation.test.php::deleting mutable reference data is isolated",
+                        "tests\/Integration\/isolation.test.php::creating a new order is isolated",
+                        "tests\/Integration\/isolation.test.php::a constraint violation can be recovered by case rollback",
+                        "tests\/Integration\/isolation.test.php::transactional service errors do not poison the shared world",
+                        "tests\/Integration\/isolation.test.php::the seeded stock matrix is complete",
+                        "tests\/Integration\/isolation.test.php::seeded orders have the configured number of lines",
+                        "tests\/Integration\/isolation.test.php::the seeded world starts without payments",
+                        "tests\/Integration\/isolation.test.php::a product price mutation does not cross the case boundary",
+                        "tests\/Integration\/isolation.test.php::a created customer does not cross the case boundary",
+                        "tests\/Integration\/isolation.test.php::a stock reservation does not cross the case boundary",
+                        "tests\/Integration\/isolation.test.php::an order status mutation does not cross the case boundary",
+                        "tests\/Integration\/orders.test.php::a valid order is created with its total",
+                        "tests\/Integration\/orders.test.php::a multi-line order is atomic when one line is invalid",
+                        "tests\/Integration\/orders.test.php::cancelling an order restores reserved stock",
+                        "tests\/Integration\/orders.test.php::payment confirmation changes a pending order to paid",
+                        "tests\/Integration\/orders.test.php::a paid order cannot be paid twice",
+                        "tests\/Integration\/orders.test.php::a failed order does not expose partial lines",
+                        "tests\/Integration\/orders.test.php::an empty order is rejected before persistence",
+                        "tests\/Integration\/orders.test.php::an order reference must remain unique",
+                        "tests\/Integration\/orders.test.php::cancelling an unknown order fails",
+                        "tests\/Integration\/orders.test.php::a paid order cannot be cancelled",
+                        "tests\/Integration\/orders.test.php::a confirmed payment stores the exact order total",
+                        "tests\/Integration\/orders.test.php::a multi-line order total is the sum of unit prices times quantities",
+                        "tests\/Integration\/orders.test.php::orders use the deterministic application time"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c20",
+            "kind": "fix",
+            "depth": "fixture-adjacent",
+            "intent": "Restore stock seeding across all warehouses",
+            "introduces": null,
+            "fixes": "seeded-stock-matrix-incomplete",
+            "verdicts": {
+                "phpunit": {
+                    "category": "pass",
+                    "testsExecuted": 40,
                     "failedTests": []
                 },
                 "kaly": {

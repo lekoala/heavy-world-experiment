@@ -355,33 +355,4 @@ return [
             ],
         ],
     ],
-    [
-        'commit' => 'c19',
-        'kind' => 'regression',
-        'introduces' => 'seeded-stock-matrix-incomplete',
-        'depth' => 'fixture-adjacent',
-        'intent' => 'Stock seeding covers only the first warehouse',
-        'effectPath' => 'Deferred evidence: the mutation lives in fixtures/WorldSeeder.php but its evidence surfaces in the seeded-stock-matrix completeness assertion, not in any service behavior directly. No domain service is touched.',
-        'edits' => [
-            [
-                'file' => 'fixtures/WorldSeeder.php',
-                'search' => 'foreach ($warehouseIds as $warehouseIndex => $warehouseId) {',
-                'replace' => 'foreach (array_slice($warehouseIds, 0, 1) as $warehouseIndex => $warehouseId) {',
-            ],
-        ],
-    ],
-    [
-        'commit' => 'c20',
-        'kind' => 'fix',
-        'fixes' => 'seeded-stock-matrix-incomplete',
-        'depth' => 'fixture-adjacent',
-        'intent' => 'Restore stock seeding across all warehouses',
-        'edits' => [
-            [
-                'file' => 'fixtures/WorldSeeder.php',
-                'search' => 'foreach (array_slice($warehouseIds, 0, 1) as $warehouseIndex => $warehouseId) {',
-                'replace' => 'foreach ($warehouseIds as $warehouseIndex => $warehouseId) {',
-            ],
-        ],
-    ],
 ];
