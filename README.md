@@ -127,7 +127,7 @@ Cross-cutting and active work:
 - [experiments/rigor-tax/README.md](experiments/rigor-tax/README.md) — validation, coercion, fallback, analyzer confidence and filesystem guarantee feasibility evidence;
 - [experiments/guarantee-propagation/README.md](experiments/guarantee-propagation/README.md) — end-to-end guarantee propagation, contract-evolution ripple and diagnostic relevance;
 - [experiments/observation-tax/README.md](experiments/observation-tax/README.md) — observation cost, fidelity, evidence availability and instrumentation distortion feasibility evidence;
-- [experiments/validation-economics/README.md](experiments/validation-economics/README.md) — active validation-workflow experiment; partial measurements are not yet consolidated conclusions.
+- [experiments/validation-economics/README.md](experiments/validation-economics/README.md) — editing-loop validation economics: preparation amortization as a batching property, selection evidence structure and advisory boundaries (measured; [public report](docs/validation-economics.md)).
 
 Repository mechanics and raw evidence:
 
@@ -135,6 +135,10 @@ Repository mechanics and raw evidence:
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;
 - [benchmarks/results/](benchmarks/results/) — raw measured JSON artifacts;
 - [docs/audit.md](docs/audit.md) — initial upstream capability audit.
+
+## Agent skill for large PHP applications
+
+[skills/heavy-world/](skills/heavy-world/) contains a coding-agent skill that distills the laboratory's measured findings into directly usable guidance: editing-loop validation economics, fixture lifecycles, transaction boundaries, SQL demand and representation, caching discipline, coordination under contention, guarantee ownership and observation discipline. Copy it into your agent's skills directory to give it access to the verified conclusions and their validity conditions when working on a large PHP application. The skill teaches checking validity perimeters before transplanting conclusions — it is measured knowledge, not universal laws.
 
 ## Lifecycle model
 
