@@ -147,6 +147,34 @@ no conclusion.
 | Suite detection coverage diverges | Regression 09 (seeded price formula) is caught by the kaly full suite but undetectable by the PHPUnit baseline, because the behavior lives in isolation scenarios that were not ported as non-business probes | Corpus validity requires a documented per-suite detection matrix; a regression undetectable by a family's full suite cannot measure that family's targeting quality |
 | firstByteMs is a weak TTFE probe | First output byte is a runner-startup artifact, not a verdict signal | Time to first evidence needs a semantics-aware measurement (first completed test verdict), which neither runner streams uniformly — measurement design problem for P2 |
 
+## Protocol state after P1.5
+
+The v1 probe section below is superseded by the P1.5 instruments. Current
+protocol facts:
+
+- Ground truth comes only from `qualify.php` (run once per corpus revision)
+  as per-test failure-signature diffs on cumulative commits; measurement
+  never establishes reference verdicts inline.
+- The corpus is a cumulative commit sequence in an isolated git worktree.
+  Editing-loop validations run on the dirty pre-commit tree; integration is
+  always the full suite.
+- Temporal metrics are TTFV/TTFA/TTFF from runner-native structured events.
+  `firstByteMs` is removed. Cross-runner clock comparability is limited and
+  documented in the artifacts; within-run relative evidence is primary.
+- Verdicts are classified infrastructure-error / harness-error / test-failure;
+  only test-failure with signature intersection counts as defect evidence.
+
+### Open protocol fork: workflow B semantics
+
+Workflow B's documented heuristic widens conservatively to the full suite
+on unmapped files. By construction this prevents most misses — it models a
+careful developer. Realistic missed regressions in practice often come from
+NOT widening: running only the test file one believes relevant. Whether B
+should measure both variants (widening vs non-widening intuition) is an
+arbitration question; the instrument supports either, and the corpus v3
+counterexample hunt only discriminates if at least one workflow can actually
+miss.
+
 ## Non-goals
 
 - Not a framework comparison for its own sake: PHPUnit is the incumbent
