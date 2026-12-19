@@ -14,6 +14,12 @@ $check = static function (bool $condition, string $message) use (&$failures): vo
         $failures[] = $message;
     }
 };
+$floatValue = static function (mixed $value): float {
+    if (is_int($value) || is_float($value)) {
+        return (float) $value;
+    }
+    return 0.0;
+};
 
 $check(($data['suite'] ?? null) === 'observation-tax-feasibility', 'suite identity mismatch');
 $check(isset($data['reference']['canonicalDigest'], $data['reference']['loopChecksum']), 'missing independent canonical references');
@@ -29,6 +35,13 @@ foreach (is_array($samples) ? $samples : [] as $sampleData) {
     $check(($sample['canonicalMatch'] ?? false) === true, $label . ' canonical mismatch');
     $check(isset($sample['setupMs'], $sample['processSelfMs'], $sample['parentWallMs']), $label . ' missing startup or process cost evidence');
     $observer = $sample['observer'] ?? '';
+    $operationMs = $sample['observation']['operationMs'] ?? [];
+    if (($sample['kind'] ?? null) === 'loop' && in_array($observer, ['o3', 'o4'], true) && is_array($operationMs)) {
+        $normalizeMs = $floatValue($operationMs['normalize'] ?? 0.0);
+        $itemMs = $floatValue($operationMs['item'] ?? 0.0);
+        $check($normalizeMs <= $itemMs + 0.002, $label . ' nested normalize durations exceed their inclusive item duration');
+        $check($itemMs <= $floatValue($sample['workloadWallMs'] ?? 0.0) + 0.002, $label . ' inclusive item duration exceeds workload wall time');
+    }
     $fidelity = $sample['fidelity'] ?? [];
     $fidelity = is_array($fidelity) ? $fidelity : [];
     $structural = array_key_exists('structuralMatch', $fidelity) ? $fidelity['structuralMatch'] : 'missing';

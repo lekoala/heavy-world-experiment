@@ -142,7 +142,7 @@ Filesystem guarantees make the boundary problem concrete. A checked non-atomic w
 
 Observation is not free, but its cost is not uniform either. The feasibility probe separates structural fidelity, collection cost, retention, export and decision utility. Lightweight counters can detect repeated SQL or amplified row transfer without localizing their source; detailed fingerprints localize the repeated query or redundant operation; retained event sequences explain recurrence and ordering but dominate memory and artifact size.
 
-The probe also demonstrates the fidelity trap: workload rankings survived instrumentation, yet the cost ratio of repeated SQL to grouped SQL was 8.9× uninstrumented, 9.0× under detailed aggregation and 6.4× under retained/exported events. Preserved ranking does not prove that an observed execution represents the unobserved one.
+The probe also demonstrates the fidelity trap: workload rankings survived instrumentation, yet the cost ratio of repeated SQL to grouped SQL was 12.7× uninstrumented, 9.1× under detailed aggregation and 7.0× under retained/exported events. Preserved ranking does not prove that an observed execution represents the unobserved one.
 
 **Lesson:** Treat observation as a contract with a cost and a decision value. Measure what is collected, what is retained, what is exported and what decision each level actually supports.
 

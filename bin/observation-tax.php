@@ -174,9 +174,17 @@ function loopReferenceFacts(int $iterations): array
 }
 
 /** @param list<array<string,mixed>> $samples @return array<string,mixed> */
+function medianWallSample(array $samples): array
+{
+    usort($samples, static fn (array $a, array $b): int => (float) $a['workloadWallMs'] <=> (float) $b['workloadWallMs']);
+    return $samples[intdiv(count($samples), 2)];
+}
+
+/** @param list<array<string,mixed>> $samples @return array<string,mixed> */
 function summarizeSamples(array $samples): array
 {
     $pick = static fn (callable $picker): array => array_map($picker, $samples);
+    $observationSample = medianWallSample($samples);
     return [
         'sampleCount' => count($samples),
         'setupMs' => round(median($pick(static fn (array $s): float => (float) $s['setupMs'])), 3),
@@ -191,7 +199,8 @@ function summarizeSamples(array $samples): array
         'aggregateExportMs' => round(median($pick(static fn (array $s): float => (float) ($s['aggregateExport']['exportMs'] ?? 0.0))), 3),
         'eventExportMs' => round(median($pick(static fn (array $s): float => (float) ($s['eventExport']['exportMs'] ?? 0.0))), 3),
         'eventExportBytes' => median($pick(static fn (array $s): int => (int) ($s['eventExport']['jsonBytes'] ?? 0))),
-        'observation' => $samples[0]['observation'] ?? [],
+        'observation' => $observationSample['observation'] ?? [],
+        'observationSampleRepetition' => $observationSample['repetition'] ?? null,
     ];
 }
 
@@ -465,6 +474,12 @@ $artifact = [
         'o3' => 'detailed aggregated timings, byte proxies and query/operation fingerprints; no retained events',
         'o4-collect' => 'retained detailed events without event serialization/export',
         'o4-export' => 'retained detailed events plus JSON serialization/export cost',
+    ],
+    'timingSemantics' => [
+        'sql.driverMs' => 'sum of disjoint PDO prepare/execute/fetch boundary intervals; observer bookkeeping and PHP canonical assembly are outside those intervals, so driverMs is not total workload time',
+        'loop.normalizeMs' => 'disjoint child intervals around normalize calls; each interval excludes the bookkeeping performed after that interval closes',
+        'loop.itemMs' => 'inclusive per-item duration containing nested normalize intervals, nested observer bookkeeping, checksum mixing and other in-loop body work; nested durations are therefore non-additive',
+        'cellObservation' => 'the observation object in each cell summary comes from the median-wall sample rather than mixing timing fields from different repetitions; raw samples retain every repetition',
     ],
     'reference' => [
         'canonicalDigest' => $canonicalDigest,
