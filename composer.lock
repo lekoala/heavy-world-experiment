@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "4d818dd387067ffbdd66af2108197171",
+    "content-hash": "85448c3b6ae059b7e8cd16c06ca67b23",
     "packages": [
         {
             "name": "lekoala/kaly-db",
@@ -47,80 +47,20 @@
             "published-time": "2026-12-15T12:55:50+00:00"
         },
         {
-            "name": "lekoala/kaly-di",
-            "version": "0.8.1",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/lekoala/kaly-di.git",
-                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/53926442ce2d468afa27bc89d4c33d27419043b8",
-                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8",
-                "shasum": ""
-            },
-            "require": {
-                "ext-filter": "*",
-                "php": "^8.3",
-                "psr/container": "^1.1.2|^2.0.2"
-            },
-            "provide": {
-                "psr/container-implementation": "1.0.0"
-            },
-            "require-dev": {
-                "carthage-software/mago": "^1.63",
-                "infection/infection": "^0.35.8",
-                "phpstan/phpstan": "^2.2",
-                "phpunit/phpunit": "^12.5"
-            },
-            "type": "library",
-            "autoload": {
-                "psr-4": {
-                    "Kaly\\Di\\": "src"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "Thomas",
-                    "email": "thomas@lekoala.be"
-                }
-            ],
-            "description": "Small PSR-11 autowiring container for PHP 8.3+",
-            "keywords": [
-                "Autowiring",
-                "PSR-11",
-                "container",
-                "dependency-injection",
-                "di"
-            ],
-            "support": {
-                "issues": "https://github.com/lekoala/kaly-di/issues",
-                "source": "https://github.com/lekoala/kaly-di/tree/0.8.1"
-            },
-            "time": "2026-12-18T08:19:24+00:00",
-            "published-time": "2026-12-18T08:21:56+00:00"
-        },
-        {
             "name": "lekoala/kaly-tests",
-            "version": "0.14.1",
+            "version": "0.16.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/lekoala/kaly-tests.git",
-                "reference": "50af5c6771854e9fb50feac122168286946cded6"
+                "reference": "5dfdc00cac1d7c040779d8249233641d1d7dc4ea"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/50af5c6771854e9fb50feac122168286946cded6",
-                "reference": "50af5c6771854e9fb50feac122168286946cded6",
+                "url": "https://api.github.com/repos/lekoala/kaly-tests/zipball/5dfdc00cac1d7c040779d8249233641d1d7dc4ea",
+                "reference": "5dfdc00cac1d7c040779d8249233641d1d7dc4ea",
                 "shasum": ""
             },
             "require": {
-                "lekoala/kaly-di": "^0.7 || ^0.8",
                 "php": "^8.3"
             },
             "require-dev": {
@@ -175,64 +115,10 @@
             ],
             "support": {
                 "issues": "https://github.com/lekoala/kaly-tests/issues",
-                "source": "https://github.com/lekoala/kaly-tests/tree/0.14.1"
+                "source": "https://github.com/lekoala/kaly-tests/tree/0.16.0"
             },
-            "time": "2026-12-17T17:46:01+00:00",
-            "published-time": "2026-12-17T17:46:24+00:00"
-        },
-        {
-            "name": "psr/container",
-            "version": "2.0.2",
-            "source": {
-                "type": "git",
-                "url": "https://github.com/php-fig/container.git",
-                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963"
-            },
-            "dist": {
-                "type": "zip",
-                "url": "https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963",
-                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963",
-                "shasum": ""
-            },
-            "require": {
-                "php": ">=7.4.0"
-            },
-            "type": "library",
-            "extra": {
-                "branch-alias": {
-                    "dev-master": "2.0.x-dev"
-                }
-            },
-            "autoload": {
-                "psr-4": {
-                    "Psr\\Container\\": "src/"
-                }
-            },
-            "notification-url": "https://packagist.org/downloads/",
-            "license": [
-                "MIT"
-            ],
-            "authors": [
-                {
-                    "name": "PHP-FIG",
-                    "homepage": "https://www.php-fig.org/"
-                }
-            ],
-            "description": "Common Container Interface (PHP FIG PSR-11)",
-            "homepage": "https://github.com/php-fig/container",
-            "keywords": [
-                "PSR-11",
-                "container",
-                "container-interface",
-                "container-interop",
-                "psr"
-            ],
-            "support": {
-                "issues": "https://github.com/php-fig/container/issues",
-                "source": "https://github.com/php-fig/container/tree/2.0.2"
-            },
-            "time": "2021-11-05T16:47:00+00:00",
-            "published-time": "2021-11-05T16:53:27+00:00"
+            "time": "2026-12-19T10:39:54+00:00",
+            "published-time": "2026-12-19T10:40:56+00:00"
         }
     ],
     "packages-dev": [
@@ -1331,6 +1217,65 @@
             "published-time": "2026-11-29T08:03:09+00:00"
         },
         {
+            "name": "lekoala/kaly-di",
+            "version": "0.8.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly-di.git",
+                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/53926442ce2d468afa27bc89d4c33d27419043b8",
+                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8",
+                "shasum": ""
+            },
+            "require": {
+                "ext-filter": "*",
+                "php": "^8.3",
+                "psr/container": "^1.1.2|^2.0.2"
+            },
+            "provide": {
+                "psr/container-implementation": "1.0.0"
+            },
+            "require-dev": {
+                "carthage-software/mago": "^1.63",
+                "infection/infection": "^0.35.8",
+                "phpstan/phpstan": "^2.2",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Di\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "Small PSR-11 autowiring container for PHP 8.3+",
+            "keywords": [
+                "Autowiring",
+                "PSR-11",
+                "container",
+                "dependency-injection",
+                "di"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly-di/issues",
+                "source": "https://github.com/lekoala/kaly-di/tree/0.8.1"
+            },
+            "time": "2026-12-18T08:19:24+00:00",
+            "published-time": "2026-12-18T08:21:56+00:00"
+        },
+        {
             "name": "lekoala/kaly-mago",
             "version": "0.5.0",
             "source": {
@@ -1734,6 +1679,60 @@
             },
             "time": "2022-11-25T14:36:26+00:00",
             "published-time": "2022-11-25T14:59:22+00:00"
+        },
+        {
+            "name": "psr/container",
+            "version": "2.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/container.git",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Container\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common Container Interface (PHP FIG PSR-11)",
+            "homepage": "https://github.com/php-fig/container",
+            "keywords": [
+                "PSR-11",
+                "container",
+                "container-interface",
+                "container-interop",
+                "psr"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/container/issues",
+                "source": "https://github.com/php-fig/container/tree/2.0.2"
+            },
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
         },
         {
             "name": "psr/http-factory",
