@@ -40,6 +40,8 @@ The defect suite injects a missing key, `null`, numeric-string representation, n
 - **untrusted external data** — the shape is not established before processing;
 - **internal established data** — the contract has already been established upstream, so injected defects represent a breach of an internal invariant.
 
+The prototype does not implement two real upstream producers. The internal-established case is therefore an interpretation model, not end-to-end proof that consumer validation can be removed safely in a real producer/consumer chain. A fuller phase needs an internal producer whose invariants are actually established and tested, then must trace that guarantee through PHP, Mago and downstream consumers.
+
 Validation, coercion, fallback and assertions are not interchangeable. In particular, `Types` is intentionally permissive and `Assert` reports a broken invariant rather than collecting user-facing validation violations.
 
 ### Defect-detection result
@@ -161,7 +163,7 @@ A complete-write check after `file_put_contents()` cannot help a reader that obs
 
 ### Interrupted-replacement probe
 
-The writer process was killed with `SIGKILL` shortly after beginning a 32 MiB replacement. Three repetitions:
+The writer process was killed with `SIGKILL` after a ready-file handshake plus a fixed 1 ms delay during a 32 MiB replacement. This is an opportunistic concurrency window, not deterministic injection at a controlled write or rename point. The temporary residue and target bytes in the artifact are therefore part of the evidence: they indicate whether write activity had started in the observed samples. The CI contract intentionally checks the mechanism-level invariant that atomic replacement never exposes a partial target; it does not require the scheduler-dependent partial-write incidence observed in the full artifact. Three repetitions:
 
 | Writer | Target state | Temporary residue |
 |---|---|---|
@@ -244,6 +246,7 @@ This is enough signal to justify a fuller Rigor Tax phase. It is not evidence th
 - Crash durability after power loss or OS crash is out of scope. The interrupted-process probe is not a power-loss simulation.
 - The short-write injection uses a userland stream to establish `file_put_contents()` API behavior; it is not a physical disk-full or device failure injection.
 - Append implementations are fault-tested and their locking behavior is inspected, but append record integrity under concurrent writers is not yet measured; it is a targeted follow-up rather than a negative result.
+- Filesystem variants compare feature sets and adapters, not exhaustive operation-by-operation library implementations: `native-atomic` delegates some operations to checked native code, Kaly exposes no general append helper and Symfony carries additional behavior. The results must not be read as a global library ranking.
 - Windows behavior is not measured in this Linux-only artifact.
 - Static-analysis counts are Mago 1.66.3 output for these exact implementations. Diagnostic relevance is interpreted manually; a warning count is not a defect count.
 - Source-complexity counts are heuristic line/token counts. They are useful for comparison within this prototype, not as universal complexity scores.
