@@ -131,6 +131,22 @@ function runStreamed(array $command): array
     ];
 }
 
+/**
+ * The reference full suite establishing ground truth for a workflow family:
+ * PHPUnit for A and B, kaly-tests for C. The baseline workflow A *is* its own
+ * reference. Missed-regression measurement is only meaningful relative to the
+ * workflow family's own full suite — never across suites, because suites may
+ * differ in what they can detect at all.
+ *
+ * @return list<string>
+ */
+function referenceCommand(string $workflow): array
+{
+    return $workflow === 'C'
+        ? ['php', 'vendor/bin/kaly-tests', '--bootstrap=vendor/autoload.php', '--tests=tests/Integration']
+        : ['php', 'vendor/bin/phpunit'];
+}
+
 /** @return array{command:list<string>,selectionNote:string} */
 function workflowCommand(string $workflow, array $change): array
 {
@@ -233,9 +249,15 @@ foreach ($corpus as $change) {
                 file_put_contents($file, $contents);
             }
             $applied = true;
+            if ($workflow === 'A') {
+                $reference = null;
+            } else {
+                $reference = runStreamed(referenceCommand($workflow));
+            }
             $spec = workflowCommand($workflow, $change);
             $measurement = runStreamed($spec['command']);
             $measurement['selectionNote'] = $spec['selectionNote'];
+            $measurement['referenceExitCode'] = $reference['exitCode'] ?? null;
         } catch (Throwable $failure) {
             $error = $failure->getMessage();
         } finally {
@@ -259,7 +281,12 @@ foreach ($corpus as $change) {
             'wallMs' => $measurement['wallMs'] ?? null,
             'firstByteMs' => $measurement['firstByteMs'] ?? null,
             'selectionNote' => $measurement['selectionNote'] ?? null,
-            'agreesWithGroundTruth' => $parsed !== null ? $parsed['verdict'] === $change['verdict'] : null,
+            'referenceVerdict' => $workflow === 'A'
+                ? ($parsed['verdict'] ?? null)
+                : (($measurement['referenceExitCode'] ?? 1) === 0 ? 'pass' : 'fail'),
+            'declaredGroundTruth' => $change['verdict'],
+            'missedRegression' => $parsed !== null && $parsed['verdict'] === 'pass'
+                && (($workflow === 'A' ? $parsed['verdict'] : (($measurement['referenceExitCode'] ?? 1) === 0 ? 'pass' : 'fail')) === 'fail'),
             'environmentDependent' => ['wallMs', 'firstByteMs'],
         ];
         $state = $records[count($records) - 1];
@@ -271,7 +298,7 @@ foreach ($corpus as $change) {
             $state['verdict'] ?? 'error',
             $change['verdict'],
             $state['testsExecuted'] ?? '?',
-            $state['wallMs'] !== null ? (string) round($state['wallMs']) : '?',
+            $state['wallMs'] !== null ? (string) round((float) $state['wallMs']) : '?',
         ));
     }
 }
@@ -281,7 +308,7 @@ $artifact = [
     'workflow' => $workflow,
     'php' => PHP_VERSION,
     'timestamp' => gmdate('c'),
-    'note' => 'wallMs and firstByteMs are environment-dependent supporting evidence; verdict agreement and test counts are the primary structural data. firstByteMs is a probe-level approximation of time to first evidence: the first byte a runner emits, not a semantically meaningful verdict signal.',
+    'note' => 'wallMs and firstByteMs are environment-dependent supporting evidence; verdicts, reference verdicts and test counts are the primary structural data. firstByteMs is a probe-level approximation of time to first evidence: the first byte a runner emits, not a semantically meaningful verdict signal. referenceVerdict is measured live per change: the full suite of the workflow family. The corpus-declared verdict is kept as declaredGroundTruth for audit; divergences between the two are evidence about suite detection coverage, not harness errors.',
     'records' => $records,
 ];
 $path = $outputDir . '/validation-economics-' . strtolower($workflow) . '-' . gmdate('Ymd-His') . '.json';
