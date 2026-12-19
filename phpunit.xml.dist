@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Reasonably optimized PHPUnit baseline configuration for the validation
+  economics experiment. Optimization decisions, documented for fairness:
+  - no process isolation and no global-state backup (the suite does not need
+    them; both are off by default in modern PHPUnit, stated here explicitly)
+  - no code coverage (coverage is not part of validation feedback here)
+  - result cache disabled: reordering by failure history is a form of
+    validation memory this laboratory does not rely on for fresh evidence
+  - fixture construction reuses the laboratory's validated shared-world
+    lifecycle (one world per process, per-test transaction/savepoint
+    rollback) instead of rebuilding fixture state per test
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="false"
+         processIsolation="false"
+         backupGlobals="false"
+         cacheResult="false"
+         failOnWarning="true"
+         failOnNotice="true"
+         failOnRisky="true"
+         displayDetailsOnTestsThatTriggerErrors="true"
+         displayDetailsOnTestsThatTriggerWarnings="true"
+         displayDetailsOnTestsThatTriggerNotices="true">
+    <testsuites>
+        <testsuite name="baseline">
+            <directory>tests/Baseline</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <env name="HEAVY_WORLD_STRATEGY" value="c"/>
+        <env name="HEAVY_WORLD_PROFILE" value="small"/>
+    </php>
+</phpunit>

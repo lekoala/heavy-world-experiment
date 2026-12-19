@@ -110,10 +110,19 @@ supporting evidence, labeled as such per the laboratory rules.
 
 ## Protocol phases
 
-- **P0 — Scaffolding**: upgrade the laboratory to kaly-tests 0.16; build the
-  PHPUnit baseline suite covering the same business behaviors as the existing
-  integration scenarios, with no mock substitutions; document its optimized
-  configuration.
+- **P0 — Scaffolding** *(implemented)*: laboratory upgraded to kaly-tests
+  0.16 with zero test changes required; PHPUnit 12 baseline in
+  `tests/Baseline/` (38 tests, 3 classes) porting the catalog, inventory and
+  order business behaviors — no mocks, same real services and PostgreSQL.
+  Fixture construction deliberately reuses the laboratory's validated
+  shared-world lifecycle (one world per process, per-test transaction or
+  savepoint rollback through `WorldCase::open()/close()`), because fixture
+  quality must be held constant across workflows: what differs is the
+  validation strategy, not the competence of the fixtures. The isolation
+  scenarios of the kaly suite are fixture-strategy probes, not business
+  behaviors, and are not ported. Configuration documented in
+  `phpunit.xml.dist`: no process isolation, no coverage, result cache
+  disabled (no failure-history reordering — fresh evidence only).
 - **P1 — Corpus and harness**: implement the change corpus as scripted git
   operations with seeded mutations; implement the measurement harness that
   drives each workflow through the corpus and records the metrics table.
