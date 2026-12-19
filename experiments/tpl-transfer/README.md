@@ -125,68 +125,95 @@ granularity ladder is unchanged in both states.
 Every call count and allocation figure below belongs to exactly that
 profiling workload — 20 sections × 10 items, structural, one cold plus five
 warm renders — not to rendering in general; they scale with scope counts and
-render counts. Profiles are captured with OPcache off and no claim is made
-that the same distribution holds with OPcache on: no claims are made
-beyond what these captures directly show. Profiles explain the unprofiled measurements; they never
-replace them.
+render counts. Profiles are captured with OPcache off; a separate focused
+item/080 OPcache-on control is preserved in
+`benchmarks/results/tpl-transfer-profiles-opcache-on/` only to identify
+cache-sensitive attribution, not to generalize the distribution. Profiles
+explain the unprofiled measurements; they never replace them.
 Profiler overhead is measured per variant against the identical unprofiled
 child in the same container (the profiled artifact carries `meta.wall_ns` of
-the same lifecycle the unprofiled child self-reports). The measurement is
-itself noise-dominated at these sizes — estimates across captures range from
-negative (impossible; pure noise) to ~90% inflation. What the evidence
-supports is the order of magnitude: profiling inflates wall time materially
-and variably, which is exactly why no performance conclusion in this report
-comes from a profile. `benchmarks/results/tpl-transfer-profiles/`
-holds the raw `.ztp` artifacts.
+the same lifecycle the unprofiled child self-reports). The measurement remains
+noise-dominated at these sizes, even with median-of-three profile capture
+selection. What the evidence supports is that profiler overhead is material
+and highly variable — sometimes even negative point estimates under load —
+which is exactly why no performance conclusion in this report comes from a
+profile.
+`benchmarks/results/tpl-transfer-profiles/` holds the raw `.ztp` artifacts.
+The current artifacts use zendtop 0.2.2 with
+`--internals=ob_start,ob_get_clean`; their metadata records
+`internals_mode=custom` and `unobserved_internals_attribution=caller_self`.
+Output buffering is therefore measured directly instead of using the surrounding
+closure as its proxy.
 
 Classified by responsibility, not merely by function name:
 
 | responsibility | item/070 | item/080 | list/070 | list/080 | inline/080 |
 |---|---|---|---|---|---|
-| total calls in process | 44571 | 42225 | 13964 | 14149 | 11657 |
+| total calls in process | 47241 | 44895 | 14234 | 14419 | 11687 |
 | variable validation (calls) | 5082 | 1842 | 282 | 168 | 42 |
 | path resolution (calls) | 1404 | 4091 | 201 | 487 | 47 |
 | context construction (calls) | 3738 | 3738 | 138 | 138 | 18 |
-| scope buffering closure (calls) | 1332 | 1332 | 132 | 132 | 12 |
-| scope buffering cumulative allocation | 24.0 MB | 24.0 MB | 2.5 MB | 2.5 MB | 0.2 MB |
+| isolated-render closure (calls) | 1332 | 1332 | 132 | 132 | 12 |
+| output-buffering internals (calls) | 2664 | 2664 | 264 | 264 | 24 |
+| output-buffering cumulative allocation | 22.0 MB | 22.0 MB | 2.2 MB | 2.2 MB | 0.2 MB |
+| isolated-render closure cumulative allocation | 2.1 MB | 2.1 MB | 0.3 MB | 0.3 MB | 0.02 MB |
+| combined scope-machinery cumulative allocation | 24.1 MB | 24.1 MB | 2.5 MB | 2.5 MB | 0.2 MB |
 | escaping (calls) | 7466 | 7466 | 7466 | 7466 | 7466 |
+
+The total call counts include the explicitly instrumented buffering internals
+(two calls per isolated render scope); they are therefore not comparable with
+the totals published before the zendtop 0.2.2 refresh. The responsibility
+counts within each row remain directly comparable across the matrix.
 
 The structural evidence explains why the library improvement does not
 transfer — and it is not because the optimization is fake:
 
 - **The validation reuse is real**: `assertDataNames`/`assertDataName` calls
-  drop 5082 → 1842 per process (−64%), their self time 1.3 → 0.4 ms. But that
-  saving is ~1 ms inside a ~30 ms profiled process — a few percent of the
-  workload,
-  invisible against measurement noise in the unprofiled medians.
+  drop 5082 → 1842 per process (−64%), their classified self time 1.4 →
+  0.4 ms in the current captures. But that saving is ~1 ms inside a ~30 ms
+  profiled process — a few percent of the workload, invisible against
+  measurement noise in the unprofiled medians.
 - **0.8.0 simultaneously adds path-resolution work**: per-`inc`/`each`
   namespace qualification costs `TemplateLocator::resolve`/`splitName` calls
   (1404 → 4091 total path-resolution calls in per-item). The transparent
   savings are partly spent buying the new resolution semantics.
-- **The dominant term never moved**: the closure wrapping every isolated
-  render — output buffering, inclusion bookkeeping, scope setup — costs the
-  same in both revisions, and its weight is purely a function of how many
-  isolated scopes the consumer structure creates. 1332 scope renders per
-  process in per-item vs 132 in per-list vs 12 in inline; cumulative
-  allocation through that machinery 24.0 MB vs 2.5 MB vs 0.2 MB. Cumulative
-  allocation volume, not retained memory.
+- **The dominant structural term never moved**: the isolated-render closure
+  and its output-buffering machinery scale purely with how many isolated
+  scopes the consumer structure creates. 1332 scope renders per process in
+  per-item vs 132 in per-list vs 12 in inline; cumulative allocation through
+  that machinery 24.1 MB vs 2.5 MB vs 0.2 MB. Cumulative allocation volume,
+  not retained memory. zendtop 0.2.2 now separates the attribution: 22.0 MB /
+  2.2 MB / 0.2 MB of that volume is attributed to output buffering itself,
+  while 2.1 MB / 0.3 MB / 0.02 MB is attributed to the surrounding closure.
 - Escaping cost is invariant across the whole matrix — the payload work is
   the same in every structure, exactly what output equivalence means.
 
-One measurement caution preserved as evidence: in an earlier capture, the
-self-time distribution *between* the scope closure and the `{main:*.phtml}`
-frames it includes proved unstable under the profiler (template-main self
-time read 1.8 ms in item/070 vs 11.0 ms in item/080 for byte-identical
-templates). The call counts and allocation volumes are the reliable evidence;
-the inclusive/exclusive boundary inside adjacent frames is not.
+The earlier self-time anomaly was already absent from the zendtop 0.2.1
+artifacts (`{main:item.phtml}` self time 0.856 ms in item/070 vs 0.844 ms in
+item/080). The zendtop 0.2.2 refresh preserves that reconciliation — 0.853 ms
+vs 0.811 ms in the median OPcache-off captures — and every call-tree node
+reconciles exactly (`inclusive = self + children`; maximum discrepancy 0 ns).
+What 0.2.2 adds is direct buffer attribution: the explicitly instrumented
+`ob_start` / `ob_get_clean` pair contributes only 0.448 ms / 0.382 ms of self
+time in the same two captures, while receiving the large buffer allocation
+attribution above. Remaining uninstrumented internal time still rolls into
+caller self time, as recorded by `unobserved_internals_attribution=caller_self`.
+
+A focused OPcache-on control shows why the closure's OPcache-off self time
+must not be read as pure scope logic: for item/080, closure self time falls
+from 13.3 ms to 1.6 ms and closure allocation from 2.1 MB to 0.55 MB, while
+output-buffering allocation remains 22.0 MB. The OPcache-off closure frame
+therefore carries substantial cache-sensitive inclusion/compilation boundary
+cost. This control does not change the structural scope-count evidence; it
+sharpens its interpretation.
 
 ## Transfer verdict
 
 1. **Local library-level gains exist and are measurable in the profile**
-   (validation calls −64%, validation self-time −83% in per-item). They are
-   genuine engineering — and they do not transfer to the representative
-   workload's measurable cost, because the work they remove is a few percent
-   of what the consumer's granularity choice creates.
+   (validation calls −64%, classified validation self-time roughly −74% in
+   per-item). They are genuine engineering — and they do not transfer to the
+   representative workload's measurable cost, because the work they remove is
+   a few percent of what the consumer's granularity choice creates.
 2. **Nothing was displaced into the consumer**: total lifecycle cost is flat
    across revisions within noise; 0.8.0's additional namespace qualification
    is absorbed inside the same envelope.
@@ -198,8 +225,9 @@ the inclusive/exclusive boundary inside adjacent frames is not.
    speed. That is a real contribution — ergonomics is how structure choices
    actually get made — but it must not be confused with a runtime transfer.
 4. **The remaining abstraction cost is scope machinery, not escaping or
-   payload**: the per-scope closure cost dominates the engine's share, and
-   inline rendering shows what zero scopes cost — in most cells. One cell
+   payload**: the per-scope isolation, inclusion and buffering machinery
+   dominates the engine's share, and inline rendering shows what zero scopes
+   cost — in most cells. One cell
    (50-section presentation, OPcache on) measures inline slower than per-list;
    the artifact preserves it and no universal ranking is claimed.
 
@@ -215,12 +243,16 @@ the inclusive/exclusive boundary inside adjacent frames is not.
 - The matrix does not exercise `partial()`/`partials()` themselves — the
   API did not exist in 0.7.0, so no identical-consumer-code comparison can
   include it. What is measured is the granularity the API facilitates.
-- zendtop self-time attribution inside adjacent frames is unreliable where
-  noted; no conclusion rests on it.
-- Profiler artifacts are captured with OPcache off in one fixed workload
-  (20 sections, 6 renders per process). Call counts describe the work the
-  engine performs in that workload; no evidence is offered about how the
-  distribution shifts under OPcache or at other sizes.
+- zendtop self-time remains environment-sensitive at these sub-millisecond
+  sizes, and uninstrumented internal time still rolls into the caller. The
+  conclusions rest on structural counts, allocation attribution, output
+  equivalence and the reconciled call-tree arithmetic, not on wall-time
+  ranking inside profiles.
+- Profiler artifacts are captured in one fixed workload (20 sections,
+  6 renders per process). Call counts describe the work the engine performs
+  in that workload. Apart from the focused item/080 OPcache-on control, no
+  evidence is offered about how the distribution shifts under OPcache or at
+  other sizes.
 
 ## Reproduction
 
@@ -228,6 +260,14 @@ the inclusive/exclusive boundary inside adjacent frames is not.
 php bin/tpl-transfer-setup.php     # fetch the two pinned source trees
 make bench-tpl-transfer            # full matrix + structural gate (~1 min)
 php bin/tpl-transfer-profile.php   # optional zendtop profiling subset
+php bin/tpl-transfer-profile.php --out=benchmarks/results/tpl-transfer-profiles-opcache-on --opcache=1 --variants=item080
+```
+
+The profiling script expects zendtop 0.2.2 built in `/tmp/zendtop-build/zendtop`:
+
+```bash
+git clone --branch v0.2.2 --depth 1 https://github.com/prateekbhujel/zendtop.git /tmp/zendtop-build/zendtop
+docker run --rm --user "$(id -u):$(id -g)" -v /tmp/zendtop-build/zendtop:/tmp/zendtop-build/zendtop -w /tmp/zendtop-build/zendtop php:8.4-cli sh scripts/build-ext.sh
 ```
 
 Pinned revisions: 0.7.0 `288ec1d810bdff4620c923be4f6cf061d12579ea`,

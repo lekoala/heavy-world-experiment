@@ -77,11 +77,11 @@ td.ok{color:#258575;font-weight:700}td.ko{color:#b23c3c;font-weight:700}td.blind
 <div class="caption">zendtop, OPcache off, 20 sections × 10 items, 6 renders per process; cumulative allocations, not retained memory</div>
 <div class="table-wrap"><table><thead><tr><th>Metric</th><th>Per item</th><th>Per list</th><th>Inline</th></tr></thead><tbody>
 <tr><td>Isolated render scopes</td><td>1,332</td><td>132</td><td>12</td></tr>
-<tr><td>Scope-machinery cumulative allocation</td><td>24.0 MB</td><td>2.5 MB</td><td>0.2 MB</td></tr>
+<tr><td>Scope-machinery cumulative allocation</td><td>24.1 MB</td><td>2.5 MB</td><td>0.2 MB</td></tr>
 <tr><td>Context construction calls</td><td>3,738</td><td>138</td><td>18</td></tr>
 <tr><td>Escaping calls</td><td>7,466</td><td>7,466</td><td>7,466</td></tr>
 </tbody></table></div>
-<div class="foot">The useful payload is unchanged — escaping is invariant. What changes is the machinery around it. <strong>The granularity of an abstraction can matter more than the efficiency of its implementation.</strong></div></div>
+<div class="foot">The useful payload is unchanged — escaping is invariant. Most of the scope-machinery allocation is attributed directly to output buffering. What changes is the machinery around the payload. <strong>The granularity of an abstraction can matter more than the efficiency of its implementation.</strong></div></div>
 
 <div class="card"><h3>The library improvement is real — and too small to transfer</h3>
 <div class="caption">Profiled per-item workload, responsibility classification</div>
