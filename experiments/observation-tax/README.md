@@ -72,9 +72,12 @@ Observation strategies are contracts, not a presumed hierarchy:
 - **O4-export**: retained detailed events plus JSON serialization/export.
 
 Each combination ran five times in alternating order: 150 child samples total.
-Reference statement/row/byte facts and canonical outputs were established
-independently in the parent before measurement. Structural counts are primary;
-wall and CPU timings are local supporting evidence.
+The grouped-reference SQL workload and reference loop are the negative controls:
+they preserve the same canonical output without the injected repeated-query,
+join-amplification or redundant-call defect. Reference statement/row/byte facts
+and canonical outputs were established independently in the parent before
+measurement. Structural counts are primary; wall and CPU timings are local
+supporting evidence.
 
 ## Feasibility evidence
 
@@ -125,7 +128,10 @@ events. Serialized event artifacts were 2.6 MB and 3.9 MB respectively, with
 and export are therefore distinguishable: O4-collect already carries most wall
 and memory cost, while export adds a separately measurable serialization cost.
 The event serialization itself happens after workload timing, so the O4-export
-workload-wall column is not expected to include `eventExportMs`.
+workload-wall column is not expected to include `eventExportMs`. By contrast,
+aggregate JSON serialization was only 0.003–0.010 ms across O2–O4 cells in this
+run: the retained-event artifact, not the small aggregate document, dominates
+serialization cost.
 
 Loop samples are CPU-bound but still vary substantially across fresh processes
 in this shared environment; earlier smoke runs even produced negative O2 cells.
