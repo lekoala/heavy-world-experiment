@@ -11,6 +11,8 @@ includes = [
   "vendor/doctrine/instantiator/src",
   "vendor/psr/cache/src",
   "vendor/symfony/cache",
+  "vendor/lekoala/kaly/src",
+  "vendor/symfony/filesystem",
 ]
 
 [extension-hosts.kaly]

@@ -1,0 +1,2286 @@
+{
+    "schemaVersion": 1,
+    "experiment": "rigor-tax",
+    "suiteIdentity": "rigor-tax-feasibility-prototype-v1",
+    "generatedAt": "2026-12-19T08:00:56+00:00",
+    "phpVersion": "8.4.15",
+    "operatingSystem": "Linux / Linux",
+    "zendAssertions": "1",
+    "opcacheCli": false,
+    "pcntlAvailable": true,
+    "dependencyRevisions": {
+        "carthage-software/mago": "1.66.3",
+        "lekoala/kaly": "0.21.0",
+        "lekoala/kaly-db": "0.3.0",
+        "lekoala/kaly-tests": "0.14.1",
+        "symfony/filesystem": "v8.2.2"
+    },
+    "profile": {
+        "probe": false,
+        "records": 100,
+        "typedIterations": 1500
+    },
+    "typed": {
+        "trustModels": {
+            "untrusted-external": "input shape and business sign constraints are not established before processing",
+            "internal-established": "the input contract is already established upstream; injected defects represent a contract breach rather than ordinary user input"
+        },
+        "canonicalValidDigests": {
+            "direct": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+            "phpdoc-shape": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+            "suppressing-internal": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+            "boundary-strict": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+            "defensive-everywhere": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+            "shared-assert": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+            "shared-types-permissive": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+            "local-helpers": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45"
+        },
+        "canonicalEquivalence": "equivalent",
+        "variants": {
+            "direct": {
+                "guarantees": {
+                    "semantic": "none-explicit",
+                    "contractual": "none-runtime",
+                    "instrumental": "weak"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "insufficient",
+                    "internal-established": "minimal-but-unverified"
+                },
+                "sourceComplexity": {
+                    "lines": 37,
+                    "nonEmptyLines": 31,
+                    "methods": 1,
+                    "branchLikeTokens": 0,
+                    "callLikeTokens": 2
+                },
+                "runtimeNarrowingCallsPerBatch": 0,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "accepted-with-warnings",
+                        "stage": "none",
+                        "warnings": 3,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "accepted-with-warnings",
+                        "stage": "none",
+                        "warnings": 5,
+                        "exception": null,
+                        "detected": false
+                    }
+                ]
+            },
+            "phpdoc-shape": {
+                "guarantees": {
+                    "semantic": "none-runtime",
+                    "contractual": "declared-upstream",
+                    "instrumental": "strong-if-contract-true"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "contract-not-established",
+                    "internal-established": "minimal-sufficient"
+                },
+                "sourceComplexity": {
+                    "lines": 40,
+                    "nonEmptyLines": 34,
+                    "methods": 1,
+                    "branchLikeTokens": 0,
+                    "callLikeTokens": 2
+                },
+                "runtimeNarrowingCallsPerBatch": 0,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "accepted-with-warnings",
+                        "stage": "none",
+                        "warnings": 3,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "accepted-with-warnings",
+                        "stage": "none",
+                        "warnings": 5,
+                        "exception": null,
+                        "detected": false
+                    }
+                ]
+            },
+            "suppressing-internal": {
+                "guarantees": {
+                    "semantic": "none-runtime",
+                    "contractual": "assumed-upstream",
+                    "instrumental": "suppressed-with-documented-assumption"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "unjustified-suppression",
+                    "internal-established": "minimal-if-assumption-documented"
+                },
+                "sourceComplexity": {
+                    "lines": 44,
+                    "nonEmptyLines": 38,
+                    "methods": 1,
+                    "branchLikeTokens": 0,
+                    "callLikeTokens": 2
+                },
+                "runtimeNarrowingCallsPerBatch": 0,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "accepted-with-warnings",
+                        "stage": "none",
+                        "warnings": 3,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "accepted-with-warnings",
+                        "stage": "none",
+                        "warnings": 5,
+                        "exception": null,
+                        "detected": false
+                    }
+                ]
+            },
+            "boundary-strict": {
+                "guarantees": {
+                    "semantic": "positive-input-invariant",
+                    "contractual": "validated-once",
+                    "instrumental": "strong-after-validation"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "sufficient",
+                    "internal-established": "possibly-duplicate"
+                },
+                "sourceComplexity": {
+                    "lines": 80,
+                    "nonEmptyLines": 66,
+                    "methods": 3,
+                    "branchLikeTokens": 10,
+                    "callLikeTokens": 13
+                },
+                "runtimeNarrowingCallsPerBatch": 300,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    }
+                ]
+            },
+            "defensive-everywhere": {
+                "guarantees": {
+                    "semantic": "positive-input-invariant",
+                    "contractual": "revalidated-per-consumer",
+                    "instrumental": "strong-after-each-check"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "sufficient-but-late-and-repeated",
+                    "internal-established": "redundant"
+                },
+                "sourceComplexity": {
+                    "lines": 78,
+                    "nonEmptyLines": 65,
+                    "methods": 3,
+                    "branchLikeTokens": 10,
+                    "callLikeTokens": 15
+                },
+                "runtimeNarrowingCallsPerBatch": 900,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "consumer",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "consumer",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "rejected-contract",
+                        "stage": "consumer",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "rejected-contract",
+                        "stage": "consumer",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "consumer",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "consumer",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "rejected-contract",
+                        "stage": "consumer",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    }
+                ]
+            },
+            "shared-assert": {
+                "guarantees": {
+                    "semantic": "positive-input-invariant",
+                    "contractual": "asserted-once-as-invariant",
+                    "instrumental": "strong-through-helper-contract"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "detects-but-reports-invariant-not-user-violation",
+                    "internal-established": "appropriate-for-invariant"
+                },
+                "sourceComplexity": {
+                    "lines": 73,
+                    "nonEmptyLines": 62,
+                    "methods": 3,
+                    "branchLikeTokens": 6,
+                    "callLikeTokens": 11
+                },
+                "runtimeNarrowingCallsPerBatch": 300,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    }
+                ]
+            },
+            "shared-types-permissive": {
+                "guarantees": {
+                    "semantic": "not-validated",
+                    "contractual": "permissive-fallback",
+                    "instrumental": "strong-for-fallback-contract"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "accepts-invalid-input-by-design",
+                    "internal-established": "unnecessary-fallback-work"
+                },
+                "sourceComplexity": {
+                    "lines": 68,
+                    "nonEmptyLines": 57,
+                    "methods": 3,
+                    "branchLikeTokens": 7,
+                    "callLikeTokens": 9
+                },
+                "runtimeNarrowingCallsPerBatch": 300,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    }
+                ]
+            },
+            "local-helpers": {
+                "guarantees": {
+                    "semantic": "positive-input-invariant",
+                    "contractual": "validated-once",
+                    "instrumental": "strong-through-local-helper-contract"
+                },
+                "boundaryFit": {
+                    "untrusted-external": "sufficient",
+                    "internal-established": "possibly-duplicate"
+                },
+                "sourceComplexity": {
+                    "lines": 76,
+                    "nonEmptyLines": 63,
+                    "methods": 4,
+                    "branchLikeTokens": 8,
+                    "callLikeTokens": 14
+                },
+                "runtimeNarrowingCallsPerBatch": 300,
+                "validOutcome": "accepted",
+                "validDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "cases": [
+                    {
+                        "case": "valid",
+                        "injectedDefect": "none",
+                        "violationKind": "none",
+                        "outcome": "accepted",
+                        "stage": "none",
+                        "warnings": 0,
+                        "exception": null,
+                        "detected": false
+                    },
+                    {
+                        "case": "missing-quantity",
+                        "injectedDefect": "required key absent",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "null-quantity",
+                        "injectedDefect": "required integer is null",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "numeric-string-quantity",
+                        "injectedDefect": "integer represented as numeric string",
+                        "violationKind": "contractual-representation",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "negative-quantity",
+                        "injectedDefect": "negative quantity",
+                        "violationKind": "semantic",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "wrong-sku-type",
+                        "injectedDefect": "sku represented as integer",
+                        "violationKind": "contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "empty-sku",
+                        "injectedDefect": "empty sku",
+                        "violationKind": "semantic-contractual",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    },
+                    {
+                        "case": "record-not-map",
+                        "injectedDefect": "record is a list rather than a map",
+                        "violationKind": "contractual-shape",
+                        "outcome": "rejected-contract",
+                        "stage": "boundary",
+                        "warnings": 0,
+                        "exception": "HeavyWorld\\RigorTax\\Support\\RigorInputError",
+                        "detected": true
+                    }
+                ]
+            }
+        },
+        "performance": {
+            "direct": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 10.456,
+                "sampleMicrosecondsPerBatch": [
+                    10.279,
+                    10.447,
+                    10.456,
+                    11.263,
+                    17.038
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 0
+            },
+            "phpdoc-shape": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 10.678,
+                "sampleMicrosecondsPerBatch": [
+                    10.194,
+                    10.389,
+                    10.678,
+                    16.637,
+                    17.893
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 0
+            },
+            "suppressing-internal": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 10.369,
+                "sampleMicrosecondsPerBatch": [
+                    10.162,
+                    10.233,
+                    10.369,
+                    10.492,
+                    10.745
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 0
+            },
+            "boundary-strict": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 35.095,
+                "sampleMicrosecondsPerBatch": [
+                    34.186,
+                    35.017,
+                    35.095,
+                    40.554,
+                    46.76
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 300
+            },
+            "defensive-everywhere": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 82.127,
+                "sampleMicrosecondsPerBatch": [
+                    77.489,
+                    81.79,
+                    82.127,
+                    90.929,
+                    100.862
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 900
+            },
+            "shared-assert": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 42.761,
+                "sampleMicrosecondsPerBatch": [
+                    40.744,
+                    41.741,
+                    42.761,
+                    43.636,
+                    52.241
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 300
+            },
+            "shared-types-permissive": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 40.87,
+                "sampleMicrosecondsPerBatch": [
+                    37.285,
+                    39.602,
+                    40.87,
+                    41.158,
+                    48.275
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 300
+            },
+            "local-helpers": {
+                "iterations": 1500,
+                "rounds": 5,
+                "microsecondsPerBatch": 42.622,
+                "sampleMicrosecondsPerBatch": [
+                    40.316,
+                    40.723,
+                    42.622,
+                    44.447,
+                    48.392
+                ],
+                "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
+                "runtimeNarrowingCallsPerBatch": 300
+            }
+        },
+        "staticAnalysis": {
+            "available": true,
+            "analyzer": "mago",
+            "modes": {
+                "project-configured": {
+                    "available": true,
+                    "totalIssues": 1,
+                    "files": {
+                        "DirectVariant.php": {
+                            "total": 1,
+                            "levels": {
+                                "error": 1
+                            },
+                            "codes": {
+                                "less-specific-nested-return-statement": 1
+                            }
+                        }
+                    }
+                },
+                "raw-skip-ignores": {
+                    "available": true,
+                    "totalIssues": 24,
+                    "files": {
+                        "BoundaryStrictVariant.php": {
+                            "total": 4,
+                            "levels": {
+                                "warning": 4
+                            },
+                            "codes": {
+                                "mixed-assignment": 4
+                            }
+                        },
+                        "DefensiveEverywhereVariant.php": {
+                            "total": 6,
+                            "levels": {
+                                "warning": 6
+                            },
+                            "codes": {
+                                "mixed-assignment": 6
+                            }
+                        },
+                        "DirectVariant.php": {
+                            "total": 11,
+                            "levels": {
+                                "error": 9,
+                                "warning": 2
+                            },
+                            "codes": {
+                                "mixed-operand": 8,
+                                "mixed-assignment": 2,
+                                "less-specific-nested-return-statement": 1
+                            }
+                        },
+                        "LocalHelpersVariant.php": {
+                            "total": 1,
+                            "levels": {
+                                "warning": 1
+                            },
+                            "codes": {
+                                "mixed-assignment": 1
+                            }
+                        },
+                        "SharedAssertVariant.php": {
+                            "total": 1,
+                            "levels": {
+                                "warning": 1
+                            },
+                            "codes": {
+                                "mixed-assignment": 1
+                            }
+                        },
+                        "SharedTypesPermissiveVariant.php": {
+                            "total": 1,
+                            "levels": {
+                                "warning": 1
+                            },
+                            "codes": {
+                                "mixed-assignment": 1
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "filesystem": {
+        "consumerContracts": {
+            "process-temp": "process-owned temporary file; no concurrent reader; loss bounded by process lifetime",
+            "completed-artifact": "report consumed only after writer process completion; complete write required, atomic visibility not required",
+            "shared-cache": "workers may read while another worker replaces the file; atomic visibility required",
+            "live-config": "configuration may be read during replacement; atomic visibility required",
+            "critical-state": "loss after crash is outside this prototype; compared mechanisms do not establish full crash durability"
+        },
+        "variants": {
+            "native-direct": {
+                "guarantees": {
+                    "falseWriteDetection": "no-ignored-return",
+                    "shortWriteDetection": "no",
+                    "atomicVisibility": "no",
+                    "writerCoordination": "no",
+                    "crashDurability": "not-established"
+                },
+                "sourceComplexity": {
+                    "lines": 38,
+                    "nonEmptyLines": 30,
+                    "methods": 5,
+                    "branchLikeTokens": 2,
+                    "callLikeTokens": 12
+                },
+                "operationsProvided": {
+                    "read": true,
+                    "write": true,
+                    "append": true,
+                    "mkdir": true,
+                    "remove": true
+                }
+            },
+            "native-checked": {
+                "guarantees": {
+                    "falseWriteDetection": "yes",
+                    "shortWriteDetection": "yes-length-compared",
+                    "atomicVisibility": "no",
+                    "writerCoordination": "no",
+                    "crashDurability": "not-established"
+                },
+                "sourceComplexity": {
+                    "lines": 70,
+                    "nonEmptyLines": 60,
+                    "methods": 5,
+                    "branchLikeTokens": 16,
+                    "callLikeTokens": 28
+                },
+                "operationsProvided": {
+                    "read": true,
+                    "write": true,
+                    "append": true,
+                    "mkdir": true,
+                    "remove": true
+                }
+            },
+            "native-atomic": {
+                "guarantees": {
+                    "falseWriteDetection": "yes",
+                    "shortWriteDetection": "yes-length-compared",
+                    "atomicVisibility": "yes-same-filesystem-rename",
+                    "writerCoordination": "no",
+                    "crashDurability": "not-established-no-fsync"
+                },
+                "sourceComplexity": {
+                    "lines": 48,
+                    "nonEmptyLines": 39,
+                    "methods": 5,
+                    "branchLikeTokens": 3,
+                    "callLikeTokens": 19
+                },
+                "operationsProvided": {
+                    "read": true,
+                    "write": true,
+                    "append": true,
+                    "mkdir": true,
+                    "remove": true
+                }
+            },
+            "kaly-helpers": {
+                "guarantees": {
+                    "falseWriteDetection": "yes",
+                    "shortWriteDetection": "yes-length-compared",
+                    "atomicVisibility": "no-for-Fs::putFile",
+                    "writerCoordination": "no-general-helper",
+                    "crashDurability": "not-established"
+                },
+                "sourceComplexity": {
+                    "lines": 34,
+                    "nonEmptyLines": 26,
+                    "methods": 4,
+                    "branchLikeTokens": 0,
+                    "callLikeTokens": 8
+                },
+                "operationsProvided": {
+                    "read": true,
+                    "write": true,
+                    "append": false,
+                    "mkdir": true,
+                    "remove": true
+                },
+                "externalImplementation": {
+                    "package": "lekoala/kaly",
+                    "primaryFile": "src/Util/Fs.php",
+                    "primaryFileLines": 283,
+                    "packageFiles": 276,
+                    "packagePhpFiles": 195,
+                    "packageBytes": 1497782,
+                    "marginalPackagesIntroducedInThisRepository": [
+                        "lekoala/kaly",
+                        "psr/clock",
+                        "psr/http-server-handler",
+                        "psr/http-server-middleware",
+                        "symfony/polyfill-php84"
+                    ],
+                    "maintenancePosition": "external dependency complexity, not application-owned complexity; install size is not equivalent to owned maintenance cost"
+                }
+            },
+            "symfony-filesystem": {
+                "guarantees": {
+                    "falseWriteDetection": "yes-false-checked",
+                    "shortWriteDetection": "no-length-not-compared-in-v8.2.2",
+                    "atomicVisibility": "yes-for-dumpFile-tempnam-plus-rename",
+                    "writerCoordination": "append-lock-only-cooperative",
+                    "crashDurability": "not-established-no-fsync"
+                },
+                "sourceComplexity": {
+                    "lines": 42,
+                    "nonEmptyLines": 32,
+                    "methods": 6,
+                    "branchLikeTokens": 1,
+                    "callLikeTokens": 17
+                },
+                "operationsProvided": {
+                    "read": true,
+                    "write": true,
+                    "append": true,
+                    "mkdir": true,
+                    "remove": true
+                },
+                "externalImplementation": {
+                    "package": "symfony/filesystem",
+                    "primaryFile": "Filesystem.php",
+                    "primaryFileLines": 805,
+                    "packageFiles": 12,
+                    "packagePhpFiles": 8,
+                    "packageBytes": 67225,
+                    "marginalPackagesIntroducedInThisRepository": [
+                        "symfony/filesystem"
+                    ],
+                    "maintenancePosition": "external dependency complexity, not application-owned complexity; install size is not equivalent to owned maintenance cost"
+                }
+            },
+            "contract-minimal": {
+                "guarantees": {
+                    "falseWriteDetection": "yes",
+                    "shortWriteDetection": "yes-length-compared",
+                    "atomicVisibility": "only-for-concurrently-visible-replacement-contexts",
+                    "writerCoordination": "no-general-claim",
+                    "crashDurability": "not-established"
+                },
+                "sourceComplexity": {
+                    "lines": 48,
+                    "nonEmptyLines": 39,
+                    "methods": 6,
+                    "branchLikeTokens": 3,
+                    "callLikeTokens": 13
+                },
+                "operationsProvided": {
+                    "read": true,
+                    "write": true,
+                    "append": true,
+                    "mkdir": true,
+                    "remove": true
+                }
+            }
+        },
+        "operationFaults": {
+            "native-direct": {
+                "read-missing": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "file_get_contents(/tmp/rigor-fs-op-1dd3e753/missing.txt): Failed to open stream: No such file or directory"
+                    ],
+                    "exception": null,
+                    "value": false
+                },
+                "write-missing-parent": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "file_put_contents(/tmp/rigor-fs-op-256aa8b9/missing-parent/file.txt): Failed to open stream: No such file or directory"
+                    ],
+                    "exception": null,
+                    "value": "absent"
+                },
+                "append-missing-parent": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "file_put_contents(/tmp/rigor-fs-op-45cede5b/missing-parent/file.txt): Failed to open stream: No such file or directory"
+                    ],
+                    "exception": null,
+                    "value": "absent"
+                },
+                "mkdir-existing": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "mkdir(): File exists"
+                    ],
+                    "exception": null,
+                    "value": "exists"
+                },
+                "remove-missing": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "unlink(/tmp/rigor-fs-op-50e73304/missing): No such file or directory"
+                    ],
+                    "exception": null,
+                    "value": "completed"
+                },
+                "remove-tree": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "rmdir(/tmp/rigor-fs-op-e47d7816/tree): Directory not empty"
+                    ],
+                    "exception": null,
+                    "value": "still-present"
+                },
+                "write-through-symlink": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": {
+                        "targetContent": "new",
+                        "linkRemainsSymlink": true,
+                        "linkPathIsRegularFile": false
+                    }
+                },
+                "write-in-unwritable-directory": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "file_put_contents(/tmp/rigor-fs-op-24c68500/locked/new.txt): Failed to open stream: Permission denied"
+                    ],
+                    "exception": null,
+                    "value": "absent"
+                },
+                "remove-in-unwritable-directory": {
+                    "outcome": "completed-with-warnings",
+                    "warnings": 1,
+                    "warningMessages": [
+                        "rmdir(/tmp/rigor-fs-op-baa9512f/locked/victim): Permission denied"
+                    ],
+                    "exception": null,
+                    "value": "still-present"
+                }
+            },
+            "native-checked": {
+                "read-missing": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "write-missing-parent": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "append-missing-parent": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "mkdir-existing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "exists"
+                },
+                "remove-missing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "completed"
+                },
+                "remove-tree": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "removed"
+                },
+                "write-through-symlink": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": {
+                        "targetContent": "new",
+                        "linkRemainsSymlink": true,
+                        "linkPathIsRegularFile": false
+                    }
+                },
+                "write-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "remove-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                }
+            },
+            "native-atomic": {
+                "read-missing": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "write-missing-parent": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "written"
+                },
+                "append-missing-parent": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "mkdir-existing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "exists"
+                },
+                "remove-missing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "completed"
+                },
+                "remove-tree": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "removed"
+                },
+                "write-through-symlink": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": {
+                        "targetContent": "old",
+                        "linkRemainsSymlink": false,
+                        "linkPathIsRegularFile": true
+                    }
+                },
+                "write-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "remove-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                }
+            },
+            "kaly-helpers": {
+                "read-missing": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "Kaly\\Ex",
+                    "value": null
+                },
+                "write-missing-parent": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "written"
+                },
+                "append-missing-parent": {
+                    "outcome": "not-provided",
+                    "warnings": 0,
+                    "exception": null,
+                    "value": null
+                },
+                "mkdir-existing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "exists"
+                },
+                "remove-missing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "completed"
+                },
+                "remove-tree": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "removed"
+                },
+                "write-through-symlink": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": {
+                        "targetContent": "new",
+                        "linkRemainsSymlink": true,
+                        "linkPathIsRegularFile": false
+                    }
+                },
+                "write-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "Kaly\\Ex",
+                    "value": null
+                },
+                "remove-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "Kaly\\Ex",
+                    "value": null
+                }
+            },
+            "symfony-filesystem": {
+                "read-missing": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "Symfony\\Component\\Filesystem\\Exception\\IOException",
+                    "value": null
+                },
+                "write-missing-parent": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "written"
+                },
+                "append-missing-parent": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "written"
+                },
+                "mkdir-existing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "exists"
+                },
+                "remove-missing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "completed"
+                },
+                "remove-tree": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "removed"
+                },
+                "write-through-symlink": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": {
+                        "targetContent": "new",
+                        "linkRemainsSymlink": true,
+                        "linkPathIsRegularFile": false
+                    }
+                },
+                "write-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "Symfony\\Component\\Filesystem\\Exception\\IOException",
+                    "value": null
+                },
+                "remove-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "Symfony\\Component\\Filesystem\\Exception\\IOException",
+                    "value": null
+                }
+            },
+            "contract-minimal": {
+                "read-missing": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "write-missing-parent": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "append-missing-parent": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "mkdir-existing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "exists"
+                },
+                "remove-missing": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "completed"
+                },
+                "remove-tree": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": "removed"
+                },
+                "write-through-symlink": {
+                    "outcome": "completed",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": null,
+                    "value": {
+                        "targetContent": "new",
+                        "linkRemainsSymlink": true,
+                        "linkPathIsRegularFile": false
+                    }
+                },
+                "write-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                },
+                "remove-in-unwritable-directory": {
+                    "outcome": "rejected-runtime",
+                    "warnings": 0,
+                    "warningMessages": [],
+                    "exception": "RuntimeException",
+                    "value": null
+                }
+            }
+        },
+        "mkdirRaceProbes": {
+            "native-direct": {
+                "workers": 4,
+                "directoryExists": true,
+                "outcomeCounts": {
+                    "completed": 4
+                },
+                "warningCount": 3,
+                "samples": [
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 1,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 1,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 1,
+                        "exception": null
+                    }
+                ]
+            },
+            "native-checked": {
+                "workers": 4,
+                "directoryExists": true,
+                "outcomeCounts": {
+                    "completed": 4
+                },
+                "warningCount": 0,
+                "samples": [
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    }
+                ]
+            },
+            "native-atomic": {
+                "workers": 4,
+                "directoryExists": true,
+                "outcomeCounts": {
+                    "completed": 4
+                },
+                "warningCount": 0,
+                "samples": [
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    }
+                ]
+            },
+            "kaly-helpers": {
+                "workers": 4,
+                "directoryExists": true,
+                "outcomeCounts": {
+                    "completed": 4
+                },
+                "warningCount": 0,
+                "samples": [
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    }
+                ]
+            },
+            "symfony-filesystem": {
+                "workers": 4,
+                "directoryExists": true,
+                "outcomeCounts": {
+                    "completed": 4
+                },
+                "warningCount": 0,
+                "samples": [
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    }
+                ]
+            },
+            "contract-minimal": {
+                "workers": 4,
+                "directoryExists": true,
+                "outcomeCounts": {
+                    "completed": 4
+                },
+                "warningCount": 0,
+                "samples": [
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 0,
+                        "exception": null
+                    }
+                ]
+            }
+        },
+        "writeRuntime": {
+            "native-direct": {
+                "iterations": 300,
+                "rounds": 5,
+                "payloadBytes": 4096,
+                "microsecondsPerWrite": 7.527,
+                "sampleMicrosecondsPerWrite": [
+                    7.155,
+                    7.216,
+                    7.527,
+                    7.93,
+                    13.283
+                ],
+                "context": "write-operation",
+                "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "filesystem": "tmpfs-runtime-cost-probe"
+            },
+            "native-checked": {
+                "iterations": 300,
+                "rounds": 5,
+                "payloadBytes": 4096,
+                "microsecondsPerWrite": 8.542,
+                "sampleMicrosecondsPerWrite": [
+                    8.25,
+                    8.432,
+                    8.542,
+                    8.716,
+                    8.721
+                ],
+                "context": "write-operation",
+                "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "filesystem": "tmpfs-runtime-cost-probe"
+            },
+            "native-atomic": {
+                "iterations": 300,
+                "rounds": 5,
+                "payloadBytes": 4096,
+                "microsecondsPerWrite": 17.655,
+                "sampleMicrosecondsPerWrite": [
+                    17.013,
+                    17.152,
+                    17.655,
+                    17.675,
+                    18.211
+                ],
+                "context": "write-operation",
+                "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "filesystem": "tmpfs-runtime-cost-probe"
+            },
+            "kaly-helpers": {
+                "iterations": 300,
+                "rounds": 5,
+                "payloadBytes": 4096,
+                "microsecondsPerWrite": 12.196,
+                "sampleMicrosecondsPerWrite": [
+                    11.998,
+                    12.041,
+                    12.196,
+                    12.849,
+                    12.885
+                ],
+                "context": "write-operation",
+                "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "filesystem": "tmpfs-runtime-cost-probe"
+            },
+            "symfony-filesystem": {
+                "iterations": 300,
+                "rounds": 5,
+                "payloadBytes": 4096,
+                "microsecondsPerWrite": 29.018,
+                "sampleMicrosecondsPerWrite": [
+                    27.861,
+                    28.073,
+                    29.018,
+                    29.499,
+                    65.123
+                ],
+                "context": "write-operation",
+                "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "filesystem": "tmpfs-runtime-cost-probe"
+            },
+            "contract-minimal": {
+                "iterations": 300,
+                "rounds": 5,
+                "payloadBytes": 4096,
+                "microsecondsPerWrite": 8.732,
+                "sampleMicrosecondsPerWrite": [
+                    8.189,
+                    8.561,
+                    8.732,
+                    8.764,
+                    8.863
+                ],
+                "context": "completed-artifact",
+                "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
+                "filesystem": "tmpfs-runtime-cost-probe"
+            }
+        },
+        "visibilityProbes": {
+            "native-direct": {
+                "reads": 62616,
+                "partialLength": 59418,
+                "mixedContent": 0,
+                "writes": 4265,
+                "payloadBytes": 131072,
+                "durationSeconds": 0.65
+            },
+            "native-atomic": {
+                "reads": 21474,
+                "partialLength": 0,
+                "mixedContent": 0,
+                "writes": 5378,
+                "payloadBytes": 131072,
+                "durationSeconds": 0.65
+            },
+            "kaly-helpers": {
+                "reads": 37323,
+                "partialLength": 31716,
+                "mixedContent": 16,
+                "writes": 7098,
+                "payloadBytes": 131072,
+                "durationSeconds": 0.65
+            },
+            "symfony-filesystem": {
+                "reads": 20408,
+                "partialLength": 0,
+                "mixedContent": 0,
+                "writes": 3688,
+                "payloadBytes": 131072,
+                "durationSeconds": 0.65
+            },
+            "contract-minimal-shared-cache": {
+                "reads": 22388,
+                "partialLength": 0,
+                "mixedContent": 0,
+                "writes": 4605,
+                "payloadBytes": 131072,
+                "durationSeconds": 0.65
+            }
+        },
+        "interruptionProbes": {
+            "native-direct": {
+                "repetitions": 3,
+                "targetStateCounts": {
+                    "partial-or-mixed": 3
+                },
+                "samples": [
+                    {
+                        "targetState": "partial-or-mixed",
+                        "targetBytes": 3600384,
+                        "leftoverCount": 0,
+                        "leftovers": []
+                    },
+                    {
+                        "targetState": "partial-or-mixed",
+                        "targetBytes": 3670016,
+                        "leftoverCount": 0,
+                        "leftovers": []
+                    },
+                    {
+                        "targetState": "partial-or-mixed",
+                        "targetBytes": 3952640,
+                        "leftoverCount": 0,
+                        "leftovers": []
+                    }
+                ]
+            },
+            "native-atomic": {
+                "repetitions": 3,
+                "targetStateCounts": {
+                    "old-complete": 3
+                },
+                "samples": [
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": ".target.bin.58305820.tmp",
+                                "bytes": 3674112
+                            }
+                        ]
+                    },
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": ".target.bin.ae904f47.tmp",
+                                "bytes": 3817472
+                            }
+                        ]
+                    },
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": ".target.bin.1b5923ce.tmp",
+                                "bytes": 4767744
+                            }
+                        ]
+                    }
+                ]
+            },
+            "kaly-helpers": {
+                "repetitions": 3,
+                "targetStateCounts": {
+                    "partial-or-mixed": 3
+                },
+                "samples": [
+                    {
+                        "targetState": "partial-or-mixed",
+                        "targetBytes": 4100096,
+                        "leftoverCount": 0,
+                        "leftovers": []
+                    },
+                    {
+                        "targetState": "partial-or-mixed",
+                        "targetBytes": 3608576,
+                        "leftoverCount": 0,
+                        "leftovers": []
+                    },
+                    {
+                        "targetState": "partial-or-mixed",
+                        "targetBytes": 4640768,
+                        "leftoverCount": 0,
+                        "leftovers": []
+                    }
+                ]
+            },
+            "symfony-filesystem": {
+                "repetitions": 3,
+                "targetStateCounts": {
+                    "old-complete": 3
+                },
+                "samples": [
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": "target.bin9ls1ehcqj5jf7BnhIli",
+                                "bytes": 3846144
+                            }
+                        ]
+                    },
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": "target.bin2qal7tktt5of4CpPKaj",
+                                "bytes": 4059136
+                            }
+                        ]
+                    },
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": "target.binfrh9cv3t4jm24JoOFDk",
+                                "bytes": 4923392
+                            }
+                        ]
+                    }
+                ]
+            },
+            "contract-minimal-shared-cache": {
+                "repetitions": 3,
+                "targetStateCounts": {
+                    "old-complete": 3
+                },
+                "samples": [
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": ".target.bin.987dafbd.tmp",
+                                "bytes": 4186112
+                            }
+                        ]
+                    },
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": ".target.bin.dffe1dbe.tmp",
+                                "bytes": 3764224
+                            }
+                        ]
+                    },
+                    {
+                        "targetState": "old-complete",
+                        "targetBytes": 3,
+                        "leftoverCount": 1,
+                        "leftovers": [
+                            {
+                                "name": ".target.bin.cf40678a.tmp",
+                                "bytes": 4435968
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        "lostUpdateProbes": {
+            "unlocked-native-direct": {
+                "expected": 240,
+                "actual": 7,
+                "lostUpdates": 233,
+                "workers": 4,
+                "incrementsPerWorker": 60,
+                "raceWindowMicroseconds": 50
+            },
+            "unlocked-native-atomic-replacement": {
+                "expected": 240,
+                "actual": 67,
+                "lostUpdates": 173,
+                "workers": 4,
+                "incrementsPerWorker": 60,
+                "raceWindowMicroseconds": 50
+            },
+            "unlocked-symfony-dumpfile": {
+                "expected": 240,
+                "actual": 65,
+                "lostUpdates": 175,
+                "workers": 4,
+                "incrementsPerWorker": 60,
+                "raceWindowMicroseconds": 50
+            },
+            "cooperative-flock-around-read-modify-write": {
+                "expected": 240,
+                "actual": 240,
+                "lostUpdates": 0,
+                "workers": 4,
+                "incrementsPerWorker": 60,
+                "raceWindowMicroseconds": 50
+            }
+        },
+        "dependencyInitialization": {
+            "kaly-fs": {
+                "class": "Kaly\\Util\\Fs",
+                "samplesMicroseconds": [
+                    203.249,
+                    203.911,
+                    225.505,
+                    244.338,
+                    245.915
+                ],
+                "medianMicroseconds": 225.505,
+                "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
+            },
+            "kaly-types": {
+                "class": "Kaly\\Util\\Types",
+                "samplesMicroseconds": [
+                    75.779,
+                    78.922,
+                    86.373,
+                    87.679,
+                    90.882
+                ],
+                "medianMicroseconds": 86.373,
+                "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
+            },
+            "kaly-assert": {
+                "class": "Kaly\\Util\\Assert",
+                "samplesMicroseconds": [
+                    217.786,
+                    217.831,
+                    235.908,
+                    242.315,
+                    252.789
+                ],
+                "medianMicroseconds": 235.908,
+                "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
+            },
+            "symfony-filesystem": {
+                "class": "Symfony\\Component\\Filesystem\\Filesystem",
+                "samplesMicroseconds": [
+                    681.159,
+                    685.407,
+                    708.357,
+                    726.948,
+                    775.675
+                ],
+                "medianMicroseconds": 708.357,
+                "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
+            }
+        },
+        "staticAnalysis": {
+            "available": true,
+            "analyzer": "mago",
+            "modes": {
+                "project-configured": {
+                    "available": true,
+                    "totalIssues": 0,
+                    "files": []
+                },
+                "raw-skip-ignores": {
+                    "available": true,
+                    "totalIssues": 0,
+                    "files": []
+                }
+            }
+        }
+    },
+    "measurementNotes": {
+        "runtimeNarrowingCost": "secondary evidence; correctness and complexity are primary; narrowing operation counts are deterministic structural counts per batch, not profiler events",
+        "complexityMetric": "heuristic source counts: lines, branch-like tokens, methods and call-like tokens in the variant implementation file",
+        "diagnosticRelevance": "diagnostic counts are raw analyzer output; relevance is interpreted in the experiment report rather than inferred mechanically",
+        "filesystemConcurrency": "finite adversarial local probes demonstrate possible outcomes, not universal incidence rates"
+    },
+    "wallMs": 11044.716
+}

@@ -110,6 +110,18 @@ Representation also becomes runtime state. Releasing the canonical result does n
 
 [Representation tax experiment](../experiments/representation-tax/README.md)
 
+## Exploratory annex — The Rigor Tax
+
+**What does it cost to prove that the work is correct?**
+
+A first feasibility prototype distinguishes semantic, contractual and instrumental guarantees. Precise PHPDoc can make a static analyzer confident without performing runtime validation; a documented suppression can do the same while merely recording an upstream-contract assumption. Strict boundary validation detects injected input defects; repeating the same validation at every consumer triples field-validation work without adding detection in the measured pipeline.
+
+Filesystem guarantees make the boundary problem concrete. A checked non-atomic write detects ordinary write failure but does not protect concurrent readers or interrupted replacement. For a regular target path, temporary-file-plus-rename preserves old-or-new visibility, yet it replaces rather than follows a symlink, does not coordinate read-modify-write updates and leaves temporary residue after a killed writer. Symfony Filesystem shows the opposite side of the tax as well: a mature abstraction can increase useful guarantees while reducing consumer-code complexity, though the complexity is centralized in a dependency rather than eliminated.
+
+**Lesson:** The cost of proving correctness should be proportional to the guarantee actually required. Validate at the trust boundary, distinguish analyzer visibility from runtime enforcement, and choose filesystem mechanisms according to the consumer contract rather than maximum theoretical robustness.
+
+[Rigor tax feasibility prototype](../experiments/rigor-tax/README.md)
+
 ## Four dimensions of execution cost
 
 | Dimension  | Question                                   | Typical improvement                                 |
@@ -162,4 +174,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Rigor tax prototype](../experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
