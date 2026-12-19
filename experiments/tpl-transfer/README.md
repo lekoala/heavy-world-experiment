@@ -191,21 +191,27 @@ transfer — and it is not because the optimization is fake:
 The earlier self-time anomaly was already absent from the zendtop 0.2.1
 artifacts (`{main:item.phtml}` self time 0.856 ms in item/070 vs 0.844 ms in
 item/080). The zendtop 0.2.2 refresh preserves that reconciliation — 0.853 ms
-vs 0.811 ms in the median OPcache-off captures — and every call-tree node
+vs 0.811 ms in the median OPcache-off captures — and the call-tree arithmetic
 reconciles exactly (`inclusive = self + children`; maximum discrepancy 0 ns).
-What 0.2.2 adds is direct buffer attribution: the explicitly instrumented
-`ob_start` / `ob_get_clean` pair contributes only 0.448 ms / 0.382 ms of self
-time in the same two captures, while receiving the large buffer allocation
-attribution above. Remaining uninstrumented internal time still rolls into
-caller self time, as recorded by `unobserved_internals_attribution=caller_self`.
+That reconciliation is accounting consistency only: it does not prove that
+every internal event was observed or that its time was attributed to the
+semantically correct function. What 0.2.2 adds is direct buffer attribution:
+the explicitly instrumented `ob_start` / `ob_get_clean` pair contributes only
+0.448 ms / 0.382 ms of self time in the same two captures, while receiving the
+large buffer allocation attribution above. Remaining uninstrumented internal
+time still rolls into caller self time, as recorded by
+`unobserved_internals_attribution=caller_self`.
 
-A focused OPcache-on control shows why the closure's OPcache-off self time
-must not be read as pure scope logic: for item/080, closure self time falls
-from 13.3 ms to 1.6 ms and closure allocation from 2.1 MB to 0.55 MB, while
-output-buffering allocation remains 22.0 MB. The OPcache-off closure frame
-therefore carries substantial cache-sensitive inclusion/compilation boundary
-cost. This control does not change the structural scope-count evidence; it
-sharpens its interpretation.
+A focused OPcache-on control shows a strong sensitivity of the closure's self
+time to OPcache: for item/080, closure self time falls from 13.3 ms to 1.6 ms
+and closure allocation from 2.1 MB to 0.55 MB, while output-buffering
+allocation remains 22.0 MB. This gap is consistent with substantial
+inclusion/compilation boundary cost in the OPcache-off frame, but it is not a
+complete causal decomposition among compilation, loading and other
+OPcache-sensitive costs. The control's unprofiled measurements are themselves
+noisy (25.52 ms OPcache off vs 32.31 ms OPcache on), so it supports no global
+performance conclusion. It only sharpens the interpretation of the structural
+scope-count evidence.
 
 ## Transfer verdict
 
