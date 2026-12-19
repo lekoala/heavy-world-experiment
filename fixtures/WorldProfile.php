@@ -31,6 +31,16 @@ final readonly class WorldProfile
         return new self('coordination', 2, 50, 1, 8, 0, 1);
     }
 
+    public static function representationProbe(): self
+    {
+        return new self('representation-probe', 2, 20, 1, 6, 12, 4);
+    }
+
+    public static function representation(): self
+    {
+        return new self('representation', 4, 50, 2, 20, 100, 10);
+    }
+
     public static function small(): self
     {
         return new self('small', 10, 50, 2, 20, 100, 3);
