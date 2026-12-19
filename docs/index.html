@@ -20,7 +20,6 @@
   <a href="synthesis.html">Developer synthesis</a>
   <a href="findings.html">Verified conclusions</a>
   <a href="#phases">Measured phases</a>
-  <a href="#active-frontier">Active frontier</a>
   <a href="https://github.com/lekoala/heavy-world-experiment">Repository ↗</a>
 </nav>
 
@@ -39,6 +38,7 @@
   <div class="bar-row"><div class="bar-label"><span>Representation</span><strong>3,000 rows vs 1,400 rows</strong></div><small>One independent to-many join can transfer more rows than several grouped queries for the same canonical result.</small></div>
   <div class="bar-row"><div class="bar-label"><span>Coordination</span><strong>−42.5% goodput</strong></div><small>Individually correct work can reduce system throughput when it executes inside a contended critical section.</small></div>
   <div class="bar-row"><div class="bar-label"><span>Observation</span><strong>12.7× → 7.0× cost ratio</strong></div><small>Instrumentation can preserve ranking while changing the measured magnitude; rank preservation is not fidelity proof.</small></div>
+  <div class="bar-row"><div class="bar-label"><span>Validation</span><strong>51.5 s → 6.0 s at 10 probes</strong></div><small>Preparation amortization is a batching property: grouped PHPUnit matches the dependency-driven runtime; selection alone attacks only marginal execution.</small></div>
 </div>
 <p class="lesson">Practical rule: before optimizing an operation, define the result, the guarantees and the boundary in which they must hold. Then choose the smallest mechanism that provides exactly that.</p>
 <p class="source"><a href="synthesis.html">Read the practical synthesis</a> · <a href="overview.html">Read the short narrative</a> · <a href="findings.html">Inspect the verified-conclusions index</a></p>
@@ -99,6 +99,12 @@
 <p class="foot">Feasibility demonstrated; the independent diagnostic-consumer follow-up is not yet run.</p>
 <p class="source"><a href="observation-tax.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md">experiment evidence ↗</a></p>
 </div>
+<div class="card">
+<h3><a href="validation-economics.html">Validation — economics of evidence</a></h3>
+<p>What it costs to obtain sufficient validation evidence in the editing loop. Selection does not attack the dominant cost — preparation does; amortization is a batching property, not a framework property; static analysis may explain and prioritize but never select.</p>
+<p class="foot">51.5 s → 6.0 s at ten probes through batching alone — grouped PHPUnit matches the runtime; the runtime-specific gain is zero validation artifacts.</p>
+<p class="source"><a href="validation-economics.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md">experiment evidence ↗</a></p>
+</div>
 </div>
 </section>
 
@@ -121,15 +127,6 @@
 <h3>For experiment reproduction</h3>
 <p>Use the <a href="https://github.com/lekoala/heavy-world-experiment">repository</a>: executable protocols, raw JSON artifacts, structural assertions, dependency revisions and environment details are part of the evidence.</p>
 </div>
-</div>
-</section>
-
-<section id="active-frontier">
-<h2>Active frontier — validation economics</h2>
-<div class="card">
-<p><strong>Validation economics is active measured work, not yet a consolidated public conclusion.</strong> Its question is different from application execution cost: how much validation evidence does a change-driven workflow need in the editing loop, when does that evidence become trustworthy, and what may partial validation never claim?</p>
-<p>The current work is intentionally not summarized here while the experiment is being completed. This separation preserves the laboratory rule that scaffolding, probe evidence and partial measurements are not published conclusions.</p>
-<p class="source"><a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md">Follow the experiment protocol and current evidence ↗</a></p>
 </div>
 </section>
 

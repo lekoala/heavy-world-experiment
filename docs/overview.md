@@ -1,8 +1,8 @@
 # What Heavy World Taught Us
 
-*Seven measured phases plus cross-cutting annexes. One principle: do only the work that is necessary, at the right boundary, with the right guarantees.*
+*Eight measured phases plus cross-cutting annexes. One principle: do only the work that is necessary, at the right boundary, with the right guarantees.*
 
-Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering and runtime profiling.
+Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering, runtime profiling and the validation process itself.
 
 Its objective is not to identify the fastest framework or library. It is to understand why software performs unnecessary work, how to detect it, and how to remove it without compromising correctness. For the cross-phase architectural interpretation and practical decision framework, see [The Cost of Work You Didn't Need to Do](synthesis.md).
 
@@ -162,14 +162,25 @@ The more robust reading is **boundary alignment**: align the boundary at which w
 | Guarantee ownership | Who establishes the invariant, where, and for how long? | mutable-array guarantees lost after post-boundary mutation versus readonly validated DTOs |
 | Coordination | Whom does the operation make wait? | lock-held application work reducing contended business goodput |
 | Observation | What evidence is collected, retained and exported? | counters, fingerprints and retained events with different cost/fidelity trade-offs |
+| Evidence scope | What does this validation actually authorize? | editing-loop probes batched at constant revision versus integration proof; advisory prioritization that never selects |
 
 These boundaries overlap. The table is not a new classification system to memorize; it is a checklist for finding where apparently separate taxes come from.
 
-## Active frontier — Validation economics
+## Phase VIII — Validation Economics
 
-Validation economics is now an active measured experiment, but its conclusions are intentionally not consolidated here yet. The open question is how developers and coding agents can obtain sufficient validation evidence in the editing loop without mistaking partial validation for integration authorization.
+**What does it cost to obtain sufficient validation evidence in the editing loop?**
 
-[Validation economics experiment](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md)
+The experiment compares validation workflows — not frameworks — through the same controlled sequence of changes, with qualified ground truth and pre-scripted defects. The first measurement inverts the intuitive lever: because world preparation dominates validation cost at this scale, selecting fewer tests barely moves wall time even when it halves amplification. Selection attacks only marginal execution.
+
+The frozen-heuristic split exposes what non-widening selection actually buys. The conservative heuristic detects everything at about twice the executions of the tightest one; the non-widening heuristic saves time precisely in the commits where nothing runs — and misses exactly the two documented deferred-evidence defects, mutations whose business evidence surfaces far from the mutated file. Its economy is the economy of not validating.
+
+The decisive measurement is amortization at constant code revision. Ten validation probes cost 51.5 seconds as independent processes and about 5–6 seconds batched in one prepared process — in grouped PHPUnit exactly as in the dependency-driven runtime. The preparation economy is a batching property, not a framework property; what remains runtime-specific is artifact cost: parameterized exploration with zero validation artifacts versus up to 114 generated probe-file lines of test debt. Static analysis completes the picture with a boundary: callgraph explains and prioritizes validation well on direct coupling and correctly widens on infrastructure fan-out, but a preserved unresolved anomaly demonstrates why it may never claim exhaustive selection.
+
+Persistence cannot span code revisions of the classes it has loaded — between revisions, independent processes remain the correct default. Amortization belongs inside one revision: several probes, a code change, a fresh process.
+
+**Lesson:** In the editing loop, batch validation work inside one prepared process at constant revision; treat targeted selection as a prioritization instrument whose misses are invisible until integration; and let static analysis explain why validation is relevant — never decide that it is unnecessary.
+
+[Validation economics public report](validation-economics.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md)
 
 ## A practical optimization methodology
 
