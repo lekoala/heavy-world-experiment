@@ -228,6 +228,69 @@ reachable through manual case cycling inside a single invocation. Whether
 the Runtime API should make amortized probing natural is a demonstrated-need
 question for a future engine revision, not for this experiment to fix.
 
+## Measured results (corpus v3 + amortization, repeated runs)
+
+Single-machine measurements, environment-dependent timings; structural counts
+are primary. Corpus measurements are single-iteration probes; amortization
+medians over 2-3 repetitions.
+
+### Corpus v3, small profile (editing loop over 18 cumulative commits)
+
+| workflow | test executions | wall | world builds | missed defects |
+|---|---|---|---|---|
+| A (phpunit full) | 720 | 15.4 s | 18 | 0/7 |
+| Bsafe (widening heuristic) | 347 | 14.6 s | 18 | 0/7 |
+| Bfocus (non-widening) | 187 | 10.1 s | 14 | 2/7 |
+| C (kaly dependency-driven) | 555 | 13.0 s | 18 | 0/7 |
+
+- Bfocus misses exactly the two documented deferred-evidence defects:
+  `seeded-price-formula` (mutation in fixtures/) and `boundary-no-transaction`
+  (mutation in src/Infra/) — as predicted by the effect paths written before
+  measurement. Its cost saving exists precisely because it does not validate:
+  4 fewer world builds are the 4 commits where nothing ran at all.
+- Every defect is still evidenced at introduction commit (+0 latency) in the
+  detecting workflows: the corpus cannot yet discriminate detection latency,
+  only detection occurrence.
+- Selection reduces executions (A→C: -23%) but not wall time at this scale:
+  preparation dominates. This motivated the amortization experiment.
+
+### Probe amortization, standard profile (constant code revision)
+
+| probes | independent | phpunit grouped | kaly runtime |
+|---|---|---|---|
+| 1 | 6.0 s | 6.2 s | 5.6 s |
+| 2 | 11.2 s | 5.4 s | 5.5 s |
+| 5 | 27.8 s | 5.2 s | 5.0 s |
+| 10 | 51.5 s | 6.0 s | 5.1 s |
+
+Same shape at small profile (independent grows to 6.4 s at n=10; both batched
+arms stay flat around 0.5-0.7 s).
+
+- **The preparation economy is a batching property, not a Runtime property.**
+  Grouped PHPUnit obtains the same amortization as the Kaly Runtime: both
+  build the world once and isolate per probe. Recognized explicitly per the
+  success criterion — no migration to Kaly is required to obtain it.
+- **The Runtime-specific difference is artifact cost, not speed**: the
+  PHPUnit arm requires generating a probe test file (24 lines at n=1 growing
+  to 114 lines at n=10) that must then be deleted or becomes test debt; the
+  runtime arm requires zero validation artifacts for parameterized
+  exploration. The batching benefit accrues to both; the
+  exploration-without-permanent-test benefit is Runtime-specific.
+- **Isolation holds in all arms, including after failure injection**: zero
+  violations across every run; a probe corrupting state then failing never
+  contaminates subsequent probes (per-probe case rollback in the batched
+  arms, per-process teardown in the independent arm).
+- **Process persistence cannot span code revisions** of loaded classes: the
+  amortizing arms are valid only at constant revision, which is exactly the
+  agentic editing-loop shape (several probes, then a code change, then a
+  fresh process). Between revisions the independent arm is the safe default
+  absent a proven reload mechanism.
+- Measured API friction: in kaly-tests 0.16 `Runtime::invoke()` creates a
+  fresh worker per call, so amortized probing requires manual
+  `WorldCase::open()/close()` cycling inside one invocation. Whether the
+  Runtime API should expose amortized probing directly is a demonstrated-need
+  input to a future engine decision — not evidence that the engine is wrong.
+
 ## Non-goals
 
 - Not a framework comparison for its own sake: PHPUnit is the incumbent
