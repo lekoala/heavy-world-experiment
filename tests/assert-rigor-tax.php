@@ -9,6 +9,7 @@ if (!is_string($file) || !is_file($file)) {
 }
 
 $data = rigorAsArray(json_decode((string)file_get_contents($file), true, 512, JSON_THROW_ON_ERROR), 'artifact');
+$adversarialCampaign = (($data['profile']['probe'] ?? false) !== true);
 rigorNeed(rigorInt($data['schemaVersion'] ?? null, 'schema version') === 1, 'unsupported schema version');
 rigorNeed(rigorString($data['experiment'] ?? null, 'experiment') === 'rigor-tax', 'experiment identity');
 
@@ -119,28 +120,49 @@ foreach (['native-atomic', 'symfony-filesystem', 'contract-minimal-shared-cache'
 }
 $directVisibility = rigorAsArray($visibility['native-direct'] ?? null, 'direct visibility');
 rigorNeed(rigorInt($directVisibility['reads'] ?? null, 'direct reads') > 0, 'direct visibility probe must perform reads');
+if ($adversarialCampaign) {
+    rigorNeed(rigorInt($directVisibility['partialLength'] ?? null, 'direct partial reads') + rigorInt($directVisibility['mixedContent'] ?? null, 'direct mixed reads') > 0, 'direct visibility campaign must positively demonstrate partial or mixed reads');
+}
 
 $interruptions = rigorAsArray($filesystem['interruptionProbes'] ?? null, 'interruption probes');
 foreach (['native-atomic', 'symfony-filesystem', 'contract-minimal-shared-cache'] as $variant) {
     $probe = rigorAsArray($interruptions[$variant] ?? null, $variant . ' interruption');
-    foreach (rigorAsArray($probe['samples'] ?? null, 'interruption samples') as $sampleValue) {
+    $samples = rigorAsArray($probe['samples'] ?? null, 'interruption samples');
+    rigorNeed(count($samples) >= 1, "{$variant} interruption samples expected");
+    foreach ($samples as $sampleValue) {
         $sample = rigorAsArray($sampleValue, 'interruption sample');
-        rigorNeed(rigorString($sample['targetState'] ?? null, 'interrupted target state') !== 'partial-or-mixed', "{$variant} interrupted target must never be partial-or-mixed");
+        rigorNeed(in_array(rigorString($sample['targetState'] ?? null, 'interrupted target state'), ['old-complete', 'new-complete'], true), "{$variant} interrupted target must remain old-complete or new-complete");
     }
 }
 $directInterruption = rigorAsArray($interruptions['native-direct'] ?? null, 'direct interruption');
-rigorNeed(count(rigorAsArray($directInterruption['samples'] ?? null, 'direct interruption samples')) >= 1, 'direct interruption samples expected');
+$directInterruptionSamples = rigorAsArray($directInterruption['samples'] ?? null, 'direct interruption samples');
+rigorNeed(count($directInterruptionSamples) >= 1, 'direct interruption samples expected');
+$directPartialInterruptions = 0;
+foreach ($directInterruptionSamples as $sampleValue) {
+    $sample = rigorAsArray($sampleValue, 'direct interruption sample');
+    if (($sample['targetState'] ?? null) === 'partial-or-mixed') {
+        $directPartialInterruptions++;
+    }
+}
+if ($adversarialCampaign) {
+    rigorNeed($directPartialInterruptions >= 1, 'direct interruption campaign must positively demonstrate a partial-or-mixed target');
+}
 
 $lost = rigorAsArray($filesystem['lostUpdateProbes'] ?? null, 'lost-update probes');
 $locked = rigorAsArray($lost['cooperative-flock-around-read-modify-write'] ?? null, 'locked read-modify-write');
 rigorNeed(rigorInt($locked['lostUpdates'] ?? null, 'locked lost updates') === 0, 'cooperative lock around the whole read-modify-write must prevent lost updates');
-rigorNeed(isset($lost['unlocked-native-atomic-replacement']), 'unlocked atomic replacement lost-update probe expected');
+$unlockedAtomicLost = rigorAsArray($lost['unlocked-native-atomic-replacement'] ?? null, 'unlocked atomic replacement lost-update probe');
+if ($adversarialCampaign) {
+    rigorNeed(rigorInt($unlockedAtomicLost['lostUpdates'] ?? null, 'unlocked atomic lost updates') > 0, 'unlocked atomic replacement campaign must positively demonstrate lost updates without coordination');
+}
 
 $mkdirRaces = rigorAsArray($filesystem['mkdirRaceProbes'] ?? null, 'mkdir race probes');
 $directMkdirRace = rigorAsArray($mkdirRaces['native-direct'] ?? null, 'direct mkdir race');
 $checkedMkdirRace = rigorAsArray($mkdirRaces['native-checked'] ?? null, 'checked mkdir race');
 rigorNeed(rigorBool($directMkdirRace['directoryExists'] ?? null, 'direct mkdir race existence'), 'direct mkdir race must leave the directory present');
-rigorNeed(rigorInt($directMkdirRace['warningCount'] ?? null, 'direct mkdir race warnings') >= 1, 'direct mkdir race must expose unchecked warnings');
+if ($adversarialCampaign) {
+    rigorNeed(rigorInt($directMkdirRace['warningCount'] ?? null, 'direct mkdir race warnings') >= 1, 'direct mkdir race campaign must expose unchecked warnings');
+}
 rigorNeed(rigorInt($checkedMkdirRace['warningCount'] ?? null, 'checked mkdir race warnings') === 0, 'checked mkdir race must be race-tolerant without warnings');
 
 $runtime = rigorAsArray($filesystem['writeRuntime'] ?? null, 'write runtime');

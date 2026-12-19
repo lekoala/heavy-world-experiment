@@ -72,6 +72,7 @@ make probe-transaction-cost   # transaction correctness artifact
 make bench-transaction-cost   # Small+Standard transaction-cost matrix
 make bench-coordination-tax   # concurrent contention, lock-scope and retry matrix
 make bench-representation-tax   # canonical read representation, projection and retention matrix
+make bench-guarantee-propagation # guarantee propagation, contract evolution and diagnostic-value matrix
 
 make setup-js
 make check-cross       # PHP checks plus Playwright correctness, shuffle, negative-control and retry probes
@@ -105,6 +106,7 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 - [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
 - [experiments/coordination-tax/README.md](experiments/coordination-tax/README.md) — concurrent business-operation goodput, lock scope, transaction shape and deadlock retry economics;
 - [experiments/representation-tax/README.md](experiments/representation-tax/README.md) — relational, transfer, materialization, transformation and memory-retention costs of canonical read representations;
+- [experiments/guarantee-propagation/README.md](experiments/guarantee-propagation/README.md) — end-to-end guarantee propagation, contract-evolution ripple and diagnostic relevance;
 - [docs/synthesis.md](docs/synthesis.md) — cross-phase architectural synthesis, practical playbooks, evidence map and research gaps;
 - [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;

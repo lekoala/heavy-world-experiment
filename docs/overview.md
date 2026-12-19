@@ -110,6 +110,19 @@ Representation also becomes runtime state. Releasing the canonical result does n
 
 [Representation tax experiment](../experiments/representation-tax/README.md)
 
+
+## Rigor Tax — Guarantee Propagation & Contract Evolution
+
+**What does it cost to establish a guarantee once, preserve it across consumers, and maintain it when the contract evolves?**
+
+The complete follow-up phase makes the trust model concrete. Documentation-only array shapes can be analyzer-clean while semantic defects propagate silently from untrusted input. Boundary validation establishes the input contract, but mutable arrays do not preserve it after uncontrolled mutation. A trusted internal producer can remove repeated downstream validation, yet the cost is moved and amortized rather than eliminated: the producer still performs the establishment checks.
+
+Post-establishment breaches define the validity perimeter. Trusted-array reuse propagates a negative quantity silently; repeated defensive narrowing catches it in each consumer but multiplies narrowing work; validated readonly DTO construction rejects invalid producer output and prevents the tested post-construction mutation. Contract evolution shows the ownership ripple: a stricter sku invariant touches one or two centralized boundary/DTO locations versus four defensive consumer locations, while decimal representation conversion touches one or two centralized locations versus five defensive locations. A consumer-scoped uniqueness rule is the counterexample: one local consumer location is appropriate in every implementation.
+
+**Lesson:** A guarantee has a scope, an owner and a lifetime. Analyzer confidence, runtime enforcement and semantic preservation are separate; evolve contracts where the guarantee is owned, not merely where a warning appears.
+
+[Guarantee propagation experiment](../experiments/guarantee-propagation/README.md)
+
 ## Exploratory annex — The Rigor Tax
 
 **What does it cost to prove that the work is correct?**
@@ -174,4 +187,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Rigor tax prototype](../experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Guarantee propagation](../experiments/guarantee-propagation/README.md) · [Rigor tax prototype](../experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Raw evidence](../benchmarks/results/)
