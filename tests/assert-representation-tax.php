@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use HeavyWorld\RepresentationTax\CanonicalEvidence;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
 $file = $argv[1] ?? null;
 if (!is_string($file) || !is_file($file)) {
     fwrite(STDERR, "usage: php tests/assert-representation-tax.php ARTIFACT\n");
@@ -13,6 +17,7 @@ rtNeed(rtAsInt($artifact['schemaVersion'] ?? null, 'schemaVersion') === 1, 'unsu
 rtNeed(rtAsString($artifact['suite'] ?? null, 'suite') === 'representation-tax', 'wrong suite');
 $environment = rtAsArray($artifact['environment'] ?? null, 'environment');
 rtAsArray($environment['dependencies'] ?? null, 'dependencies');
+rtNeed(rtAsString($artifact['executionOrder'] ?? null, 'execution order') === 'forward cell order, reversed on odd-numbered repetitions', 'missing execution-order evidence');
 rtNeed(rtAsInt($environment['cpuCores'] ?? null, 'cpuCores') > 0, 'missing CPU evidence');
 
 $fixture = rtAsArray($artifact['fixture'] ?? null, 'fixture');
@@ -28,6 +33,11 @@ rtNeed(rtAsInt($fixture['paymentAttempts'] ?? null, 'fixture payments') === $pay
 $orderTotal = rtAsInt($fixture['orderTotalMinor'] ?? null, 'order total');
 $lineQuantityTotal = rtAsInt($fixture['lineQuantityTotal'] ?? null, 'line quantity total');
 rtNeed($orderTotal === rtAsInt($fixture['confirmedPaymentMinor'] ?? null, 'confirmed payment total'), 'confirmed payment total mismatch');
+
+
+$negativeCanonical = CanonicalEvidence::aggregate(['negative-control' => ['digest-a', 'digest-b']]);
+rtNeed(!$negativeCanonical['equivalent'], 'canonical aggregation negative control did not detect divergent repetitions');
+rtNeed($negativeCanonical['uniqueDigestCount'] === 2, 'canonical aggregation negative control drops repeated digests');
 
 $canonical = rtAsArray($artifact['canonical'] ?? null, 'canonical');
 rtNeed(count($canonical) === 6, 'missing canonical evidence');

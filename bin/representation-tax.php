@@ -5,6 +5,7 @@ declare(strict_types=1);
 use Composer\InstalledVersions;
 use HeavyWorld\Fixtures\WorldProfile;
 use HeavyWorld\Fixtures\WorldSeeder;
+use HeavyWorld\RepresentationTax\CanonicalEvidence;
 use HeavyWorld\RepresentationTax\PaymentAttemptService;
 use HeavyWorld\TransactionCost\TransactionCostSchema;
 use HeavyWorld\TransactionCost\TransactionTaxRecorder;
@@ -165,12 +166,14 @@ try {
         'confirmedPaymentMinor' => (int) $schema->db->fetchValue('SELECT COALESCE(SUM(amount_minor), 0) FROM payment_attempts WHERE status = \'confirmed\''),
     ];
 
-    $cells = [];
-    foreach ($shapes as $shape) {
-        foreach ($views as $view) {
-            foreach ($variants as $variant) {
-                $samples = [];
-                for ($i = 0; $i < $repetitions; $i++) {
+    $samplesByCell = [];
+    for ($repetition = 0; $repetition < $repetitions; $repetition++) {
+        $passShapes = $repetition % 2 === 1 ? array_reverse($shapes) : $shapes;
+        $passViews = $repetition % 2 === 1 ? array_reverse($views) : $views;
+        $passVariants = $repetition % 2 === 1 ? array_reverse($variants) : $variants;
+        foreach ($passShapes as $shape) {
+            foreach ($passViews as $view) {
+                foreach ($passVariants as $variant) {
                     $sample = runChild($schemaName, $variant, $shape, $view);
                     $sample['derived'] = [
                         'readUsedDeltaBytes' => $sample['memory']['afterRead']['usedBytes'] - $sample['memory']['before']['usedBytes'],
@@ -179,9 +182,23 @@ try {
                         'retainedAfterResetUsedBytes' => $sample['memory']['afterReset']['usedBytes'] - $sample['memory']['before']['usedBytes'],
                         'rssAfterResetDeltaBytes' => $sample['memory']['afterReset']['rssBytes'] - $sample['memory']['before']['rssBytes'],
                     ];
-                    $samples[] = $sample;
+                    $samplesByCell[$shape . '/' . $view . '/' . $variant][] = $sample;
+                    fwrite(STDERR, ".");
                 }
+            }
+        }
+    }
+    fwrite(STDERR, "\n");
+
+    $cells = [];
+    foreach ($shapes as $shape) {
+        foreach ($views as $view) {
+            foreach ($variants as $variant) {
                 $key = $shape . '/' . $view . '/' . $variant;
+                $samples = $samplesByCell[$key] ?? null;
+                if (!is_array($samples) || count($samples) !== $repetitions) {
+                    throw new RuntimeException('Missing representation samples for ' . $key);
+                }
                 $cells[$key] = [
                     'shape' => $shape,
                     'view' => $view,
@@ -206,11 +223,9 @@ try {
                         'rssAfterResetDeltaBytes' => median(numericValues($samples, static fn (array $s): int => (int) $s['derived']['rssAfterResetDeltaBytes'])),
                     ],
                 ];
-                fwrite(STDERR, ".");
             }
         }
     }
-    fwrite(STDERR, "\n");
 
     $retentionProbe = [];
     foreach (['r1-doctrine-lazy', 'r2-doctrine-fetch-join', 'r3-doctrine-grouped', 'r4-doctrine-projection', 'r6-sql-grouped', 'r8-sql-minimal'] as $variant) {
@@ -219,23 +234,15 @@ try {
         }
     }
 
-    $canonical = [];
+    $canonicalDigests = [];
     foreach ($cells as $cell) {
         $group = $cell['shape'] . '/' . $cell['view'];
-        $canonical[$group]['digests'][$cell['variant']] = $cell['canonicalDigests'];
-        $canonical[$group]['equivalent'] = true;
+        $canonicalDigests[$group][$cell['variant']] = $cell['canonicalDigests'];
     }
-    foreach ($canonical as $group => &$evidence) {
-        $all = [];
-        foreach ($evidence['digests'] as $variant => $digests) {
-            foreach ($digests as $digest) {
-                $all[$variant] = $digest;
-            }
-        }
-        $evidence['equivalent'] = count(array_unique(array_values($all))) === 1;
-        $evidence['uniqueDigestCount'] = count(array_unique(array_values($all)));
+    $canonical = [];
+    foreach ($canonicalDigests as $group => $digests) {
+        $canonical[$group] = CanonicalEvidence::aggregate($digests);
     }
-    unset($evidence);
 
     $artifact = [
         'schemaVersion' => 1,
@@ -258,6 +265,7 @@ try {
             'paymentAttemptsPerOrder' => 3,
         ],
         'repetitions' => $repetitions,
+        'executionOrder' => 'forward cell order, reversed on odd-numbered repetitions',
         'fixture' => $fixture,
         'canonical' => $canonical,
         'retentionProbe' => $retentionProbe,

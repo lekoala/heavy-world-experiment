@@ -9,7 +9,7 @@ Is the cost of a read determined by its query count, or by the quantity of data 
 This experiment separates four costs:
 
 1. **relational amplification** — rows multiplied by joins over independent to-many relations;
-2. **transfer amplification** — column values and payload bytes crossing the database/PHP boundary;
+2. **transfer amplification** — column values and a deterministic logical payload proxy for values crossing the database/PHP boundary;
 3. **materialization amplification** — rows turned into entities, row DTOs, JSON documents and PHP arrays;
 4. **transformation amplification** — PHP work needed to reconstruct one canonical business result.
 
@@ -56,9 +56,9 @@ Every implementation must produce exactly the same canonical result for its shap
 | R7 `r7-postgres-json` | PostgreSQL JSON aggregation plus PHP decoding |
 | R8 `r8-sql-minimal` | direct SQL projection limited to the requested view |
 
-Every cell runs in a fresh PHP child process after one unmeasured warmup. The published artifact uses the full profile and three repetitions per cell. Structural counters are primary evidence; wall and CPU timings are local medians and remain environment-dependent.
+Every cell runs in a fresh PHP child process after one unmeasured warmup. The published artifact uses the full profile and three repetitions per cell, with cell order reversed on odd-numbered repetitions to reduce fixed-order bias. Structural counters are primary evidence; wall and CPU timings are local medians and remain environment-dependent.
 
-The byte metric is a deterministic logical payload proxy computed from transferred column values. It is not PostgreSQL wire encoding. Direct SQL readers iterate result rows instead of buffering every raw row before transformation; detailed Doctrine constructor projection likewise uses iterable hydration rather than retaining every row DTO. The canonical detailed result itself is necessarily materialized.
+The byte metric is a deterministic logical payload proxy computed from transferred column values. It is not PostgreSQL wire encoding. Materialized-object counts cover the business entities or row DTOs relevant to the variant, not every internal framework object, collection object or PHP array. Direct SQL readers iterate result rows instead of buffering every raw row before transformation; detailed Doctrine constructor projection likewise uses iterable hydration rather than retaining every row DTO. The canonical detailed result itself is necessarily materialized.
 
 ## Relational and transfer amplification
 
@@ -76,48 +76,48 @@ The 3,000 rows of the independent joins are the Cartesian amplification of 1,000
 
 For multi-collection detailed reads:
 
-| Variant | Statements | Rows | Column values | Payload proxy bytes | Wall ms | CPU ms |
+| Variant | Statements | Rows | Column values | Logical payload proxy bytes | Wall ms | CPU ms |
 |---|---:|---:|---:|---:|---:|---:|
-| R1 Doctrine lazy | 201 | 1,400 | 8,100 | 37,268 | 34.80 | 23.82 |
-| R2 Doctrine fetch join | 1 | 3,000 | 51,000 | 361,149 | 32.01 | 29.31 |
-| R3 Doctrine grouped | 3 | 1,400 | 8,100 | 37,268 | 14.29 | 12.86 |
-| R4 Doctrine projection | 1 | 3,000 | 36,000 | 197,979 | 26.73 | 24.39 |
-| R5 SQL join | 1 | 3,000 | 36,000 | 197,979 | 11.69 | 9.24 |
-| R6 SQL grouped | 3 | 1,400 | 8,100 | 37,268 | 3.14 | 2.56 |
-| R7 PostgreSQL JSON | 1 | 100 | 600 | 92,532 | 4.38 | 1.56 |
-| R8 SQL minimal | 3 | 1,400 | 6,300 | 22,828 | 3.14 | 2.50 |
+| R1 Doctrine lazy | 201 | 1,400 | 8,100 | 37,268 | 34.32 | 24.19 |
+| R2 Doctrine fetch join | 1 | 3,000 | 51,000 | 361,149 | 32.21 | 29.50 |
+| R3 Doctrine grouped | 3 | 1,400 | 8,100 | 37,268 | 14.37 | 13.05 |
+| R4 Doctrine projection | 1 | 3,000 | 36,000 | 197,979 | 26.59 | 24.47 |
+| R5 SQL join | 1 | 3,000 | 36,000 | 197,979 | 11.42 | 9.23 |
+| R6 SQL grouped | 3 | 1,400 | 8,100 | 37,268 | 3.27 | 2.65 |
+| R7 PostgreSQL JSON | 1 | 100 | 600 | 92,532 | 4.36 | 1.45 |
+| R8 SQL minimal | 3 | 1,400 | 6,300 | 22,828 | 2.90 | 2.19 |
 
-Query count alone does not predict cost. R2 executes one statement but transfers 9.7× the payload proxy bytes of R3 and is 2.24× slower in this local measurement. The same join amplification appears without the ORM: R5 transfers 5.3× the payload bytes of R6 and is 3.72× slower.
+Query count alone does not predict cost. R2 executes one statement but produces 9.7× the logical payload proxy of R3 and is 2.24× slower in this local measurement. The same join amplification appears without the ORM: R5 produces 5.3× the logical payload proxy of R6 and is 3.49× slower.
 
-JSON aggregation does reduce transferred rows from 1,400 to 100, but it does not make the payload free: its detailed multi-collection payload proxy is still 2.5× the grouped-SQL payload because the nested representation repeats object keys and encoding structure. In this measurement it reduces PHP CPU (1.56 ms versus 2.56 ms for grouped SQL) but costs more driver-call time (`driverMs` 3.15 versus 1.28) and remains slower overall for the detailed representation. It is a representation trade-off, not a universal optimization.
+JSON aggregation does reduce transferred rows from 1,400 to 100, but it does not make the payload free: its detailed multi-collection payload proxy is still 2.5× the grouped-SQL payload because the nested representation repeats object keys and encoding structure. In this measurement it reduces PHP CPU (1.45 ms versus 2.65 ms for grouped SQL) but costs more driver-call time (`driverMs` 3.02 versus 1.36) and remains slower overall for the detailed representation. It is a representation trade-off, not a universal optimization.
 
 ## Materialization and transformation amplification
 
-R4 and R5 transfer the same detailed multi-collection rows, column-value count and payload proxy bytes. Their difference is representation work after the database boundary:
+R4 and R5 produce the same detailed multi-collection rows, column-value count and logical payload proxy. Their difference is representation work after the database boundary:
 
-| Detailed multi | Rows | Payload bytes | Wall ms | CPU ms | Peak read delta bytes | Materialized objects |
+| Detailed multi | Rows | Logical payload proxy bytes | Wall ms | CPU ms | Peak read delta bytes | Materialized objects |
 |---|---:|---:|---:|---:|---:|---:|
-| R4 Doctrine constructor DTO | 3,000 | 197,979 | 26.73 | 24.39 | 817,256 | 3,000 |
-| R5 direct SQL arrays | 3,000 | 197,979 | 11.69 | 9.24 | 814,304 | 0 |
+| R4 Doctrine constructor DTO | 3,000 | 197,979 | 26.59 | 24.47 | 817,256 | 3,000 |
+| R5 direct SQL arrays | 3,000 | 197,979 | 11.42 | 9.23 | 814,304 | 0 |
 
-This is the cleanest separation in the experiment: constructor-hydrated row DTOs cost about 2.3× the wall time and 2.6× the CPU time while streaming keeps the peak read memory delta almost identical to direct row arrays for the same transferred relational shape. Doctrine entity hydration is even more expensive in retained memory because the entities remain reachable through the identity map.
+This is the cleanest comparison of complete representation paths in the experiment: the Doctrine projection path costs about 2.3× the wall time and 2.6× the CPU time of the direct PDO path, while streaming keeps the peak read memory delta almost identical. That differential includes DQL compilation, DBAL, Doctrine constructor hydration, DTO allocation and iterative reading; it is not an isolated measurement of object allocation cost. Doctrine entity hydration is even more expensive in retained memory because the entities remain reachable through the identity map.
 
 ## Necessary data versus unnecessary data
 
 For a multi-collection summary, the business result needs 100 order summaries. View-unaware variants still transfer and materialize every line and payment attempt:
 
-| Multi-collection summary | Statements | Rows | Payload proxy bytes | Wall ms | CPU ms | Peak read delta bytes |
+| Multi-collection summary | Statements | Rows | Logical payload proxy bytes | Wall ms | CPU ms | Peak read delta bytes |
 |---|---:|---:|---:|---:|---:|---:|
-| R1 Doctrine lazy | 201 | 1,400 | 37,268 | 36.41 | 25.18 | 1,956,584 |
-| R2 Doctrine fetch join | 1 | 3,000 | 361,149 | 32.65 | 30.14 | 2,154,440 |
-| R3 Doctrine grouped | 3 | 1,400 | 37,268 | 13.80 | 12.48 | 1,930,264 |
-| R4 Doctrine projection | 2 | 200 | 4,984 | 2.00 | 1.07 | 193,592 |
-| R5 SQL join | 1 | 3,000 | 197,979 | 10.98 | 8.87 | 255,904 |
-| R6 SQL grouped | 3 | 1,400 | 37,268 | 2.92 | 2.31 | 156,816 |
-| R7 PostgreSQL JSON | 1 | 100 | 13,092 | 1.11 | 0.38 | 149,880 |
+| R1 Doctrine lazy | 201 | 1,400 | 37,268 | 37.02 | 24.03 | 1,956,584 |
+| R2 Doctrine fetch join | 1 | 3,000 | 361,149 | 32.37 | 29.61 | 2,154,440 |
+| R3 Doctrine grouped | 3 | 1,400 | 37,268 | 14.24 | 12.88 | 1,930,264 |
+| R4 Doctrine projection | 2 | 200 | 4,984 | 1.98 | 1.20 | 193,592 |
+| R5 SQL join | 1 | 3,000 | 197,979 | 11.16 | 9.13 | 255,904 |
+| R6 SQL grouped | 3 | 1,400 | 37,268 | 3.21 | 2.62 | 156,816 |
+| R7 PostgreSQL JSON | 1 | 100 | 13,092 | 1.12 | 0.38 | 149,880 |
 | R8 SQL minimal | 1 | 100 | 4,692 | 0.92 | 0.32 | 148,888 |
 
-The summary/detailed comparison separates the two optimization families. R6 transfers exactly the same rows and bytes for summary as for detailed; only the final transformation becomes cheaper. R4/R7/R8 instead change the read contract so unnecessary lines and payments are never materialized as detail rows. R8 transfers 7.9× fewer payload proxy bytes than R6 for the same summary result and is 3.17× faster in this local measurement. R4 is close in transferred bytes to R8 but retains the additional statement and ORM/projection overhead.
+The summary/detailed comparison separates the two optimization families. R6 produces exactly the same rows and logical payload proxy for summary as for detailed; only the final transformation becomes cheaper. R4/R7/R8 instead change the read contract so unnecessary lines and payments are never materialized as detail rows. R8 produces 7.9× fewer logical payload proxy bytes than R6 for the same summary result and is 3.49× faster in this local measurement. R4 is close in logical payload proxy size to R8 but retains the additional statement and ORM/projection overhead.
 
 The simple profile is a control: for orders only, detailed and summary are structurally the same read, and the variants converge toward their fixed hydration/projection costs.
 
@@ -149,9 +149,9 @@ Within this measured fixture, PHP 8.4.15, PostgreSQL 18.7, Doctrine ORM 3.8.0, o
 
 1. **Query count is insufficient as a cost model.** One multi-join query can transfer and transform more data than three grouped queries, and can be slower in practice.
 2. **Independent to-many joins multiply rows exactly as predicted.** The canonical result must deduplicate those rows, so relational amplification becomes transformation work even when correctness is preserved.
-3. **JSON aggregation moves compression into PostgreSQL.** It minimizes rows and PHP CPU here, but not payload bytes; detailed nested documents also cost more driver-call time than grouped relational rows. It is not a free replacement for relational grouping, although summary-sized JSON can be competitive when the alternative still transfers full detail rows.
-4. **Materialization is a separate cost.** Doctrine constructor DTOs and direct SQL arrays with identical transferred rows diverge strongly in CPU and wall time even when streaming removes the peak-memory difference.
-5. **The largest summary win comes from not loading unnecessary detail.** Dedicated projections reduce rows, transferred payload, CPU and peak memory together; better grouping alone cannot remove unneeded detail data.
+3. **JSON aggregation moves compression into PostgreSQL.** It minimizes rows and PHP CPU here, but not logical payload bytes; detailed nested documents also cost more driver-call time than grouped relational rows. It is not a free replacement for relational grouping, although summary-sized JSON can be competitive when the alternative still transfers full detail rows.
+4. **Materialization is a separate cost.** With identical transferred rows, the complete Doctrine constructor-projection path diverges strongly from the direct PDO array path in CPU and wall time even when streaming removes the peak-memory difference. This is evidence about the complete abstraction path, not an isolated object-allocation microbenchmark.
+5. **The largest summary win comes from not loading unnecessary detail.** Dedicated projections reduce rows, logical payload proxy bytes, CPU and peak memory together; better grouping alone cannot remove unneeded detail data.
 6. **Entity identity maps are read-path state.** Releasing the business result does not release loaded entities; reset is an explicit lifecycle requirement in a persistent runtime.
 7. **A pragmatic read/write separation is justified as a local architectural response.** This evidence does not impose a complete CQRS architecture. It supports choosing view-specific read projections where the result is summary-shaped, while preserving richer entity reads where object behavior and detail traversal are actually needed.
 
