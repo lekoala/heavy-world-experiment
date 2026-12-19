@@ -2,7 +2,7 @@
     "schemaVersion": 1,
     "experiment": "rigor-tax",
     "suiteIdentity": "rigor-tax-feasibility-prototype-v1",
-    "generatedAt": "2026-12-19T08:00:56+00:00",
+    "generatedAt": "2026-12-19T08:15:31+00:00",
     "phpVersion": "8.4.15",
     "operatingSystem": "Linux / Linux",
     "zendAssertions": "1",
@@ -866,13 +866,13 @@
             "direct": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 10.456,
+                "microsecondsPerBatch": 9.572,
                 "sampleMicrosecondsPerBatch": [
-                    10.279,
-                    10.447,
-                    10.456,
-                    11.263,
-                    17.038
+                    9.564,
+                    9.567,
+                    9.572,
+                    9.59,
+                    9.678
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -881,13 +881,13 @@
             "phpdoc-shape": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 10.678,
+                "microsecondsPerBatch": 9.602,
                 "sampleMicrosecondsPerBatch": [
-                    10.194,
-                    10.389,
-                    10.678,
-                    16.637,
-                    17.893
+                    9.574,
+                    9.588,
+                    9.602,
+                    9.634,
+                    9.686
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -896,13 +896,13 @@
             "suppressing-internal": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 10.369,
+                "microsecondsPerBatch": 9.639,
                 "sampleMicrosecondsPerBatch": [
-                    10.162,
-                    10.233,
-                    10.369,
-                    10.492,
-                    10.745
+                    9.604,
+                    9.61,
+                    9.639,
+                    9.691,
+                    9.755
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -911,13 +911,13 @@
             "boundary-strict": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 35.095,
+                "microsecondsPerBatch": 31.356,
                 "sampleMicrosecondsPerBatch": [
-                    34.186,
-                    35.017,
-                    35.095,
-                    40.554,
-                    46.76
+                    31.168,
+                    31.225,
+                    31.356,
+                    31.356,
+                    31.528
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -926,13 +926,13 @@
             "defensive-everywhere": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 82.127,
+                "microsecondsPerBatch": 72.325,
                 "sampleMicrosecondsPerBatch": [
-                    77.489,
-                    81.79,
-                    82.127,
-                    90.929,
-                    100.862
+                    71.73,
+                    71.881,
+                    72.325,
+                    72.344,
+                    72.727
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -941,13 +941,13 @@
             "shared-assert": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 42.761,
+                "microsecondsPerBatch": 37.707,
                 "sampleMicrosecondsPerBatch": [
-                    40.744,
-                    41.741,
-                    42.761,
-                    43.636,
-                    52.241
+                    37.36,
+                    37.505,
+                    37.707,
+                    37.913,
+                    37.934
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -956,13 +956,13 @@
             "shared-types-permissive": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 40.87,
+                "microsecondsPerBatch": 35.015,
                 "sampleMicrosecondsPerBatch": [
-                    37.285,
-                    39.602,
-                    40.87,
-                    41.158,
-                    48.275
+                    34.792,
+                    34.845,
+                    35.015,
+                    35.195,
+                    35.281
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -971,13 +971,13 @@
             "local-helpers": {
                 "iterations": 1500,
                 "rounds": 5,
-                "microsecondsPerBatch": 42.622,
+                "microsecondsPerBatch": 37.283,
                 "sampleMicrosecondsPerBatch": [
-                    40.316,
-                    40.723,
-                    42.622,
-                    44.447,
-                    48.392
+                    37.13,
+                    37.146,
+                    37.283,
+                    37.411,
+                    37.647
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "844065002a188fa259d2e6a273797dfd70979ab36e3b3ae5dc4b4d61f116bc45",
@@ -1081,7 +1081,7 @@
             "native-direct": {
                 "guarantees": {
                     "falseWriteDetection": "no-ignored-return",
-                    "shortWriteDetection": "no",
+                    "shortWriteDetection": "api-false-on-incomplete-but-return-ignored",
                     "atomicVisibility": "no",
                     "writerCoordination": "no",
                     "crashDurability": "not-established"
@@ -1104,7 +1104,7 @@
             "native-checked": {
                 "guarantees": {
                     "falseWriteDetection": "yes",
-                    "shortWriteDetection": "yes-length-compared",
+                    "shortWriteDetection": "yes-api-false-on-incomplete-plus-length-compared",
                     "atomicVisibility": "no",
                     "writerCoordination": "no",
                     "crashDurability": "not-established"
@@ -1127,7 +1127,7 @@
             "native-atomic": {
                 "guarantees": {
                     "falseWriteDetection": "yes",
-                    "shortWriteDetection": "yes-length-compared",
+                    "shortWriteDetection": "yes-api-false-on-incomplete-plus-length-compared",
                     "atomicVisibility": "yes-same-filesystem-rename",
                     "writerCoordination": "no",
                     "crashDurability": "not-established-no-fsync"
@@ -1150,7 +1150,7 @@
             "kaly-helpers": {
                 "guarantees": {
                     "falseWriteDetection": "yes",
-                    "shortWriteDetection": "yes-length-compared",
+                    "shortWriteDetection": "yes-api-false-on-incomplete-plus-length-compared",
                     "atomicVisibility": "no-for-Fs::putFile",
                     "writerCoordination": "no-general-helper",
                     "crashDurability": "not-established"
@@ -1189,7 +1189,7 @@
             "symfony-filesystem": {
                 "guarantees": {
                     "falseWriteDetection": "yes-false-checked",
-                    "shortWriteDetection": "no-length-not-compared-in-v8.2.2",
+                    "shortWriteDetection": "yes-api-false-on-incomplete-in-php-8.4.15-no-explicit-length-comparison",
                     "atomicVisibility": "yes-for-dumpFile-tempnam-plus-rename",
                     "writerCoordination": "append-lock-only-cooperative",
                     "crashDurability": "not-established-no-fsync"
@@ -1224,7 +1224,7 @@
             "contract-minimal": {
                 "guarantees": {
                     "falseWriteDetection": "yes",
-                    "shortWriteDetection": "yes-length-compared",
+                    "shortWriteDetection": "yes-api-false-on-incomplete-plus-length-compared",
                     "atomicVisibility": "only-for-concurrently-visible-replacement-contexts",
                     "writerCoordination": "no-general-claim",
                     "crashDurability": "not-established"
@@ -1251,7 +1251,7 @@
                     "outcome": "completed-with-warnings",
                     "warnings": 1,
                     "warningMessages": [
-                        "file_get_contents(/tmp/rigor-fs-op-1dd3e753/missing.txt): Failed to open stream: No such file or directory"
+                        "file_get_contents(/tmp/rigor-fs-op-cae3e1d4/missing.txt): Failed to open stream: No such file or directory"
                     ],
                     "exception": null,
                     "value": false
@@ -1260,7 +1260,7 @@
                     "outcome": "completed-with-warnings",
                     "warnings": 1,
                     "warningMessages": [
-                        "file_put_contents(/tmp/rigor-fs-op-256aa8b9/missing-parent/file.txt): Failed to open stream: No such file or directory"
+                        "file_put_contents(/tmp/rigor-fs-op-820b784f/missing-parent/file.txt): Failed to open stream: No such file or directory"
                     ],
                     "exception": null,
                     "value": "absent"
@@ -1269,7 +1269,7 @@
                     "outcome": "completed-with-warnings",
                     "warnings": 1,
                     "warningMessages": [
-                        "file_put_contents(/tmp/rigor-fs-op-45cede5b/missing-parent/file.txt): Failed to open stream: No such file or directory"
+                        "file_put_contents(/tmp/rigor-fs-op-59c9f3ef/missing-parent/file.txt): Failed to open stream: No such file or directory"
                     ],
                     "exception": null,
                     "value": "absent"
@@ -1287,7 +1287,7 @@
                     "outcome": "completed-with-warnings",
                     "warnings": 1,
                     "warningMessages": [
-                        "unlink(/tmp/rigor-fs-op-50e73304/missing): No such file or directory"
+                        "unlink(/tmp/rigor-fs-op-a75051a8/missing): No such file or directory"
                     ],
                     "exception": null,
                     "value": "completed"
@@ -1296,7 +1296,7 @@
                     "outcome": "completed-with-warnings",
                     "warnings": 1,
                     "warningMessages": [
-                        "rmdir(/tmp/rigor-fs-op-e47d7816/tree): Directory not empty"
+                        "rmdir(/tmp/rigor-fs-op-c524fbba/tree): Directory not empty"
                     ],
                     "exception": null,
                     "value": "still-present"
@@ -1316,7 +1316,7 @@
                     "outcome": "completed-with-warnings",
                     "warnings": 1,
                     "warningMessages": [
-                        "file_put_contents(/tmp/rigor-fs-op-24c68500/locked/new.txt): Failed to open stream: Permission denied"
+                        "file_put_contents(/tmp/rigor-fs-op-e3e7b1cb/locked/new.txt): Failed to open stream: Permission denied"
                     ],
                     "exception": null,
                     "value": "absent"
@@ -1325,7 +1325,7 @@
                     "outcome": "completed-with-warnings",
                     "warnings": 1,
                     "warningMessages": [
-                        "rmdir(/tmp/rigor-fs-op-baa9512f/locked/victim): Permission denied"
+                        "rmdir(/tmp/rigor-fs-op-d50a748e/locked/victim): Permission denied"
                     ],
                     "exception": null,
                     "value": "still-present"
@@ -1676,6 +1676,16 @@
                 }
             }
         },
+        "shortWriteApiProbe": {
+            "payloadBytes": 6,
+            "firstWriteBudgetBytes": 3,
+            "writeCalls": 2,
+            "acceptedBytesBeforeFailure": 3,
+            "returnedFalse": true,
+            "returnedByteCount": null,
+            "warningCount": 1,
+            "scope": "userland-stream API probe: establishes file_put_contents string-result behavior for a short write followed by refusal; it is not a physical disk-full injection"
+        },
         "mkdirRaceProbes": {
             "native-direct": {
                 "workers": 4,
@@ -1687,22 +1697,22 @@
                 "samples": [
                     {
                         "outcome": "completed",
+                        "warnings": 1,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 1,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
+                        "warnings": 1,
+                        "exception": null
+                    },
+                    {
+                        "outcome": "completed",
                         "warnings": 0,
-                        "exception": null
-                    },
-                    {
-                        "outcome": "completed",
-                        "warnings": 1,
-                        "exception": null
-                    },
-                    {
-                        "outcome": "completed",
-                        "warnings": 1,
-                        "exception": null
-                    },
-                    {
-                        "outcome": "completed",
-                        "warnings": 1,
                         "exception": null
                     }
                 ]
@@ -1863,13 +1873,13 @@
                 "iterations": 300,
                 "rounds": 5,
                 "payloadBytes": 4096,
-                "microsecondsPerWrite": 7.527,
+                "microsecondsPerWrite": 6.89,
                 "sampleMicrosecondsPerWrite": [
-                    7.155,
-                    7.216,
-                    7.527,
-                    7.93,
-                    13.283
+                    6.796,
+                    6.797,
+                    6.89,
+                    6.99,
+                    7.072
                 ],
                 "context": "write-operation",
                 "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
@@ -1879,13 +1889,13 @@
                 "iterations": 300,
                 "rounds": 5,
                 "payloadBytes": 4096,
-                "microsecondsPerWrite": 8.542,
+                "microsecondsPerWrite": 8.005,
                 "sampleMicrosecondsPerWrite": [
-                    8.25,
-                    8.432,
-                    8.542,
-                    8.716,
-                    8.721
+                    7.873,
+                    7.952,
+                    8.005,
+                    8.095,
+                    8.558
                 ],
                 "context": "write-operation",
                 "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
@@ -1895,13 +1905,13 @@
                 "iterations": 300,
                 "rounds": 5,
                 "payloadBytes": 4096,
-                "microsecondsPerWrite": 17.655,
+                "microsecondsPerWrite": 16.373,
                 "sampleMicrosecondsPerWrite": [
-                    17.013,
-                    17.152,
-                    17.655,
-                    17.675,
-                    18.211
+                    16.277,
+                    16.373,
+                    16.373,
+                    17.113,
+                    17.171
                 ],
                 "context": "write-operation",
                 "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
@@ -1911,13 +1921,13 @@
                 "iterations": 300,
                 "rounds": 5,
                 "payloadBytes": 4096,
-                "microsecondsPerWrite": 12.196,
+                "microsecondsPerWrite": 11.677,
                 "sampleMicrosecondsPerWrite": [
-                    11.998,
-                    12.041,
-                    12.196,
-                    12.849,
-                    12.885
+                    11.247,
+                    11.324,
+                    11.677,
+                    12.009,
+                    13.226
                 ],
                 "context": "write-operation",
                 "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
@@ -1927,13 +1937,13 @@
                 "iterations": 300,
                 "rounds": 5,
                 "payloadBytes": 4096,
-                "microsecondsPerWrite": 29.018,
+                "microsecondsPerWrite": 26.6,
                 "sampleMicrosecondsPerWrite": [
-                    27.861,
-                    28.073,
-                    29.018,
-                    29.499,
-                    65.123
+                    25.59,
+                    25.99,
+                    26.6,
+                    26.604,
+                    27.192
                 ],
                 "context": "write-operation",
                 "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
@@ -1943,13 +1953,13 @@
                 "iterations": 300,
                 "rounds": 5,
                 "payloadBytes": 4096,
-                "microsecondsPerWrite": 8.732,
+                "microsecondsPerWrite": 8.074,
                 "sampleMicrosecondsPerWrite": [
-                    8.189,
-                    8.561,
-                    8.732,
-                    8.764,
-                    8.863
+                    7.941,
+                    7.948,
+                    8.074,
+                    8.373,
+                    8.752
                 ],
                 "context": "completed-artifact",
                 "ordering": "round-robin one write per variant per iteration, alternating forward/reverse order; median of five rounds",
@@ -1958,42 +1968,42 @@
         },
         "visibilityProbes": {
             "native-direct": {
-                "reads": 62616,
-                "partialLength": 59418,
-                "mixedContent": 0,
-                "writes": 4265,
+                "reads": 57771,
+                "partialLength": 53796,
+                "mixedContent": 1,
+                "writes": 4914,
                 "payloadBytes": 131072,
                 "durationSeconds": 0.65
             },
             "native-atomic": {
-                "reads": 21474,
+                "reads": 21671,
                 "partialLength": 0,
                 "mixedContent": 0,
-                "writes": 5378,
+                "writes": 5550,
                 "payloadBytes": 131072,
                 "durationSeconds": 0.65
             },
             "kaly-helpers": {
-                "reads": 37323,
-                "partialLength": 31716,
-                "mixedContent": 16,
-                "writes": 7098,
+                "reads": 33630,
+                "partialLength": 27399,
+                "mixedContent": 8,
+                "writes": 7685,
                 "payloadBytes": 131072,
                 "durationSeconds": 0.65
             },
             "symfony-filesystem": {
-                "reads": 20408,
+                "reads": 18527,
                 "partialLength": 0,
                 "mixedContent": 0,
-                "writes": 3688,
+                "writes": 4060,
                 "payloadBytes": 131072,
                 "durationSeconds": 0.65
             },
             "contract-minimal-shared-cache": {
-                "reads": 22388,
+                "reads": 23143,
                 "partialLength": 0,
                 "mixedContent": 0,
-                "writes": 4605,
+                "writes": 5143,
                 "payloadBytes": 131072,
                 "durationSeconds": 0.65
             }
@@ -2007,19 +2017,19 @@
                 "samples": [
                     {
                         "targetState": "partial-or-mixed",
-                        "targetBytes": 3600384,
+                        "targetBytes": 3563520,
                         "leftoverCount": 0,
                         "leftovers": []
                     },
                     {
                         "targetState": "partial-or-mixed",
-                        "targetBytes": 3670016,
+                        "targetBytes": 4165632,
                         "leftoverCount": 0,
                         "leftovers": []
                     },
                     {
                         "targetState": "partial-or-mixed",
-                        "targetBytes": 3952640,
+                        "targetBytes": 4022272,
                         "leftoverCount": 0,
                         "leftovers": []
                     }
@@ -2037,8 +2047,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": ".target.bin.58305820.tmp",
-                                "bytes": 3674112
+                                "name": ".target.bin.eea67e42.tmp",
+                                "bytes": 1757184
                             }
                         ]
                     },
@@ -2048,8 +2058,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": ".target.bin.ae904f47.tmp",
-                                "bytes": 3817472
+                                "name": ".target.bin.940adad8.tmp",
+                                "bytes": 4030464
                             }
                         ]
                     },
@@ -2059,8 +2069,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": ".target.bin.1b5923ce.tmp",
-                                "bytes": 4767744
+                                "name": ".target.bin.30500bb1.tmp",
+                                "bytes": 4775936
                             }
                         ]
                     }
@@ -2074,19 +2084,19 @@
                 "samples": [
                     {
                         "targetState": "partial-or-mixed",
-                        "targetBytes": 4100096,
+                        "targetBytes": 4333568,
                         "leftoverCount": 0,
                         "leftovers": []
                     },
                     {
                         "targetState": "partial-or-mixed",
-                        "targetBytes": 3608576,
+                        "targetBytes": 4108288,
                         "leftoverCount": 0,
                         "leftovers": []
                     },
                     {
                         "targetState": "partial-or-mixed",
-                        "targetBytes": 4640768,
+                        "targetBytes": 4358144,
                         "leftoverCount": 0,
                         "leftovers": []
                     }
@@ -2104,8 +2114,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": "target.bin9ls1ehcqj5jf7BnhIli",
-                                "bytes": 3846144
+                                "name": "target.bin861fhr1m0ab3fkgcfEh",
+                                "bytes": 3952640
                             }
                         ]
                     },
@@ -2115,8 +2125,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": "target.bin2qal7tktt5of4CpPKaj",
-                                "bytes": 4059136
+                                "name": "target.binaqhks72e777n7cICKkh",
+                                "bytes": 3964928
                             }
                         ]
                     },
@@ -2126,8 +2136,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": "target.binfrh9cv3t4jm24JoOFDk",
-                                "bytes": 4923392
+                                "name": "target.binov4mt5l7e4fkdNmiBHj",
+                                "bytes": 180224
                             }
                         ]
                     }
@@ -2145,8 +2155,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": ".target.bin.987dafbd.tmp",
-                                "bytes": 4186112
+                                "name": ".target.bin.44d4a70c.tmp",
+                                "bytes": 4767744
                             }
                         ]
                     },
@@ -2156,8 +2166,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": ".target.bin.dffe1dbe.tmp",
-                                "bytes": 3764224
+                                "name": ".target.bin.fca889da.tmp",
+                                "bytes": 1417216
                             }
                         ]
                     },
@@ -2167,8 +2177,8 @@
                         "leftoverCount": 1,
                         "leftovers": [
                             {
-                                "name": ".target.bin.cf40678a.tmp",
-                                "bytes": 4435968
+                                "name": ".target.bin.352a4b36.tmp",
+                                "bytes": 4669440
                             }
                         ]
                     }
@@ -2178,24 +2188,24 @@
         "lostUpdateProbes": {
             "unlocked-native-direct": {
                 "expected": 240,
-                "actual": 7,
-                "lostUpdates": 233,
+                "actual": 4,
+                "lostUpdates": 236,
                 "workers": 4,
                 "incrementsPerWorker": 60,
                 "raceWindowMicroseconds": 50
             },
             "unlocked-native-atomic-replacement": {
                 "expected": 240,
-                "actual": 67,
-                "lostUpdates": 173,
+                "actual": 66,
+                "lostUpdates": 174,
                 "workers": 4,
                 "incrementsPerWorker": 60,
                 "raceWindowMicroseconds": 50
             },
             "unlocked-symfony-dumpfile": {
                 "expected": 240,
-                "actual": 65,
-                "lostUpdates": 175,
+                "actual": 63,
+                "lostUpdates": 177,
                 "workers": 4,
                 "incrementsPerWorker": 60,
                 "raceWindowMicroseconds": 50
@@ -2213,49 +2223,49 @@
             "kaly-fs": {
                 "class": "Kaly\\Util\\Fs",
                 "samplesMicroseconds": [
-                    203.249,
-                    203.911,
-                    225.505,
-                    244.338,
-                    245.915
+                    195.786,
+                    200.747,
+                    205.964,
+                    207.217,
+                    207.974
                 ],
-                "medianMicroseconds": 225.505,
+                "medianMicroseconds": 205.964,
                 "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
             },
             "kaly-types": {
                 "class": "Kaly\\Util\\Types",
                 "samplesMicroseconds": [
-                    75.779,
-                    78.922,
-                    86.373,
-                    87.679,
-                    90.882
+                    75.091,
+                    75.134,
+                    79.671,
+                    82.796,
+                    83.382
                 ],
-                "medianMicroseconds": 86.373,
+                "medianMicroseconds": 79.671,
                 "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
             },
             "kaly-assert": {
                 "class": "Kaly\\Util\\Assert",
                 "samplesMicroseconds": [
-                    217.786,
-                    217.831,
-                    235.908,
-                    242.315,
-                    252.789
+                    216.323,
+                    228.856,
+                    234.852,
+                    244.798,
+                    280.041
                 ],
-                "medianMicroseconds": 235.908,
+                "medianMicroseconds": 234.852,
                 "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
             },
             "symfony-filesystem": {
                 "class": "Symfony\\Component\\Filesystem\\Filesystem",
                 "samplesMicroseconds": [
-                    681.159,
-                    685.407,
-                    708.357,
-                    726.948,
-                    775.675
+                    662.339,
+                    669.255,
+                    678.695,
+                    681.588,
+                    800.357
                 ],
-                "medianMicroseconds": 708.357,
+                "medianMicroseconds": 678.695,
                 "scope": "class autoload after Composer autoloader registration, fresh PHP process per sample"
             }
         },
@@ -2282,5 +2292,5 @@
         "diagnosticRelevance": "diagnostic counts are raw analyzer output; relevance is interpreted in the experiment report rather than inferred mechanically",
         "filesystemConcurrency": "finite adversarial local probes demonstrate possible outcomes, not universal incidence rates"
     },
-    "wallMs": 11044.716
+    "wallMs": 10535.993
 }

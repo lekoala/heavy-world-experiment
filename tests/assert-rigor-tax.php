@@ -83,7 +83,11 @@ $kalyOperations = rigorAsArray($kalyVariant['operationsProvided'] ?? null, 'Kaly
 rigorNeed(rigorBool($kalyOperations['append'] ?? null, 'Kaly append provided') === false, 'Kaly append helper must remain honestly absent');
 $symfonyVariant = rigorAsArray($variants['symfony-filesystem'] ?? null, 'Symfony filesystem variant');
 $symfonyGuarantees = rigorAsArray($symfonyVariant['guarantees'] ?? null, 'Symfony guarantees');
-rigorNeed(str_contains(rigorString($symfonyGuarantees['shortWriteDetection'] ?? null, 'Symfony short-write detection'), 'no-length'), 'Symfony short-write inspection limitation must be recorded');
+rigorNeed(str_contains(rigorString($symfonyGuarantees['shortWriteDetection'] ?? null, 'Symfony short-write detection'), 'yes-api-false'), 'Symfony short-write API detection must be recorded');
+
+$shortWriteProbe = rigorAsArray($filesystem['shortWriteApiProbe'] ?? null, 'short-write API probe');
+rigorNeed(rigorBool($shortWriteProbe['returnedFalse'] ?? null, 'short-write probe returned false'), 'file_put_contents short-write probe must return false');
+rigorNeed(rigorInt($shortWriteProbe['acceptedBytesBeforeFailure'] ?? null, 'short-write accepted bytes') === 3, 'short-write probe must accept exactly the bounded bytes before failure');
 
 $operationFaults = rigorAsArray($filesystem['operationFaults'] ?? null, 'filesystem operation faults');
 rigorNeed(rigorOutcome($operationFaults, 'native-direct', 'read-missing') === 'completed-with-warnings', 'direct missing read must complete only with warnings');

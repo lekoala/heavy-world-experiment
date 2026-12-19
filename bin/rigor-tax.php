@@ -9,6 +9,7 @@ use HeavyWorld\RigorTax\Fs\NativeChecked;
 use HeavyWorld\RigorTax\Fs\NativeDirect;
 use HeavyWorld\RigorTax\Fs\SymfonyFilesystem;
 use HeavyWorld\RigorTax\Support\RigorInputError;
+use HeavyWorld\RigorTax\Support\ShortWriteProbeStreamWrapper;
 use HeavyWorld\RigorTax\Typed\BoundaryStrictVariant;
 use HeavyWorld\RigorTax\Typed\DefensiveEverywhereVariant;
 use HeavyWorld\RigorTax\Typed\DirectVariant;
@@ -83,7 +84,7 @@ $fsVariants = [
         'class' => NativeDirect::class,
         'guarantees' => [
             'falseWriteDetection' => 'no-ignored-return',
-            'shortWriteDetection' => 'no',
+            'shortWriteDetection' => 'api-false-on-incomplete-but-return-ignored',
             'atomicVisibility' => 'no',
             'writerCoordination' => 'no',
             'crashDurability' => 'not-established',
@@ -93,7 +94,7 @@ $fsVariants = [
         'class' => NativeChecked::class,
         'guarantees' => [
             'falseWriteDetection' => 'yes',
-            'shortWriteDetection' => 'yes-length-compared',
+            'shortWriteDetection' => 'yes-api-false-on-incomplete-plus-length-compared',
             'atomicVisibility' => 'no',
             'writerCoordination' => 'no',
             'crashDurability' => 'not-established',
@@ -103,7 +104,7 @@ $fsVariants = [
         'class' => NativeAtomic::class,
         'guarantees' => [
             'falseWriteDetection' => 'yes',
-            'shortWriteDetection' => 'yes-length-compared',
+            'shortWriteDetection' => 'yes-api-false-on-incomplete-plus-length-compared',
             'atomicVisibility' => 'yes-same-filesystem-rename',
             'writerCoordination' => 'no',
             'crashDurability' => 'not-established-no-fsync',
@@ -113,7 +114,7 @@ $fsVariants = [
         'class' => KalyHelpers::class,
         'guarantees' => [
             'falseWriteDetection' => 'yes',
-            'shortWriteDetection' => 'yes-length-compared',
+            'shortWriteDetection' => 'yes-api-false-on-incomplete-plus-length-compared',
             'atomicVisibility' => 'no-for-Fs::putFile',
             'writerCoordination' => 'no-general-helper',
             'crashDurability' => 'not-established',
@@ -123,7 +124,7 @@ $fsVariants = [
         'class' => SymfonyFilesystem::class,
         'guarantees' => [
             'falseWriteDetection' => 'yes-false-checked',
-            'shortWriteDetection' => 'no-length-not-compared-in-v8.2.2',
+            'shortWriteDetection' => 'yes-api-false-on-incomplete-in-php-8.4.15-no-explicit-length-comparison',
             'atomicVisibility' => 'yes-for-dumpFile-tempnam-plus-rename',
             'writerCoordination' => 'append-lock-only-cooperative',
             'crashDurability' => 'not-established-no-fsync',
@@ -133,7 +134,7 @@ $fsVariants = [
         'class' => ContractMinimal::class,
         'guarantees' => [
             'falseWriteDetection' => 'yes',
-            'shortWriteDetection' => 'yes-length-compared',
+            'shortWriteDetection' => 'yes-api-false-on-incomplete-plus-length-compared',
             'atomicVisibility' => 'only-for-concurrently-visible-replacement-contexts',
             'writerCoordination' => 'no-general-claim',
             'crashDurability' => 'not-established',
@@ -437,6 +438,7 @@ function runFilesystemMatrix(array $variants, bool $probe): array
         ],
         'variants' => filesystemVariantMetadata($variants),
         'operationFaults' => filesystemOperationFaults($variants),
+        'shortWriteApiProbe' => shortWriteApiProbe(),
         'mkdirRaceProbes' => filesystemMkdirRaceProbes($variants),
         'writeRuntime' => filesystemWriteRuntime($variants, $probe ? 80 : 300),
         'visibilityProbes' => filesystemVisibilityProbes($probe ? 0.25 : 0.65),
@@ -594,6 +596,44 @@ function filesystemOperationFaults(array $variants): array
     }
 
     return $rows;
+}
+
+/** @return array<string,mixed> */
+function shortWriteApiProbe(): array
+{
+    $scheme = 'rigor-short-write';
+    if (!in_array($scheme, stream_get_wrappers(), true)) {
+        stream_wrapper_register($scheme, ShortWriteProbeStreamWrapper::class);
+    }
+
+    ShortWriteProbeStreamWrapper::$events = [];
+    $warnings = [];
+    set_error_handler(function (int $type, string $message) use (&$warnings): bool {
+        if (($type & error_reporting()) !== 0) {
+            $warnings[] = $message;
+        }
+        return true;
+    });
+
+    try {
+        $result = file_put_contents($scheme . '://target', 'abcdef');
+    } finally {
+        restore_error_handler();
+        stream_wrapper_unregister($scheme);
+    }
+
+    $event = ShortWriteProbeStreamWrapper::$events[0] ?? ['writeCalls' => 0, 'acceptedBytes' => 0];
+
+    return [
+        'payloadBytes' => 6,
+        'firstWriteBudgetBytes' => 3,
+        'writeCalls' => $event['writeCalls'],
+        'acceptedBytesBeforeFailure' => $event['acceptedBytes'],
+        'returnedFalse' => $result === false,
+        'returnedByteCount' => is_int($result) ? $result : null,
+        'warningCount' => count($warnings),
+        'scope' => 'userland-stream API probe: establishes file_put_contents string-result behavior for a short write followed by refusal; it is not a physical disk-full injection',
+    ];
 }
 
 /** @param array<string,array<string,mixed>> $variants */

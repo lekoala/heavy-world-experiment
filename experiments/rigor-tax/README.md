@@ -62,14 +62,14 @@ Local timing is secondary evidence for 100-record batches in one PHP 8.4.15 proc
 
 | Variant | Runtime narrowing/validation calls per batch | Wall µs/batch | Implementation lines | Branch-like tokens |
 |---|---:|---:|---:|
-| direct | 0 | 10.46 | 37 | 0 |
-| phpdoc-shape | 0 | 10.68 | 40 | 0 |
-| suppressing-internal | 0 | 10.37 | 44 | 0 |
-| boundary-strict | 300 | 35.10 | 80 | 10 |
-| defensive-everywhere | 900 | 82.13 | 78 | 10 |
-| shared-assert | 300 | 42.76 | 73 | 6 |
-| shared-types-permissive | 300 | 40.87 | 68 | 7 |
-| local-helpers | 300 | 42.62 | 76 | 8 |
+| direct | 0 | 9.57 | 37 | 0 |
+| phpdoc-shape | 0 | 9.60 | 40 | 0 |
+| suppressing-internal | 0 | 9.64 | 44 | 0 |
+| boundary-strict | 300 | 31.36 | 80 | 10 |
+| defensive-everywhere | 900 | 72.33 | 78 | 10 |
+| shared-assert | 300 | 37.71 | 73 | 6 |
+| shared-types-permissive | 300 | 35.02 | 68 | 7 |
+| local-helpers | 300 | 37.28 | 76 | 8 |
 
 The exact timings are environment-dependent. The structural result is durable: repeated consumer-side validation executed three times as many narrowing/validation operations as boundary validation in this pipeline and cost about 2.3× the boundary-validated batch time here. For `shared-types-permissive`, the count measures permissive narrowing operations, not validation failures; the operations are not semantically interchangeable.
 
@@ -128,7 +128,9 @@ The prototype compares:
 
 Representative operations cover read, write/replace, append, directory creation and removal. Kaly 0.21 exposes no general append helper; the matrix records that cell as not provided rather than inventing an API.
 
-The inspected Symfony 8.2.2 implementation of `dumpFile()` resolves a symlink target, creates the parent directory, creates a temporary file, writes it, applies permissions, renames it and cleans up in `finally`. `appendToFile()` optionally uses `LOCK_EX` and creates the parent directory. `readFile()` rejects directories and failed reads explicitly. `mkdir()` is race-tolerant for an already-created directory. `remove()` is recursive, handles symlinks separately, uses a temporary rename around top-level directory removal and treats an already missing path as a no-op. Both write paths check `false` from `file_put_contents()` but do not compare the returned byte count with the input length. That is an implementation fact worth recording; it is not yet a demonstrated partial-write exploit.
+The inspected Symfony 8.2.2 implementation of `dumpFile()` resolves a symlink target, creates the parent directory, creates a temporary file, writes it, applies permissions, renames it and cleans up in `finally`. `appendToFile()` optionally uses `LOCK_EX` and creates the parent directory. `readFile()` rejects directories and failed reads explicitly. `mkdir()` is race-tolerant for an already-created directory. `remove()` is recursive, handles symlinks separately, uses a temporary rename around top-level directory removal and treats an already missing path as a no-op. Both write paths check `false` from `file_put_contents()` but do not compare the returned byte count with the input length.
+
+The short-write probe refined that inspection. A userland stream accepted three bytes of a six-byte string and then refused the remainder; `file_put_contents()` emitted one warning and returned `false`, not a positive short count. This behavior matches the [PHP 8.4.15 implementation](https://github.com/php/php-src/blob/PHP-8.4.15/ext/standard/file.c), which converts an incomplete string write to `false` after warning. Symfony's strict `false` check therefore already rejects the injected incomplete-write case. The explicit byte-count comparison in the checked-native and Kaly implementations did not demonstrate additional defect detection for string writes through this API. This is not a physical disk-full injection and not a cross-version PHP proof, but it prevents the prototype from treating the missing explicit comparison as a demonstrated Symfony defect.
 
 ### Minimum sufficient mechanism by context
 
@@ -149,11 +151,11 @@ A writer alternated 128 KiB `A` and `B` payloads for 0.65 seconds while a reader
 
 | Writer | Reads | Partial-length reads | Mixed-content reads |
 |---|---:|---:|---:|
-| native direct | 62,616 | 59,418 | 0 |
-| native atomic | 21,474 | 0 | 0 |
-| Kaly `Fs::putFile` | 37,323 | 31,716 | 16 |
-| Symfony `dumpFile` | 20,408 | 0 | 0 |
-| contract-minimal shared-cache | 22,388 | 0 | 0 |
+| native direct | 57,771 | 53,796 | 1 |
+| native atomic | 21,671 | 0 | 0 |
+| Kaly `Fs::putFile` | 33,630 | 27,399 | 8 |
+| Symfony `dumpFile` | 18,527 | 0 | 0 |
+| contract-minimal shared-cache | 23,143 | 0 | 0 |
 
 A complete-write check after `file_put_contents()` cannot help a reader that observes the file during the write. In this probe, Kaly's checked non-atomic `Fs::putFile` has the same visibility problem as direct native writing. Atomic replacement eliminated the observed partial and mixed reads.
 
@@ -177,9 +179,9 @@ Four synchronized workers each performed 60 counter increments with a deliberate
 
 | Mechanism | Final / expected | Lost updates |
 |---|---:|---:|
-| direct unlocked write | 7 / 240 | 233 |
-| atomic replacement without coordination | 67 / 240 | 173 |
-| Symfony `dumpFile` without coordination | 65 / 240 | 175 |
+| direct unlocked write | 4 / 240 | 236 |
+| atomic replacement without coordination | 66 / 240 | 174 |
+| Symfony `dumpFile` without coordination | 63 / 240 | 177 |
 | cooperative `flock` around the whole read-modify-write | 240 / 240 | 0 |
 
 Atomic replacement can reduce collision incidence indirectly because it costs more time, but it does not coordinate writers. The correct guarantee came from locking the complete critical section, not from the write mechanism alone.
@@ -207,7 +209,7 @@ Representative local source counts are heuristic implementation-file counts, not
 | Symfony Filesystem | 42 | 1 | small consumer adapter for all five operations |
 | contract minimal | 48 | 3 | selects checked or atomic write according to the declared consumer context |
 
-Round-robin 4 KiB replacement timings used `/dev/shm` (tmpfs) to isolate PHP/runtime mechanism cost from disk-writeback noise. Each round alternated forward/reverse variant order; the reported value is the median of five rounds. Approximate medians were: direct 7.5 µs, checked 8.5 µs, contract-minimal completed-artifact 8.7 µs, Kaly 12.2 µs, native atomic 17.7 µs and Symfony 29.0 µs per write. These timings remain context-sensitive secondary evidence. Symfony performs more behavior than the minimal atomic implementation: parent handling, symlink resolution, temporary naming, permissions and cleanup.
+Round-robin 4 KiB replacement timings used `/dev/shm` (tmpfs) to isolate PHP/runtime mechanism cost from disk-writeback noise. Each round alternated forward/reverse variant order; the reported value is the median of five rounds. Approximate medians were: direct 6.9 µs, checked 8.0 µs, contract-minimal completed-artifact 8.1 µs, Kaly 11.7 µs, native atomic 16.4 µs and Symfony 26.6 µs per write. These timings remain context-sensitive secondary evidence. Symfony performs more behavior than the minimal atomic implementation: parent handling, symlink resolution, temporary naming, permissions and cleanup.
 
 External implementation size is not application-owned maintenance cost, but it is not zero cost either:
 
@@ -218,7 +220,7 @@ External implementation size is not application-owned maintenance cost, but it i
 
 The Kaly number is inflated for this repository because the experiment pulls the complete framework only to use utilities. In an application already built on Kaly, the marginal dependency cost of `Fs` is different. Conversely, Symfony Filesystem is small and focused, but its implementation complexity is centralized in a dependency rather than eliminated.
 
-A small cold-autoload probe gives a second, narrower initialization signal. In fresh CLI processes with the Composer autoloader already registered and without CLI OPcache, median first-class autoload time was about 226 µs for `Kaly\Util\Fs`, 86 µs for `Kaly\Util\Types`, 236 µs for `Kaly\Util\Assert` and 708 µs for `Symfony\Component\Filesystem\Filesystem`. This measures cold CLI class loading only; it is not a per-request cost and is normally amortized or hidden by OPcache in a long-lived application.
+A small cold-autoload probe gives a second, narrower initialization signal. In fresh CLI processes with the Composer autoloader already registered and without CLI OPcache, median first-class autoload time was about 206 µs for `Kaly\Util\Fs`, 80 µs for `Kaly\Util\Types`, 235 µs for `Kaly\Util\Assert` and 679 µs for `Symfony\Component\Filesystem\Filesystem`. This measures cold CLI class loading only; it is not a per-request cost and is normally amortized or hidden by OPcache in a long-lived application.
 
 ## Feasibility verdict
 
@@ -229,7 +231,7 @@ The prototype does expose a meaningful mechanism beyond the existing Heavy World
 3. **Validation placement dominates repetition.** Boundary validation detected the same defects as repeated consumer validation with one third of the field-validation work in this pipeline.
 4. **A technically correct diagnostic can concern an unnecessary guarantee.** Broad mixed-assignment warnings before immediately validated input are not equivalent to demonstrated defects.
 5. **Filesystem guarantees are inseparable from consumer context.** Atomic replacement is essential for concurrent readers, useless by itself against lost updates, and unnecessary for artifacts consumed only after completion.
-6. **A mature abstraction can reduce consumer complexity while increasing guarantees.** Symfony Filesystem is a real example. But the complexity is centralized in a dependency and the implementation may provide behavior beyond a minimal contract; it does not remove the need to inspect guaranteed failure modes.
+6. **A mature abstraction can reduce consumer complexity while increasing guarantees.** Symfony Filesystem is a real example. But the complexity is centralized in a dependency and the implementation may provide behavior beyond a minimal contract; it does not remove the need to inspect guaranteed failure modes. Conversely, some explicit rigor can be redundant when the platform API already collapses the failure into the checked result, as the short-write probe illustrates within its PHP-version scope.
 7. **Checked write is not atomic replacement.** Kaly's `Fs::putFile` correctly detects ordinary incomplete writes after they return, but concurrent readers and interrupted processes still observe or leave different failure modes. Conversely, atomic replacement is not transparently equivalent where symlink-following is part of the contract.
 
 This is enough signal to justify a fuller Rigor Tax phase. It is not evidence that every helper is wasteful, nor that Kaly needs a new filesystem API, nor that Symfony Filesystem should replace Kaly helpers.
@@ -240,10 +242,12 @@ This is enough signal to justify a fuller Rigor Tax phase. It is not evidence th
 - The filesystem write-timing probe uses tmpfs to isolate mechanism cost; it does not measure disk writeback, `fsync` or crash durability.
 - Filesystem concurrency probes are finite adversarial Linux probes. Zero observed partial reads for atomic replacement supports the mechanism but does not replace the filesystem contract.
 - Crash durability after power loss or OS crash is out of scope. The interrupted-process probe is not a power-loss simulation.
+- The short-write injection uses a userland stream to establish `file_put_contents()` API behavior; it is not a physical disk-full or device failure injection.
 - Append implementations are fault-tested and their locking behavior is inspected, but append record integrity under concurrent writers is not yet measured; it is a targeted follow-up rather than a negative result.
 - Windows behavior is not measured in this Linux-only artifact.
 - Static-analysis counts are Mago 1.66.3 output for these exact implementations. Diagnostic relevance is interpreted manually; a warning count is not a defect count.
 - Source-complexity counts are heuristic line/token counts. They are useful for comparison within this prototype, not as universal complexity scores.
+- The typed matrix does not yet implement a subsequent-contract-change ripple experiment. Compliance-delta evidence currently covers implementation complexity, diagnostics, runtime checks and defect detection, not exact source locations edited after a contract evolution.
 - The experiment does not measure developer or agent remediation time. Agent-driven compliance remains a separate, harder follow-up.
 - No new Kaly API, Mago rule or dependency policy is proposed from this artifact alone.
 
