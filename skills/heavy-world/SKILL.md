@@ -16,6 +16,22 @@ excess work, fingerprints to locate repetition and traces when order matters.
 Recheck timings without tracing. Instrumentation preserved rankings but
 distorted cost ratios in Heavy World.
 
+## Audit an existing application
+
+- Check environment readiness before interpreting validation failures:
+  installed dependencies, generated assets, schema and fixture compatibility.
+- Identify existing mechanisms before recommending new ones. Verify their
+  actual wiring and behavioral guarantees, not merely their presence in
+  source code.
+- Classify findings as reproduced defects, demonstrated excess work, missing
+  evidence, accepted trade-offs or open hypotheses.
+- Review diagnostic exemptions for ownership, scope and lifetime. A passing
+  exemption governance check does not establish diagnostic coverage.
+- Prefer a targeted reproduction over a speculative architectural
+  recommendation.
+- Report verified conformities as well as findings. Do not manufacture work
+  when an existing mechanism already satisfies the required guarantees.
+
 ## Shorten the edit–test loop
 
 - Split fixture preparation from test execution. If seeding dominates, group
