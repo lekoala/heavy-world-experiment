@@ -178,11 +178,11 @@ For 20 sections containing 10 items, rendered six times using kaly-tpl 0.8.0:
 | Metric                               | Per item | Per list | Inline |
 | ------------------------------------ | -------- | -------- | ------ |
 | Isolated render scopes               | 1,332    | 132      | 12     |
-| Scope-closure cumulative allocations | 24.0 MB  | 2.5 MB   | 0.2 MB |
+| Scope-machinery cumulative allocations | 24.1 MB  | 2.5 MB   | 0.2 MB |
 | Context-construction category calls  | 3,738    | 138      | 18     |
 | Escaping category calls              | 7,466    | 7,466    | 7,466  |
 
-These profiles were captured with OPcache disabled. Allocation volumes are cumulative, not simultaneous memory occupancy.
+These profiles were captured with OPcache disabled. Allocation volumes are cumulative, not simultaneous memory occupancy. Explicitly instrumented output-buffering internals receive most of that allocation attribution (22.0 MB per item); the surrounding closure receives the smaller remainder.
 
 The useful payload is unchanged. The escaping work remains identical.
 

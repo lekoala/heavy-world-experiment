@@ -1,6 +1,11 @@
 {
     "meta": {
-        "zendtopCommit": "6c178387572334510a0fac38a11709a4feab7f49",
+        "zendtopCommit": "2a65a60539b02f0b966a7631ba58d45c1b4c62bb",
+        "zendtopVersion": "zendtop 0.2.2",
+        "extraInternals": [
+            "ob_start",
+            "ob_get_clean"
+        ],
         "sections": 20,
         "workload": "structural",
         "opcache": false,
@@ -8,890 +13,965 @@
     },
     "variants": {
         "item070": {
-            "wallUnprofiledMs": 33.61,
-            "wallProfiledMs": 30.9,
-            "profilerOverheadPct": -8.1,
-            "totalCalls": 44571,
+            "wallUnprofiledMs": 25.29,
+            "wallProfiledMs": 34.32,
+            "profileCaptureWallNs": [
+                29635189,
+                34320847,
+                35949218
+            ],
+            "profileCaptureSelection": "median wall_ns of 3 captures",
+            "profilerOverheadPct": 35.7,
+            "totalCalls": 47241,
+            "treeReconciliationMaxNs": 0,
+            "internalsMode": "custom",
+            "unobservedInternalsAttribution": "caller_self",
             "categories": {
                 "template_inclusion": {
                     "calls": 1332,
-                    "selfNs": 1054164,
-                    "inclNs": 50544882,
+                    "selfNs": 1059660,
+                    "inclNs": 53787203,
                     "allocBytes": 192288
+                },
+                "output_buffering": {
+                    "calls": 2664,
+                    "selfNs": 448062,
+                    "inclNs": 448062,
+                    "allocBytes": 21994112
                 },
                 "scope_buffering": {
                     "calls": 1332,
-                    "selfNs": 13831026,
-                    "inclNs": 25093273,
-                    "allocBytes": 24010776
+                    "selfNs": 15294814,
+                    "inclNs": 26765864,
+                    "allocBytes": 2091200
                 },
                 "variable_validation": {
                     "calls": 5082,
-                    "selfNs": 1339073,
-                    "inclNs": 2099675,
+                    "selfNs": 1386656,
+                    "inclNs": 2217991,
                     "allocBytes": 287712
                 },
                 "path_resolution": {
                     "calls": 1404,
-                    "selfNs": 414652,
-                    "inclNs": 643292,
+                    "selfNs": 411321,
+                    "inclNs": 616770,
                     "allocBytes": 19680
                 },
                 "context_construction": {
                     "calls": 3738,
-                    "selfNs": 547556,
-                    "inclNs": 547556,
+                    "selfNs": 451395,
+                    "inclNs": 451395,
                     "allocBytes": 29088
                 },
                 "escaping": {
                     "calls": 7466,
-                    "selfNs": 1872548,
-                    "inclNs": 2581261,
+                    "selfNs": 1817699,
+                    "inclNs": 2523042,
                     "allocBytes": 597120
                 },
                 "engine_internals": {
                     "calls": 24131,
-                    "selfNs": 6147075,
-                    "inclNs": 131570481,
+                    "selfNs": 5969255,
+                    "inclNs": 139693840,
                     "allocBytes": 2426608
                 },
                 "other": {
-                    "calls": 86,
-                    "selfNs": 5270222,
-                    "inclNs": 66470183,
-                    "allocBytes": 1622352
+                    "calls": 92,
+                    "selfNs": 7083993,
+                    "inclNs": 76128714,
+                    "allocBytes": 2546664
                 }
             },
             "topSelf": [
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::{closure:Kaly\\Tpl\\ViewEngine::renderTemplate():230}",
-                    "selfNs": 13831026,
+                    "selfNs": 15294814,
                     "calls": 1332,
-                    "allocBytes": 24010776
+                    "allocBytes": 2091200
                 },
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/tpl-transfer-cycle.php:46}",
-                    "selfNs": 1871541,
+                    "name": "{closure:ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader():37}",
+                    "selfNs": 2317464,
+                    "calls": 21,
+                    "allocBytes": 739040
+                },
+                {
+                    "name": "{closure:tpl-transfer-cycle.php:46}",
+                    "selfNs": 1750335,
                     "calls": 17,
-                    "allocBytes": 425800
+                    "allocBytes": 465376
+                },
+                {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader",
+                    "selfNs": 1357020,
+                    "calls": 1,
+                    "allocBytes": 461624
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultEscaper::html",
-                    "selfNs": 1385965,
+                    "selfNs": 1338423,
                     "calls": 3732,
                     "allocBytes": 558720
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::renderTemplate",
-                    "selfNs": 1272499,
+                    "selfNs": 1244880,
                     "calls": 1332,
                     "allocBytes": 936448
                 },
                 {
-                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1229236,
-                    "calls": 18,
-                    "allocBytes": 275080
-                },
-                {
                     "name": "Kaly\\Tpl\\TemplateRuntime::each",
-                    "selfNs": 1178245,
+                    "selfNs": 1085164,
                     "calls": 120,
                     "allocBytes": 681216
                 },
                 {
-                    "name": "{main:item.phtml}",
-                    "selfNs": 855821,
-                    "calls": 1200,
-                    "allocBytes": 0
-                },
-                {
                     "name": "Kaly\\Tpl\\ViewEngine::assertDataNames",
-                    "selfNs": 818897,
+                    "selfNs": 857797,
                     "calls": 1338,
                     "allocBytes": 287712
                 },
                 {
-                    "name": "Kaly\\Tpl\\TemplateRuntime::e",
-                    "selfNs": 566728,
-                    "calls": 3726,
+                    "name": "{main:item.phtml}",
+                    "selfNs": 852886,
+                    "calls": 1200,
                     "allocBytes": 0
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::assertDataName",
-                    "selfNs": 520176,
+                    "selfNs": 528859,
                     "calls": 3744,
                     "allocBytes": 0
                 },
                 {
+                    "name": "Kaly\\Tpl\\TemplateRuntime::e",
+                    "selfNs": 502882,
+                    "calls": 3726,
+                    "allocBytes": 0
+                },
+                {
                     "name": "Kaly\\Tpl\\ViewEngine::prepareData",
-                    "selfNs": 494759,
+                    "selfNs": 489515,
                     "calls": 1332,
                     "allocBytes": 500832
                 },
                 {
-                    "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
-                    "selfNs": 486958,
-                    "calls": 6,
-                    "allocBytes": 698016
-                },
-                {
                     "name": "Kaly\\Tpl\\DefaultEscaper::string",
-                    "selfNs": 484109,
+                    "selfNs": 471293,
                     "calls": 3732,
                     "allocBytes": 38400
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::renderPartial",
-                    "selfNs": 404840,
+                    "selfNs": 394152,
                     "calls": 1320,
                     "allocBytes": 0
                 },
                 {
                     "name": "{main:tpl-transfer-cycle.php}",
-                    "selfNs": 392049,
+                    "selfNs": 376961,
                     "calls": 1,
                     "allocBytes": 6240
                 },
                 {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 288926,
-                    "calls": 1,
-                    "allocBytes": 48888
+                    "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
+                    "selfNs": 361727,
+                    "calls": 6,
+                    "allocBytes": 698016
                 },
                 {
-                    "name": "Kaly\\Tpl\\ViewEngine::resolve",
-                    "selfNs": 278507,
-                    "calls": 1332,
-                    "allocBytes": 0
-                },
-                {
-                    "name": "Kaly\\Tpl\\RenderContext::enterTemplate",
-                    "selfNs": 263361,
-                    "calls": 1332,
-                    "allocBytes": 28512
-                },
-                {
-                    "name": "Kaly\\Tpl\\TemplateRuntime::inc",
-                    "selfNs": 257688,
-                    "calls": 1320,
+                    "name": "Kaly\\Tpl\\ViewEngine::assertAvailableDataName",
+                    "selfNs": 302476,
+                    "calls": 3744,
                     "allocBytes": 0
                 },
                 {
                     "name": "Kaly\\Tpl\\RenderContext::assertNoSharedCollision",
-                    "selfNs": 252105,
+                    "selfNs": 266020,
                     "calls": 1338,
                     "allocBytes": 0
+                },
+                {
+                    "name": "ob_get_clean",
+                    "selfNs": 249860,
+                    "calls": 1332,
+                    "allocBytes": 0
+                },
+                {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::loadClassLoader",
+                    "selfNs": 239589,
+                    "calls": 1,
+                    "allocBytes": 48120
                 }
             ]
         },
         "item080": {
-            "wallUnprofiledMs": 25.59,
-            "wallProfiledMs": 31.83,
-            "profilerOverheadPct": 24.4,
-            "totalCalls": 42225,
+            "wallUnprofiledMs": 25.52,
+            "wallProfiledMs": 31.5,
+            "profileCaptureWallNs": [
+                30846627,
+                31498738,
+                34258374
+            ],
+            "profileCaptureSelection": "median wall_ns of 3 captures",
+            "profilerOverheadPct": 23.4,
+            "totalCalls": 44895,
+            "treeReconciliationMaxNs": 0,
+            "internalsMode": "custom",
+            "unobservedInternalsAttribution": "caller_self",
             "categories": {
                 "template_inclusion": {
                     "calls": 1332,
-                    "selfNs": 1037577,
-                    "inclNs": 50987573,
+                    "selfNs": 998640,
+                    "inclNs": 47768220,
                     "allocBytes": 192288
+                },
+                "output_buffering": {
+                    "calls": 2664,
+                    "selfNs": 381666,
+                    "inclNs": 381666,
+                    "allocBytes": 21994112
                 },
                 "scope_buffering": {
                     "calls": 1332,
-                    "selfNs": 14630386,
-                    "inclNs": 25492052,
-                    "allocBytes": 24010776
+                    "selfNs": 13252247,
+                    "inclNs": 23723842,
+                    "allocBytes": 2091200
                 },
                 "variable_validation": {
                     "calls": 1842,
-                    "selfNs": 407464,
-                    "inclNs": 537215,
+                    "selfNs": 364593,
+                    "inclNs": 475193,
                     "allocBytes": 287712
                 },
                 "path_resolution": {
                     "calls": 4091,
-                    "selfNs": 868910,
-                    "inclNs": 1800042,
+                    "selfNs": 820145,
+                    "inclNs": 1662763,
                     "allocBytes": 309432
                 },
                 "context_construction": {
                     "calls": 3738,
-                    "selfNs": 463586,
-                    "inclNs": 463586,
+                    "selfNs": 412881,
+                    "inclNs": 412881,
                     "allocBytes": 29088
                 },
                 "escaping": {
                     "calls": 7466,
-                    "selfNs": 1879731,
-                    "inclNs": 2602571,
+                    "selfNs": 1808106,
+                    "inclNs": 2422569,
                     "allocBytes": 597120
                 },
                 "engine_internals": {
                     "calls": 22337,
-                    "selfNs": 6343647,
-                    "inclNs": 154458550,
+                    "selfNs": 5765281,
+                    "inclNs": 143857444,
                     "allocBytes": 2469200
                 },
                 "other": {
-                    "calls": 87,
-                    "selfNs": 5786122,
-                    "inclNs": 68836106,
-                    "allocBytes": 1666440
+                    "calls": 93,
+                    "selfNs": 7334446,
+                    "inclNs": 70869480,
+                    "allocBytes": 2590752
                 }
             },
             "topSelf": [
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::{closure:Kaly\\Tpl\\ViewEngine::renderTemplate():287}",
-                    "selfNs": 14630386,
+                    "selfNs": 13252247,
                     "calls": 1332,
-                    "allocBytes": 24010776
+                    "allocBytes": 2091200
                 },
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/tpl-transfer-cycle.php:46}",
-                    "selfNs": 2239427,
+                    "name": "{closure:ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader():37}",
+                    "selfNs": 2358311,
+                    "calls": 21,
+                    "allocBytes": 739040
+                },
+                {
+                    "name": "{closure:tpl-transfer-cycle.php:46}",
+                    "selfNs": 1861341,
                     "calls": 18,
-                    "allocBytes": 469856
+                    "allocBytes": 509432
+                },
+                {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader",
+                    "selfNs": 1425245,
+                    "calls": 1,
+                    "allocBytes": 461624
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::renderTemplate",
-                    "selfNs": 1486835,
+                    "selfNs": 1367267,
                     "calls": 1332,
                     "allocBytes": 979040
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultEscaper::html",
-                    "selfNs": 1354857,
+                    "selfNs": 1355206,
                     "calls": 3732,
                     "allocBytes": 558720
                 },
                 {
-                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1349415,
-                    "calls": 18,
-                    "allocBytes": 275080
-                },
-                {
                     "name": "Kaly\\Tpl\\TemplateRuntime::renderEach",
-                    "selfNs": 1165192,
+                    "selfNs": 1059000,
                     "calls": 120,
                     "allocBytes": 681216
                 },
                 {
                     "name": "{main:item.phtml}",
-                    "selfNs": 844256,
+                    "selfNs": 811097,
                     "calls": 1200,
                     "allocBytes": 0
                 },
                 {
                     "name": "Kaly\\Tpl\\TemplateRuntime::e",
-                    "selfNs": 583499,
+                    "selfNs": 518491,
                     "calls": 3726,
                     "allocBytes": 0
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::prepareData",
-                    "selfNs": 520081,
+                    "selfNs": 459439,
                     "calls": 1332,
                     "allocBytes": 500832
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultEscaper::string",
-                    "selfNs": 517035,
+                    "selfNs": 450710,
                     "calls": 3732,
                     "allocBytes": 38400
                 },
                 {
+                    "name": "Kaly\\Tpl\\ViewEngine::renderPartial",
+                    "selfNs": 395181,
+                    "calls": 1320,
+                    "allocBytes": 0
+                },
+                {
                     "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
-                    "selfNs": 511441,
+                    "selfNs": 367540,
                     "calls": 6,
                     "allocBytes": 698016
                 },
                 {
-                    "name": "Kaly\\Tpl\\ViewEngine::renderPartial",
-                    "selfNs": 407612,
-                    "calls": 1320,
-                    "allocBytes": 0
-                },
-                {
-                    "name": "Kaly\\Tpl\\TemplateRuntime::inc",
-                    "selfNs": 375291,
-                    "calls": 1320,
-                    "allocBytes": 0
-                },
-                {
                     "name": "{main:tpl-transfer-cycle.php}",
-                    "selfNs": 371688,
+                    "selfNs": 359149,
                     "calls": 1,
                     "allocBytes": 6272
                 },
                 {
+                    "name": "Kaly\\Tpl\\TemplateRuntime::inc",
+                    "selfNs": 326953,
+                    "calls": 1320,
+                    "allocBytes": 0
+                },
+                {
                     "name": "Kaly\\Tpl\\ViewEngine::assertDataNames",
-                    "selfNs": 315203,
+                    "selfNs": 288415,
                     "calls": 1338,
                     "allocBytes": 287712
                 },
                 {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 311037,
-                    "calls": 1,
-                    "allocBytes": 48888
-                },
-                {
                     "name": "Kaly\\Tpl\\TemplateLocator::splitName",
-                    "selfNs": 262430,
+                    "selfNs": 272434,
                     "calls": 1355,
                     "allocBytes": 292680
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 255994,
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::loadClassLoader",
+                    "selfNs": 244894,
                     "calls": 1,
                     "allocBytes": 48120
                 },
                 {
-                    "name": "Kaly\\Tpl\\ViewEngine::resolve",
-                    "selfNs": 242890,
+                    "name": "ob_get_clean",
+                    "selfNs": 227700,
                     "calls": 1332,
                     "allocBytes": 0
                 },
                 {
-                    "name": "Kaly\\Tpl\\TemplateRuntime::__construct",
-                    "selfNs": 217712,
+                    "name": "Kaly\\Tpl\\ViewEngine::resolve",
+                    "selfNs": 206638,
                     "calls": 1332,
                     "allocBytes": 0
                 }
             ]
         },
         "list070": {
-            "wallUnprofiledMs": 9.1,
-            "wallProfiledMs": 17.16,
-            "profilerOverheadPct": 88.7,
-            "totalCalls": 13964,
+            "wallUnprofiledMs": 10.87,
+            "wallProfiledMs": 13.38,
+            "profileCaptureWallNs": [
+                12777173,
+                13380846,
+                13656820
+            ],
+            "profileCaptureSelection": "median wall_ns of 3 captures",
+            "profilerOverheadPct": 23,
+            "totalCalls": 14234,
+            "treeReconciliationMaxNs": 0,
+            "internalsMode": "custom",
+            "unobservedInternalsAttribution": "caller_self",
             "categories": {
                 "template_inclusion": {
                     "calls": 132,
-                    "selfNs": 593354,
-                    "inclNs": 6506193,
+                    "selfNs": 535178,
+                    "inclNs": 6266733,
                     "allocBytes": 192288
+                },
+                "output_buffering": {
+                    "calls": 264,
+                    "selfNs": 147659,
+                    "inclNs": 147659,
+                    "allocBytes": 2179712
                 },
                 "scope_buffering": {
                     "calls": 132,
-                    "selfNs": 1859000,
-                    "inclNs": 4747533,
-                    "allocBytes": 2491680
+                    "selfNs": 1641371,
+                    "inclNs": 4560117,
+                    "allocBytes": 319304
                 },
                 "variable_validation": {
                     "calls": 282,
-                    "selfNs": 99634,
-                    "inclNs": 165905,
+                    "selfNs": 91690,
+                    "inclNs": 150347,
                     "allocBytes": 28512
                 },
                 "path_resolution": {
                     "calls": 201,
-                    "selfNs": 224092,
-                    "inclNs": 428386,
+                    "selfNs": 216300,
+                    "inclNs": 402167,
                     "allocBytes": 18872
                 },
                 "context_construction": {
                     "calls": 138,
-                    "selfNs": 18713,
-                    "inclNs": 18713,
+                    "selfNs": 16731,
+                    "inclNs": 16731,
                     "allocBytes": 3168
                 },
                 "escaping": {
                     "calls": 7466,
-                    "selfNs": 1213079,
-                    "inclNs": 1667708,
+                    "selfNs": 1236039,
+                    "inclNs": 1747316,
                     "allocBytes": 597120
                 },
                 "engine_internals": {
                     "calls": 5531,
-                    "selfNs": 1097289,
-                    "inclNs": 22869859,
-                    "allocBytes": 240496
+                    "selfNs": 956759,
+                    "inclNs": 21824516,
+                    "allocBytes": 174960
                 },
                 "other": {
-                    "calls": 82,
-                    "selfNs": 11607145,
-                    "inclNs": 51659494,
-                    "allocBytes": 1524824
+                    "calls": 88,
+                    "selfNs": 7098740,
+                    "inclNs": 32396914,
+                    "allocBytes": 2514672
                 }
             },
             "topSelf": [
                 {
-                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 7678385,
-                    "calls": 18,
-                    "allocBytes": 275080
+                    "name": "{closure:ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader():37}",
+                    "selfNs": 2486666,
+                    "calls": 21,
+                    "allocBytes": 739040
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::{closure:Kaly\\Tpl\\ViewEngine::renderTemplate():230}",
-                    "selfNs": 1859000,
+                    "selfNs": 1641371,
                     "calls": 132,
-                    "allocBytes": 2491680
+                    "allocBytes": 319304
                 },
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/tpl-transfer-cycle.php:46}",
-                    "selfNs": 1687012,
+                    "name": "{closure:tpl-transfer-cycle.php:46}",
+                    "selfNs": 1577851,
                     "calls": 13,
-                    "allocBytes": 328272
+                    "allocBytes": 433384
+                },
+                {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader",
+                    "selfNs": 1352127,
+                    "calls": 1,
+                    "allocBytes": 461624
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultEscaper::html",
-                    "selfNs": 967317,
+                    "selfNs": 977039,
                     "calls": 3732,
                     "allocBytes": 558720
                 },
                 {
                     "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
-                    "selfNs": 533874,
+                    "selfNs": 391315,
                     "calls": 6,
                     "allocBytes": 698016
                 },
                 {
                     "name": "Kaly\\Tpl\\TemplateRuntime::e",
-                    "selfNs": 415255,
+                    "selfNs": 368894,
                     "calls": 3726,
                     "allocBytes": 0
                 },
                 {
                     "name": "{main:tpl-transfer-cycle.php}",
-                    "selfNs": 385831,
+                    "selfNs": 340528,
                     "calls": 1,
                     "allocBytes": 6240
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 278759,
-                    "calls": 1,
-                    "allocBytes": 48120
-                },
-                {
                     "name": "Kaly\\Tpl\\DefaultEscaper::string",
-                    "selfNs": 243064,
+                    "selfNs": 256699,
                     "calls": 3732,
                     "allocBytes": 38400
                 },
                 {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::loadClassLoader",
+                    "selfNs": 248665,
+                    "calls": 1,
+                    "allocBytes": 48120
+                },
+                {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 242864,
+                    "selfNs": 196776,
                     "calls": 1,
                     "allocBytes": 48888
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
-                    "selfNs": 173386,
-                    "calls": 1,
-                    "allocBytes": 40848
-                },
-                {
                     "name": "Kaly\\Tpl\\TemplateLocator::resolveFile",
-                    "selfNs": 148788,
+                    "selfNs": 137904,
                     "calls": 22,
                     "allocBytes": 10264
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::renderTemplate",
-                    "selfNs": 144267,
+                    "selfNs": 134171,
                     "calls": 132,
                     "allocBytes": 91648
                 },
                 {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 132239,
-                    "calls": 1,
-                    "allocBytes": 2320
+                    "name": "ob_get_clean",
+                    "selfNs": 130818,
+                    "calls": 132,
+                    "allocBytes": 0
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultValueFormatter::__construct",
-                    "selfNs": 132191,
+                    "selfNs": 112979,
                     "calls": 1,
                     "allocBytes": 216
                 },
                 {
                     "name": "{closure:Composer\\Autoload\\ClassLoader::initializeIncludeClosure():575}",
-                    "selfNs": 112725,
+                    "selfNs": 112702,
                     "calls": 1,
                     "allocBytes": 18744
                 },
                 {
-                    "name": "{main:autoload.php}",
-                    "selfNs": 77532,
-                    "calls": 1,
-                    "allocBytes": 6272
-                },
-                {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 71388,
+                    "selfNs": 67402,
                     "calls": 1,
                     "allocBytes": 19240
                 },
                 {
-                    "name": "Kaly\\Tpl\\ViewEngine::prepareData",
-                    "selfNs": 61712,
-                    "calls": 132,
-                    "allocBytes": 49632
+                    "name": "{main:autoload.php}",
+                    "selfNs": 57743,
+                    "calls": 1,
+                    "allocBytes": 6272
                 },
                 {
                     "name": "{main:page.phtml}",
-                    "selfNs": 58710,
+                    "selfNs": 53276,
                     "calls": 6,
                     "allocBytes": 93984
+                },
+                {
+                    "name": "Kaly\\Tpl\\ViewEngine::prepareData",
+                    "selfNs": 52288,
+                    "calls": 132,
+                    "allocBytes": 49632
                 }
             ]
         },
         "list080": {
-            "wallUnprofiledMs": 9.65,
-            "wallProfiledMs": 13.06,
-            "profilerOverheadPct": 35.3,
-            "totalCalls": 14149,
+            "wallUnprofiledMs": 10.32,
+            "wallProfiledMs": 12.21,
+            "profileCaptureWallNs": [
+                12167068,
+                12209697,
+                12222384
+            ],
+            "profileCaptureSelection": "median wall_ns of 3 captures",
+            "profilerOverheadPct": 18.3,
+            "totalCalls": 14419,
+            "treeReconciliationMaxNs": 0,
+            "internalsMode": "custom",
+            "unobservedInternalsAttribution": "caller_self",
             "categories": {
                 "template_inclusion": {
                     "calls": 132,
-                    "selfNs": 657351,
-                    "inclNs": 7629554,
+                    "selfNs": 554488,
+                    "inclNs": 6391323,
                     "allocBytes": 192288
+                },
+                "output_buffering": {
+                    "calls": 264,
+                    "selfNs": 222766,
+                    "inclNs": 222766,
+                    "allocBytes": 2179712
                 },
                 "scope_buffering": {
                     "calls": 132,
-                    "selfNs": 2174934,
-                    "inclNs": 5558434,
-                    "allocBytes": 2491680
+                    "selfNs": 1555748,
+                    "inclNs": 4640651,
+                    "allocBytes": 319304
                 },
                 "variable_validation": {
                     "calls": 168,
-                    "selfNs": 68705,
-                    "inclNs": 105283,
+                    "selfNs": 53514,
+                    "inclNs": 80029,
                     "allocBytes": 28512
                 },
                 "path_resolution": {
                     "calls": 487,
-                    "selfNs": 302365,
-                    "inclNs": 1033072,
+                    "selfNs": 242851,
+                    "inclNs": 796818,
                     "allocBytes": 49352
                 },
                 "context_construction": {
                     "calls": 138,
-                    "selfNs": 21681,
-                    "inclNs": 21681,
+                    "selfNs": 16551,
+                    "inclNs": 16551,
                     "allocBytes": 3168
                 },
                 "escaping": {
                     "calls": 7466,
-                    "selfNs": 1454778,
-                    "inclNs": 1965679,
+                    "selfNs": 1252501,
+                    "inclNs": 1670284,
                     "allocBytes": 597120
                 },
                 "engine_internals": {
                     "calls": 5543,
-                    "selfNs": 1280333,
-                    "inclNs": 27126492,
+                    "selfNs": 1027920,
+                    "inclNs": 22156563,
                     "allocBytes": 179152
                 },
                 "other": {
-                    "calls": 83,
-                    "selfNs": 6601576,
-                    "inclNs": 31992287,
-                    "allocBytes": 1634448
+                    "calls": 89,
+                    "selfNs": 6880943,
+                    "inclNs": 31667374,
+                    "allocBytes": 2558760
                 }
             },
             "topSelf": [
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/tpl-transfer-cycle.php:46}",
-                    "selfNs": 2287276,
+                    "name": "{closure:ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader():37}",
+                    "selfNs": 2157730,
+                    "calls": 21,
+                    "allocBytes": 739040
+                },
+                {
+                    "name": "{closure:tpl-transfer-cycle.php:46}",
+                    "selfNs": 1624550,
                     "calls": 14,
-                    "allocBytes": 437864
+                    "allocBytes": 477440
                 },
                 {
                     "name": "Kaly\\Tpl\\ViewEngine::{closure:Kaly\\Tpl\\ViewEngine::renderTemplate():287}",
-                    "selfNs": 2174934,
+                    "selfNs": 1555748,
                     "calls": 132,
-                    "allocBytes": 2491680
+                    "allocBytes": 319304
                 },
                 {
-                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1887915,
-                    "calls": 18,
-                    "allocBytes": 275080
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader",
+                    "selfNs": 1383706,
+                    "calls": 1,
+                    "allocBytes": 461624
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultEscaper::html",
-                    "selfNs": 1150051,
+                    "selfNs": 996263,
                     "calls": 3732,
                     "allocBytes": 558720
                 },
                 {
-                    "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
-                    "selfNs": 581370,
-                    "calls": 6,
-                    "allocBytes": 698016
-                },
-                {
                     "name": "Kaly\\Tpl\\TemplateRuntime::e",
-                    "selfNs": 494218,
+                    "selfNs": 448206,
                     "calls": 3726,
                     "allocBytes": 0
                 },
                 {
                     "name": "{main:tpl-transfer-cycle.php}",
-                    "selfNs": 444296,
+                    "selfNs": 371614,
                     "calls": 1,
                     "allocBytes": 6272
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 348758,
+                    "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
+                    "selfNs": 361139,
+                    "calls": 6,
+                    "allocBytes": 698016
+                },
+                {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::loadClassLoader",
+                    "selfNs": 258729,
                     "calls": 1,
                     "allocBytes": 48120
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultEscaper::string",
-                    "selfNs": 301555,
+                    "selfNs": 254239,
                     "calls": 3732,
                     "allocBytes": 38400
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 277017,
+                    "selfNs": 215270,
                     "calls": 1,
                     "allocBytes": 48888
                 },
                 {
+                    "name": "ob_get_clean",
+                    "selfNs": 205769,
+                    "calls": 132,
+                    "allocBytes": 0
+                },
+                {
                     "name": "Kaly\\Tpl\\ViewEngine::renderTemplate",
-                    "selfNs": 199487,
+                    "selfNs": 150267,
                     "calls": 132,
                     "allocBytes": 95840
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
-                    "selfNs": 187041,
-                    "calls": 1,
-                    "allocBytes": 40848
-                },
-                {
                     "name": "Kaly\\Tpl\\TemplateLocator::findFile",
-                    "selfNs": 170188,
+                    "selfNs": 134243,
                     "calls": 22,
                     "allocBytes": 13608
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultValueFormatter::__construct",
-                    "selfNs": 168273,
+                    "selfNs": 106078,
                     "calls": 1,
                     "allocBytes": 216
                 },
                 {
                     "name": "{closure:Composer\\Autoload\\ClassLoader::initializeIncludeClosure():575}",
-                    "selfNs": 157186,
+                    "selfNs": 101904,
                     "calls": 1,
                     "allocBytes": 18744
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 77375,
+                    "selfNs": 74626,
                     "calls": 1,
                     "allocBytes": 19240
                 },
                 {
                     "name": "{main:autoload.php}",
-                    "selfNs": 77131,
+                    "selfNs": 63733,
                     "calls": 1,
                     "allocBytes": 6272
                 },
                 {
-                    "name": "Kaly\\Tpl\\ViewEngine::prepareData",
-                    "selfNs": 65161,
-                    "calls": 132,
-                    "allocBytes": 49632
-                },
-                {
                     "name": "{main:page.phtml}",
-                    "selfNs": 62288,
+                    "selfNs": 63532,
                     "calls": 6,
                     "allocBytes": 93984
                 },
                 {
-                    "name": "Kaly\\Tpl\\ViewEngine::renderPartial",
-                    "selfNs": 48378,
-                    "calls": 120,
-                    "allocBytes": 0
+                    "name": "Kaly\\Tpl\\ViewEngine::prepareData",
+                    "selfNs": 48538,
+                    "calls": 132,
+                    "allocBytes": 49632
                 }
             ]
         },
         "inline080": {
-            "wallUnprofiledMs": 8.32,
-            "wallProfiledMs": 9.15,
-            "profilerOverheadPct": 10,
-            "totalCalls": 11657,
+            "wallUnprofiledMs": 8.43,
+            "wallProfiledMs": 10.54,
+            "profileCaptureWallNs": [
+                10278395,
+                10537199,
+                13839299
+            ],
+            "profileCaptureSelection": "median wall_ns of 3 captures",
+            "profilerOverheadPct": 25,
+            "totalCalls": 11687,
+            "treeReconciliationMaxNs": 0,
+            "internalsMode": "custom",
+            "unobservedInternalsAttribution": "caller_self",
             "categories": {
                 "template_inclusion": {
                     "calls": 12,
-                    "selfNs": 517195,
-                    "inclNs": 2286327,
+                    "selfNs": 429414,
+                    "inclNs": 2002184,
                     "allocBytes": 197904
+                },
+                "output_buffering": {
+                    "calls": 24,
+                    "selfNs": 115172,
+                    "inclNs": 115172,
+                    "allocBytes": 198272
                 },
                 "scope_buffering": {
                     "calls": 12,
-                    "selfNs": 334124,
-                    "inclNs": 2657293,
-                    "allocBytes": 220336
+                    "selfNs": 160766,
+                    "inclNs": 2308973,
+                    "allocBytes": 22680
                 },
                 "variable_validation": {
                     "calls": 42,
-                    "selfNs": 42390,
-                    "inclNs": 73006,
+                    "selfNs": 36328,
+                    "inclNs": 61368,
                     "allocBytes": 2592
                 },
                 "path_resolution": {
                     "calls": 47,
-                    "selfNs": 68740,
-                    "inclNs": 428761,
+                    "selfNs": 58622,
+                    "inclNs": 349399,
                     "allocBytes": 5104
                 },
                 "context_construction": {
                     "calls": 18,
-                    "selfNs": 5706,
-                    "inclNs": 5706,
+                    "selfNs": 5068,
+                    "inclNs": 5068,
                     "allocBytes": 1872
                 },
                 "escaping": {
                     "calls": 7466,
-                    "selfNs": 1303564,
-                    "inclNs": 1756039,
+                    "selfNs": 1208890,
+                    "inclNs": 1636893,
                     "allocBytes": 597120
                 },
                 "engine_internals": {
                     "calls": 3977,
-                    "selfNs": 724111,
-                    "inclNs": 10609855,
+                    "selfNs": 594807,
+                    "inclNs": 9017337,
                     "allocBytes": 21088
                 },
                 "other": {
-                    "calls": 83,
-                    "selfNs": 5708197,
-                    "inclNs": 23055793,
-                    "allocBytes": 1634072
+                    "calls": 89,
+                    "selfNs": 7516013,
+                    "inclNs": 29288666,
+                    "allocBytes": 2558384
                 }
             },
             "topSelf": [
                 {
-                    "name": "{closure:/home/ubuntu/repos/heavy-world-experiment/bin/tpl-transfer-cycle.php:46}",
-                    "selfNs": 2146764,
-                    "calls": 14,
-                    "allocBytes": 437488
+                    "name": "{closure:ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader():37}",
+                    "selfNs": 2682310,
+                    "calls": 21,
+                    "allocBytes": 739040
                 },
                 {
-                    "name": "{closure:ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader():37}",
-                    "selfNs": 1385139,
-                    "calls": 18,
-                    "allocBytes": 275080
+                    "name": "{closure:tpl-transfer-cycle.php:46}",
+                    "selfNs": 1755057,
+                    "calls": 14,
+                    "allocBytes": 477064
+                },
+                {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::getLoader",
+                    "selfNs": 1378068,
+                    "calls": 1,
+                    "allocBytes": 461624
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultEscaper::html",
-                    "selfNs": 1047107,
+                    "selfNs": 964121,
                     "calls": 3732,
                     "allocBytes": 558720
                 },
                 {
-                    "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
-                    "selfNs": 527022,
-                    "calls": 6,
-                    "allocBytes": 698016
-                },
-                {
                     "name": "{main:page.phtml}",
-                    "selfNs": 507703,
+                    "selfNs": 417929,
                     "calls": 6,
                     "allocBytes": 99600
                 },
                 {
-                    "name": "Kaly\\Tpl\\TemplateRuntime::e",
-                    "selfNs": 448482,
-                    "calls": 3726,
-                    "allocBytes": 0
-                },
-                {
                     "name": "{main:tpl-transfer-cycle.php}",
-                    "selfNs": 388102,
+                    "selfNs": 374323,
                     "calls": 1,
                     "allocBytes": 6272
                 },
                 {
-                    "name": "Kaly\\Tpl\\ViewEngine::{closure:Kaly\\Tpl\\ViewEngine::renderTemplate():287}",
-                    "selfNs": 334124,
-                    "calls": 12,
-                    "allocBytes": 220336
+                    "name": "HeavyWorld\\TplTransfer\\TransferFixtures::buildData",
+                    "selfNs": 373698,
+                    "calls": 6,
+                    "allocBytes": 698016
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::loadClassLoader",
-                    "selfNs": 283339,
+                    "name": "Kaly\\Tpl\\TemplateRuntime::e",
+                    "selfNs": 352658,
+                    "calls": 3726,
+                    "allocBytes": 0
+                },
+                {
+                    "name": "ComposerAutoloaderInitf4f66e2eee1c7c16c07f196eaf71cc97::loadClassLoader",
+                    "selfNs": 258135,
                     "calls": 1,
                     "allocBytes": 48120
                 },
                 {
-                    "name": "{main:bootstrap.php}",
-                    "selfNs": 267389,
-                    "calls": 1,
-                    "allocBytes": 48888
-                },
-                {
                     "name": "Kaly\\Tpl\\DefaultEscaper::string",
-                    "selfNs": 254147,
+                    "selfNs": 242433,
                     "calls": 3732,
                     "allocBytes": 38400
                 },
                 {
-                    "name": "ComposerAutoloaderInit431d16578a77867de0b715bb93fe5556::getLoader",
-                    "selfNs": 173292,
+                    "name": "{main:bootstrap.php}",
+                    "selfNs": 191584,
                     "calls": 1,
-                    "allocBytes": 40848
+                    "allocBytes": 48888
                 },
                 {
-                    "name": "{closure:Composer\\Autoload\\ClassLoader::initializeIncludeClosure():575}",
-                    "selfNs": 144602,
-                    "calls": 1,
-                    "allocBytes": 18744
+                    "name": "Kaly\\Tpl\\ViewEngine::{closure:Kaly\\Tpl\\ViewEngine::renderTemplate():287}",
+                    "selfNs": 160766,
+                    "calls": 12,
+                    "allocBytes": 22680
                 },
                 {
                     "name": "Kaly\\Tpl\\DefaultValueFormatter::__construct",
-                    "selfNs": 128092,
+                    "selfNs": 115227,
                     "calls": 1,
                     "allocBytes": 216
                 },
                 {
+                    "name": "ob_get_clean",
+                    "selfNs": 111692,
+                    "calls": 12,
+                    "allocBytes": 0
+                },
+                {
+                    "name": "{closure:Composer\\Autoload\\ClassLoader::initializeIncludeClosure():575}",
+                    "selfNs": 108022,
+                    "calls": 1,
+                    "allocBytes": 18744
+                },
+                {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 72861,
+                    "selfNs": 64881,
                     "calls": 1,
                     "allocBytes": 19240
                 },
                 {
                     "name": "{main:autoload.php}",
-                    "selfNs": 68109,
+                    "selfNs": 62421,
                     "calls": 1,
                     "allocBytes": 6272
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 42661,
+                    "selfNs": 40129,
                     "calls": 1,
                     "allocBytes": 9560
                 },
                 {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 40406,
+                    "selfNs": 35172,
                     "calls": 1,
                     "allocBytes": 5352
                 },
                 {
-                    "name": "Kaly\\Tpl\\TemplateLocator::findFile",
-                    "selfNs": 29884,
-                    "calls": 2,
-                    "allocBytes": 1216
-                },
-                {
                     "name": "{main:bootstrap.php}",
-                    "selfNs": 28370,
+                    "selfNs": 26270,
                     "calls": 1,
                     "allocBytes": 4584
                 }

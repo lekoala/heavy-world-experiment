@@ -14,8 +14,8 @@ require dirname(__DIR__) . '/vendor/autoload.php';
  * the same container.
  *
  * Representative subset: sections 20, structural workload, OPcache off — raw
- * work attribution. Call counts and cumulative allocations are opcache-
- * independent; one environment suffices for the responsibility breakdown.
+ * work attribution. Call counts are structural; no claim is made that the
+ * time or allocation distribution is identical with OPcache enabled.
  *
  * Functions are classified by responsibility, not merely by name: template
  * inclusion, output buffering, variable validation, path resolution, context
@@ -23,13 +23,14 @@ require dirname(__DIR__) . '/vendor/autoload.php';
  * library classes that own them.
  */
 
-$options = getopt('', ['out::', 'zendtop::', 'sections::']);
+$options = getopt('', ['out::', 'zendtop::', 'sections::', 'opcache::', 'variants::']);
 $outDir = (string) ($options['out'] ?? 'benchmarks/results/tpl-transfer-profiles');
 if (!str_starts_with($outDir, '/')) {
     $outDir = dirname(__DIR__) . '/' . $outDir;
 }
 $zendtopDir = (string) ($options['zendtop'] ?? '/tmp/zendtop-build/zendtop');
 $sections = (int) ($options['sections'] ?? 20);
+$opcache = filter_var($options['opcache'] ?? false, FILTER_VALIDATE_BOOL);
 $root = dirname(__DIR__);
 
 if (!is_file($zendtopDir . '/ext/modules/zendtop.so')) {
@@ -53,6 +54,17 @@ $variants = [
     'list080' => ['list', '080'],
     'inline080' => ['inline', '080'],
 ];
+if (isset($options['variants'])) {
+    $selected = array_filter(array_map('trim', explode(',', (string) $options['variants'])));
+    $variants = array_intersect_key($variants, array_flip($selected));
+    if ($variants === []) {
+        throw new RuntimeException('no known variant selected');
+    }
+}
+
+$opcacheIni = $opcache
+    ? ['-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable']
+    : ['-d', 'opcache.enable_cli=0'];
 
 $dockerBase = [
     'docker',
@@ -88,10 +100,14 @@ $report = [
         'zendtopCommit' => trim((string) shell_exec(
             'git -C ' . escapeshellarg($zendtopDir) . ' rev-parse HEAD 2>/dev/null',
         )),
+        'zendtopVersion' => trim((string) shell_exec(
+            'php ' . escapeshellarg($zendtopDir . '/bin/zendtop') . ' --version 2>/dev/null',
+        )),
+        'extraInternals' => ['ob_start', 'ob_get_clean'],
         'sections' => $sections,
         'workload' => 'structural',
-        'opcache' => false,
-        'environment' => 'docker php:8.4-cli, zendtop built from source, opcache off',
+        'opcache' => $opcache,
+        'environment' => 'docker php:8.4-cli, zendtop built from source, opcache ' . ($opcache ? 'on' : 'off'),
     ],
     'variants' => [],
 ];
@@ -100,7 +116,7 @@ foreach ($variants as $variantKey => [$structure, $srcKey]) {
     // profiler overhead: identical unprofiled child, in-process wall, median of 5
     $unprofiled = [];
     for ($i = 0; $i < 5; $i++) {
-        $cmd = array_merge($dockerBase, ['php', '-d', 'opcache.enable_cli=0'], $childArgs($structure, $srcKey));
+        $cmd = array_merge($dockerBase, ['php'], $opcacheIni, $childArgs($structure, $srcKey));
         $out = [];
         exec(implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>/dev/null', $out);
         $row = json_decode(trim(implode('', $out)), true);
@@ -113,43 +129,62 @@ foreach ($variants as $variantKey => [$structure, $srcKey]) {
 
     $ztp = $outDir . '/' . $variantKey . '.ztp';
     @unlink($ztp);
-    $cmd = array_merge(
-        $dockerBase,
-        [
-            'php',
-            'bin/zendtop',
-            'run',
-            '-o',
-            $ztp,
-            '--',
-            'php',
-            '-d',
-            'opcache.enable_cli=0',
-        ],
-        $childArgs($structure, $srcKey),
-    );
-    $output = [];
-    $code = 0;
-    exec(implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>/dev/null', $output, $code);
-
-    if (!is_file($ztp)) {
-        throw new RuntimeException(
-            "zendtop produced no artifact for $variantKey: " . substr(implode(' ', $output), 0, 300),
+    $captures = [];
+    for ($repeat = 0; $repeat < 3; $repeat++) {
+        $repeatZtp = $outDir . '/.' . $variantKey . '.repeat' . $repeat . '.ztp';
+        @unlink($repeatZtp);
+        $cmd = array_merge(
+            $dockerBase,
+            [
+                'php',
+                'bin/zendtop',
+                'run',
+                '--internals=ob_start,ob_get_clean',
+                '-o',
+                $repeatZtp,
+                '--',
+                'php',
+            ],
+            $opcacheIni,
+            $childArgs($structure, $srcKey),
         );
+        $output = [];
+        $code = 0;
+        exec(implode(' ', array_map('escapeshellarg', $cmd)) . ' 2>/dev/null', $output, $code);
+
+        if (!is_file($repeatZtp)) {
+            throw new RuntimeException(
+                "zendtop produced no artifact for $variantKey: " . substr(implode(' ', $output), 0, 300),
+            );
+        }
+        $repeatProfile = json_decode((string) file_get_contents($repeatZtp), true);
+        if (!is_array($repeatProfile) || !isset($repeatProfile['meta']['wall_ns'])) {
+            throw new RuntimeException("unparseable repeated profile for $variantKey");
+        }
+        $captures[] = [
+            'file' => $repeatZtp,
+            'wallNs' => (int) $repeatProfile['meta']['wall_ns'],
+        ];
     }
+    usort($captures, static fn(array $a, array $b): int => $a['wallNs'] <=> $b['wallNs']);
+    $selectedCapture = $captures[1];
+    rename($selectedCapture['file'], $ztp);
+    foreach ($captures as $capture) {
+        @unlink($capture['file']);
+    }
+
     $profile = json_decode((string) file_get_contents($ztp), true);
     if (!is_array($profile) || !isset($profile['funcs'])) {
         throw new RuntimeException("unparseable profile for $variantKey");
     }
 
     // zendtop records each included template as its own `{main:<file>.phtml}`
-    // frame — that IS the template inclusion evidence. The closure wrapping
-    // every isolated render owns the output-buffering machinery (ob_start /
-    // ob_get_clean are internal calls zendtop does not instrument, so the
-    // closure's self time and allocation volume stand for the whole per-scope
-    // buffering cost). Both are classified before the generic prefixes.
+    // frame — that IS the template inclusion evidence. zendtop 0.2.2 also
+    // instruments the two output-buffering calls explicitly selected above,
+    // separating them from the closure that owns the surrounding scope logic.
     $categories = [
         'template_inclusion' => ['{main:'],
+        'output_buffering' => ['ob_start', 'ob_get_clean'],
         'scope_buffering' => ['Kaly\\Tpl\\ViewEngine::{closure'],
         'variable_validation' => [
             'Kaly\\Tpl\\ViewEngine::assertDataName',
@@ -217,12 +252,31 @@ foreach ($variants as $variantKey => [$structure, $srcKey]) {
     }
     usort($topSelf, static fn(array $a, array $b): int => $b['selfNs'] <=> $a['selfNs']);
 
+    $childInclusiveNs = [];
+    foreach (($profile['nodes'] ?? []) as $node) {
+        $parent = (int) ($node['parent'] ?? -1);
+        $childInclusiveNs[$parent] = ($childInclusiveNs[$parent] ?? 0) + (int) ($node['incl_ns'] ?? 0);
+    }
+    $treeReconciliationMaxNs = 0;
+    foreach (($profile['nodes'] ?? []) as $node) {
+        $expected = (int) ($node['self_ns'] ?? 0) + ($childInclusiveNs[(int) $node['id']] ?? 0);
+        $treeReconciliationMaxNs = max(
+            $treeReconciliationMaxNs,
+            abs((int) ($node['incl_ns'] ?? 0) - $expected),
+        );
+    }
+
     $profiledWallMs = ($profile['meta']['wall_ns'] ?? 0) / 1e6;
     $report['variants'][$variantKey] = [
         'wallUnprofiledMs' => round($unprofiledMs, 2),
         'wallProfiledMs' => round($profiledWallMs, 2),
+        'profileCaptureWallNs' => array_column($captures, 'wallNs'),
+        'profileCaptureSelection' => 'median wall_ns of 3 captures',
         'profilerOverheadPct' => round((($profiledWallMs / max($unprofiledMs, 0.1)) - 1) * 100, 1),
         'totalCalls' => $profile['meta']['total_calls'] ?? $totalCalls,
+        'treeReconciliationMaxNs' => $treeReconciliationMaxNs,
+        'internalsMode' => $profile['meta']['internals_mode'] ?? 'default',
+        'unobservedInternalsAttribution' => $profile['meta']['unobserved_internals_attribution'] ?? null,
         'categories' => $agg,
         'topSelf' => array_slice($topSelf, 0, 20),
     ];
