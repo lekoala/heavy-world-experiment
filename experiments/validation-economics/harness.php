@@ -34,7 +34,10 @@ $repeat = max(1, (int) ($options['repeat'] ?? 1));
 $only = isset($options['changes']) && $options['changes'] !== 'all'
     ? explode(',', (string) $options['changes'])
     : null;
-$outputDir = ($options['output'] ?? 'results');
+$outputDir = $options['output'] ?? __DIR__ . '/results';
+if (!str_starts_with((string) $outputDir, '/')) {
+    $outputDir = getcwd() . '/' . $outputDir;
+}
 if (!is_dir($outputDir) && !mkdir($outputDir, 0777, true) && !is_dir($outputDir)) {
     fwrite(STDERR, "Cannot create output directory {$outputDir}\n");
     exit(2);
