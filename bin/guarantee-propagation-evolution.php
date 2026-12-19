@@ -108,6 +108,7 @@ function contractEvolutionMatrix(array $variants, int $recordCount, array $basel
                 'transformError' => $transformError,
                 'footprint' => $footprint,
                 'migrationDirectory' => str_replace(dirname(__DIR__) . '/', '', $dir),
+                'sourceFiles' => array_map('basename', array_keys($sources)),
                 'incompleteMigration' => [
                     'validEvolvedInput' => migrationRuntimeOutcome($incompleteValid, $expectedDigest),
                     'invalidEvolvedInput' => migrationRuntimeOutcome($incompleteInvalid, $expectedDigest),
@@ -136,7 +137,21 @@ function contractEvolutionMatrix(array $variants, int $recordCount, array $basel
             }
         }
         $baselineIssues = $row['baselineRawIssues'];
-        unset($row['baselineRawIssues']);
+        $migrationFiles = [];
+        foreach ($analysis['files'] as $file => $detail) {
+            if (str_starts_with($file, $prefix)) {
+                $migrationFiles[$file] = $detail;
+            }
+        }
+        $baselineFiles = [];
+        foreach ($row['sourceFiles'] as $sourceFile) {
+            $basename = basename($sourceFile);
+            if (isset($baselineStaticAnalysis['modes']['raw-skip-ignores']['files'][$basename])) {
+                $baselineFiles[$basename] = $baselineStaticAnalysis['modes']['raw-skip-ignores']['files'][$basename];
+            }
+        }
+        $diagnosticDelta = diagnosticMultisetDelta($baselineFiles, $migrationFiles);
+        unset($row['baselineRawIssues'], $row['sourceFiles']);
         $row['staticAnalysis'] = [
             'correctedMigrationIssues' => $issues,
             'codes' => $codes,
@@ -144,9 +159,13 @@ function contractEvolutionMatrix(array $variants, int $recordCount, array $basel
         $row['diagnostics'] = [
             'baselineRawIssues' => $baselineIssues,
             'correctedMigrationIssues' => $issues,
-            'introduced' => max(0, $issues - $baselineIssues),
-            'resolved' => max(0, $baselineIssues - $issues),
-            'comparisonMode' => 'raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract',
+            'introduced' => $diagnosticDelta['introduced'],
+            'resolved' => $diagnosticDelta['resolved'],
+            'introducedIdentities' => $diagnosticDelta['introducedIdentities'],
+            'resolvedIdentities' => $diagnosticDelta['resolvedIdentities'],
+            'netIncrease' => max(0, $issues - $baselineIssues),
+            'netDecrease' => max(0, $baselineIssues - $issues),
+            'comparisonMode' => 'raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract',
         ];
     }
     unset($row);
@@ -776,7 +795,91 @@ function unifiedDiffMetrics(string $before, string $after): array
     ] + $categories;
 }
 
-/** @return array{files:array<string,array{total:int,codes:array<string,int>}>} */
+function normalizedDiagnosticSourceLine(string $path, int $zeroBasedLine): ?string
+{
+    $lines = @file($path);
+    if (!is_array($lines) || !isset($lines[$zeroBasedLine])) {
+        return null;
+    }
+
+    return preg_replace('/\s+/', ' ', trim($lines[$zeroBasedLine]));
+}
+
+/**
+ * @param array<string,array<string,mixed>> $files
+ * @return array<string,int>
+ */
+function diagnosticIdentityMultiset(array $files): array
+{
+    $counts = [];
+    foreach ($files as $detail) {
+        $issues = $detail['issues'] ?? null;
+        if (!is_array($issues)) {
+            continue;
+        }
+        foreach ($issues as $issue) {
+            if (!is_array($issue)) {
+                continue;
+            }
+            $normalizedLine = $issue['normalizedLine'] ?? null;
+            if (!is_string($normalizedLine) || $normalizedLine === '') {
+                $normalizedLine = '<unresolved-source-line>';
+            }
+            $fileBasename = $issue['fileBasename'] ?? null;
+            if (!is_string($fileBasename) || $fileBasename === '') {
+                $fileBasename = '<unknown>';
+            }
+            $code = $issue['code'] ?? null;
+            if (!is_string($code) || $code === '') {
+                $code = 'unknown';
+            }
+            $key = $fileBasename . '|' . $code . '|' . $normalizedLine;
+            $counts[$key] = ($counts[$key] ?? 0) + 1;
+        }
+    }
+
+    return $counts;
+}
+
+/**
+ * Compares diagnostic multisets rather than only their totals. A diagnostic
+ * that survives at the same normalized source line is neither introduced nor
+ * resolved even when surrounding edits move its line number.
+ *
+ * @param array<string,array<string,mixed>> $baselineFiles
+ * @param array<string,array<string,mixed>> $migrationFiles
+ * @return array{introduced:int,resolved:int,introducedIdentities:list<string>,resolvedIdentities:list<string>}
+ */
+function diagnosticMultisetDelta(array $baselineFiles, array $migrationFiles): array
+{
+    $before = diagnosticIdentityMultiset($baselineFiles);
+    $after = diagnosticIdentityMultiset($migrationFiles);
+    $introduced = 0;
+    $resolved = 0;
+    $introducedIdentities = [];
+    $resolvedIdentities = [];
+    foreach (array_unique(array_merge(array_keys($before), array_keys($after))) as $keyValue) {
+        $key = (string)$keyValue;
+        $delta = ($after[$key] ?? 0) - ($before[$key] ?? 0);
+        if ($delta > 0) {
+            $introduced += $delta;
+            $introducedIdentities[] = $delta === 1 ? $key : "{$delta}x {$key}";
+        } elseif ($delta < 0) {
+            $resolved -= $delta;
+            $count = -$delta;
+            $resolvedIdentities[] = $count === 1 ? $key : "{$count}x {$key}";
+        }
+    }
+
+    return [
+        'introduced' => $introduced,
+        'resolved' => $resolved,
+        'introducedIdentities' => $introducedIdentities,
+        'resolvedIdentities' => $resolvedIdentities,
+    ];
+}
+
+/** @return array{files:array<string,array<string,mixed>>} */
 function migrationStaticAnalysis(string $root): array
 {
     $command = sprintf(
@@ -787,16 +890,28 @@ function migrationStaticAnalysis(string $root): array
     );
     $decoded = json_decode((string)shell_exec($command), true);
     $files = [];
-    foreach (($decoded['issues'] ?? []) as $issue) {
+    if (!is_array($decoded) || !isset($decoded['issues']) || !is_array($decoded['issues'])) {
+        return ['files' => $files];
+    }
+    foreach ($decoded['issues'] as $issue) {
+        if (!is_array($issue)) {
+            continue;
+        }
         $path = $issue['annotations'][0]['span']['file_id']['path'] ?? null;
         if (!is_string($path)) {
             continue;
         }
         $relative = str_replace(dirname(__DIR__) . '/', '', $path);
         $code = (string)($issue['code'] ?? 'unknown');
-        $files[$relative] ??= ['total' => 0, 'codes' => []];
+        $line = $issue['annotations'][0]['span']['start']['line'] ?? null;
+        $files[$relative] ??= ['total' => 0, 'codes' => [], 'issues' => []];
         $files[$relative]['total']++;
         $files[$relative]['codes'][$code] = ($files[$relative]['codes'][$code] ?? 0) + 1;
+        $files[$relative]['issues'][] = [
+            'code' => $code,
+            'fileBasename' => basename($path),
+            'normalizedLine' => is_int($line) ? normalizedDiagnosticSourceLine($path, $line) : null,
+        ];
     }
 
     return ['files' => $files];

@@ -1,6 +1,6 @@
 {
     "schema": "heavy-world/guarantee-propagation@1",
-    "generatedAt": "2026-12-19T09:43:02+00:00",
+    "generatedAt": "2026-12-19T10:50:58+00:00",
     "environment": {
         "php": "8.4.15",
         "os": "Linux / Linux",
@@ -1341,7 +1341,14 @@
                             },
                             "codes": {
                                 "mixed-assignment": 1
-                            }
+                            },
+                            "issues": [
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "BoundaryAssertPipeline.php",
+                                    "normalizedLine": "$validated[] = self::validateRecord($record, $index);"
+                                }
+                            ]
                         },
                         "BoundaryLocalPipeline.php": {
                             "total": 1,
@@ -1350,7 +1357,14 @@
                             },
                             "codes": {
                                 "mixed-assignment": 1
-                            }
+                            },
+                            "issues": [
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "BoundaryLocalPipeline.php",
+                                    "normalizedLine": "if (!is_array($record)) {"
+                                }
+                            ]
                         },
                         "BoundaryManualPipeline.php": {
                             "total": 4,
@@ -1359,7 +1373,29 @@
                             },
                             "codes": {
                                 "mixed-assignment": 4
-                            }
+                            },
+                            "issues": [
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "BoundaryManualPipeline.php",
+                                    "normalizedLine": "$validated[] = self::validateRecord($record, $index);"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "BoundaryManualPipeline.php",
+                                    "normalizedLine": "if (!is_string($sku) || $sku === '') {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "BoundaryManualPipeline.php",
+                                    "normalizedLine": "if (!is_int($quantity) || $quantity < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "BoundaryManualPipeline.php",
+                                    "normalizedLine": "if (!is_int($unitPrice) || $unitPrice < 1) {"
+                                }
+                            ]
                         },
                         "DefensivePipeline.php": {
                             "total": 16,
@@ -1368,7 +1404,89 @@
                             },
                             "codes": {
                                 "mixed-assignment": 16
-                            }
+                            },
+                            "issues": [
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_array($input)) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_string($sku) || $sku === '') {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($quantity) || $quantity < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($unitPrice) || $unitPrice < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_array($input)) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_string($sku) || $sku === '') {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($quantity) || $quantity < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($unitPrice) || $unitPrice < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_array($input)) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_string($sku) || $sku === '') {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($quantity) || $quantity < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($unitPrice) || $unitPrice < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_array($input)) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_string($sku) || $sku === '') {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($quantity) || $quantity < 1) {"
+                                },
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DefensivePipeline.php",
+                                    "normalizedLine": "if (!is_int($unitPrice) || $unitPrice < 1) {"
+                                }
+                            ]
                         },
                         "DtoPipeline.php": {
                             "total": 1,
@@ -1377,7 +1495,14 @@
                             },
                             "codes": {
                                 "mixed-assignment": 1
-                            }
+                            },
+                            "issues": [
+                                {
+                                    "code": "mixed-assignment",
+                                    "fileBasename": "DtoPipeline.php",
+                                    "normalizedLine": "if (!is_array($record)) {"
+                                }
+                            ]
                         }
                     }
                 }
@@ -1479,7 +1604,18 @@
                     "correctedMigrationIssues": 6,
                     "introduced": 6,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [
+                        "PhpdocPipeline.php|redundant-type-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");",
+                        "PhpdocPipeline.php|impossible-condition|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");",
+                        "PhpdocPipeline.php|redundant-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} has no non-negative integer unitPrice\");",
+                        "PhpdocPipeline.php|redundant-logical-operation|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} has no non-negative integer unitPrice\");",
+                        "PhpdocPipeline.php|impossible-type-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} has no non-negative integer unitPrice\");",
+                        "PhpdocPipeline.php|impossible-condition|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} has no non-negative integer unitPrice\");"
+                    ],
+                    "resolvedIdentities": [],
+                    "netIncrease": 6,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1553,7 +1689,14 @@
                     "correctedMigrationIssues": 2,
                     "introduced": 2,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [
+                        "SuppressedPipeline.php|redundant-type-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");",
+                        "SuppressedPipeline.php|impossible-condition|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");"
+                    ],
+                    "resolvedIdentities": [],
+                    "netIncrease": 2,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1624,9 +1767,17 @@
                 "diagnostics": {
                     "baselineRawIssues": 4,
                     "correctedMigrationIssues": 4,
-                    "introduced": 0,
-                    "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introduced": 1,
+                    "resolved": 1,
+                    "introducedIdentities": [
+                        "BoundaryManualPipeline.php|mixed-assignment|if ($unitPrice === null) {"
+                    ],
+                    "resolvedIdentities": [
+                        "BoundaryManualPipeline.php|mixed-assignment|if (!is_int($unitPrice) || $unitPrice < 1) {"
+                    ],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1699,7 +1850,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1772,7 +1927,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1843,9 +2002,17 @@
                 "diagnostics": {
                     "baselineRawIssues": 16,
                     "correctedMigrationIssues": 16,
-                    "introduced": 0,
-                    "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introduced": 4,
+                    "resolved": 4,
+                    "introducedIdentities": [
+                        "4x DefensivePipeline.php|mixed-assignment|if ($unitPrice === null) {"
+                    ],
+                    "resolvedIdentities": [
+                        "4x DefensivePipeline.php|mixed-assignment|if (!is_int($unitPrice) || $unitPrice < 1) {"
+                    ],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1926,7 +2093,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2001,7 +2172,15 @@
                     "correctedMigrationIssues": 3,
                     "introduced": 3,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [
+                        "PhpdocPipeline.php|redundant-type-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");",
+                        "PhpdocPipeline.php|impossible-condition|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");",
+                        "PhpdocPipeline.php|redundant-null-coalesce|$normalized[] = $record;"
+                    ],
+                    "resolvedIdentities": [],
+                    "netIncrease": 3,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2075,7 +2254,14 @@
                     "correctedMigrationIssues": 2,
                     "introduced": 2,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [
+                        "SuppressedPipeline.php|redundant-type-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");",
+                        "SuppressedPipeline.php|impossible-condition|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} is not an object\");"
+                    ],
+                    "resolvedIdentities": [],
+                    "netIncrease": 2,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2146,9 +2332,17 @@
                 "diagnostics": {
                     "baselineRawIssues": 4,
                     "correctedMigrationIssues": 4,
-                    "introduced": 0,
-                    "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introduced": 1,
+                    "resolved": 1,
+                    "introducedIdentities": [
+                        "BoundaryManualPipeline.php|mixed-assignment|$unitPrice = self::decimalStringToMinorUnits($unitPrice, $index);"
+                    ],
+                    "resolvedIdentities": [
+                        "BoundaryManualPipeline.php|mixed-assignment|if (!is_int($unitPrice) || $unitPrice < 1) {"
+                    ],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2221,7 +2415,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2294,7 +2492,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2365,9 +2567,17 @@
                 "diagnostics": {
                     "baselineRawIssues": 16,
                     "correctedMigrationIssues": 16,
-                    "introduced": 0,
-                    "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introduced": 4,
+                    "resolved": 4,
+                    "introducedIdentities": [
+                        "4x DefensivePipeline.php|mixed-assignment|$unitPrice = self::decimalStringToMinorUnits($unitPrice, $index);"
+                    ],
+                    "resolvedIdentities": [
+                        "4x DefensivePipeline.php|mixed-assignment|if (!is_int($unitPrice) || $unitPrice < 1) {"
+                    ],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2448,7 +2658,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2523,7 +2737,15 @@
                     "correctedMigrationIssues": 4,
                     "introduced": 4,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [
+                        "PhpdocPipeline.php|redundant-type-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} violates the sku format\");",
+                        "PhpdocPipeline.php|redundant-null-coalesce|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} violates the sku format\");",
+                        "2x PhpdocPipeline.php|redundant-logical-operation|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} violates the sku format\");"
+                    ],
+                    "resolvedIdentities": [],
+                    "netIncrease": 4,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2597,7 +2819,14 @@
                     "correctedMigrationIssues": 2,
                     "introduced": 2,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [
+                        "SuppressedPipeline.php|redundant-type-comparison|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} violates the sku format\");",
+                        "SuppressedPipeline.php|redundant-logical-operation|throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {$index} violates the sku format\");"
+                    ],
+                    "resolvedIdentities": [],
+                    "netIncrease": 2,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2670,7 +2899,11 @@
                     "correctedMigrationIssues": 4,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2743,7 +2976,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2816,7 +3053,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2889,7 +3130,11 @@
                     "correctedMigrationIssues": 16,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2970,7 +3215,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -3041,7 +3290,11 @@
                     "correctedMigrationIssues": 0,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -3114,7 +3367,13 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 1,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [
+                        "SuppressedPipeline.php|mixed-array-index|$labels[] = $record['sku'] . ':' . $record['quantity'];"
+                    ],
+                    "resolvedIdentities": [],
+                    "netIncrease": 1,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -3187,7 +3446,11 @@
                     "correctedMigrationIssues": 4,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -3260,7 +3523,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -3333,7 +3600,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -3406,7 +3677,11 @@
                     "correctedMigrationIssues": 16,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -3487,7 +3762,11 @@
                     "correctedMigrationIssues": 1,
                     "introduced": 0,
                     "resolved": 0,
-                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
+                    "introducedIdentities": [],
+                    "resolvedIdentities": [],
+                    "netIncrease": 0,
+                    "netDecrease": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; introduced/resolved compare diagnostic multisets by rule, file basename and normalized source line so line movement alone is not a new diagnostic; replacing the diagnostic-bearing source line counts as one resolved and one introduced diagnostic; active mago-expect annotations remain part of the implementation contract"
                 }
             }
         ],
@@ -3601,13 +3880,13 @@
             "phpdoc-shape": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 13.553,
+                "microsecondsPerBatch": 13.656,
                 "sampleMicrosecondsPerBatch": [
-                    13.499,
-                    13.534,
-                    13.553,
-                    13.59,
-                    13.628
+                    13.438,
+                    13.489,
+                    13.656,
+                    13.743,
+                    16.415
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3615,13 +3894,13 @@
             "documented-suppression": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 13.506,
+                "microsecondsPerBatch": 13.805,
                 "sampleMicrosecondsPerBatch": [
-                    13.482,
-                    13.506,
-                    13.506,
-                    13.667,
-                    13.826
+                    13.472,
+                    13.748,
+                    13.805,
+                    14.014,
+                    14.874
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3629,13 +3908,13 @@
             "boundary-manual": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 35.153,
+                "microsecondsPerBatch": 36.43,
                 "sampleMicrosecondsPerBatch": [
-                    34.78,
-                    35.098,
-                    35.153,
-                    35.298,
-                    36.155
+                    34.968,
+                    35.434,
+                    36.43,
+                    36.665,
+                    37.427
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3643,13 +3922,13 @@
             "boundary-assert": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 41.582,
+                "microsecondsPerBatch": 42.878,
                 "sampleMicrosecondsPerBatch": [
-                    41.163,
-                    41.545,
-                    41.582,
-                    41.633,
-                    41.917
+                    41.654,
+                    42.149,
+                    42.878,
+                    44.49,
+                    46.463
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3657,13 +3936,13 @@
             "boundary-local-helpers": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 41.274,
+                "microsecondsPerBatch": 42.729,
                 "sampleMicrosecondsPerBatch": [
-                    40.593,
-                    41.093,
-                    41.274,
-                    41.329,
-                    41.526
+                    40.927,
+                    41.362,
+                    42.729,
+                    43.784,
+                    44.312
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3671,13 +3950,13 @@
             "repeated-defensive": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 63.758,
+                "microsecondsPerBatch": 64.733,
                 "sampleMicrosecondsPerBatch": [
-                    62.92,
-                    63.755,
-                    63.758,
-                    63.917,
-                    64.276
+                    62.861,
+                    63.871,
+                    64.733,
+                    66.442,
+                    67.538
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3685,13 +3964,13 @@
             "validated-dto": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 49.476,
+                "microsecondsPerBatch": 51.845,
                 "sampleMicrosecondsPerBatch": [
-                    48.806,
-                    49.266,
-                    49.476,
-                    49.637,
-                    49.924
+                    49.103,
+                    49.804,
+                    51.845,
+                    52.077,
+                    52.802
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3701,13 +3980,13 @@
             "phpdoc-shape": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 11.494,
+                "microsecondsPerBatch": 11.7,
                 "sampleMicrosecondsPerBatch": [
-                    11.406,
-                    11.416,
-                    11.494,
-                    11.559,
-                    11.731
+                    11.589,
+                    11.637,
+                    11.7,
+                    11.744,
+                    11.756
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3715,13 +3994,13 @@
             "documented-suppression": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 11.356,
+                "microsecondsPerBatch": 11.567,
                 "sampleMicrosecondsPerBatch": [
-                    11.34,
-                    11.345,
-                    11.356,
-                    11.438,
-                    11.556
+                    11.547,
+                    11.553,
+                    11.567,
+                    11.588,
+                    11.679
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3729,13 +4008,13 @@
             "boundary-manual": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 11.384,
+                "microsecondsPerBatch": 11.514,
                 "sampleMicrosecondsPerBatch": [
-                    11.278,
-                    11.34,
-                    11.384,
-                    11.521,
-                    11.633
+                    11.503,
+                    11.512,
+                    11.514,
+                    11.543,
+                    11.577
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3743,13 +4022,13 @@
             "boundary-assert": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 11.41,
+                "microsecondsPerBatch": 11.531,
                 "sampleMicrosecondsPerBatch": [
-                    11.302,
-                    11.41,
-                    11.41,
-                    11.444,
-                    11.598
+                    11.503,
+                    11.509,
+                    11.531,
+                    11.547,
+                    11.558
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3757,13 +4036,13 @@
             "boundary-local-helpers": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 11.491,
+                "microsecondsPerBatch": 11.74,
                 "sampleMicrosecondsPerBatch": [
-                    11.382,
-                    11.449,
-                    11.491,
-                    11.5,
-                    11.678
+                    11.656,
+                    11.657,
+                    11.74,
+                    11.745,
+                    11.756
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3771,13 +4050,13 @@
             "repeated-defensive": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 59.777,
+                "microsecondsPerBatch": 60.228,
                 "sampleMicrosecondsPerBatch": [
-                    59.291,
-                    59.717,
-                    59.777,
-                    60.088,
-                    60.805
+                    59.702,
+                    59.906,
+                    60.228,
+                    60.494,
+                    60.725
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3785,13 +4064,13 @@
             "validated-dto": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 9.586,
+                "microsecondsPerBatch": 9.947,
                 "sampleMicrosecondsPerBatch": [
-                    9.482,
-                    9.577,
-                    9.586,
-                    9.687,
-                    9.747
+                    9.936,
+                    9.939,
+                    9.947,
+                    9.958,
+                    10.022
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3801,13 +4080,13 @@
             "phpdoc-shape": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 38.354,
+                "microsecondsPerBatch": 39.26,
                 "sampleMicrosecondsPerBatch": [
-                    38.309,
-                    38.344,
-                    38.354,
-                    38.511,
-                    38.549
+                    38.631,
+                    39.218,
+                    39.26,
+                    39.877,
+                    40.855
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3815,13 +4094,13 @@
             "documented-suppression": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 38.389,
+                "microsecondsPerBatch": 39.231,
                 "sampleMicrosecondsPerBatch": [
-                    38.233,
-                    38.29,
-                    38.389,
-                    38.408,
-                    38.497
+                    38.767,
+                    39.151,
+                    39.231,
+                    39.986,
+                    40.712
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3829,13 +4108,13 @@
             "boundary-manual": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 38.239,
+                "microsecondsPerBatch": 39.186,
                 "sampleMicrosecondsPerBatch": [
-                    38.233,
-                    38.237,
-                    38.239,
-                    38.38,
-                    38.68
+                    38.665,
+                    39.133,
+                    39.186,
+                    39.902,
+                    41.588
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3843,13 +4122,13 @@
             "boundary-assert": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 38.293,
+                "microsecondsPerBatch": 39.532,
                 "sampleMicrosecondsPerBatch": [
-                    38.145,
-                    38.204,
-                    38.293,
-                    38.319,
-                    38.499
+                    38.668,
+                    39.134,
+                    39.532,
+                    40.029,
+                    41.019
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3857,13 +4136,13 @@
             "boundary-local-helpers": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 38.597,
+                "microsecondsPerBatch": 39.452,
                 "sampleMicrosecondsPerBatch": [
-                    38.392,
-                    38.573,
-                    38.597,
-                    38.623,
-                    38.646
+                    38.958,
+                    39.292,
+                    39.452,
+                    40.189,
+                    41.185
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3871,13 +4150,13 @@
             "repeated-defensive": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 85.769,
+                "microsecondsPerBatch": 87.665,
                 "sampleMicrosecondsPerBatch": [
-                    85.406,
-                    85.742,
-                    85.769,
-                    85.823,
-                    86.344
+                    86.406,
+                    87.513,
+                    87.665,
+                    89.232,
+                    91.458
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3885,13 +4164,13 @@
             "validated-dto": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 39.128,
+                "microsecondsPerBatch": 39.836,
                 "sampleMicrosecondsPerBatch": [
-                    38.827,
-                    39.078,
-                    39.128,
-                    39.194,
-                    39.262
+                    39.388,
+                    39.823,
+                    39.836,
+                    40.611,
+                    42.01
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"

@@ -849,10 +849,16 @@ function magoAnalysisSummary(string $path, array $subdirectories): array
             $file = basename($fullPath);
             $level = strtolower((string)($issue['level'] ?? 'unknown'));
             $code = (string)($issue['code'] ?? 'unknown');
-            $files[$file] ??= ['total' => 0, 'levels' => [], 'codes' => []];
+            $line = $issue['annotations'][0]['span']['start']['line'] ?? null;
+            $files[$file] ??= ['total' => 0, 'levels' => [], 'codes' => [], 'issues' => []];
             $files[$file]['total']++;
             $files[$file]['levels'][$level] = ($files[$file]['levels'][$level] ?? 0) + 1;
             $files[$file]['codes'][$code] = ($files[$file]['codes'][$code] ?? 0) + 1;
+            $files[$file]['issues'][] = [
+                'code' => $code,
+                'fileBasename' => $file,
+                'normalizedLine' => is_int($line) ? normalizedDiagnosticSourceLine($fullPath, $line) : null,
+            ];
             $total++;
         }
         ksort($files);

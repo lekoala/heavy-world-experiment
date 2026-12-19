@@ -114,7 +114,7 @@ foreach ($evolutionRows as $rowValue) {
     $testImpact = gpArray($footprint['testImpact'] ?? null, 'migration test impact');
     gpNeed(($testImpact['behavioralProbesAdded'] ?? null) === 2, 'each corrected migration must add valid and invalid behavioral probes');
     $diagnosticDelta = gpArray($row['diagnostics'] ?? null, 'migration diagnostic delta');
-    gpNeed(isset($diagnosticDelta['baselineRawIssues'], $diagnosticDelta['correctedMigrationIssues'], $diagnosticDelta['introduced'], $diagnosticDelta['resolved']), 'migration diagnostics must separate baseline, corrected, introduced and resolved counts');
+    gpNeed(isset($diagnosticDelta['baselineRawIssues'], $diagnosticDelta['correctedMigrationIssues'], $diagnosticDelta['introduced'], $diagnosticDelta['resolved'], $diagnosticDelta['netIncrease'], $diagnosticDelta['netDecrease'], $diagnosticDelta['introducedIdentities'], $diagnosticDelta['resolvedIdentities']), 'migration diagnostics must separate baseline, corrected, introduced/resolved identities and net counts');
 }
 
 $strictManual = gpEvolutionRow($evolutionRows, 'strict-sku-format', 'boundary-manual');
@@ -132,6 +132,9 @@ gpNeed((gpArray($decimalDefensive['footprint'] ?? null, 'decimal defensive footp
 gpNeed((gpArray($decimalDto['footprint'] ?? null, 'decimal dto footprint')['validationOrNarrowingLocationsModified'] ?? null) === 1, 'decimal DTO migration must touch one establishment location');
 $optionalManual = gpEvolutionRow($evolutionRows, 'optional-unit-price', 'boundary-manual');
 gpNeed((gpArray($optionalManual['footprint'] ?? null, 'optional manual footprint')['phpdocContractLocationsModified'] ?? null) === 3, 'optional-price manual migration must expose PHPDoc contract ripple');
+$optionalManualDiagnostics = gpArray($optionalManual['diagnostics'] ?? null, 'optional manual diagnostics');
+gpNeed(($optionalManualDiagnostics['introduced'] ?? null) === 1 && ($optionalManualDiagnostics['resolved'] ?? null) === 1, 'optional manual migration must show simultaneous introduced and resolved diagnostics hidden by the net count');
+gpNeed(($optionalManualDiagnostics['netIncrease'] ?? null) === 0 && ($optionalManualDiagnostics['netDecrease'] ?? null) === 0, 'optional manual net diagnostic count must remain unchanged');
 
 $decimalPhpdoc = gpEvolutionRow($evolutionRows, 'decimal-unit-price', 'phpdoc-shape');
 $incompleteDecimal = gpArray(gpArray($decimalPhpdoc['incompleteMigration'] ?? null, 'incomplete decimal')['validEvolvedInput'] ?? null, 'incomplete decimal valid');
