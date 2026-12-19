@@ -24,7 +24,9 @@ Heavy World repeatedly compared implementations that produced equivalent results
 - persistence without lifecycle isolation is incorrect, not merely risky: identity, callbacks, static state, cached fragments and transactions verifiably crossed requests;
 - an individually efficient transaction can reduce coordinated throughput when it holds a contended row lock while performing independent work;
 - one SQL statement is not inherently cheaper than several: independent to-many joins transferred 3,000 rows where grouped loading transferred 1,400 rows for the same canonical result, increasing logical payload volume;
-- for summary-shaped reads, the largest win came from not materializing detail that the consumer did not need, not merely from loading that detail more efficiently.
+- for summary-shaped reads, the largest win came from not materializing detail that the consumer did not need, not merely from loading that detail more efficiently;
+- analyzer-clean consumption is not proof that a semantic guarantee was established or preserved: precise PHPDoc can document an assumption while runtime defects propagate;
+- observation itself is a boundary decision: detailed instrumentation can preserve workload ranking while materially changing measured cost ratios.
 
 These results do not establish universal timing ratios. They establish mechanisms. Timings are local measurements; the structural counters, correctness proofs and validity conditions are the portable evidence.
 
@@ -195,7 +197,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - no contamination across scenarios;
 - explicit behavior when restoration or writer coordination fails.
 
-**Evidence:** [fixture lifecycle](../experiments/fixture-lifecycle/README.md), [cross-process isolation](../experiments/cross-process-isolation/README.md), [`matrix-small-w1.json`](../benchmarks/results/matrix-small-w1.json), [`cross-process-http-matrix.json`](../benchmarks/results/cross-process-http-matrix.json).
+**Evidence:** [fixture lifecycle](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/fixture-lifecycle/README.md), [cross-process isolation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/cross-process-isolation/README.md), [`matrix-small-w1.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/matrix-small-w1.json), [`cross-process-http-matrix.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/cross-process-http-matrix.json).
 
 ### 6.2 Transactions, unit of work and invariants
 
@@ -228,7 +230,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - correct behavior under concurrent writers;
 - no dirty unit-of-work reuse after a business failure.
 
-**Evidence:** [transaction cost](../experiments/transaction-cost/README.md), [Doctrine unit of work](../experiments/doctrine-unit-of-work/README.md), [`transaction-cost.json`](../benchmarks/results/transaction-cost.json), [`doctrine-uow-correctness.json`](../benchmarks/results/doctrine-uow-correctness.json).
+**Evidence:** [transaction cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/transaction-cost/README.md), [Doctrine unit of work](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/doctrine-unit-of-work/README.md), [`transaction-cost.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/transaction-cost.json), [`doctrine-uow-correctness.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/doctrine-uow-correctness.json).
 
 ### 6.3 SQL demand, latency and query shape
 
@@ -261,7 +263,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - no hidden per-execution SQL annotation defeating aggregation;
 - correct behavior for skewed parameters and generic plans.
 
-**Evidence:** [query cost](../experiments/query-cost/README.md), [query plans](../experiments/query-plans/README.md), [infrastructure sensitivity](../experiments/infra-sensitivity/README.md), [query lifecycle](../experiments/query-lifecycle/README.md), [`infra-sensitivity.json`](../benchmarks/results/infra-sensitivity.json).
+**Evidence:** [query cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/query-cost/README.md), [query plans](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/query-plans/README.md), [infrastructure sensitivity](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/infra-sensitivity/README.md), [query lifecycle](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/query-lifecycle/README.md), [`infra-sensitivity.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/infra-sensitivity.json).
 
 ### 6.4 Read representation and projections
 
@@ -294,7 +296,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - no weakening of business invariants to create convenient fixture data;
 - no false equivalence between logical payload proxies and network bytes.
 
-**Evidence:** [representation tax](../experiments/representation-tax/README.md), [`representation-tax.json`](../benchmarks/results/representation-tax.json).
+**Evidence:** [representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md), [`representation-tax.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/representation-tax.json).
 
 ### 6.5 Caching, memoization and reuse
 
@@ -327,7 +329,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - explicit freshness limitation toward external writes;
 - no silent cross-scope sharing.
 
-**Evidence:** [memoization cost](../experiments/memoization-cost/README.md), [scoped cache correctness](../experiments/scoped-cache-correctness/README.md), [result cache cost](../experiments/result-cache-cost/README.md).
+**Evidence:** [memoization cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/memoization-cost/README.md), [scoped cache correctness](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/scoped-cache-correctness/README.md), [result cache cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/result-cache-cost/README.md).
 
 ### 6.6 Persistent runtimes and resource ownership
 
@@ -361,7 +363,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - explicit behavior after cleanup failure;
 - no false claim that persistent PHP state is shared across FPM workers.
 
-**Evidence:** [runtime shift](runtime-shift.md), [`runtime-shift-matrix.json`](../benchmarks/results/runtime-shift-matrix.json), [`runtime-shift-strategies.json`](../benchmarks/results/runtime-shift-strategies.json), [`runtime-shift-persistent-pdo.json`](../benchmarks/results/runtime-shift-persistent-pdo.json).
+**Evidence:** [runtime shift](runtime-shift.md), [`runtime-shift-matrix.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-matrix.json), [`runtime-shift-strategies.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-strategies.json), [`runtime-shift-persistent-pdo.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-persistent-pdo.json).
 
 ### 6.7 Coordination and throughput
 
@@ -393,7 +395,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - externally verified business state after concurrent execution;
 - no confusion between a synchronized finite batch and open-loop steady-state capacity.
 
-**Evidence:** [coordination tax](../experiments/coordination-tax/README.md), [`coordination-tax.json`](../benchmarks/results/coordination-tax.json).
+**Evidence:** [coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md), [`coordination-tax.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/coordination-tax.json).
 
 ### 6.8 Abstractions, frameworks and granularity
 
@@ -425,7 +427,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - diagnostic guarantees that are removed only deliberately;
 - no universal claim from a microbenchmark or single OPcache mode.
 
-**Evidence:** [optimization transfer](optimization-transfer.md), [DI transfer](../experiments/di-transfer/README.md), [template transfer](../experiments/tpl-transfer/README.md), [template cost](../experiments/template-cost/README.md).
+**Evidence:** [optimization transfer](optimization-transfer.md), [DI transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/di-transfer/README.md), [template transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/tpl-transfer/README.md), [template cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/template-cost/README.md).
 
 ## 7. A compact decision framework
 
@@ -466,27 +468,27 @@ Classification meanings:
 
 | Claim | Status | Evidence | Validity and limitations |
 | --- | --- | --- | --- |
-| Fixture reconstruction can often be replaced by cheaper equivalent isolation | Demonstrated | 57→1 world constructions, 50/50 scenarios, 36.1× wall ratio in [fixture lifecycle](../experiments/fixture-lifecycle/README.md); restoration mechanism evidence in [cross-process](../experiments/cross-process-isolation/README.md) | Controlled isolation perimeter; mutation rate and writer coordination decide which restoration variant fits |
-| Parallelism can multiply rather than amortize expensive setup | Demonstrated | four-worker fixture duplication in [parallelism findings](findings.md#parallelism--initial-measured-evidence); suite-quality inversion in [parallel E2E](../experiments/parallel-e2e/README.md) | High per-worker preparation cost relative to case cost; speedups are run properties, not architecture proof |
-| Transaction ownership should follow the public use case unless independent recovery is required | Demonstrated within the measured model | 60% transaction-control reduction in [transaction cost](../experiments/transaction-cost/README.md); savepoint recovery boundary documented | Does not remove savepoints where continuing after an inner SQL error is required |
-| A single ORM flush does not need an additional transaction wrapper for atomicity alone | Demonstrated for the measured flush shape | [Doctrine unit of work](../experiments/doctrine-unit-of-work/README.md) | Writes must be deferred through the unit of work; control counts do not prove atomicity for mixed autocommit writes |
-| Query-count growth and repeated demand can be measured as structural signals even when results are correct | Demonstrated | [query cost](../experiments/query-cost/README.md) and [memoization](../experiments/memoization-cost/README.md) | Diagnostics have recorder boundaries; exact-SQL aggregation can be defeated by per-execution annotations |
-| Infrastructure latency amplifies round-trip-heavy shapes disproportionately | Demonstrated in comparative sensitivity | N+1/constant-count ratio widened from 7.6× locally to 36–42× under controlled latency in [infra sensitivity](../experiments/infra-sensitivity/README.md) | Absolute values environment-dependent; PostgreSQL wire over TCP loopback proxy |
-| Cache correctness depends on semantic invalidation and transaction boundaries | Demonstrated | committed mutation, rollback, savepoint and alias scenarios in [scoped cache correctness](../experiments/scoped-cache-correctness/README.md) | Scope-local freshness toward external writes is a defining limitation, not a defect |
-| Fragment caching can cost more than optimized uncached rendering | Demonstrated in the measured page workload | fragment cache IO dominated small render savings in [result cache](../experiments/result-cache-cost/README.md); page cache was the clear winner at zero mutation | Shared filesystem backend, fixed 100-product workload; backend IO ratio is environment-dependent |
-| Library optimization transfer is bounded by what the library does not control | Demonstrated | call-count reductions but variable cold-start transfer in [DI transfer](../experiments/di-transfer/README.md); consumer granularity dominating in [template transfer](../experiments/tpl-transfer/README.md) | Synthetic graphs/templates, pinned revisions, explicit OPcache/assertion environments |
+| Fixture reconstruction can often be replaced by cheaper equivalent isolation | Demonstrated | 57→1 world constructions, 50/50 scenarios, 36.1× wall ratio in [fixture lifecycle](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/fixture-lifecycle/README.md); restoration mechanism evidence in [cross-process](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/cross-process-isolation/README.md) | Controlled isolation perimeter; mutation rate and writer coordination decide which restoration variant fits |
+| Parallelism can multiply rather than amortize expensive setup | Demonstrated | four-worker fixture duplication in [parallelism findings](findings.md#parallelism--initial-measured-evidence); suite-quality inversion in [parallel E2E](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/parallel-e2e/README.md) | High per-worker preparation cost relative to case cost; speedups are run properties, not architecture proof |
+| Transaction ownership should follow the public use case unless independent recovery is required | Demonstrated within the measured model | 60% transaction-control reduction in [transaction cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/transaction-cost/README.md); savepoint recovery boundary documented | Does not remove savepoints where continuing after an inner SQL error is required |
+| A single ORM flush does not need an additional transaction wrapper for atomicity alone | Demonstrated for the measured flush shape | [Doctrine unit of work](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/doctrine-unit-of-work/README.md) | Writes must be deferred through the unit of work; control counts do not prove atomicity for mixed autocommit writes |
+| Query-count growth and repeated demand can be measured as structural signals even when results are correct | Demonstrated | [query cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/query-cost/README.md) and [memoization](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/memoization-cost/README.md) | Diagnostics have recorder boundaries; exact-SQL aggregation can be defeated by per-execution annotations |
+| Infrastructure latency amplifies round-trip-heavy shapes disproportionately | Demonstrated in comparative sensitivity | N+1/constant-count ratio widened from 7.6× locally to 36–42× under controlled latency in [infra sensitivity](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/infra-sensitivity/README.md) | Absolute values environment-dependent; PostgreSQL wire over TCP loopback proxy |
+| Cache correctness depends on semantic invalidation and transaction boundaries | Demonstrated | committed mutation, rollback, savepoint and alias scenarios in [scoped cache correctness](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/scoped-cache-correctness/README.md) | Scope-local freshness toward external writes is a defining limitation, not a defect |
+| Fragment caching can cost more than optimized uncached rendering | Demonstrated in the measured page workload | fragment cache IO dominated small render savings in [result cache](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/result-cache-cost/README.md); page cache was the clear winner at zero mutation | Shared filesystem backend, fixed 100-product workload; backend IO ratio is environment-dependent |
+| Library optimization transfer is bounded by what the library does not control | Demonstrated | call-count reductions but variable cold-start transfer in [DI transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/di-transfer/README.md); consumer granularity dominating in [template transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/tpl-transfer/README.md) | Synthetic graphs/templates, pinned revisions, explicit OPcache/assertion environments |
 | Runtime persistence removes repeated initialization but makes lifecycle correctness mandatory | Demonstrated | leakage negative control, reset contract, worker replacement and saturation in [runtime shift](runtime-shift.md) | Small synthetic application, one/few workers, local PostgreSQL; not a framework benchmark |
 | Application lifetime and connection lifetime are separable | Demonstrated within the resource matrix | reused connection plus rebuilt application captured nearly all SQL-touching latency reduction in the small connection-bound graph | Single-run attribution and small graph; not general evidence that application persistence is unimportant |
-| Lock scope is a system-level interference cost under contended rows | Demonstrated | goodput reductions under popular/hot-row contention in [coordination tax](../experiments/coordination-tax/README.md) | Finite synchronized batch, controlled CPU work, PostgreSQL read-committed; open-loop capacity remains untested |
+| Lock scope is a system-level interference cost under contended rows | Demonstrated | goodput reductions under popular/hot-row contention in [coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) | Finite synchronized batch, controlled CPU work, PostgreSQL read-committed; open-loop capacity remains untested |
 | Deadlock retry correctness does not imply throughput recovery | Demonstrated in adversarial workload | retries raised success counts but consumed large repeated work in the same experiment | Deliberate upper-bound collision ordering, no backoff; not a normal-workload prediction |
-| SQL statement count alone cannot price a correct read | Demonstrated | fetch join 3,000 rows/361,149 logical payload bytes versus grouped 1,400 rows/37,268 in [representation tax](../experiments/representation-tax/README.md) | Fixed 100×10×3 cardinality, local PostgreSQL, logical payload proxy rather than wire bytes |
+| SQL statement count alone cannot price a correct read | Demonstrated | fetch join 3,000 rows/361,149 logical payload bytes versus grouped 1,400 rows/37,268 in [representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) | Fixed 100×10×3 cardinality, local PostgreSQL, logical payload proxy rather than wire bytes |
 | View-specific projection is different from better loading | Demonstrated | summary R8: 100 rows/4,692 logical payload bytes versus grouped R6: 1,400 rows/37,268 for the same canonical summaries | Fixed page and aggregate shape; does not impose complete CQRS |
 | Boundary alignment explains many otherwise separate taxes | Supported interpretation | recurs across lifecycle, caching, runtime, transaction, coordination and representation evidence | Not a law; it is an explanatory model that must yield to contrary evidence |
-| Guarantee propagation depends on representation ownership and mutation perimeter | Demonstrated within the small pipeline | trusted-array reuse propagated post-establishment breaches silently, repeated defensive narrowing caught them locally, and validated readonly DTO construction prevented the tested post-construction mutation in [guarantee propagation](../experiments/guarantee-propagation/README.md) | Small pipeline and harness-controlled defects; does not prove batch invariants or all object designs |
+| Guarantee propagation depends on representation ownership and mutation perimeter | Demonstrated within the small pipeline | trusted-array reuse propagated post-establishment breaches silently, repeated defensive narrowing caught them locally, and validated readonly DTO construction prevented the tested post-construction mutation in [guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) | Small pipeline and harness-controlled defects; does not prove batch invariants or all object designs |
 | Contract-evolution ripple follows guarantee ownership | Demonstrated within focused migration copies | strict sku: one or two boundary/DTO source locations versus four defensive consumer locations; decimal representation: one or two boundary/DTO locations versus five defensive locations in the same experiment | One plausible minimal migration per implementation; textual diff locations, not total complexity |
 | Eliminate/reuse/displace/conceal is a useful response taxonomy | Supported interpretation | examples in optimization transfer, memoization, runtime, restoration and representation phases | Categories overlap and do not replace measurement |
 | Lock ordering, backoff, admission control and hot-row redesign improve coordination economics | Open hypothesis | motivated but not measured by coordination phase | Requires targeted follow-up experiments |
-| Observation cost can exceed its diagnostic value | Open hypothesis | proposed Observation Tax; [PR #28](https://github.com/lekoala/heavy-world-experiment/pull/28) showed diagnostics can distort measurement | No dedicated matrix exists |
+| Observation cost, fidelity and evidence availability are separable | Demonstrated at feasibility scope | exact in-contract structural fidelity with distinct collection/retention/export costs in [observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md); detailed instrumentation preserved rankings but distorted ratios | Small local SQL/loop probe; no full diagnostic-consumer, concurrency or Zendtop matrix |
 | Asynchronous delivery displaces rather than eliminates work | Open hypothesis | proposed Delivery Tax | No outbox/job-matrix evidence exists |
 | Laboratory conclusions transfer to real applications | Open hypothesis by default | Phase IV shows transfer must be measured; roadmap proposes real-application validation | Must be validated application by application |
 
@@ -496,9 +498,13 @@ The existing evidence does not answer every important question. The following di
 
 ### The Observation Tax
 
+**Status:** feasibility demonstrated; focused follow-up justified but not yet executed.
+
 **Distinct mechanism:** measurement itself changes CPU, memory, latency and sometimes behavior. The relevant unit is not only overhead but information gained per unit of overhead.
 
-**Why not redundant:** existing experiments use observers but do not systematically compare observation levels O0–O5 or their diagnostic value.
+**What is already established:** structural fidelity, collection, retention and export costs can be separated; lightweight counters, detailed fingerprints and retained events provide different evidence under different contracts; rank preservation does not prove temporal fidelity.
+
+**Remaining uncertainty:** independent diagnostic utility. A blinded consumer should receive only observation artifacts and be compared with hidden ground truth, while the SQL and tight-loop cores use controlled repetition. Concurrency polling and Zendtop remain small annexes rather than a Cartesian matrix.
 
 **Useful question:** which diagnostics should be always-on in development, CI or production, and which must remain opt-in?
 
@@ -525,6 +531,16 @@ The existing evidence does not answer every important question. The following di
 **Why not redundant:** Heavy World already pays verification costs, but does not measure how much verification is enough or when continuous verification is inferior to scheduled/exhaustive verification.
 
 **Useful question:** which correctness evidence must be continuous, which can be sampled, and which belongs only in dedicated correctness suites?
+
+### Validation economics
+
+**Status:** active measured experiment; not yet consolidated into this synthesis.
+
+**Distinct mechanism:** validation itself has a lifecycle and boundary. Editing-loop feedback, integration authorization, dependency discovery, test selection and diagnostic explanation are different kinds of validation work with different guarantees.
+
+**Why not redundant:** fixture lifecycle measures application state preparation; execution-boundary verification asks which checks are necessary. Validation economics asks how much validation evidence a change-driven workflow needs, when that evidence becomes trustworthy, and what partial validation may never claim.
+
+**Useful question:** how can developers and coding agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? See the in-progress [validation economics experiment](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md); do not treat its scaffolding or partial measurements as consolidated conclusions until the experiment is complete.
 
 ### Abstraction boundaries
 
@@ -568,9 +584,11 @@ The repository documents should keep distinct editorial roles:
 
 | Document or output | Role |
 | --- | --- |
+| [`index.html`](index.html), [`pages/`](pages/) and curated public reports such as [`coordination-tax.md`](coordination-tax.md) and [`observation-tax.md`](observation-tax.md) | public presentation, polished experiment reviews and GitHub Pages entry points |
 | [`overview.md`](overview.md) | quick discovery and narrative entry point |
 | [`findings.md`](findings.md) | verified conclusions, validity conditions and evidence lookup |
 | `synthesis.md` | architectural interpretation, practical reference and evidence map |
+| Experiment `README.md` files | complete protocol, measurements, validity conditions and reproduction detail |
 | Future article | much shorter narrative built around three or four concrete examples |
 
 This file is therefore intentionally a reference manual rather than the article itself.
@@ -607,4 +625,4 @@ The strongest lesson of Heavy World is not a benchmark ranking. It is a discipli
 
 ---
 
-See also: [What Heavy World Taught Us](overview.md), [Findings index](findings.md), [Optimization transfer](optimization-transfer.md), [Runtime shift](runtime-shift.md), [Coordination tax](../experiments/coordination-tax/README.md), [Representation tax](../experiments/representation-tax/README.md), [Guarantee propagation](../experiments/guarantee-propagation/README.md).
+See also: [What Heavy World Taught Us](overview.md), [Findings index](findings.md), [Optimization transfer](optimization-transfer.md), [Runtime shift](runtime-shift.md), [Coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md), [Representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md), [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md).

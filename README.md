@@ -16,7 +16,7 @@ Repository mocks
 
 Same database. Same services. Same business invariants. Less unnecessary work.
 
-**Start here: [What Heavy World Taught Us](docs/overview.md)** — the seven-phase narrative in a three-minute read. For the practical architectural synthesis, evidence map and developer checklist, read [The Cost of Work You Didn't Need to Do](docs/synthesis.md). Phase IV synthesis: [The Optimization Transfer](docs/optimization-transfer.md); Phase V: [The Runtime Shift](docs/runtime-shift.md).
+**Start here: [What Heavy World Taught Us](docs/overview.md)** — the measured phase narrative in a three-minute read. For the practical architectural synthesis, evidence map and developer checklist, read [The Cost of Work You Didn't Need to Do](docs/synthesis.md). The polished public entry point is the [GitHub Pages site](https://lekoala.github.io/heavy-world-experiment/).
 
 Initial experiment — PostgreSQL 18.7, small profile, single worker. Raw reproducible benchmark results are available in [`benchmarks/results/`](benchmarks/results/).
 
@@ -24,7 +24,7 @@ Initial experiment — PostgreSQL 18.7, small profile, single worker. Raw reprod
 
 Heavy World Experiment is an empirical laboratory for integration testing architecture. Kaly is the current technical support, not the object being promoted: the questions and measurements should remain useful to teams using Symfony, Laravel, Doctrine or another runtime.
 
-The permanent experimental axes are:
+The experimental map is now broader than the original fixture-lifecycle axis:
 
 | Experiment | Question studied | Current state |
 |---|---|---|
@@ -32,9 +32,14 @@ The permanent experimental axes are:
 | Parallelism | When do additional workers become counter-productive? | Initial measured evidence |
 | Transaction cost | Which transaction boundaries are really necessary? | Measured experiment |
 | Cross-process isolation | Which committed-world restoration lifecycle fits each mutation workload? | Measured experiment plus P0 restoration consolidation |
-| Query cost | How can SQL work amplification be detected? | Axis reserved for measured experiments |
-| Query plans | How can data-access strategies be protected? | Axis reserved for measured experiments |
-| Validation economics | How can developers and agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? | Protocol under review ([validation-economics](experiments/validation-economics/README.md)) |
+| Query cost | How can SQL work amplification be detected? | Measured experiment |
+| Query plans | How can data-access strategies be protected? | Measured experiment |
+| Runtime shift | Which costs and obligations move when the application survives across requests? | Measured experiment |
+| Coordination tax | What happens when efficient operations contend for shared state? | Measured experiment |
+| Representation tax | What does the shape of the same correct read result cost? | Measured experiment |
+| Rigor and guarantee propagation | What does it cost to establish, preserve and evolve correctness guarantees? | Feasibility prototype plus measured propagation experiment |
+| Observation tax | What does measurement cost, distort and reveal? | Feasibility probe measured; focused follow-up not yet run |
+| Validation economics | How can developers and agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? | Active measured experiment; conclusions not yet consolidated ([validation-economics](experiments/validation-economics/README.md)) |
 
 No conclusion is published for an axis without measured artifacts. Results must distinguish measurements from extrapolations, preserve counterexamples and keep business invariants constant across compared strategies.
 
@@ -93,7 +98,16 @@ The Docker Compose service exposes PostgreSQL on `127.0.0.1:55432` with database
 
 Strategy B is kept because negative evidence matters: it reproducibly fails isolation-sensitive scenarios and must never be presented as a valid fast alternative.
 
-## Evidence
+## Evidence and documentation
+
+Entry points:
+
+- [docs/overview.md](docs/overview.md) — short measured-phase narrative and boundary-alignment checklist;
+- [docs/synthesis.md](docs/synthesis.md) — cross-phase architectural synthesis, practical playbooks, evidence map and research gaps;
+- [docs/findings.md](docs/findings.md) — verified conclusions index with validity conditions and evidence links;
+- [GitHub Pages](https://lekoala.github.io/heavy-world-experiment/) — public polished entry point and illustrated phase reviews.
+
+Measured phases and major experiments:
 
 - [experiments/fixture-lifecycle/README.md](experiments/fixture-lifecycle/README.md) — detailed first experiment report;
 - [experiments/cross-process-isolation/README.md](experiments/cross-process-isolation/README.md) — committed-world restoration across HTTP and process boundaries;
@@ -106,10 +120,17 @@ Strategy B is kept because negative evidence matters: it reproducibly fails isol
 - [experiments/parallel-e2e/README.md](experiments/parallel-e2e/README.md) — parallelization speedup versus suite quality, fixture-cost multiplication and latency overlap;
 - [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
 - [experiments/coordination-tax/README.md](experiments/coordination-tax/README.md) — concurrent business-operation goodput, lock scope, transaction shape and deadlock retry economics;
-- [experiments/representation-tax/README.md](experiments/representation-tax/README.md) — relational, transfer, materialization, transformation and memory-retention costs of canonical read representations;
+- [experiments/representation-tax/README.md](experiments/representation-tax/README.md) — relational, transfer, materialization, transformation and memory-retention costs of canonical read representations.
+
+Cross-cutting and active work:
+
+- [experiments/rigor-tax/README.md](experiments/rigor-tax/README.md) — validation, coercion, fallback, analyzer confidence and filesystem guarantee feasibility evidence;
 - [experiments/guarantee-propagation/README.md](experiments/guarantee-propagation/README.md) — end-to-end guarantee propagation, contract-evolution ripple and diagnostic relevance;
-- [docs/synthesis.md](docs/synthesis.md) — cross-phase architectural synthesis, practical playbooks, evidence map and research gaps;
-- [docs/findings.md](docs/findings.md) — concise cross-experiment findings;
+- [experiments/observation-tax/README.md](experiments/observation-tax/README.md) — observation cost, fidelity, evidence availability and instrumentation distortion feasibility evidence;
+- [experiments/validation-economics/README.md](experiments/validation-economics/README.md) — active validation-workflow experiment; partial measurements are not yet consolidated conclusions.
+
+Repository mechanics and raw evidence:
+
 - [docs/architecture.md](docs/architecture.md) — resource, transaction and instrumentation ownership;
 - [benchmarks/methodology.md](benchmarks/methodology.md) — measurement rules and limits;
 - [benchmarks/results/](benchmarks/results/) — raw measured JSON artifacts;

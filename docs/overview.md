@@ -1,6 +1,6 @@
 # What Heavy World Taught Us
 
-*Seven phases of experimentation. One principle: do only the work that is necessary, at the right level, with the right guarantees.*
+*Seven measured phases plus cross-cutting annexes. One principle: do only the work that is necessary, at the right boundary, with the right guarantees.*
 
 Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering and runtime profiling.
 
@@ -66,7 +66,7 @@ Runtime profiling also revealed additional redundant work, leading to further im
 
 **Lesson:** Optimize both the implementation of an abstraction and the way it is used. Measure how much of each improvement actually transfers.
 
-[Dependency injection experiment](../experiments/di-transfer/README.md) · [Template rendering experiment](../experiments/tpl-transfer/README.md)
+[Dependency injection experiment](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/di-transfer/README.md) · [Template rendering experiment](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/tpl-transfer/README.md)
 
 ## Phase V — The Runtime Shift
 
@@ -94,7 +94,7 @@ Deadlock recovery is also not economically neutral. In an adversarial opposing-o
 
 **Lesson:** Measure successful business throughput under real contention. Keep critical sections short, make lock ordering and retry policy explicit, and do not confuse individual operation latency with coordinated system goodput.
 
-[Coordination tax experiment](../experiments/coordination-tax/README.md)
+[Coordination tax public report](coordination-tax.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md)
 
 ## Phase VII — The Representation Tax
 
@@ -108,20 +108,8 @@ Representation also becomes runtime state. Releasing the canonical result does n
 
 **Lesson:** Model rows, logical payload volume, materialized objects, transformation work and retention separately. Load necessary data better, and do not load detail that the requested view does not need.
 
-[Representation tax experiment](../experiments/representation-tax/README.md)
+[Representation tax public report](representation-tax.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md)
 
-
-## Rigor Tax — Guarantee Propagation & Contract Evolution
-
-**What does it cost to establish a guarantee once, preserve it across consumers, and maintain it when the contract evolves?**
-
-The complete follow-up phase makes the trust model concrete. Documentation-only array shapes can be analyzer-clean while semantic defects propagate silently from untrusted input. Boundary validation establishes the input contract, but mutable arrays do not preserve it after uncontrolled mutation. A trusted internal producer can remove repeated downstream validation, yet the cost is moved and amortized rather than eliminated: the producer still performs the establishment checks.
-
-Post-establishment breaches define the validity perimeter. Trusted-array reuse propagates a negative quantity silently; repeated defensive narrowing catches it in each consumer but multiplies narrowing work; validated readonly DTO construction rejects invalid producer output and prevents the tested post-construction mutation. Contract evolution shows the ownership ripple: a stricter sku invariant touches one or two centralized boundary/DTO locations versus four defensive consumer locations, while decimal representation conversion touches one or two centralized locations versus five defensive locations. A consumer-scoped uniqueness rule is the counterexample: one local consumer location is appropriate in every implementation.
-
-**Lesson:** A guarantee has a scope, an owner and a lifetime. Analyzer confidence, runtime enforcement and semantic preservation are separate; evolve contracts where the guarantee is owned, not merely where a warning appears.
-
-[Guarantee propagation experiment](../experiments/guarantee-propagation/README.md)
 
 ## Exploratory annex — The Rigor Tax
 
@@ -133,8 +121,19 @@ Filesystem guarantees make the boundary problem concrete. A checked non-atomic w
 
 **Lesson:** The cost of proving correctness should be proportional to the guarantee actually required. Validate at the trust boundary, distinguish analyzer visibility from runtime enforcement, and choose filesystem mechanisms according to the consumer contract rather than maximum theoretical robustness.
 
-[Rigor tax feasibility prototype](../experiments/rigor-tax/README.md)
+[Rigor tax public report](rigor-tax.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md)
 
+## Consolidation — Guarantee propagation and contract evolution
+
+**What does it cost to establish a guarantee once, preserve it across consumers, and maintain it when the contract evolves?**
+
+The complete follow-up phase makes the trust model concrete. Documentation-only array shapes can be analyzer-clean while semantic defects propagate silently from untrusted input. Boundary validation establishes the input contract, but mutable arrays do not preserve it after uncontrolled mutation. A trusted internal producer can remove repeated downstream validation, yet the cost is moved and amortized rather than eliminated: the producer still performs the establishment checks.
+
+Post-establishment breaches define the validity perimeter. Trusted-array reuse propagates a negative quantity silently; repeated defensive narrowing catches it in each consumer but multiplies narrowing work; validated readonly DTO construction rejects invalid producer output and prevents the tested post-construction mutation. Contract evolution shows the ownership ripple: a stricter sku invariant touches one or two centralized boundary/DTO locations versus four defensive consumer locations, while decimal representation conversion touches one or two centralized locations versus five defensive locations. A consumer-scoped uniqueness rule is the counterexample: one local consumer location is appropriate in every implementation.
+
+**Lesson:** A guarantee has a scope, an owner and a lifetime. Analyzer confidence, runtime enforcement and semantic preservation are separate; evolve contracts where the guarantee is owned, not merely where a warning appears.
+
+[Guarantee propagation public report](guarantee-propagation.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md)
 
 ## Exploratory annex — The Observation Tax
 
@@ -146,24 +145,35 @@ The probe also demonstrates the fidelity trap: workload rankings survived instru
 
 **Lesson:** Treat observation as a contract with a cost and a decision value. Measure what is collected, what is retained, what is exported and what decision each level actually supports.
 
-[Observation tax feasibility probe](../experiments/observation-tax/README.md)
+[Observation tax public report](observation-tax.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md)
 
-## Four dimensions of execution cost
+## From cost dimensions to boundary alignment
 
-| Dimension  | Question                                   | Typical improvement                                 |
-| ---------- | ------------------------------------------ | --------------------------------------------------- |
-| Lifecycle  | How often is work performed?               | Reuse resources at their natural scope              |
-| Volume     | How much work is requested?                | Remove redundancy and group operations              |
-| Repetition | What happens when work is repeated?        | Reuse stable information where justified            |
-| Transfer   | Where does an improvement actually matter? | Optimize the dominant cost of the complete workload |
+The early experiments grouped execution cost into four dimensions: lifecycle, volume, repetition and transfer. Later phases showed that these dimensions are useful but insufficient. Coordination, representation, guarantees and observation cross them rather than fitting neatly inside them.
 
-These dimensions are complementary. Improving one does not automatically improve the others.
+The more robust reading is **boundary alignment**: align the boundary at which work happens with the lifetime of its inputs, the granularity of demand, the consumer's actual contract, the owner of the guarantee and the coordination it imposes on others.
 
-A faster database query does not solve excessive query demand. A faster template engine does not solve excessive rendering granularity. A faster fixture builder does not justify rebuilding fixtures unnecessarily.
+| Boundary | Practical question | Heavy World example |
+| --- | --- | --- |
+| Lifetime | How long may this object, connection, cache entry or fixture live? | rebuilding 57 fixture worlds versus one correctly isolated reference world |
+| Volume and granularity | How much work is demanded, and at what granularity? | 302 versus 4 SQL queries; item-level versus list-level template partials |
+| Placement | Where does work naturally belong? | initialization moved out of the persistent-request hot path; validation moved to the trust boundary |
+| Consumer contract | What shape and precision does the consumer actually need? | detailed entity graphs versus view-specific summary projections |
+| Guarantee ownership | Who establishes the invariant, where, and for how long? | mutable-array guarantees lost after post-boundary mutation versus readonly validated DTOs |
+| Coordination | Whom does the operation make wait? | lock-held application work reducing contended business goodput |
+| Observation | What evidence is collected, retained and exported? | counters, fingerprints and retained events with different cost/fidelity trade-offs |
+
+These boundaries overlap. The table is not a new classification system to memorize; it is a checklist for finding where apparently separate taxes come from.
+
+## Active frontier — Validation economics
+
+Validation economics is now an active measured experiment, but its conclusions are intentionally not consolidated here yet. The open question is how developers and coding agents can obtain sufficient validation evidence in the editing loop without mistaking partial validation for integration authorization.
+
+[Validation economics experiment](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md)
 
 ## A practical optimization methodology
 
-1. **Observe** — Measure a representative workload.
+1. **Observe** — Measure a representative workload, while treating observation itself as a cost and fidelity boundary.
 2. **Explain** — Identify the mechanisms responsible for its cost.
 3. **Question** — Determine whether the work is actually necessary.
 4. **Simplify** — Remove redundant operations and choose appropriate boundaries.
@@ -200,4 +210,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Guarantee propagation](../experiments/guarantee-propagation/README.md) · [Rigor tax prototype](../experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](../experiments/coordination-tax/README.md) · [Phase VII representation tax](../experiments/representation-tax/README.md) · [Observation tax](../experiments/observation-tax/README.md) · [Raw evidence](../benchmarks/results/)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) · [Rigor tax prototype](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) · [Phase VII representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) · [Observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md) · [Validation economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md) · [Raw evidence](https://github.com/lekoala/heavy-world-experiment/tree/main/benchmarks/results)

@@ -30,7 +30,7 @@ Measured artifacts:
 
 - [../../benchmarks/results/transaction-cost.json](../../benchmarks/results/transaction-cost.json) — Small and Standard benchmark matrix, five cycles per cell;
 - [../../benchmarks/results/transaction-cost-correctness.json](../../benchmarks/results/transaction-cost-correctness.json) — correctness, failure, concurrency and lock-wait matrix;
-- [../../benchmarks/results/ci-transaction-cost.json](../../benchmarks/results/ci-transaction-cost.json) — probe-sized CI artifact when the CI gate has run locally.
+- `benchmarks/results/ci-transaction-cost.json` — probe-sized CI artifact generated when the CI gate runs locally; intentionally not committed.
 
 Reproduce on a disposable PostgreSQL database:
 

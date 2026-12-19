@@ -17,7 +17,7 @@ The results of Phases I–IV are unchanged. No product change is proposed for `k
 
 ## 2. Laboratory
 
-The laboratory lives in [`experiments/runtime-shift`](../experiments/runtime-shift/README.md). It runs one synthetic HTTP application through eight runtime cells.
+The laboratory lives in [`experiments/runtime-shift`](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/runtime-shift/README.md). It runs one synthetic HTTP application through eight runtime cells.
 
 | Cell | Runtime | Application lifecycle | Corrective strategy |
 | --- | --- | --- | --- |
@@ -57,15 +57,15 @@ The DI amortization experiment distinguishes:
 
 Published artifacts:
 
-- [`runtime-shift-matrix.json`](../benchmarks/results/runtime-shift-matrix.json) — eight-runtime HTTP matrix;
-- [`runtime-shift-isolation.json`](../benchmarks/results/runtime-shift-isolation.json) — same-worker A/B/C/D/E probes;
-- [`runtime-shift-strategies.json`](../benchmarks/results/runtime-shift-strategies.json) — server-independent lifecycle cost of S1–S6;
-- [`runtime-shift-worker-supervision.json`](../benchmarks/results/runtime-shift-worker-supervision.json) — supervised replacement after an injected reset failure;
-- [`runtime-shift-persistent-pdo.json`](../benchmarks/results/runtime-shift-persistent-pdo.json) — PHP-FPM persistent-PDO backend identity and latency probe;
-- [`runtime-shift-amortization.json`](../benchmarks/results/runtime-shift-amortization.json) — direct PHP, dynamic Kaly DI and compiled Symfony DI in persistent HTTP workers;
-- [`runtime-shift-longevity-100.json`](../benchmarks/results/runtime-shift-longevity-100.json), [`runtime-shift-longevity-1000.json`](../benchmarks/results/runtime-shift-longevity-1000.json), [`runtime-shift-longevity-10000.json`](../benchmarks/results/runtime-shift-longevity-10000.json) — persistent-worker behavior;
-- [`runtime-shift-concurrency.json`](../benchmarks/results/runtime-shift-concurrency.json) — separate worker-count/client-concurrency probe;
-- [`runtime-shift-saturation.json`](../benchmarks/results/runtime-shift-saturation.json) — continuous closed-loop saturation matrix with repetitions, exact lane windows, machine CPU, client-saturation evidence, external fixture-row verification and raw latency samples.
+- [`runtime-shift-matrix.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-matrix.json) — eight-runtime HTTP matrix;
+- [`runtime-shift-isolation.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-isolation.json) — same-worker A/B/C/D/E probes;
+- [`runtime-shift-strategies.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-strategies.json) — server-independent lifecycle cost of S1–S6;
+- [`runtime-shift-worker-supervision.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-worker-supervision.json) — supervised replacement after an injected reset failure;
+- [`runtime-shift-persistent-pdo.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-persistent-pdo.json) — PHP-FPM persistent-PDO backend identity and latency probe;
+- [`runtime-shift-amortization.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-amortization.json) — direct PHP, dynamic Kaly DI and compiled Symfony DI in persistent HTTP workers;
+- [`runtime-shift-longevity-100.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-longevity-100.json), [`runtime-shift-longevity-1000.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-longevity-1000.json), [`runtime-shift-longevity-10000.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-longevity-10000.json) — persistent-worker behavior;
+- [`runtime-shift-concurrency.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-concurrency.json) — separate worker-count/client-concurrency probe;
+- [`runtime-shift-saturation.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-saturation.json) — continuous closed-loop saturation matrix with repetitions, exact lane windows, machine CPU, client-saturation evidence, external fixture-row verification and raw latency samples.
 
 Structural counters are primary evidence. Timings are single-machine measurements and include local HTTP, PostgreSQL and process noise.
 
@@ -310,7 +310,7 @@ Saturation appears primarily as queueing and tail-latency expansion rather than 
 
 Resource evidence is directional. At concurrency 16 W0, whole-machine busy CPU spans about 51–53% across the FrankenPHP repetitions, while the busiest load-generator lane stays below 66%; the high-throughput cells are therefore machine- and client-sensitive. CPU for `max_jobs=1` is not meaningful evidence because short-lived descendants can exit before `/proc` observation. Whole-machine busy CPU excludes IO wait; this matters for the transactional write cells. RSS deltas are retained in the raw artifact as diagnostic evidence only; they are not leak attribution.
 
-The repetitions are part of the evidence. Exact ratios are not universal constants, especially for W0 and IO-bound writes, but the workload ordering and the queueing behavior are visible across repetitions. Raw per-cell throughput values, p95 values, latency samples, status histograms, client CPU and machine CPU are stored in [`runtime-shift-saturation.json`](../benchmarks/results/runtime-shift-saturation.json).
+The repetitions are part of the evidence. Exact ratios are not universal constants, especially for W0 and IO-bound writes, but the workload ordering and the queueing behavior are visible across repetitions. Raw per-cell throughput values, p95 values, latency samples, status histograms, client CPU and machine CPU are stored in [`runtime-shift-saturation.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-saturation.json).
 
 ## 12. Developer-experience consequences
 
