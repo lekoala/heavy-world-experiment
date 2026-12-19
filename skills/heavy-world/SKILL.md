@@ -1,6 +1,6 @@
 ---
 name: heavy-world
-description: Use Heavy World evidence to speed up PHPUnit feedback, diagnose costly Doctrine and SQL reads, or review PHP changes affecting PostgreSQL transactions, cache validity, persistent workers or input guarantees.
+description: Applies Heavy World evidence to audits of large PHP applications, PHPUnit feedback loops, Doctrine and SQL reads, PostgreSQL transaction boundaries, cache validity, persistent workers and input guarantees. Use when auditing or reviewing PHP applications in those areas.
 ---
 
 # Heavy World for PHP applications
@@ -9,7 +9,9 @@ Identify the result and guarantees to preserve, including on failure. Before des
 a benchmark, check the [conclusions index](https://github.com/lekoala/heavy-world-experiment/blob/main/docs/findings.md#conclusions-index)
 and linked report. Reuse a finding when its conditions match the application.
 Probe only material uncertainties that remain. Distinguish lab evidence from
-local measurements.
+local measurements. Treat the experiment's business objects as evidence
+fixtures, not as rules for the audited application: transfer the mechanism and
+validity conditions, not the domain shape.
 
 Verify equivalent results outside the timed section. Use counters to detect
 excess work, fingerprints to locate repetition and traces when order matters.
@@ -78,9 +80,10 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
   wrap the SQL and flush in one transaction on the same connection.
   Inject failure between them and check committed state from another connection.
   Transaction counters alone miss autocommitted writes.
-- **Concurrent stock reservations.** Use a guarded relative update and check
-  the affected row count. Two absolute writes can satisfy a `CHECK` while
-  losing a reservation. Verify the final delta against successful reservations.
+- **Concurrent updates to contended quantities or capacity.** Use a guarded
+  relative update and check the affected row count. In Heavy World's
+  guarded-update probe, two absolute writes could satisfy a `CHECK` while
+  losing an update. Verify the final delta against successful operations.
   For hot rows, move independent work outside the lock and count successful
   commits per second, retries and operations that exhaust their retry budget.
 - **Repetitive inserts.** Measure statement reuse at fixed transaction size.
@@ -90,15 +93,15 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
 ## Explain expensive reads before caching
 
 - Count logical reads above memoization and SQL executions below it.
-  In the 100-order probe, memoization hid 104 reads behind 4 queries. Explicit reuse
-  needed only 4 reads for the same 4 queries. Vary page size to distinguish
-  per-item queries from legitimate batches.
+  In Heavy World's multi-collection read probe, memoization hid 104 reads
+  behind 4 queries. Explicit reuse needed only 4 reads for the same 4 queries.
+  Vary page size to distinguish per-item queries from legitimate batches.
 - For summaries, project just the required aggregates. For independent
   to-many collections, compare a fetch join with grouped loading at identical
-  output. Count rows and logical payload bytes. With 100 orders, 10 lines
-  and 3 payment attempts each, one join returned 3,000 rows versus 1,400
-  across three queries. For Doctrine, also inspect identity-map retention
-  after releasing the result.
+  output. Count rows and logical payload bytes. In a separate multi-collection
+  representation probe, one join returned 3,000 rows versus 1,400 across three
+  queries. For Doctrine, also inspect identity-map retention after releasing
+  the result.
 - For rendered output, compare cache I/O and rebuilds against optimized
   uncached rendering at realistic mutation rates. Heavy World's filesystem
   fragment cache still ran the SQL and cost more even with zero mutations.
@@ -106,8 +109,9 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
 ## Check state that survives reuse
 
 - **Request-local cache under READ COMMITTED.** Compare with uncached reads
-  after a cached miss followed by creation, and after updating by ID then
-  reading by email. Invalidate affected aliases and derived results on write.
+  after a cached miss followed by creation, and after updating through one key
+  then reading through an alias. Invalidate affected aliases and derived results
+  on write.
   Exercise write → cached read → rollback → read for both full transactions
   and savepoints. Discarding the scoped cache on either rollback passed both probes.
   If external commits must be visible immediately, bypass the cache for
@@ -121,8 +125,10 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
 
 ## Review a supposedly redundant runtime check
 
-Trace the PHPDoc type to the code that validates it. Inject invalid input
-even when static analysis is clean. Then try setting a valid quantity to a
-negative value after validation. Validated arrays silently propagated that
-change. A readonly DTO blocked it. If only one consumer requires unique
-SKUs across a batch, keep that check there.
+Trace the declared type to the code that validates it at runtime. Inject
+invalid input even when static analysis is clean. Then invalidate the guarantee
+after validation: mutate a validated representation or consume it outside its
+trust perimeter. In Heavy World, mutable validated arrays propagated a
+post-validation breach while a readonly DTO blocked it. If only one consumer
+requires a batch-level invariant, keep that check there rather than promoting
+it to a global input contract.
