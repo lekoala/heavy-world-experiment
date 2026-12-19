@@ -1,0 +1,143 @@
+# Validation economics
+
+Status: **protocol under review — no measured artifacts yet**. Nothing in this
+file is a conclusion. The experiment matrix, corpus and harness described here
+are scaffolding until the first reproducible measurements exist.
+
+## Research question
+
+How can developers and coding agents obtain sufficient validation evidence
+without performing unnecessary work or weakening correctness guarantees?
+
+The previous axes measure the cost of work performed by the application and
+its test environments. This axis measures the cost of the validation process
+itself: what a change-driven workflow executes, what it skips, what it pays
+for preparation, and what it misses.
+
+## Operationalizing "sufficient validation"
+
+"Sufficient" is the dangerous word in the research question: defined loosely,
+it produces false safety; defined as "the full suite", it makes the question
+vacuous. This experiment uses an operational definition that avoids both:
+
+> For a given change, the **ground truth** is the verdict of the complete
+> validation suite executed against that change. A workflow's intermediate
+> validation is **sufficient** when the decisions it drives agree with the
+> ground truth: the workflow never lets a change pass that the full suite
+> rejects, and the workflow's cost is the work it performs beyond what that
+> agreement requires.
+
+Two measurable failure modes follow:
+
+- **Missed regression**: a seeded defect the workflow's decision point accepts
+  but the full suite rejects. This is the correctness axis — binary per
+  seeded defect, never averaged into a meaningless percentage across
+  heterogeneous defects.
+- **False safety is a verdict property, not a feeling**: a workflow output is
+  only as trustworthy as its declared perimeter. Every measured workflow must
+  state what its verdict covers; the harness records the declaration, and a
+  verdict presented without its perimeter counts as a protocol violation.
+
+The full suite remains the integration proof for every workflow, including
+the most selective ones. What differs between workflows is the *editing
+loop*: how much work happens between two integration proofs, and how much
+information each intermediate validation produces.
+
+## Workflow matrix
+
+All workflows validate the same application, the same business invariants
+and the same corpus of changes. Workflows differ only in validation
+strategy, never in application code.
+
+| Workflow | Strategy |
+| --- | --- |
+| A — Baseline | PHPUnit, complete suite at every validation point |
+| B — Targeted | PHPUnit, manual file/filter targeting from a documented fixed heuristic |
+| C — Dependency-driven | Kaly Tests, `--changed` conservative selection plus explicit resource composition |
+| D — Hybrid | PHPUnit suite unmodified; Kaly Tests `Runtime` exploration and targeted validation inside the editing loop, PHPUnit full at integration checkpoints |
+| E — Assisted | Workflow D plus Mago and Callgraph advisories carrying explicit certainty levels, used to prioritize candidates — never to silently discard them |
+
+Fairness commitments:
+
+- PHPUnit receives a reasonably optimized configuration (no process isolation
+  where the suite does not require it, no deliberate pessimization). The exact
+  configuration is part of the published evidence; stock-not-tuned PHPUnit is
+  a validity condition of every comparison, not a strawman.
+- Workflow B's "developer intuition" is operationalized as a fixed documented
+  heuristic (same-file mapping plus obvious neighbors), applied mechanically —
+  not a best-case human oracle.
+- Workflow E is not required to be the fastest. Its success criterion is
+  decision-relevant information: whether the advisories change which
+  validation runs first, with what stated certainty, and whether that
+  ordering detects seeded regressions earlier without additional missed
+  regressions.
+- Heuristic selections serve the editing loop only. No workflow may present
+  a partial verdict as an integration proof.
+
+## Corpus of controlled changes
+
+The measurement unit is not a suite execution but a **change sequence**:
+a scripted series of realistic commits against the application — bug fixes,
+small features, refactorings — with seeded regressions (controlled mutations)
+injected at varying depths: direct service logic, repository queries,
+cross-cutting clock/calendar behavior and fixture-adjacent support code.
+
+The corpus is fixed, versioned and identical across workflows. Each change
+carries its ground-truth classification (clean or regressed, and which
+behaviors it affects) established by full-suite execution independently of
+the measured workflows.
+
+Initial corpus target: 15–20 changes, of which roughly half carry a seeded
+regression, ordered once and frozen. The corpus is small on purpose: it is
+a laboratory instrument, and its composition is part of the published
+evidence. Conclusions will not extrapolate to arbitrary real projects.
+
+## Metrics
+
+| Metric | Operational definition |
+| --- | --- |
+| Time to first evidence | Wall time from validation trigger to the first executable verdict signal |
+| Time to trustworthy feedback | Wall time to the verdict the workflow itself treats as sufficient to continue editing, as declared by the workflow protocol |
+| Preparation cost | Structural count of world/environment constructions per change, plus environment-dependent timings clearly labeled as such |
+| Validation amplification | Number of test executions per change relative to suite size |
+| Missed regressions | Seeded defects accepted at the workflow's decision point but rejected by ground truth |
+| Test debt | Count of temporary exploration artifacts that become permanent suite members without a demonstrated regression-protection need |
+| Adoption cost | Structural count: lines of configuration and glue code the workflow adds to the project |
+| Diagnostic quality | Whether the workflow can explain, machine-readably, why each validation was relevant to the change |
+
+Structural counts are primary; wall-clock timings are environment-dependent
+supporting evidence, labeled as such per the laboratory rules.
+
+## Protocol phases
+
+- **P0 — Scaffolding**: upgrade the laboratory to kaly-tests 0.16; build the
+  PHPUnit baseline suite covering the same business behaviors as the existing
+  integration scenarios, with no mock substitutions; document its optimized
+  configuration.
+- **P1 — Corpus and harness**: implement the change corpus as scripted git
+  operations with seeded mutations; implement the measurement harness that
+  drives each workflow through the corpus and records the metrics table.
+- **P2 — Matrix measurement**: run the workflow matrix, preserving raw JSON
+  artifacts, pinned versions and counterexamples.
+- **P3 — Analysis**: findings entry with essential validity conditions;
+  negative results preserved.
+
+Each phase is a separate artifact; no conclusion is published before P2.
+
+## Non-goals
+
+- Not a framework comparison for its own sake: PHPUnit is the incumbent
+  reference workflow, not the subject of the experiment.
+- Not a validation-memory or failure-history system: no workflow may use
+  prior run outcomes to skip validation, because that contradicts the
+  fresh-verdict contract this laboratory also studies in Kaly Tests itself.
+- Not a callgraph correctness audit: advisory certainty is recorded, and a
+  missed attribution is evidence about the workflow, not about the tool.
+
+## Relationship to existing conclusions
+
+The fixture-lifecycle, transaction-cost and cross-process conclusions govern
+how the environments in every workflow are built — workflows must not
+rebuild worlds unnecessarily, because that would confound validation
+strategy with fixture incompetence. Where a workflow's cost model depends on
+those conclusions, the dependency is stated explicitly in the evidence.
