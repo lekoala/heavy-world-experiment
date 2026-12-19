@@ -89,8 +89,14 @@ while (true) {
             $pipes[$b] = ['in' => $upstream, 'out' => $client, 'queue' => [], 'key' => 'serverToClient', 'peer' => $a];
             continue;
         }
-        $data = @fread($socket, 65536);
         $id = (int) $key;
+        // Closing one direction closes the mirrored socket pair. The other
+        // direction may still be present in the current $read snapshot, so it
+        // must be skipped instead of fread()ing an already-closed resource.
+        if (!isset($pipes[$id])) {
+            continue;
+        }
+        $data = @fread($socket, 65536);
         if ($data === '' || $data === false) {
             if (feof($socket)) {
                 closePipe($id);

@@ -8,6 +8,7 @@
 /benchmarks/results/ci-infra-sensitivity.json
 /benchmarks/results/ci-query-cost.json
 /benchmarks/results/ci-representation-tax.json
+/benchmarks/results/ci-observation-tax.json
 /benchmarks/results/ci-rigor-tax.json
 /benchmarks/results/ci-guarantee-propagation.json
 /benchmarks/results/ci-query-plans.json
