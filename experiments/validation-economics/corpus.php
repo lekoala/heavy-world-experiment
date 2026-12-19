@@ -326,4 +326,62 @@ return [
             ],
         ],
     ],
+    [
+        'commit' => 'c17',
+        'kind' => 'regression',
+        'introduces' => 'boundary-no-transaction',
+        'depth' => 'transaction-boundary',
+        'intent' => 'The service transaction boundary is bypassed: operations execute without their transactional wrapper',
+        'effectPath' => 'Deferred evidence: the mutation lives in src/Infra/NestedTransactionBoundary.php but its business evidence surfaces in order atomicity assertions (orders tests), because partial writes survive exceptions that the boundary no longer rolls back. Infrastructure and case-level isolation are unaffected — the case rollback still cleans the world.',
+        'edits' => [
+            [
+                'file' => 'src/Infra/NestedTransactionBoundary.php',
+                'search' => '$run = fn (): mixed => $this->transactions->transactional(static fn (): mixed => $operation());',
+                'replace' => '$run = fn (): mixed => $operation();',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c18',
+        'kind' => 'fix',
+        'fixes' => 'boundary-no-transaction',
+        'depth' => 'transaction-boundary',
+        'intent' => 'Restore the transactional wrapper around service operations',
+        'edits' => [
+            [
+                'file' => 'src/Infra/NestedTransactionBoundary.php',
+                'search' => '$run = fn (): mixed => $operation();',
+                'replace' => '$run = fn (): mixed => $this->transactions->transactional(static fn (): mixed => $operation());',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c19',
+        'kind' => 'regression',
+        'introduces' => 'seeded-stock-matrix-incomplete',
+        'depth' => 'fixture-adjacent',
+        'intent' => 'Stock seeding covers only the first warehouse',
+        'effectPath' => 'Deferred evidence: the mutation lives in fixtures/WorldSeeder.php but its evidence surfaces in the seeded-stock-matrix completeness assertion, not in any service behavior directly. No domain service is touched.',
+        'edits' => [
+            [
+                'file' => 'fixtures/WorldSeeder.php',
+                'search' => 'foreach ($warehouseIds as $warehouseIndex => $warehouseId) {',
+                'replace' => 'foreach (array_slice($warehouseIds, 0, 1) as $warehouseIndex => $warehouseId) {',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c20',
+        'kind' => 'fix',
+        'fixes' => 'seeded-stock-matrix-incomplete',
+        'depth' => 'fixture-adjacent',
+        'intent' => 'Restore stock seeding across all warehouses',
+        'edits' => [
+            [
+                'file' => 'fixtures/WorldSeeder.php',
+                'search' => 'foreach (array_slice($warehouseIds, 0, 1) as $warehouseIndex => $warehouseId) {',
+                'replace' => 'foreach ($warehouseIds as $warehouseIndex => $warehouseId) {',
+            ],
+        ],
+    ],
 ];
