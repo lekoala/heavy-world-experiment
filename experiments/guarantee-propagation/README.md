@@ -98,13 +98,13 @@ Measured medians for the full artifact (100 records; environment-dependent):
 
 | implementation | untrusted external process | trusted reuse only | trusted producer + consumption |
 |---|---:|---:|---:|
-| phpdoc-shape | 13.9 µs | 14.4 µs | 50.5 µs |
-| documented-suppression | 14.0 µs | 15.0 µs | 49.0 µs |
-| boundary-manual | 35.6 µs | 16.4 µs | 49.2 µs |
-| boundary-assert | 41.8 µs | 14.5 µs | 50.3 µs |
-| boundary-local-helpers | 41.1 µs | 14.9 µs | 49.3 µs |
-| repeated-defensive | 64.5 µs | 76.4 µs | 111.5 µs |
-| validated-dto | 51.1 µs | 12.9 µs | 50.3 µs |
+| phpdoc-shape | 13.6 µs | 11.5 µs | 38.4 µs |
+| documented-suppression | 13.5 µs | 11.4 µs | 38.4 µs |
+| boundary-manual | 35.2 µs | 11.4 µs | 38.2 µs |
+| boundary-assert | 41.6 µs | 11.4 µs | 38.3 µs |
+| boundary-local-helpers | 41.3 µs | 11.5 µs | 38.6 µs |
+| repeated-defensive | 63.8 µs | 59.8 µs | 85.8 µs |
+| validated-dto | 49.5 µs | 9.6 µs | 39.1 µs |
 
 Interpretation must stay narrow:
 
@@ -113,6 +113,8 @@ Interpretation must stay narrow:
 - the end-to-end trusted path includes the simple producer's establishment cost, which dominates this small batch;
 - the reused array implementations converge because the same four consumer passes dominate once validation is removed;
 - the DTO consumption path is slightly cheaper in this pipeline because property access replaces repeated array shape handling, but this is not a general DTO performance claim.
+
+In this run, boundary validation cost about 2.6–3.1× the unvalidated consumption path for 100 records, repeated defensive narrowing about 4.7×, and DTO preparation about 3.6×. These ratios are secondary environment-dependent evidence; the structural narrowing counts are the primary comparison.
 
 ## Contract evolution ripple
 
@@ -124,33 +126,33 @@ The transformations are one plausible minimal remediation per implementation, no
 
 Semantics: `null` means a free line and is normalized to zero minor units.
 
-Measured source locations and diagnostics:
+Measured remediation footprint. Diff locations are unified-diff hunks lexically classified as validation/narrowing or PHPDoc contract changes; introduced diagnostics are the increase over the raw baseline scan, not pre-existing warnings left unchanged. Every corrected copy is exercised by one valid-output probe and one invalid-contract probe; persistent application-test migration is intentionally outside the small laboratory copy.
 
-| implementation | source locations | analyzer issues in migration copy |
-|---|---:|---:|
-| phpdoc-shape | 1 | 10 |
-| documented-suppression | 1 | 2 |
-| boundary-manual | 4 | 0 |
-| boundary-assert | 4 | 0 |
-| boundary-local-helpers | 4 | 0 |
-| repeated-defensive | 4 | 0 |
-| validated-dto | 2 | 0 |
+| implementation | source locations | validation/narrowing locations | PHPDoc locations | introduced diagnostics |
+|---|---:|---:|---:|---:|
+| phpdoc-shape | 2 | 1 | 2 | 6 |
+| documented-suppression | 1 | 1 | 0 | 2 |
+| boundary-manual | 4 | 1 | 3 | 0 |
+| boundary-assert | 4 | 1 | 3 | 0 |
+| boundary-local-helpers | 4 | 2 | 2 | 0 |
+| repeated-defensive | 4 | 4 | 0 | 0 |
+| validated-dto | 2 | 2 | 0 | 0 |
 
-The small PHPDoc footprint is misleading: the migration had to introduce runtime normalization/validation, so the implementation no longer remains “documentation only”. Mago then correctly reports several checks as redundant or impossible **relative to the stale precise docblock**. Those are not proof that validation is unnecessary; they show disagreement between the documented contract and the actual trust boundary.
+The small PHPDoc footprint is misleading: the migration had to introduce runtime normalization/validation and update both input and output contracts, so the implementation no longer remains “documentation only”. Mago then correctly reports several checks as redundant or impossible **relative to the documented shape**. Those are not proof that validation is unnecessary; they show disagreement between a contract documented as trustworthy and input that is actually untrusted.
 
 ### 2. Scalar representation changes to decimal major-unit strings
 
 Semantics: external `unitPrice` becomes a two-decimal major-unit string; internal consumption remains integer minor units.
 
-| implementation | source locations | analyzer issues in migration copy |
-|---|---:|---:|
-| phpdoc-shape | 2 | 3 |
-| documented-suppression | 2 | 2 |
-| boundary-manual | 2 | 0 |
-| boundary-assert | 1 | 0 |
-| boundary-local-helpers | 2 | 0 |
-| repeated-defensive | 5 | 0 |
-| validated-dto | 1 | 0 |
+| implementation | source locations | validation/narrowing locations | PHPDoc locations | introduced diagnostics |
+|---|---:|---:|---:|---:|
+| phpdoc-shape | 2 | 2 | 2 | 3 |
+| documented-suppression | 2 | 2 | 0 | 2 |
+| boundary-manual | 2 | 2 | 0 | 0 |
+| boundary-assert | 1 | 1 | 0 | 0 |
+| boundary-local-helpers | 2 | 2 | 0 | 0 |
+| repeated-defensive | 5 | 5 | 0 | 0 |
+| validated-dto | 1 | 1 | 0 | 0 |
 
 With no migration, the PHPDoc implementation accepted decimal input but produced a noncanonical digest; boundary implementations rejected it because the old contract no longer held. These are different incomplete-migration failure modes: silent semantic drift versus fail-closed rejection.
 
@@ -160,15 +162,15 @@ The repeated-defensive implementation needed conversion logic at every independe
 
 Semantics: `sku` must match `sku-` followed by exactly four digits.
 
-| implementation | source locations | analyzer issues in migration copy |
-|---|---:|---:|
-| phpdoc-shape | 1 | 4 |
-| documented-suppression | 1 | 2 |
-| boundary-manual | 1 | 0 |
-| boundary-assert | 2 | 0 |
-| boundary-local-helpers | 1 | 0 |
-| repeated-defensive | 4 | 0 |
-| validated-dto | 1 | 0 |
+| implementation | source locations | validation/narrowing locations | PHPDoc locations | introduced diagnostics |
+|---|---:|---:|---:|---:|
+| phpdoc-shape | 1 | 1 | 0 | 4 |
+| documented-suppression | 1 | 1 | 0 | 2 |
+| boundary-manual | 1 | 1 | 0 | 0 |
+| boundary-assert | 2 | 2 | 0 | 0 |
+| boundary-local-helpers | 1 | 1 | 0 | 0 |
+| repeated-defensive | 4 | 4 | 0 | 0 |
+| validated-dto | 1 | 1 | 0 | 0 |
 
 Every corrected migration rejected the invalid sku and preserved valid output. Without migration, all implementations accepted the invalid sku because the stricter invariant did not exist anywhere.
 
@@ -179,6 +181,15 @@ The ripple difference is structural: one centralized establishment site versus f
 Semantics: the label consumer requires batch-level sku uniqueness.
 
 Every implementation needed one source location in the measured pipeline because the stronger guarantee is consumer-scoped. The corrected migration rejected duplicates and preserved valid output. This is a counterweight to centralizing everything: a guarantee required by only one consumer may legitimately belong to that consumer unless it becomes a producer or domain invariant.
+
+### Necessary versus incidental migration work
+
+The necessary business work is small and common to every implementation: define zero-price semantics, convert decimal input exactly once per owner, enforce the stricter sku rule and enforce uniqueness for the stronger consumer. The incidental work differs by representation and analyzer strategy:
+
+- optional pricing costs four total source locations in manual/Assert/local boundary copies, but only one or two of those are validation/narrowing; the rest are PHPDoc contract ripple;
+- the same optional change costs four validation/narrowing locations in the repeated-defensive copy because every consumer independently owns narrowing;
+- PHPDoc and suppression introduce new diagnostics when runtime enforcement is added under a documented trusted shape — evidence of a trust-boundary disagreement, not merely extra lines;
+- the artifact records two behavioral migration probes per corrected copy and zero persistent application-test file changes; persistent test-suite migration is a deliberate scope limit of this small laboratory model.
 
 ## Diagnostic value
 
@@ -192,7 +203,7 @@ Representative classifications:
 | documented suppression has zero diagnostics | technically correct only inside a manually asserted upstream perimeter | same runtime propagation as PHPDoc |
 | `mixed-assignment` before boundary narrowing | technically correct, but often no extra consumer guarantee needed | 1–4 raw warnings in boundary/DTO implementations while invalid input is already rejected |
 | `mixed-assignment` in repeated defensive consumers | plausible risk confirmed by injection | 16 raw warnings; post-boundary defects are only caught because every consumer revalidates |
-| redundant/impossible checks after migrating PHPDoc variant | technically correct if the docblock is true; missing evidence if it is only assumed | 10 optional-price, 3 decimal-price and 4 strict-sku migration diagnostics |
+| redundant/impossible checks after migrating PHPDoc variant | technically correct if the docblock is true; missing evidence if it is only assumed | 6 optional-price, 3 decimal-price and 4 strict-sku introduced migration diagnostics |
 
 Warning-count-driven remediation is not equivalent to guarantee improvement:
 
@@ -205,7 +216,7 @@ The investigation of whether Mago encourages local fixes is deliberately inconcl
 
 ## Filesystem follow-up: append record integrity
 
-The follow-up is deliberately small. Four concurrent workers appended fixed-size 128-byte records with and without cooperative locking.
+The follow-up is deliberately small. The existing Rigor Tax correctness gate was strengthened so the direct-write probes must positively demonstrate partial/mixed concurrent reads and a partial-or-mixed interrupted target, while atomic-replacement samples must remain explicitly `old-complete` or `new-complete`; unlocked read-modify-write must positively demonstrate lost updates and cooperative locking must prevent them. This phase then adds one focused probe: four concurrent workers appended fixed-size 128-byte records with and without cooperative locking.
 
 Full-artifact result:
 

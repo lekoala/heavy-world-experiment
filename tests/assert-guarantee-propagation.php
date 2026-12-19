@@ -109,6 +109,12 @@ foreach ($evolutionRows as $rowValue) {
     $corrected = gpArray($row['correctedMigration'] ?? null, 'corrected migration');
     gpNeed((gpArray($corrected['validEvolvedInput'] ?? null, 'corrected valid')['canonicalDigestMatch'] ?? null) === true, 'corrected migration must preserve valid evolved output');
     gpNeed((gpArray($corrected['invalidEvolvedInput'] ?? null, 'corrected invalid')['outcome'] ?? null) === 'rejected-contract', 'corrected migration must reject the evolved invalid probe');
+    $footprint = gpArray($row['footprint'] ?? null, 'migration footprint');
+    gpNeed(isset($footprint['validationOrNarrowingLocationsModified'], $footprint['phpdocContractLocationsModified'], $footprint['analyzerExpectationLocationsModified']), 'migration footprint must separate validation, PHPDoc and analyzer-expectation locations');
+    $testImpact = gpArray($footprint['testImpact'] ?? null, 'migration test impact');
+    gpNeed(($testImpact['behavioralProbesAdded'] ?? null) === 2, 'each corrected migration must add valid and invalid behavioral probes');
+    $diagnosticDelta = gpArray($row['diagnostics'] ?? null, 'migration diagnostic delta');
+    gpNeed(isset($diagnosticDelta['baselineRawIssues'], $diagnosticDelta['correctedMigrationIssues'], $diagnosticDelta['introduced'], $diagnosticDelta['resolved']), 'migration diagnostics must separate baseline, corrected, introduced and resolved counts');
 }
 
 $strictManual = gpEvolutionRow($evolutionRows, 'strict-sku-format', 'boundary-manual');
@@ -117,6 +123,15 @@ $strictDto = gpEvolutionRow($evolutionRows, 'strict-sku-format', 'validated-dto'
 gpNeed((gpArray($strictManual['footprint'] ?? null, 'strict manual footprint')['sourceLocationsModified'] ?? null) === 1, 'strict sku boundary migration must touch one source location');
 gpNeed((gpArray($strictDefensive['footprint'] ?? null, 'strict defensive footprint')['sourceLocationsModified'] ?? null) === 4, 'strict sku defensive migration must touch four consumer locations');
 gpNeed((gpArray($strictDto['footprint'] ?? null, 'strict dto footprint')['sourceLocationsModified'] ?? null) === 1, 'strict sku DTO migration must touch one source location');
+gpNeed((gpArray($strictManual['footprint'] ?? null, 'strict manual footprint')['validationOrNarrowingLocationsModified'] ?? null) === 1, 'strict sku boundary migration must touch one validation location');
+gpNeed((gpArray($strictDefensive['footprint'] ?? null, 'strict defensive footprint')['validationOrNarrowingLocationsModified'] ?? null) === 4, 'strict sku defensive migration must touch four validation locations');
+
+$decimalDefensive = gpEvolutionRow($evolutionRows, 'decimal-unit-price', 'repeated-defensive');
+$decimalDto = gpEvolutionRow($evolutionRows, 'decimal-unit-price', 'validated-dto');
+gpNeed((gpArray($decimalDefensive['footprint'] ?? null, 'decimal defensive footprint')['validationOrNarrowingLocationsModified'] ?? null) === 5, 'decimal defensive migration must touch five narrowing locations');
+gpNeed((gpArray($decimalDto['footprint'] ?? null, 'decimal dto footprint')['validationOrNarrowingLocationsModified'] ?? null) === 1, 'decimal DTO migration must touch one establishment location');
+$optionalManual = gpEvolutionRow($evolutionRows, 'optional-unit-price', 'boundary-manual');
+gpNeed((gpArray($optionalManual['footprint'] ?? null, 'optional manual footprint')['phpdocContractLocationsModified'] ?? null) === 3, 'optional-price manual migration must expose PHPDoc contract ripple');
 
 $decimalPhpdoc = gpEvolutionRow($evolutionRows, 'decimal-unit-price', 'phpdoc-shape');
 $incompleteDecimal = gpArray(gpArray($decimalPhpdoc['incompleteMigration'] ?? null, 'incomplete decimal')['validEvolvedInput'] ?? null, 'incomplete decimal valid');

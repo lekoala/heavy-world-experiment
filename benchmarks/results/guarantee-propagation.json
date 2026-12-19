@@ -1,6 +1,6 @@
 {
     "schema": "heavy-world/guarantee-propagation@1",
-    "generatedAt": "2026-12-19T09:31:08+00:00",
+    "generatedAt": "2026-12-19T09:43:02+00:00",
     "environment": {
         "php": "8.4.15",
         "os": "Linux / Linux",
@@ -1413,15 +1413,26 @@
                 "transformError": null,
                 "footprint": {
                     "productionFilesModified": 1,
-                    "sourceLocationsModified": 1,
-                    "addedLines": 15,
-                    "removedLines": 1,
+                    "sourceLocationsModified": 2,
+                    "addedLines": 19,
+                    "removedLines": 5,
                     "perFile": {
                         "PhpdocPipeline.php": {
-                            "sourceLocationsModified": 1,
-                            "addedLines": 15,
-                            "removedLines": 1
+                            "sourceLocationsModified": 2,
+                            "addedLines": 19,
+                            "removedLines": 5,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 2,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 2,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/optional-unit-price/phpdoc-shape",
@@ -1454,16 +1465,21 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 10,
+                    "correctedMigrationIssues": 6,
                     "codes": {
                         "redundant-type-comparison": 1,
-                        "impossible-condition": 3,
-                        "redundant-null-coalesce": 1,
-                        "redundant-comparison": 2,
+                        "impossible-condition": 2,
+                        "redundant-comparison": 1,
                         "redundant-logical-operation": 1,
-                        "impossible-type-comparison": 1,
-                        "invalid-return-statement": 1
+                        "impossible-type-comparison": 1
                     }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 6,
+                    "introduced": 6,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1481,8 +1497,19 @@
                         "SuppressedPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 15,
-                            "removedLines": 1
+                            "removedLines": 1,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/optional-unit-price/documented-suppression",
@@ -1515,11 +1542,18 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 2,
+                    "correctedMigrationIssues": 2,
                     "codes": {
                         "redundant-type-comparison": 1,
                         "impossible-condition": 1
                     }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 2,
+                    "introduced": 2,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1537,8 +1571,19 @@
                         "BoundaryManualPipeline.php": {
                             "sourceLocationsModified": 4,
                             "addedLines": 8,
-                            "removedLines": 5
+                            "removedLines": 5,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 3,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 3,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/optional-unit-price/boundary-manual",
@@ -1571,8 +1616,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 4,
+                    "codes": {
+                        "mixed-assignment": 4
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 4,
+                    "correctedMigrationIssues": 4,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1590,8 +1644,19 @@
                         "BoundaryAssertPipeline.php": {
                             "sourceLocationsModified": 4,
                             "addedLines": 17,
-                            "removedLines": 4
+                            "removedLines": 4,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 3,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 3,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/optional-unit-price/boundary-assert",
@@ -1624,8 +1689,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1643,8 +1717,19 @@
                         "BoundaryLocalPipeline.php": {
                             "sourceLocationsModified": 4,
                             "addedLines": 15,
-                            "removedLines": 3
+                            "removedLines": 3,
+                            "validationOrNarrowingLocationsModified": 2,
+                            "phpdocContractLocationsModified": 2,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 2,
+                    "phpdocContractLocationsModified": 2,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/optional-unit-price/boundary-local-helpers",
@@ -1677,8 +1762,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1696,8 +1790,19 @@
                         "DefensivePipeline.php": {
                             "sourceLocationsModified": 4,
                             "addedLines": 20,
-                            "removedLines": 8
+                            "removedLines": 8,
+                            "validationOrNarrowingLocationsModified": 4,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 4,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/optional-unit-price/repeated-defensive",
@@ -1730,8 +1835,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 16,
+                    "codes": {
+                        "mixed-assignment": 16
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 16,
+                    "correctedMigrationIssues": 16,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1749,13 +1863,27 @@
                         "DtoPipeline.php": {
                             "sourceLocationsModified": 0,
                             "addedLines": 0,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 0,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         },
                         "OrderRecord.php": {
                             "sourceLocationsModified": 2,
                             "addedLines": 5,
-                            "removedLines": 5
+                            "removedLines": 5,
+                            "validationOrNarrowingLocationsModified": 2,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 2,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/optional-unit-price/validated-dto",
@@ -1788,8 +1916,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1801,14 +1938,25 @@
                 "footprint": {
                     "productionFilesModified": 1,
                     "sourceLocationsModified": 2,
-                    "addedLines": 24,
-                    "removedLines": 1,
+                    "addedLines": 26,
+                    "removedLines": 3,
                     "perFile": {
                         "PhpdocPipeline.php": {
                             "sourceLocationsModified": 2,
-                            "addedLines": 24,
-                            "removedLines": 1
+                            "addedLines": 26,
+                            "removedLines": 3,
+                            "validationOrNarrowingLocationsModified": 2,
+                            "phpdocContractLocationsModified": 2,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 2,
+                    "phpdocContractLocationsModified": 2,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/decimal-unit-price/phpdoc-shape",
@@ -1841,12 +1989,19 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 3,
+                    "correctedMigrationIssues": 3,
                     "codes": {
                         "redundant-type-comparison": 1,
                         "impossible-condition": 1,
-                        "redundant-condition-given-docblock-type": 1
+                        "redundant-null-coalesce": 1
                     }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 3,
+                    "introduced": 3,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1864,8 +2019,19 @@
                         "SuppressedPipeline.php": {
                             "sourceLocationsModified": 2,
                             "addedLines": 24,
-                            "removedLines": 1
+                            "removedLines": 1,
+                            "validationOrNarrowingLocationsModified": 2,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 2,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/decimal-unit-price/documented-suppression",
@@ -1898,11 +2064,18 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 2,
+                    "correctedMigrationIssues": 2,
                     "codes": {
                         "redundant-type-comparison": 1,
                         "impossible-condition": 1
                     }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 2,
+                    "introduced": 2,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1920,8 +2093,19 @@
                         "BoundaryManualPipeline.php": {
                             "sourceLocationsModified": 2,
                             "addedLines": 15,
-                            "removedLines": 3
+                            "removedLines": 3,
+                            "validationOrNarrowingLocationsModified": 2,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 2,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/decimal-unit-price/boundary-manual",
@@ -1954,8 +2138,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 4,
+                    "codes": {
+                        "mixed-assignment": 4
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 4,
+                    "correctedMigrationIssues": 4,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -1973,8 +2166,19 @@
                         "BoundaryAssertPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 15,
-                            "removedLines": 1
+                            "removedLines": 1,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/decimal-unit-price/boundary-assert",
@@ -2007,8 +2211,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2026,8 +2239,19 @@
                         "BoundaryLocalPipeline.php": {
                             "sourceLocationsModified": 2,
                             "addedLines": 15,
-                            "removedLines": 1
+                            "removedLines": 1,
+                            "validationOrNarrowingLocationsModified": 2,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 2,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/decimal-unit-price/boundary-local-helpers",
@@ -2060,8 +2284,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2079,8 +2312,19 @@
                         "DefensivePipeline.php": {
                             "sourceLocationsModified": 5,
                             "addedLines": 18,
-                            "removedLines": 12
+                            "removedLines": 12,
+                            "validationOrNarrowingLocationsModified": 5,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 5,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/decimal-unit-price/repeated-defensive",
@@ -2113,8 +2357,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 16,
+                    "codes": {
+                        "mixed-assignment": 16
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 16,
+                    "correctedMigrationIssues": 16,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2132,13 +2385,27 @@
                         "DtoPipeline.php": {
                             "sourceLocationsModified": 0,
                             "addedLines": 0,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 0,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         },
                         "OrderRecord.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 18,
-                            "removedLines": 3
+                            "removedLines": 3,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/decimal-unit-price/validated-dto",
@@ -2171,8 +2438,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2190,8 +2466,19 @@
                         "PhpdocPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 6,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/strict-sku-format/phpdoc-shape",
@@ -2224,12 +2511,19 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 4,
+                    "correctedMigrationIssues": 4,
                     "codes": {
                         "redundant-type-comparison": 1,
                         "redundant-null-coalesce": 1,
                         "redundant-logical-operation": 2
                     }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 4,
+                    "introduced": 4,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2247,8 +2541,19 @@
                         "SuppressedPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 6,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/strict-sku-format/documented-suppression",
@@ -2281,11 +2586,18 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 2,
+                    "correctedMigrationIssues": 2,
                     "codes": {
                         "redundant-type-comparison": 1,
                         "redundant-logical-operation": 1
                     }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 2,
+                    "introduced": 2,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2303,8 +2615,19 @@
                         "BoundaryManualPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 3,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/strict-sku-format/boundary-manual",
@@ -2337,8 +2660,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 4,
+                    "codes": {
+                        "mixed-assignment": 4
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 4,
+                    "correctedMigrationIssues": 4,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2356,8 +2688,19 @@
                         "BoundaryAssertPipeline.php": {
                             "sourceLocationsModified": 2,
                             "addedLines": 9,
-                            "removedLines": 1
+                            "removedLines": 1,
+                            "validationOrNarrowingLocationsModified": 2,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 2,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/strict-sku-format/boundary-assert",
@@ -2390,8 +2733,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2409,8 +2761,19 @@
                         "BoundaryLocalPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 3,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/strict-sku-format/boundary-local-helpers",
@@ -2443,8 +2806,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2462,8 +2834,19 @@
                         "DefensivePipeline.php": {
                             "sourceLocationsModified": 4,
                             "addedLines": 12,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 4,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 4,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/strict-sku-format/repeated-defensive",
@@ -2496,8 +2879,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 16,
+                    "codes": {
+                        "mixed-assignment": 16
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 16,
+                    "correctedMigrationIssues": 16,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2515,13 +2907,27 @@
                         "DtoPipeline.php": {
                             "sourceLocationsModified": 0,
                             "addedLines": 0,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 0,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         },
                         "OrderRecord.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 2,
-                            "removedLines": 2
+                            "removedLines": 2,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/strict-sku-format/validated-dto",
@@ -2554,8 +2960,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2573,8 +2988,19 @@
                         "PhpdocPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 5,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/unique-sku-consumer/phpdoc-shape",
@@ -2607,8 +3033,15 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
+                    "correctedMigrationIssues": 0,
                     "codes": []
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 0,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2626,8 +3059,19 @@
                         "SuppressedPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 5,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/unique-sku-consumer/documented-suppression",
@@ -2660,10 +3104,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 1,
+                    "correctedMigrationIssues": 1,
                     "codes": {
                         "mixed-array-index": 1
                     }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 0,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 1,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2681,8 +3132,19 @@
                         "BoundaryManualPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 5,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/unique-sku-consumer/boundary-manual",
@@ -2715,8 +3177,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 4,
+                    "codes": {
+                        "mixed-assignment": 4
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 4,
+                    "correctedMigrationIssues": 4,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2734,8 +3205,19 @@
                         "BoundaryAssertPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 5,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/unique-sku-consumer/boundary-assert",
@@ -2768,8 +3250,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2787,8 +3278,19 @@
                         "BoundaryLocalPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 5,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/unique-sku-consumer/boundary-local-helpers",
@@ -2821,8 +3323,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2840,8 +3351,19 @@
                         "DefensivePipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 5,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/unique-sku-consumer/repeated-defensive",
@@ -2874,8 +3396,17 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 16,
+                    "codes": {
+                        "mixed-assignment": 16
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 16,
+                    "correctedMigrationIssues": 16,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             },
             {
@@ -2893,13 +3424,27 @@
                         "DtoPipeline.php": {
                             "sourceLocationsModified": 1,
                             "addedLines": 5,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 1,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         },
                         "OrderRecord.php": {
                             "sourceLocationsModified": 0,
                             "addedLines": 0,
-                            "removedLines": 0
+                            "removedLines": 0,
+                            "validationOrNarrowingLocationsModified": 0,
+                            "phpdocContractLocationsModified": 0,
+                            "analyzerExpectationLocationsModified": 0
                         }
+                    },
+                    "validationOrNarrowingLocationsModified": 1,
+                    "phpdocContractLocationsModified": 0,
+                    "analyzerExpectationLocationsModified": 0,
+                    "testImpact": {
+                        "persistentTestFilesModified": 0,
+                        "behavioralProbesAdded": 2,
+                        "interpretation": "the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy"
                     }
                 },
                 "migrationDirectory": "benchmarks/tmp/guarantee-propagation-evolution/unique-sku-consumer/validated-dto",
@@ -2932,15 +3477,25 @@
                     }
                 },
                 "staticAnalysis": {
-                    "issuesIntroducedInMigrationCopy": 0,
-                    "codes": []
+                    "correctedMigrationIssues": 1,
+                    "codes": {
+                        "mixed-assignment": 1
+                    }
+                },
+                "diagnostics": {
+                    "baselineRawIssues": 1,
+                    "correctedMigrationIssues": 1,
+                    "introduced": 0,
+                    "resolved": 0,
+                    "comparisonMode": "raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract"
                 }
             }
         ],
         "interpretationLimits": [
             "Footprint counts are measured on focused migration copies, not on a large application.",
             "The transformations choose one plausible minimal remediation per implementation; alternative placements are classified in the diagnostic analysis rather than hidden.",
-            "Static analyzer counts compare migration copies in isolation and are not a global project-quality score."
+            "Static analyzer counts compare migration copies in isolation and are not a global project-quality score.",
+            "Validation, PHPDoc and analyzer-expectation locations are lexical classifications of changed diff hunks; behavioral probe counts are harness evidence rather than persistent application-test migration."
         ]
     },
     "diagnosticValue": {
@@ -2984,7 +3539,7 @@
             "phpdoc-migration-redundant-checks": {
                 "classification": "technically correct if the documented shape is true; missing evidence when the shape is only assumed",
                 "measuredFacts": {
-                    "optionalUnitPriceIssues": 10,
+                    "optionalUnitPriceIssues": 6,
                     "decimalUnitPriceIssues": 3,
                     "strictSkuIssues": 4
                 },
@@ -3046,13 +3601,13 @@
             "phpdoc-shape": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 13.915,
+                "microsecondsPerBatch": 13.553,
                 "sampleMicrosecondsPerBatch": [
-                    13.479,
-                    13.619,
-                    13.915,
-                    14.785,
-                    18.393
+                    13.499,
+                    13.534,
+                    13.553,
+                    13.59,
+                    13.628
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3060,13 +3615,13 @@
             "documented-suppression": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 14.037,
+                "microsecondsPerBatch": 13.506,
                 "sampleMicrosecondsPerBatch": [
-                    13.595,
-                    13.613,
-                    14.037,
-                    15.051,
-                    16.915
+                    13.482,
+                    13.506,
+                    13.506,
+                    13.667,
+                    13.826
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3074,13 +3629,13 @@
             "boundary-manual": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 35.629,
+                "microsecondsPerBatch": 35.153,
                 "sampleMicrosecondsPerBatch": [
-                    34.701,
-                    35.358,
-                    35.629,
-                    39.127,
-                    44.966
+                    34.78,
+                    35.098,
+                    35.153,
+                    35.298,
+                    36.155
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3088,13 +3643,13 @@
             "boundary-assert": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 41.849,
+                "microsecondsPerBatch": 41.582,
                 "sampleMicrosecondsPerBatch": [
-                    40.975,
-                    41.446,
-                    41.849,
-                    46.13,
-                    51.857
+                    41.163,
+                    41.545,
+                    41.582,
+                    41.633,
+                    41.917
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3102,13 +3657,13 @@
             "boundary-local-helpers": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 41.098,
+                "microsecondsPerBatch": 41.274,
                 "sampleMicrosecondsPerBatch": [
-                    40.337,
-                    41.089,
-                    41.098,
-                    45.786,
-                    54.872
+                    40.593,
+                    41.093,
+                    41.274,
+                    41.329,
+                    41.526
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3116,13 +3671,13 @@
             "repeated-defensive": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 64.463,
+                "microsecondsPerBatch": 63.758,
                 "sampleMicrosecondsPerBatch": [
-                    62.799,
-                    63.523,
-                    64.463,
-                    69.622,
-                    77.662
+                    62.92,
+                    63.755,
+                    63.758,
+                    63.917,
+                    64.276
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3130,13 +3685,13 @@
             "validated-dto": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 51.12,
+                "microsecondsPerBatch": 49.476,
                 "sampleMicrosecondsPerBatch": [
-                    49.112,
-                    49.404,
-                    51.12,
-                    54.557,
-                    66.45
+                    48.806,
+                    49.266,
+                    49.476,
+                    49.637,
+                    49.924
                 ],
                 "ordering": "round-robin one batch per variant per iteration, alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3146,13 +3701,13 @@
             "phpdoc-shape": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 14.377,
+                "microsecondsPerBatch": 11.494,
                 "sampleMicrosecondsPerBatch": [
-                    12.693,
-                    12.964,
-                    14.377,
-                    15.757,
-                    22.485
+                    11.406,
+                    11.416,
+                    11.494,
+                    11.559,
+                    11.731
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3160,13 +3715,13 @@
             "documented-suppression": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 14.991,
+                "microsecondsPerBatch": 11.356,
                 "sampleMicrosecondsPerBatch": [
-                    13.441,
-                    13.712,
-                    14.991,
-                    15.408,
-                    16.201
+                    11.34,
+                    11.345,
+                    11.356,
+                    11.438,
+                    11.556
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3174,13 +3729,13 @@
             "boundary-manual": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 16.352,
+                "microsecondsPerBatch": 11.384,
                 "sampleMicrosecondsPerBatch": [
-                    12.985,
-                    13.031,
-                    16.352,
-                    16.939,
-                    17.558
+                    11.278,
+                    11.34,
+                    11.384,
+                    11.521,
+                    11.633
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3188,13 +3743,13 @@
             "boundary-assert": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 14.5,
+                "microsecondsPerBatch": 11.41,
                 "sampleMicrosecondsPerBatch": [
-                    12.853,
-                    14.06,
-                    14.5,
-                    15.232,
-                    17.858
+                    11.302,
+                    11.41,
+                    11.41,
+                    11.444,
+                    11.598
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3202,13 +3757,13 @@
             "boundary-local-helpers": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 14.875,
+                "microsecondsPerBatch": 11.491,
                 "sampleMicrosecondsPerBatch": [
-                    13.212,
-                    14.806,
-                    14.875,
-                    15.369,
-                    16.487
+                    11.382,
+                    11.449,
+                    11.491,
+                    11.5,
+                    11.678
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3216,13 +3771,13 @@
             "repeated-defensive": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 76.419,
+                "microsecondsPerBatch": 59.777,
                 "sampleMicrosecondsPerBatch": [
-                    65.983,
-                    66.975,
-                    76.419,
-                    82.636,
-                    100.207
+                    59.291,
+                    59.717,
+                    59.777,
+                    60.088,
+                    60.805
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3230,13 +3785,13 @@
             "validated-dto": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 12.939,
+                "microsecondsPerBatch": 9.586,
                 "sampleMicrosecondsPerBatch": [
-                    11.39,
-                    11.394,
-                    12.939,
-                    13.939,
-                    16.027
+                    9.482,
+                    9.577,
+                    9.586,
+                    9.687,
+                    9.747
                 ],
                 "ordering": "trusted internal producer path; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3246,13 +3801,13 @@
             "phpdoc-shape": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 50.547,
+                "microsecondsPerBatch": 38.354,
                 "sampleMicrosecondsPerBatch": [
-                    48.331,
-                    49.506,
-                    50.547,
-                    55.168,
-                    56.003
+                    38.309,
+                    38.344,
+                    38.354,
+                    38.511,
+                    38.549
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3260,13 +3815,13 @@
             "documented-suppression": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 49.023,
+                "microsecondsPerBatch": 38.389,
                 "sampleMicrosecondsPerBatch": [
-                    41.343,
-                    48.356,
-                    49.023,
-                    51.407,
-                    53.157
+                    38.233,
+                    38.29,
+                    38.389,
+                    38.408,
+                    38.497
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3274,13 +3829,13 @@
             "boundary-manual": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 49.246,
+                "microsecondsPerBatch": 38.239,
                 "sampleMicrosecondsPerBatch": [
-                    43.576,
-                    48.615,
-                    49.246,
-                    53.847,
-                    58.455
+                    38.233,
+                    38.237,
+                    38.239,
+                    38.38,
+                    38.68
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3288,13 +3843,13 @@
             "boundary-assert": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 50.343,
+                "microsecondsPerBatch": 38.293,
                 "sampleMicrosecondsPerBatch": [
-                    40.117,
-                    48.458,
-                    50.343,
-                    50.935,
-                    54.679
+                    38.145,
+                    38.204,
+                    38.293,
+                    38.319,
+                    38.499
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3302,13 +3857,13 @@
             "boundary-local-helpers": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 49.337,
+                "microsecondsPerBatch": 38.597,
                 "sampleMicrosecondsPerBatch": [
-                    40.766,
-                    48.71,
-                    49.337,
-                    50.691,
-                    51.987
+                    38.392,
+                    38.573,
+                    38.597,
+                    38.623,
+                    38.646
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3316,13 +3871,13 @@
             "repeated-defensive": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 111.531,
+                "microsecondsPerBatch": 85.769,
                 "sampleMicrosecondsPerBatch": [
-                    97.802,
-                    106.812,
-                    111.531,
-                    112.611,
-                    136.417
+                    85.406,
+                    85.742,
+                    85.769,
+                    85.823,
+                    86.344
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"
@@ -3330,13 +3885,13 @@
             "validated-dto": {
                 "iterations": 1000,
                 "rounds": 5,
-                "microsecondsPerBatch": 50.349,
+                "microsecondsPerBatch": 39.128,
                 "sampleMicrosecondsPerBatch": [
-                    41.25,
-                    48.795,
-                    50.349,
-                    51.272,
-                    62.212
+                    38.827,
+                    39.078,
+                    39.128,
+                    39.194,
+                    39.262
                 ],
                 "ordering": "trusted internal establishment plus consumption; round-robin alternating forward/reverse order; median of five rounds",
                 "canonicalDigest": "d70fb5f3b13313861bfabcba2983e9b3ac13a2e059fe1793e6de411ed757fbd4"

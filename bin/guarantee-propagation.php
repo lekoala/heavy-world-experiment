@@ -193,8 +193,8 @@ foreach ($variants as $name => $variant) {
     ];
 }
 
-$contractEvolution = contractEvolutionMatrix($variants, $probe ? 12 : 30);
 $staticAnalysis = magoAnalysisSummary(__DIR__ . '/../experiments/guarantee-propagation/src', ['Pipelines', 'Dto']);
+$contractEvolution = contractEvolutionMatrix($variants, $probe ? 12 : 30, $staticAnalysis);
 
 $artifact = [
     'schema' => 'heavy-world/guarantee-propagation@1',
@@ -377,7 +377,7 @@ function diagnosticValueAnalysis(array $propagationRows, array $variantRows, arr
     $migrationDiagnosticCounts = [];
     foreach (($contractEvolution['matrix'] ?? []) as $row) {
         $key = $row['change'] . '/' . $row['variant'];
-        $migrationDiagnosticCounts[$key] = $row['staticAnalysis']['issuesIntroducedInMigrationCopy'] ?? 0;
+        $migrationDiagnosticCounts[$key] = $row['diagnostics']['introduced'] ?? 0;
     }
 
     return [

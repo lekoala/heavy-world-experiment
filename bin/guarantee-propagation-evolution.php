@@ -12,9 +12,10 @@ use HeavyWorld\GuaranteePropagation\Support\Producers;
  * about remediation footprint, not a reusable migration framework.
  *
  * @param array<string,array<string,mixed>> $variants
+ * @param array<string,mixed> $baselineStaticAnalysis
  * @return array<string,mixed>
  */
-function contractEvolutionMatrix(array $variants, int $recordCount): array
+function contractEvolutionMatrix(array $variants, int $recordCount, array $baselineStaticAnalysis): array
 {
     $changes = contractChangeDefinitions();
     $root = dirname(__DIR__) . '/benchmarks/tmp/guarantee-propagation-evolution';
@@ -68,6 +69,14 @@ function contractEvolutionMatrix(array $variants, int $recordCount): array
                 $footprint['removedLines'] += $diff['removedLines'];
                 $footprint['perFile'][basename($file)] = $diff;
             }
+            $footprint['validationOrNarrowingLocationsModified'] = array_sum(array_column($footprint['perFile'], 'validationOrNarrowingLocationsModified'));
+            $footprint['phpdocContractLocationsModified'] = array_sum(array_column($footprint['perFile'], 'phpdocContractLocationsModified'));
+            $footprint['analyzerExpectationLocationsModified'] = array_sum(array_column($footprint['perFile'], 'analyzerExpectationLocationsModified'));
+            $footprint['testImpact'] = [
+                'persistentTestFilesModified' => 0,
+                'behavioralProbesAdded' => 2,
+                'interpretation' => 'the migration harness adds one valid-output probe and one invalid-contract probe per corrected copy; persistent application-test migration is intentionally outside this small laboratory copy',
+            ];
 
             $validInput = evolvedInput($changeName, $recordCount, false);
             $invalidInput = evolvedInput($changeName, $recordCount, true);
@@ -86,6 +95,11 @@ function contractEvolutionMatrix(array $variants, int $recordCount): array
                 ? executeSimpleProcess($evolvedClass, $invalidInput)
                 : ['outcome' => 'migration-transform-failed', 'warnings' => 0, 'exception' => $transformError, 'result' => null];
 
+            $baselineIssues = 0;
+            foreach (array_keys($sources) as $sourceFile) {
+                $baselineIssues += $baselineStaticAnalysis['modes']['raw-skip-ignores']['files'][basename($sourceFile)]['total'] ?? 0;
+            }
+
             $rows[] = [
                 'change' => $changeName,
                 'variant' => $variantName,
@@ -102,6 +116,7 @@ function contractEvolutionMatrix(array $variants, int $recordCount): array
                     'validEvolvedInput' => migrationRuntimeOutcome($evolvedValid, $expectedDigest),
                     'invalidEvolvedInput' => migrationRuntimeOutcome($evolvedInvalid, $expectedDigest),
                 ],
+                'baselineRawIssues' => $baselineIssues,
             ];
         }
     }
@@ -120,9 +135,18 @@ function contractEvolutionMatrix(array $variants, int $recordCount): array
                 $codes[$code] = ($codes[$code] ?? 0) + $count;
             }
         }
+        $baselineIssues = $row['baselineRawIssues'];
+        unset($row['baselineRawIssues']);
         $row['staticAnalysis'] = [
-            'issuesIntroducedInMigrationCopy' => $issues,
+            'correctedMigrationIssues' => $issues,
             'codes' => $codes,
+        ];
+        $row['diagnostics'] = [
+            'baselineRawIssues' => $baselineIssues,
+            'correctedMigrationIssues' => $issues,
+            'introduced' => max(0, $issues - $baselineIssues),
+            'resolved' => max(0, $baselineIssues - $issues),
+            'comparisonMode' => 'raw Mago scan with ignores skipped; migration copies are analyzed under the same command, while active mago-expect annotations remain part of the implementation contract',
         ];
     }
     unset($row);
@@ -137,6 +161,7 @@ function contractEvolutionMatrix(array $variants, int $recordCount): array
             'Footprint counts are measured on focused migration copies, not on a large application.',
             'The transformations choose one plausible minimal remediation per implementation; alternative placements are classified in the diagnostic analysis rather than hidden.',
             'Static analyzer counts compare migration copies in isolation and are not a global project-quality score.',
+            'Validation, PHPDoc and analyzer-expectation locations are lexical classifications of changed diff hunks; behavioral probe counts are harness evidence rather than persistent application-test migration.',
         ],
     ];
 }
@@ -260,7 +285,7 @@ function transformMigrationSources(string $variant, string $change, array $sourc
         }
 
         $sources[$file] = match (true) {
-            in_array($variant, ['phpdoc-shape', 'documented-suppression'], true) => transformPassPipelineMigration($change, $source),
+            in_array($variant, ['phpdoc-shape', 'documented-suppression'], true) => transformPassPipelineMigration($variant, $change, $source),
             $variant === 'boundary-manual' => transformManualBoundaryMigration($change, $source),
             $variant === 'boundary-assert' => transformAssertBoundaryMigration($change, $source),
             $variant === 'boundary-local-helpers' => transformLocalBoundaryMigration($change, $source),
@@ -273,8 +298,58 @@ function transformMigrationSources(string $variant, string $change, array $sourc
     return $sources;
 }
 
-function transformPassPipelineMigration(string $change, string $source): string
+
+function updatePhpdocMigrationContract(string $change, string $source): string
 {
+    $prepareParam = '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int}> $records' . "\n" . '     * @return list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int}>';
+    if ($change === 'optional-unit-price') {
+        $source = replaceOnceText(
+            $source,
+            $prepareParam,
+            '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int|null}> $records' . "\n" . '     * @return list<array{sku:non-empty-string,quantity:positive-int,unitPrice:non-negative-int}>',
+        );
+        $consumerParam = '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int}> $records' . "\n" . '     * @return array{count:int,totalMinor:int,quantityTotal:int,premiumCount:int,labels:list<string>}';
+        $source = replaceOnceText(
+            $source,
+            $consumerParam,
+            '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:non-negative-int}> $records' . "\n" . '     * @return array{count:int,totalMinor:int,quantityTotal:int,premiumCount:int,labels:list<string>}',
+        );
+        return replaceOnceText(
+            $source,
+            $consumerParam,
+            '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int|null}> $records' . "\n" . '     * @return array{count:int,totalMinor:int,quantityTotal:int,premiumCount:int,labels:list<string>}',
+        );
+    }
+
+    if ($change === 'decimal-unit-price') {
+        $source = str_replace(
+            '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int}> $records' . "\n" . '     * @return list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int}>',
+            '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:non-empty-string}> $records' . "\n" . '     * @return list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int}>',
+            $source,
+        );
+        $consumerParam = '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:positive-int}> $records' . "\n" . '     * @return array{count:int,totalMinor:int,quantityTotal:int,premiumCount:int,labels:list<string>}';
+        $processPos = strpos($source, '    public static function process');
+        if ($processPos === false) {
+            throw new RuntimeException('PHPDoc migration process method anchor missing');
+        }
+        $beforeProcess = substr($source, 0, $processPos);
+        $docPos = strrpos($beforeProcess, $consumerParam);
+        if ($docPos === false) {
+            throw new RuntimeException('PHPDoc migration process contract anchor missing');
+        }
+        $source = substr($source, 0, $docPos)
+            . '     * @param list<array{sku:non-empty-string,quantity:positive-int,unitPrice:non-empty-string}> $records' . "\n" . '     * @return array{count:int,totalMinor:int,quantityTotal:int,premiumCount:int,labels:list<string>}'
+            . substr($source, $docPos + strlen($consumerParam));
+    }
+
+    return $source;
+}
+
+function transformPassPipelineMigration(string $variant, string $change, string $source): string
+{
+    if ($variant === 'phpdoc-shape') {
+        $source = updatePhpdocMigrationContract($change, $source);
+    }
     $identity = "    public static function prepare(array \$records): array\n    {\n        return \$records;\n    }";
     if ($change === 'optional-unit-price') {
         $body = "    public static function prepare(array \$records): array\n    {\n        \$normalized = [];\n        foreach (\$records as \$index => \$record) {\n            if (!is_array(\$record)) {\n                throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {\$index} is not an object\");\n            }\n            if ((\$record['unitPrice'] ?? null) === null) {\n                \$record['unitPrice'] = 0;\n            }\n            if (!is_int(\$record['unitPrice']) || \$record['unitPrice'] < 0) {\n                throw new \\HeavyWorld\\GuaranteePropagation\\Support\\GuaranteeInputError('boundary', \"Record {\$index} has no non-negative integer unitPrice\");\n            }\n            \$normalized[] = \$record;\n        }\n\n        return \$normalized;\n    }";
@@ -308,7 +383,7 @@ function transformManualBoundaryMigration(string $change, string $source): strin
             "        if (!is_int(\$unitPrice) || \$unitPrice < 1) {\n            throw new GuaranteeInputError('boundary', \"Record {\$index} has no positive integer unitPrice\");\n        }",
             "        \$unitPrice = self::decimalStringToMinorUnits(\$unitPrice, \$index);",
         );
-        $source = appendMigrationHelper($source, decimalHelperSource('self'));
+        $source = appendMigrationHelper($source, decimalHelperSource());
     } elseif ($change === 'strict-sku-format') {
         $source = replaceOnceText(
             $source,
@@ -517,7 +592,7 @@ function addArraySkuUniqueness(string $source): string
     return replaceOnceText($source, $needle, $replacement);
 }
 
-function decimalHelperSource(string $prefix = ''): string
+function decimalHelperSource(): string
 {
     return <<<'PHP'
     /** @return positive-int */
@@ -620,7 +695,14 @@ function migrationRuntimeOutcome(array $execution, string $expectedDigest): arra
     ];
 }
 
-/** @return array{sourceLocationsModified:int,addedLines:int,removedLines:int} */
+/**
+ * Counts unified-diff hunks and classifies each hunk lexically. The category
+ * counts are remediation-footprint evidence, not a general complexity metric:
+ * a hunk is counted as validation/narrowing, PHPDoc contract or analyzer
+ * expectation when at least one changed line carries that kind of contract.
+ *
+ * @return array{sourceLocationsModified:int,addedLines:int,removedLines:int,validationOrNarrowingLocationsModified:int,phpdocContractLocationsModified:int,analyzerExpectationLocationsModified:int}
+ */
 function unifiedDiffMetrics(string $before, string $after): array
 {
     $dir = sys_get_temp_dir() . '/gp-diff-' . bin2hex(random_bytes(4));
@@ -635,21 +717,63 @@ function unifiedDiffMetrics(string $before, string $after): array
     $hunks = 0;
     $added = 0;
     $removed = 0;
+    $categories = [
+        'validationOrNarrowingLocationsModified' => 0,
+        'phpdocContractLocationsModified' => 0,
+        'analyzerExpectationLocationsModified' => 0,
+    ];
+    $current = array_fill_keys(array_keys($categories), false);
+    $inHunk = false;
+    $validationPattern = '/\bAssert::|\bis_(?:int|string|array)\s*\(|preg_match\s*\(|decimalStringToMinorUnits|array_key_exists|seenSkus|positive integer|non-negative integer|sku format|Duplicate sku|nullablePrice|asNonNegativeInteger/';
+    $phpdocPattern = '/^\s*\*\s*@(?:param|return)\b|array\{/';
+    $analyzerPattern = '/@mago-(?:expect|ignore)\b/';
+
+    $finishHunk = static function () use (&$categories, &$current): void {
+        foreach ($current as $category => $present) {
+            if ($present) {
+                $categories[$category]++;
+            }
+            $current[$category] = false;
+        }
+    };
+
     foreach (explode("\n", (string)$output) as $line) {
         if (str_starts_with($line, '@@ ')) {
+            if ($inHunk) {
+                $finishHunk();
+            }
             $hunks++;
-        } elseif (str_starts_with($line, '+') && !str_starts_with($line, '+++')) {
+            $inHunk = true;
+            continue;
+        }
+        if (str_starts_with($line, '+') && !str_starts_with($line, '+++')) {
             $added++;
         } elseif (str_starts_with($line, '-') && !str_starts_with($line, '---')) {
             $removed++;
+        } else {
+            continue;
         }
+
+        $changed = substr($line, 1);
+        if (preg_match($validationPattern, $changed) === 1) {
+            $current['validationOrNarrowingLocationsModified'] = true;
+        }
+        if (preg_match($phpdocPattern, $changed) === 1) {
+            $current['phpdocContractLocationsModified'] = true;
+        }
+        if (preg_match($analyzerPattern, $changed) === 1) {
+            $current['analyzerExpectationLocationsModified'] = true;
+        }
+    }
+    if ($inHunk) {
+        $finishHunk();
     }
 
     return [
         'sourceLocationsModified' => $hunks,
         'addedLines' => $added,
         'removedLines' => $removed,
-    ];
+    ] + $categories;
 }
 
 /** @return array{files:array<string,array{total:int,codes:array<string,int>}>} */
@@ -659,7 +783,7 @@ function migrationStaticAnalysis(string $root): array
         'cd %s && vendor/bin/mago analyze %s %s --reporting-format json --minimum-fail-level note 2>/dev/null',
         escapeshellarg(dirname(__DIR__)),
         escapeshellarg(dirname(__DIR__) . '/experiments/guarantee-propagation/src'),
-        escapeshellarg($root),
+        escapeshellarg($root) . ' --skip-ignores',
     );
     $decoded = json_decode((string)shell_exec($command), true);
     $files = [];
