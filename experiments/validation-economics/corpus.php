@@ -3,30 +3,41 @@
 declare(strict_types=1);
 
 /**
- * Validation economics change corpus — frozen, ordered, versioned.
+ * Validation economics change corpus v2 — cumulative commit sequence.
  *
- * Each change is a list of exact-string edits applied to the working tree.
- * An edit is `['file', 'search', 'replace']` plus an optional `occurrence`
- * (1-based) when the search string is not unique in the file. Every search
- * string must match exactly once (or at the declared occurrence) or the
- * change is invalid and the harness refuses to run it — corpus drift is a
- * protocol violation, never silently skipped.
+ * The corpus models a development session as an ordered sequence of commits.
+ * Unlike v1 (independent mutations on a pristine tree), changes are
+ * CUMULATIVE: each commit builds on the tree state left by the previous
+ * ones. Seeded regressions are introduced by some commits and fixed by
+ * later ones — measuring when evidence appears inside the editing loop,
+ * and whether a regression is still undetected when the integration
+ * checkpoint arrives.
  *
- * `verdict` is the ground-truth full-suite outcome: 'pass' for clean changes,
- * 'fail' for seeded regressions. `behaviors` names the business behaviors the
- * change affects, for diagnostic-quality analysis.
+ * Commit kinds:
+ * - clean: behavior-preserving or additive change; negative control
+ * - regression: introduces a seeded defect; `introduces` names the defect id
+ * - fix: removes a seeded defect introduced earlier; `fixes` names it
  *
- * Depths: service-logic, repository-query, fixture-adjacent, additive,
- * cosmetic.
+ * Ground truth is NOT declared here beyond intent. The qualification tool
+ * measures the full-suite verdicts of both families (phpunit, kaly) at
+ * every cumulative commit on an isolated worktree and records them in
+ * qualification.json. A defect is only part of the experiment when its
+ * introducing commit fails at least one family's full suite and its fixing
+ * commit restores a pass. Measurement never trusts intent.
+ *
+ * Edit semantics: exact-string replacement, cumulative per file in commit
+ * order. `occurrence` (1-based) disambiguates non-unique search strings.
+ * A mismatch is corpus drift and aborts everything — never skipped.
+ *
+ * Depths: service-logic, repository-query, transaction-boundary,
+ * cross-service, fixture-adjacent, additive, cosmetic.
  */
 return [
     [
-        'slug' => '01-clean-rename-order-total',
+        'commit' => 'c01',
         'kind' => 'clean',
         'depth' => 'cosmetic',
-        'verdict' => 'pass',
-        'behaviors' => [],
-        'description' => 'Behavior-preserving rename of the order total accumulator',
+        'intent' => 'Rename the order total accumulator for clarity',
         'edits' => [
             ['file' => 'src/Domain/OrderService.php', 'search' => '$total = 0;', 'replace' => '$orderTotal = 0;'],
             ['file' => 'src/Domain/OrderService.php', 'search' => '$total += $unitPrice * $line[\'quantity\'];', 'replace' => '$orderTotal += $unitPrice * $line[\'quantity\'];'],
@@ -34,12 +45,11 @@ return [
         ],
     ],
     [
-        'slug' => '02-regress-transfer-guard',
+        'commit' => 'c02',
         'kind' => 'regression',
+        'introduces' => 'transfer-guard',
         'depth' => 'repository-query',
-        'verdict' => 'fail',
-        'behaviors' => ['excessive transfer rejected', 'transfer atomicity'],
-        'description' => 'Transfer no longer checks available stock at the source warehouse',
+        'intent' => 'Transfer no longer checks available stock at the source warehouse',
         'edits' => [
             [
                 'file' => 'src/Domain/Inventory.php',
@@ -54,12 +64,10 @@ return [
         ],
     ],
     [
-        'slug' => '03-clean-additive-stock-projection',
+        'commit' => 'c03',
         'kind' => 'clean',
         'depth' => 'additive',
-        'verdict' => 'pass',
-        'behaviors' => [],
-        'description' => 'Additive feature: a read-only projection of stock movements for a product',
+        'intent' => 'Add a read-only projection of stock movements for a product',
         'edits' => [
             [
                 'file' => 'src/Domain/Inventory.php',
@@ -78,12 +86,146 @@ return [
         ],
     ],
     [
-        'slug' => '04-regress-release-guard',
-        'kind' => 'regression',
+        'commit' => 'c04',
+        'kind' => 'fix',
+        'fixes' => 'transfer-guard',
         'depth' => 'repository-query',
-        'verdict' => 'fail',
-        'behaviors' => ['over-release rejected'],
-        'description' => 'Release no longer checks the reserved quantity',
+        'intent' => 'Restore the available-stock guard on transfers',
+        'edits' => [
+            [
+                'file' => 'src/Domain/Inventory.php',
+                'search' => 'UPDATE stock_levels SET on_hand = on_hand - ? WHERE product_id = ? AND warehouse_id = ?',
+                'replace' => 'UPDATE stock_levels SET on_hand = on_hand - ? WHERE product_id = ? AND warehouse_id = ? AND on_hand - reserved >= ?',
+            ],
+            [
+                'file' => 'src/Domain/Inventory.php',
+                'search' => '[$quantity, $productId, $fromWarehouseId],',
+                'replace' => '[$quantity, $productId, $fromWarehouseId, $quantity],',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c05',
+        'kind' => 'regression',
+        'introduces' => 'order-total-quantity',
+        'depth' => 'service-logic',
+        'intent' => 'Order totals ignore line quantities (applied to the renamed accumulator)',
+        'edits' => [
+            [
+                'file' => 'src/Domain/OrderService.php',
+                'search' => '$orderTotal += $unitPrice * $line[\'quantity\'];',
+                'replace' => '$orderTotal += $unitPrice;',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c06',
+        'kind' => 'regression',
+        'introduces' => 'cancel-no-release',
+        'depth' => 'cross-service',
+        'intent' => 'Cancellation no longer releases reserved stock (cross-service effect: inventory tests never exercise cancellation)',
+        'edits' => [
+            [
+                'file' => 'src/Domain/OrderService.php',
+                'search' => '            foreach ($lines as $index => $line) {
+                $this->inventory->releaseStock(
+                    (int) $line[\'product_id\'],
+                    (int) $line[\'warehouse_id\'],
+                    (int) $line[\'quantity\'],
+                    $order[\'reference\'] . \':\' . $index . \':cancel\',
+                );
+            }
+',
+                'replace' => '',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c07',
+        'kind' => 'clean',
+        'depth' => 'cosmetic',
+        'intent' => 'Document the atomicity contract of order placement',
+        'edits' => [
+            [
+                'file' => 'src/Domain/OrderService.php',
+                'search' => '     * @param list<array{productId:int,warehouseId:int,quantity:int}> $lines',
+                'replace' => '     * @param list<array{productId:int,warehouseId:int,quantity:int}> $lines
+     *
+     * The order is placed atomically: either every line is reserved and
+     * persisted, or no order row is visible at all.',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c08',
+        'kind' => 'fix',
+        'fixes' => 'order-total-quantity',
+        'depth' => 'service-logic',
+        'intent' => 'Restore quantity-aware order totals',
+        'edits' => [
+            [
+                'file' => 'src/Domain/OrderService.php',
+                'search' => '$orderTotal += $unitPrice;',
+                'replace' => '$orderTotal += $unitPrice * $line[\'quantity\'];',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c09',
+        'kind' => 'regression',
+        'introduces' => 'double-payment',
+        'depth' => 'transaction-boundary',
+        'intent' => 'Payment confirmation no longer requires a pending order',
+        'edits' => [
+            [
+                'file' => 'src/Domain/OrderService.php',
+                'search' => '            if ($order[\'status\'] !== \'pending\') {
+                throw new RuntimeException(\'Only a pending order can be paid\');
+            }
+',
+                'replace' => '',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c10',
+        'kind' => 'regression',
+        'introduces' => 'seeded-price-formula',
+        'depth' => 'fixture-adjacent',
+        'intent' => 'Seeded product prices lose their deterministic variation',
+        'edits' => [
+            [
+                'file' => 'fixtures/WorldSeeder.php',
+                'search' => '500 + (($i * 37) % 9000),',
+                'replace' => '500,',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c11',
+        'kind' => 'fix',
+        'fixes' => 'double-payment',
+        'depth' => 'transaction-boundary',
+        'intent' => 'Restore the pending-status precondition on payment confirmation',
+        'edits' => [
+            [
+                'file' => 'src/Domain/OrderService.php',
+                'search' => '            $this->db->execute(
+                \'INSERT INTO payments (order_id, amount_minor, status, created_at) VALUES (?, ?, ?, ?)\',',
+                'replace' => '            if ($order[\'status\'] !== \'pending\') {
+                throw new RuntimeException(\'Only a pending order can be paid\');
+            }
+            $this->db->execute(
+                \'INSERT INTO payments (order_id, amount_minor, status, created_at) VALUES (?, ?, ?, ?)\',',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c12',
+        'kind' => 'regression',
+        'introduces' => 'release-over-reserved',
+        'depth' => 'repository-query',
+        'intent' => 'Release no longer checks the reserved quantity',
         'edits' => [
             [
                 'file' => 'src/Domain/Inventory.php',
@@ -101,101 +243,15 @@ return [
         ],
     ],
     [
-        'slug' => '05-clean-document-transaction-naming',
-        'kind' => 'clean',
-        'depth' => 'cosmetic',
-        'verdict' => 'pass',
-        'behaviors' => [],
-        'description' => 'Documentation-only change on the order placement contract',
-        'edits' => [
-            [
-                'file' => 'src/Domain/OrderService.php',
-                'search' => '     * @param list<array{productId:int,warehouseId:int,quantity:int}> $lines',
-                'replace' => '     * @param list<array{productId:int,warehouseId:int,quantity:int}> $lines
-     *
-     * The order is placed atomically: either every line is reserved and
-     * persisted, or no order row is visible at all.',
-            ],
-        ],
-    ],
-    [
-        'slug' => '06-regress-order-total-quantity',
-        'kind' => 'regression',
-        'depth' => 'service-logic',
-        'verdict' => 'fail',
-        'behaviors' => ['order total is unit price times quantity', 'payment stores exact total'],
-        'description' => 'Order totals ignore line quantities',
-        'edits' => [
-            [
-                'file' => 'src/Domain/OrderService.php',
-                'search' => '$total += $unitPrice * $line[\'quantity\'];',
-                'replace' => '$total += $unitPrice;',
-            ],
-        ],
-    ],
-    [
-        'slug' => '07-regress-double-payment',
-        'kind' => 'regression',
-        'depth' => 'service-logic',
-        'verdict' => 'fail',
-        'behaviors' => ['paid order cannot be paid twice'],
-        'description' => 'Payment confirmation no longer requires a pending order',
-        'edits' => [
-            [
-                'file' => 'src/Domain/OrderService.php',
-                'search' => '            if ($order[\'status\'] !== \'pending\') {
-                throw new RuntimeException(\'Only a pending order can be paid\');
-            }
-',
-                'replace' => '',
-            ],
-        ],
-    ],
-    [
-        'slug' => '08-regress-receive-positive-check',
-        'kind' => 'regression',
-        'depth' => 'service-logic',
-        'verdict' => 'fail',
-        'behaviors' => ['zero reception rejected', 'negative reception rejected'],
-        'description' => 'Stock reception no longer rejects non-positive quantities',
-        'edits' => [
-            [
-                'file' => 'src/Domain/Inventory.php',
-                'search' => '            if ($quantity <= 0) {
-                throw new RuntimeException(\'Quantity must be positive\');
-            }',
-                'replace' => '',
-                'occurrence' => 1,
-            ],
-        ],
-    ],
-    [
-        'slug' => '09-regress-seeded-price-formula',
-        'kind' => 'regression',
-        'depth' => 'fixture-adjacent',
-        'verdict' => 'fail',
-        'behaviors' => ['deterministic seeded prices', 'price mutation isolation expectation'],
-        'description' => 'Seeded product prices lose their deterministic variation',
-        'edits' => [
-            [
-                'file' => 'fixtures/WorldSeeder.php',
-                'search' => '500 + (($i * 37) % 9000),',
-                'replace' => '500,',
-            ],
-        ],
-    ],
-    [
-        'slug' => '10-clean-extract-line-total',
+        'commit' => 'c13',
         'kind' => 'clean',
         'depth' => 'service-logic',
-        'verdict' => 'pass',
-        'behaviors' => [],
-        'description' => 'Behavior-preserving extraction of the line total multiplication',
+        'intent' => 'Extract the line total multiplication (behavior-preserving)',
         'edits' => [
             [
                 'file' => 'src/Domain/OrderService.php',
-                'search' => '                $total += $unitPrice * $line[\'quantity\'];',
-                'replace' => '                $total += self::lineTotal($unitPrice, $line[\'quantity\']);',
+                'search' => '                $orderTotal += $unitPrice * $line[\'quantity\'];',
+                'replace' => '                $orderTotal += self::lineTotal($unitPrice, $line[\'quantity\']);',
             ],
             [
                 'file' => 'src/Domain/OrderService.php',
@@ -208,6 +264,65 @@ return [
 
     /** @return array<string,mixed> */
     public function orderByReference(string $reference): array',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c14',
+        'kind' => 'fix',
+        'fixes' => 'release-over-reserved',
+        'depth' => 'repository-query',
+        'intent' => 'Restore the reserved-quantity guard on release',
+        'edits' => [
+            [
+                'file' => 'src/Domain/Inventory.php',
+                'search' => 'UPDATE stock_levels SET reserved = reserved - ? WHERE product_id = ? AND warehouse_id = ?',
+                'replace' => 'UPDATE stock_levels SET reserved = reserved - ? WHERE product_id = ? AND warehouse_id = ? AND reserved >= ?',
+                'occurrence' => 1,
+            ],
+            [
+                'file' => 'src/Domain/Inventory.php',
+                'search' => 'UPDATE stock_levels SET reserved = reserved - ?
+                         WHERE product_id = ? AND warehouse_id = ?',
+                'replace' => 'UPDATE stock_levels SET reserved = reserved - ?
+                         WHERE product_id = ? AND warehouse_id = ? AND reserved >= ?',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c15',
+        'kind' => 'fix',
+        'fixes' => 'cancel-no-release',
+        'depth' => 'cross-service',
+        'intent' => 'Restore stock release on cancellation',
+        'edits' => [
+            [
+                'file' => 'src/Domain/OrderService.php',
+                'search' => '            $this->db->execute(\'UPDATE orders SET status = ? WHERE id = ?\', [\'cancelled\', $orderId]);',
+                'replace' => '            foreach ($lines as $index => $line) {
+                $this->inventory->releaseStock(
+                    (int) $line[\'product_id\'],
+                    (int) $line[\'warehouse_id\'],
+                    (int) $line[\'quantity\'],
+                    $order[\'reference\'] . \':\' . $index . \':cancel\',
+                );
+            }
+            $this->db->execute(\'UPDATE orders SET status = ? WHERE id = ?\', [\'cancelled\', $orderId]);',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c16',
+        'kind' => 'fix',
+        'fixes' => 'seeded-price-formula',
+        'depth' => 'fixture-adjacent',
+        'intent' => 'Restore deterministic seeded price variation',
+        'edits' => [
+            [
+                'file' => 'fixtures/WorldSeeder.php',
+                'search' => '500,',
+                'replace' => '500 + (($i * 37) % 9000),',
+                'occurrence' => 1,
             ],
         ],
     ],
