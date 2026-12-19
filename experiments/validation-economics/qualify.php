@@ -139,6 +139,24 @@ foreach ($defects as $defect => $span) {
     $matrix[$defect] = $entry;
 }
 
+// Signature non-interference: if two defects share a failing test in their
+// introduction signatures, attribution by intersection is ambiguous and the
+// corpus cannot measure per-defect evidence. This is a corpus design
+// constraint enforced here, never assumed.
+$defectNames = array_keys($matrix);
+foreach (['phpunit', 'kaly'] as $family) {
+    for ($i = 0; $i < count($defectNames); $i++) {
+        for ($j = $i + 1; $j < count($defectNames); $j++) {
+            $a = $matrix[$defectNames[$i]]['suites'][$family]['signature'] ?? [];
+            $b = $matrix[$defectNames[$j]]['suites'][$family]['signature'] ?? [];
+            $shared = array_intersect($a, $b);
+            if ($shared !== []) {
+                $violations[] = "signature interference in {$family}: {$defectNames[$i]} and {$defectNames[$j]} share failing tests (" . implode(', ', array_slice($shared, 0, 2)) . ') — attribution would be ambiguous';
+            }
+        }
+    }
+}
+
 // End-of-sequence control: every defect fixed means both suites must pass
 $last = end($perCommit);
 if ($last !== false) {

@@ -2,8 +2,8 @@
     "tool": "validation-economics qualification",
     "profile": "small",
     "php": "8.4.15",
-    "timestamp": "2026-12-19T11:55:57+00:00",
-    "baseCommit": "d447340646ea219f1b0b893b9aed08afd464c44b",
+    "timestamp": "2026-12-19T13:24:35+00:00",
+    "baseCommit": "2242f0cd253c778fc9df3249333c7a5eda523167",
     "error": null,
     "violations": [],
     "detectionMatrix": {
@@ -128,6 +128,30 @@
                     "repairedAtFix": true
                 }
             }
+        },
+        "boundary-no-transaction": {
+            "introducedAt": "c17",
+            "fixedAt": "c18",
+            "suites": {
+                "phpunit": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderIsAtomicWhenOneLineIsInvalid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testFailedOrderDoesNotExposePartialLines",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrderReferenceMustRemainUnique"
+                    ],
+                    "repairedAtFix": true
+                },
+                "kaly": {
+                    "detectedAtIntroduction": true,
+                    "signature": [
+                        "tests\/Integration\/orders.test.php::a multi-line order is atomic when one line is invalid",
+                        "tests\/Integration\/orders.test.php::a failed order does not expose partial lines",
+                        "tests\/Integration\/orders.test.php::an order reference must remain unique"
+                    ],
+                    "repairedAtFix": true
+                }
+            }
         }
     },
     "commits": [
@@ -141,7 +165,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": []
                 },
                 "kaly": {
@@ -161,7 +185,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
                     ]
@@ -185,7 +209,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\InventoryTest::testExcessiveTransferLeavesSourceAndDestinationUnchanged"
                     ]
@@ -209,7 +233,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": []
                 },
                 "kaly": {
@@ -229,7 +253,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
                     ]
@@ -253,7 +277,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
@@ -279,7 +303,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderTotalIsSumOfUnitPricesTimesQuantities"
@@ -305,7 +329,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
                     ]
@@ -329,7 +353,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
                         "HeavyWorld\\Baseline\\OrdersTest::testPaidOrderCannotBePaidTwice"
@@ -355,7 +379,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock",
@@ -383,7 +407,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
@@ -409,7 +433,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
@@ -439,7 +463,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\InventoryTest::testReleasingReservationRestoresAvailability",
@@ -469,7 +493,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic",
                         "HeavyWorld\\Baseline\\OrdersTest::testCancellingOrderRestoresReservedStock"
@@ -495,7 +519,7 @@
             "verdicts": {
                 "phpunit": {
                     "category": "test-failure",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
                     "failedTests": [
                         "HeavyWorld\\Baseline\\CatalogTest::testSeededProductPricesAreDeterministic"
                     ]
@@ -519,7 +543,55 @@
             "verdicts": {
                 "phpunit": {
                     "category": "pass",
-                    "testsExecuted": 39,
+                    "testsExecuted": 40,
+                    "failedTests": []
+                },
+                "kaly": {
+                    "category": "pass",
+                    "testsExecuted": 50,
+                    "failedTests": []
+                }
+            }
+        },
+        {
+            "commit": "c17",
+            "kind": "regression",
+            "depth": "transaction-boundary",
+            "intent": "The service transaction boundary is bypassed: operations execute without their transactional wrapper",
+            "introduces": "boundary-no-transaction",
+            "fixes": null,
+            "verdicts": {
+                "phpunit": {
+                    "category": "test-failure",
+                    "testsExecuted": 40,
+                    "failedTests": [
+                        "HeavyWorld\\Baseline\\OrdersTest::testMultiLineOrderIsAtomicWhenOneLineIsInvalid",
+                        "HeavyWorld\\Baseline\\OrdersTest::testFailedOrderDoesNotExposePartialLines",
+                        "HeavyWorld\\Baseline\\OrdersTest::testOrderReferenceMustRemainUnique"
+                    ]
+                },
+                "kaly": {
+                    "category": "test-failure",
+                    "testsExecuted": 50,
+                    "failedTests": [
+                        "tests\/Integration\/orders.test.php::a multi-line order is atomic when one line is invalid",
+                        "tests\/Integration\/orders.test.php::a failed order does not expose partial lines",
+                        "tests\/Integration\/orders.test.php::an order reference must remain unique"
+                    ]
+                }
+            }
+        },
+        {
+            "commit": "c18",
+            "kind": "fix",
+            "depth": "transaction-boundary",
+            "intent": "Restore the transactional wrapper around service operations",
+            "introduces": null,
+            "fixes": "boundary-no-transaction",
+            "verdicts": {
+                "phpunit": {
+                    "category": "pass",
+                    "testsExecuted": 40,
                     "failedTests": []
                 },
                 "kaly": {

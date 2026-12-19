@@ -326,4 +326,33 @@ return [
             ],
         ],
     ],
+    [
+        'commit' => 'c17',
+        'kind' => 'regression',
+        'introduces' => 'boundary-no-transaction',
+        'depth' => 'transaction-boundary',
+        'intent' => 'The service transaction boundary is bypassed: operations execute without their transactional wrapper',
+        'effectPath' => 'Deferred evidence: the mutation lives in src/Infra/NestedTransactionBoundary.php but its business evidence surfaces in order atomicity assertions (orders tests), because partial writes survive exceptions that the boundary no longer rolls back. Infrastructure and case-level isolation are unaffected — the case rollback still cleans the world.',
+        'edits' => [
+            [
+                'file' => 'src/Infra/NestedTransactionBoundary.php',
+                'search' => '$run = fn (): mixed => $this->transactions->transactional(static fn (): mixed => $operation());',
+                'replace' => '$run = fn (): mixed => $operation();',
+            ],
+        ],
+    ],
+    [
+        'commit' => 'c18',
+        'kind' => 'fix',
+        'fixes' => 'boundary-no-transaction',
+        'depth' => 'transaction-boundary',
+        'intent' => 'Restore the transactional wrapper around service operations',
+        'edits' => [
+            [
+                'file' => 'src/Infra/NestedTransactionBoundary.php',
+                'search' => '$run = fn (): mixed => $operation();',
+                'replace' => '$run = fn (): mixed => $this->transactions->transactional(static fn (): mixed => $operation());',
+            ],
+        ],
+    ],
 ];

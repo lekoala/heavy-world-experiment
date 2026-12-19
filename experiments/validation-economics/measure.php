@@ -39,13 +39,14 @@ require __DIR__ . '/lib.php';
 
 $options = getopt('', ['workflow:', 'repeat::', 'profile::', 'output::']);
 $workflow = $options['workflow'] ?? null;
-if (!in_array($workflow, ['A', 'B', 'C'], true)) {
-    fwrite(STDERR, "Usage: php measure.php --workflow=A|B|C [--repeat=1] [--profile=small]\n");
+if (!in_array($workflow, ['A', 'Bsafe', 'Bfocus', 'C'], true)) {
+    fwrite(STDERR, "Usage: php measure.php --workflow=A|Bsafe|Bfocus|C [--repeat=1] [--profile=small]\n");
     exit(2);
 }
 $repeat = max(1, (int) ($options['repeat'] ?? 1));
 $profile = $options['profile'] ?? 'small';
 
+$repo = dirname(__DIR__, 2);
 $qualificationPath = __DIR__ . '/qualification.json';
 if (!is_file($qualificationPath)) {
     fwrite(STDERR, "qualification.json missing — run qualify.php first. Measurement never establishes ground truth inline.\n");
@@ -56,8 +57,24 @@ if (!is_array($qualification) || ($qualification['violations'] ?? ['x']) !== [])
     fwrite(STDERR, "qualification is absent or invalid — refusing to measure against unknown ground truth\n");
     exit(2);
 }
+// Profile adequacy: the detection matrix is only valid for the profile it
+// was qualified on. A suite may detect different behaviors at different
+// world scales; reusing a matrix across profiles without re-qualification
+// is a protocol violation. (A future evidence step may verify that the
+// matrix is profile-invariant for this corpus; until then, exact match.)
+if (($qualification['profile'] ?? null) !== $profile) {
+    fwrite(STDERR, "qualification profile (" . ($qualification['profile'] ?? '?') . ") does not match measurement profile ({$profile}) — re-run qualify.php --profile={$profile}\n");
+    exit(2);
+}
+// Corpus revision adequacy: the qualification must belong to the current
+// repository revision, otherwise the detection matrix may describe a
+// different application.
+$head = trim((string) shell_exec('git -C ' . escapeshellarg($repo) . ' rev-parse HEAD'));
+if (($qualification['baseCommit'] ?? null) !== $head) {
+    fwrite(STDERR, "qualification base commit differs from HEAD — re-run qualify.php after corpus or application changes\n");
+    exit(2);
+}
 
-$repo = dirname(__DIR__, 2);
 $corpus = require __DIR__ . '/corpus.php';
 putenv('HEAVY_WORLD_PROFILE=' . $profile);
 putenv('HEAVY_WORLD_STRATEGY=c');
@@ -77,7 +94,8 @@ function veEditingCommand(string $workflow, array $commit): array
             'family' => 'phpunit',
             'note' => 'full suite at every editing checkpoint',
         ],
-        'B' => veHeuristicCommand($commit),
+        'Bsafe' => veHeuristicCommand($commit, true),
+        'Bfocus' => veHeuristicCommand($commit, false),
         'C' => [
             'command' => ['php', 'vendor/bin/kaly-tests', '--bootstrap=vendor/autoload.php', '--tests=tests/Integration', '--changed'],
             'family' => 'kaly',
@@ -92,27 +110,39 @@ function veEditingCommand(string $workflow, array $commit): array
  *
  * @return array{command:list<string>,family:string,note:string}
  */
-function veHeuristicCommand(array $commit): array
+function veHeuristicCommand(array $commit, bool $widens): array
 {
+    // Frozen policies, fixed before corpus v3 measurement and never adjusted:
+    // - Bsafe widens to the full suite on any unmapped file (careful developer)
+    // - Bfocus never widens: unmapped files produce no validation at all
+    //   (speed-first developer); the empty selection is measured as exactly
+    //   that — zero cost, zero evidence — never silently upgraded.
     $heuristic = [
         'src/Domain/Inventory.php' => 'InventoryTest',
         'src/Domain/OrderService.php' => 'OrdersTest',
         'src/Domain/ProductCatalog.php' => 'CatalogTest',
     ];
     $filters = [];
-    $full = false;
+    $unmapped = false;
     foreach ($commit['edits'] as $edit) {
         if (isset($heuristic[$edit['file']])) {
             $filters[$heuristic[$edit['file']]] = true;
         } else {
-            $full = true;
+            $unmapped = true;
         }
     }
-    if ($full || $filters === []) {
+    if ($widens && ($unmapped || $filters === [])) {
         return [
             'command' => ['php', 'vendor/bin/phpunit'],
             'family' => 'phpunit',
-            'note' => 'heuristic widened to full (unmapped file)',
+            'note' => 'Bsafe widened to full (unmapped file)',
+        ];
+    }
+    if ($filters === []) {
+        return [
+            'command' => [],
+            'family' => 'phpunit',
+            'note' => 'Bfocus selected nothing (no mapped file) — zero-cost zero-evidence validation',
         ];
     }
     return [
@@ -240,12 +270,21 @@ for ($iteration = 1; $iteration <= $repeat; $iteration++) {
             if ($spec['family'] === 'phpunit') {
                 $command[] = '--log-events-verbose-text=' . $eventsFile;
             }
-            $before = veSnapshotArtifacts($tree);
-            $outcome = veRunValidation($command, $tree, $spec['family'] === 'kaly' ? $eventsFile : null);
-            $classified = veClassify($outcome, $spec['family']);
-            $temporal = veTemporalMetrics($eventsFile, $spec['family']);
-            $preparation = vePreparationCounters($tree, $before);
-            $failedTests = veFailedTests($eventsFile, $spec['family']);
+            if ($spec['command'] === []) {
+                // frozen Bfocus policy: nothing selected means nothing runs
+                $outcome = ['category' => 'no-validation', 'exitCode' => 0, 'output' => '', 'wallMs' => 0.0, 'eventsPath' => null];
+                $classified = ['category' => 'no-validation', 'testsExecuted' => 0];
+                $temporal = ['ttfvMs' => null, 'ttfaMs' => null, 'ttffMs' => null, 'firstFailureMs' => null];
+                $preparation = null;
+                $failedTests = [];
+            } else {
+                $before = veSnapshotArtifacts($tree);
+                $outcome = veRunValidation($command, $tree, $spec['family'] === 'kaly' ? $eventsFile : null);
+                $classified = veClassify($outcome, $spec['family']);
+                $temporal = veTemporalMetrics($eventsFile, $spec['family']);
+                $preparation = vePreparationCounters($tree, $before);
+                $failedTests = veFailedTests($eventsFile, $spec['family']);
+            }
 
             $allRuns[] = [
                 'iteration' => $iteration,

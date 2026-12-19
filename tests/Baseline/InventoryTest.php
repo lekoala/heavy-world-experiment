@@ -154,6 +154,18 @@ final class InventoryTest extends HeavyWorldTestCase
         self::assertSame(0, $this->case->inventory->movementCount('excessive-transfer'));
     }
 
+    public function testSeededStockMatrixIsComplete(): void
+    {
+        // Reference-world invariant shared with the kaly isolation scenarios:
+        // every product has stock in every warehouse. Both suites must cover
+        // it — a fixture-adjacent regression in world construction is
+        // otherwise undetectable by the phpunit family.
+        self::assertSame(
+            $this->case->world->profile->products * $this->case->world->profile->warehouses,
+            $this->case->countTable('stock_levels'),
+        );
+    }
+
     public function testStockMovementsKeepReasonReferenceAndDeterministicTime(): void
     {
         [$product, $warehouse] = $this->ids('sku-00021');

@@ -164,16 +164,132 @@ protocol facts:
 - Verdicts are classified infrastructure-error / harness-error / test-failure;
   only test-failure with signature intersection counts as defect evidence.
 
-### Open protocol fork: workflow B semantics
+### Workflow B split (arbitrated, frozen)
 
-Workflow B's documented heuristic widens conservatively to the full suite
-on unmapped files. By construction this prevents most misses — it models a
-careful developer. Realistic missed regressions in practice often come from
-NOT widening: running only the test file one believes relevant. Whether B
-should measure both variants (widening vs non-widening intuition) is an
-arbitration question; the instrument supports either, and the corpus v3
-counterexample hunt only discriminates if at least one workflow can actually
-miss.
+Per reviewer arbitration, workflow B is measured as two frozen policies,
+fixed before corpus v3 measurement and never adjusted to obtain a result:
+
+- **Bsafe** widens conservatively to the full suite on any unmapped file
+  (the careful developer). By construction it cannot miss through selection.
+- **Bfocus** never widens: unmapped files select nothing, and an empty
+  selection is measured as exactly what it is — zero cost, zero evidence —
+  never silently upgraded. This models the speed-first developer and is the
+  only selection workflow that can actually miss.
+
+### Corpus v3: deferred evidence
+
+c17/c18 (`boundary-no-transaction`) is the deferred-evidence scenario: the
+mutation bypasses the service transaction boundary in
+`src/Infra/NestedTransactionBoundary.php`, but its business evidence surfaces
+in order atomicity assertions (orders tests), because partial writes survive
+exceptions the boundary no longer rolls back. The file is unmapped in the B
+heuristic (Bfocus misses, Bsafe catches through widening) and invalidated in
+kaly selection (C catches). Infrastructure and case-level isolation are
+unaffected — the WorldCase rollback still cleans the world.
+
+A second candidate (stock-matrix seeding restricted to one warehouse) was
+designed, implemented and then **rejected by the protocol itself**: the
+pairwise signature non-interference check found it cascading into nearly
+every service test — restricting stock corrupts the world rather than
+deferring evidence. The scarcity of realistic non-cascading deferred-evidence
+scenarios in this small SQL-coupled application is itself an experimental
+result, preserved per the negative-results rule.
+
+Qualification is profile- and base-commit-checked at measurement time, and
+signatures are verified pairwise non-interfering: attribution of a failure
+to a defect is unambiguous by construction.
+
+## Workflow D: preparation amortization at constant code revision
+
+The P1.5 measurements motivated the hypothesis (reviewer formulation): in a
+shared-world architecture, the validation loop cost ≈ n validations ×
+preparation cost + marginal execution, so the real economic lever is
+preparation amortization, not selection. `measure-amortization.php` tests it
+directly at constant code revision, three arms running the same probes:
+
+- **independent** — one PHP process per probe, full preparation each time:
+  the safe default between code revisions, since a persistent process cannot
+  span revisions of the classes it has loaded.
+- **phpunit** — the same probes generated as a temporary PHPUnit test file,
+  one process, shared world, per-test isolation. The generated artifact's
+  line count measures test debt; it is deleted after the run.
+- **runtime** — one Kaly Runtime invocation acquiring the worker SharedWorld
+  once, then manual `WorldCase::open()/close()` cycling per probe.
+
+Probe counts 1/2/5/10, profiles small/standard, runtime open/close cost
+inside wall time. Isolation is verified structurally: every probe asserts
+the same initial state, and a failure-injection pass corrupts state mid-probe
+then throws — subsequent probes must still observe the initial state.
+
+A measured API fact recorded verbatim from the experiment harness: in
+kaly-tests 0.16, `Runtime::invoke()` creates a fresh worker per call, so
+naive per-probe `invoke()` would not amortize anything — amortization is only
+reachable through manual case cycling inside a single invocation. Whether
+the Runtime API should make amortized probing natural is a demonstrated-need
+question for a future engine revision, not for this experiment to fix.
+
+## Measured results (corpus v3 + amortization, repeated runs)
+
+Single-machine measurements, environment-dependent timings; structural counts
+are primary. Corpus measurements are single-iteration probes; amortization
+medians over 2-3 repetitions.
+
+### Corpus v3, small profile (editing loop over 18 cumulative commits)
+
+| workflow | test executions | wall | world builds | missed defects |
+|---|---|---|---|---|
+| A (phpunit full) | 720 | 15.4 s | 18 | 0/7 |
+| Bsafe (widening heuristic) | 347 | 14.6 s | 18 | 0/7 |
+| Bfocus (non-widening) | 187 | 10.1 s | 14 | 2/7 |
+| C (kaly dependency-driven) | 555 | 13.0 s | 18 | 0/7 |
+
+- Bfocus misses exactly the two documented deferred-evidence defects:
+  `seeded-price-formula` (mutation in fixtures/) and `boundary-no-transaction`
+  (mutation in src/Infra/) — as predicted by the effect paths written before
+  measurement. Its cost saving exists precisely because it does not validate:
+  4 fewer world builds are the 4 commits where nothing ran at all.
+- Every defect is still evidenced at introduction commit (+0 latency) in the
+  detecting workflows: the corpus cannot yet discriminate detection latency,
+  only detection occurrence.
+- Selection reduces executions (A→C: -23%) but not wall time at this scale:
+  preparation dominates. This motivated the amortization experiment.
+
+### Probe amortization, standard profile (constant code revision)
+
+| probes | independent | phpunit grouped | kaly runtime |
+|---|---|---|---|
+| 1 | 6.0 s | 6.2 s | 5.6 s |
+| 2 | 11.2 s | 5.4 s | 5.5 s |
+| 5 | 27.8 s | 5.2 s | 5.0 s |
+| 10 | 51.5 s | 6.0 s | 5.1 s |
+
+Same shape at small profile (independent grows to 6.4 s at n=10; both batched
+arms stay flat around 0.5-0.7 s).
+
+- **The preparation economy is a batching property, not a Runtime property.**
+  Grouped PHPUnit obtains the same amortization as the Kaly Runtime: both
+  build the world once and isolate per probe. Recognized explicitly per the
+  success criterion — no migration to Kaly is required to obtain it.
+- **The Runtime-specific difference is artifact cost, not speed**: the
+  PHPUnit arm requires generating a probe test file (24 lines at n=1 growing
+  to 114 lines at n=10) that must then be deleted or becomes test debt; the
+  runtime arm requires zero validation artifacts for parameterized
+  exploration. The batching benefit accrues to both; the
+  exploration-without-permanent-test benefit is Runtime-specific.
+- **Isolation holds in all arms, including after failure injection**: zero
+  violations across every run; a probe corrupting state then failing never
+  contaminates subsequent probes (per-probe case rollback in the batched
+  arms, per-process teardown in the independent arm).
+- **Process persistence cannot span code revisions** of loaded classes: the
+  amortizing arms are valid only at constant revision, which is exactly the
+  agentic editing-loop shape (several probes, then a code change, then a
+  fresh process). Between revisions the independent arm is the safe default
+  absent a proven reload mechanism.
+- Measured API friction: in kaly-tests 0.16 `Runtime::invoke()` creates a
+  fresh worker per call, so amortized probing requires manual
+  `WorldCase::open()/close()` cycling inside one invocation. Whether the
+  Runtime API should expose amortized probing directly is a demonstrated-need
+  input to a future engine decision — not evidence that the engine is wrong.
 
 ## Non-goals
 
