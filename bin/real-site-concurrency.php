@@ -207,9 +207,33 @@ $cpuMsDelta = static function (array $after, array $before) use ($clockTick): fl
     return round(max(0, (int) $after['cpuJiffies'] - (int) $before['cpuJiffies']) * 1000 / $clockTick, 3);
 };
 
-$containerStats = static function (string $container): array {
-    $path = '/sys/fs/cgroup/system.slice/docker-' . $container . '.scope';
-    $cpuText = @file_get_contents($path . '/cpu.stat');
+$containerStats = static function (string $container) use ($runCommand): array {
+    static $cgroupPaths = [];
+
+    if (!array_key_exists($container, $cgroupPaths)) {
+        $path = null;
+        $pid = trim($runCommand(['docker', 'inspect', '-f', '{{.State.Pid}}', $container])['stdout']);
+        $cgroupText = is_numeric($pid) ? @file_get_contents('/proc/' . $pid . '/cgroup') : false;
+        if (is_string($cgroupText)) {
+            foreach (explode("\n", trim($cgroupText)) as $line) {
+                if (str_starts_with($line, '0::')) {
+                    $candidate = '/sys/fs/cgroup' . substr($line, 3);
+                    if (is_dir($candidate)) {
+                        $path = $candidate;
+                        break;
+                    }
+                }
+            }
+        }
+        if ($path === null) {
+            $fallback = '/sys/fs/cgroup/system.slice/docker-' . $container . '.scope';
+            $path = is_dir($fallback) ? $fallback : null;
+        }
+        $cgroupPaths[$container] = $path;
+    }
+
+    $path = $cgroupPaths[$container];
+    $cpuText = $path === null ? false : @file_get_contents($path . '/cpu.stat');
     $cpu = ['usageUsec' => null, 'userUsec' => null, 'systemUsec' => null];
     if (is_string($cpuText)) {
         foreach (explode("\n", trim($cpuText)) as $line) {
@@ -224,10 +248,10 @@ $containerStats = static function (string $container): array {
         }
     }
     return [
-        'cgroupPath' => is_dir($path) ? $path : null,
+        'cgroupPath' => $path,
         'cpu' => $cpu,
-        'memoryCurrentBytes' => (int) (@file_get_contents($path . '/memory.current') ?: 0),
-        'memoryPeakBytes' => (int) (@file_get_contents($path . '/memory.peak') ?: 0),
+        'memoryCurrentBytes' => $path === null ? 0 : (int) (@file_get_contents($path . '/memory.current') ?: 0),
+        'memoryPeakBytes' => $path === null ? 0 : (int) (@file_get_contents($path . '/memory.peak') ?: 0),
     ];
 };
 
