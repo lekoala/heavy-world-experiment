@@ -181,7 +181,8 @@ function realSiteHandlePdo(?PDO $pdo, string $workload, array $query): array
             throw new InvalidArgumentException('missing checkout reference');
         }
         $productCount = max(2, (int) ($query['count'] ?? 10000));
-        return ['workload' => 'checkout', 'sequence' => $sequence] + realSiteCheckout($pdo, $reference, $sequence, $productCount);
+        $checkoutSequence = max(0, (int) ($query['checkoutSeq'] ?? $sequence));
+        return ['workload' => 'checkout', 'sequence' => $sequence] + realSiteCheckout($pdo, $reference, $checkoutSequence, $productCount);
     }
     if ($workload === 'wait') {
         $waitMs = max(0, (int) ($query['ms'] ?? 50));

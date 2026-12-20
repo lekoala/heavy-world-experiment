@@ -13,6 +13,7 @@ const durationSeconds = Math.max(0.2, Number(args.get('duration') || 2));
 const startAtUnixMs = Number(args.get('startAt') || 0);
 const waitMs = Math.max(0, Number(args.get('waitMs') || 50));
 const productCount = Math.max(1, Number(args.get('productCount') || 10000));
+const checkoutOffset = Math.max(0, Number(args.get('checkoutOffset') || 0));
 if (!port || !workload || !cellId) {
   throw new Error('port, workload and cell are required');
 }
@@ -28,6 +29,8 @@ let invalidResponses = 0;
 let applicationErrors = 0;
 let responseBytes = 0;
 let successfulCheckouts = 0;
+let localCheckoutOrdinal = 0;
+const checkoutOrdinals = new Map();
 const workloadCounts = {};
 
 function requestIndex(sequenceNumber) {
@@ -45,12 +48,22 @@ function endpointFor(index) {
   return 'checkout';
 }
 
+function checkoutOrdinalFor(index) {
+  if (!checkoutOrdinals.has(index)) {
+    localCheckoutOrdinal++;
+    checkoutOrdinals.set(index, checkoutOffset + localCheckoutOrdinal);
+  }
+  return checkoutOrdinals.get(index);
+}
+
 function referenceFor(index, endpoint = endpointFor(index)) {
-  return `${endpoint === 'checkout' ? 'checkout' : 'rs'}-${cellId}-${index}`;
+  const sequence = endpoint === 'checkout' ? checkoutOrdinalFor(index) : index;
+  return `${endpoint === 'checkout' ? 'checkout' : 'rs'}-${cellId}-${sequence}`;
 }
 
 function checkoutProductIds(index) {
-  const first = 1 + ((index * 37) % productCount);
+  const checkoutSequence = checkoutOrdinalFor(index);
+  const first = 1 + ((checkoutSequence * 37) % productCount);
   let second = ((first - 1 + 4999) % productCount) + 1;
   if (second === first && productCount > 1) second = (first % productCount) + 1;
   return [first, second];
@@ -93,6 +106,7 @@ function urlFor(index) {
   }
   if (endpoint === 'checkout') {
     params.set('count', String(productCount));
+    params.set('checkoutSeq', String(checkoutOrdinalFor(index)));
   }
   return `http://127.0.0.1:${port}/${endpoint}?${params}`;
 }

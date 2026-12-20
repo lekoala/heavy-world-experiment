@@ -262,7 +262,9 @@ $fixtureCounts = static function () use ($fixturePdo, $checkoutProductIds): arra
             $invalidOrderLines += count($orphanLines);
         }
     }
-    $stockUnitsDecremented = (int) $fixturePdo->query('SELECT COALESCE(sum((100000 + id) - stock), 0) FROM real_site.rs_products')->fetchColumn();
+    $stockRow = $fixturePdo->query('SELECT COALESCE(sum((100000 + id) - stock), 0), count(*) FILTER (WHERE stock < 100000 + id) FROM real_site.rs_products')->fetch(PDO::FETCH_NUM);
+    $stockUnitsDecremented = (int) $stockRow[0];
+    $productsWithStockDecremented = (int) $stockRow[1];
     return [
         'orders' => count($orders),
         'orderLines' => count($lines),
@@ -271,6 +273,7 @@ $fixtureCounts = static function () use ($fixturePdo, $checkoutProductIds): arra
         'invalidOrderLines' => $invalidOrderLines,
         'ordersWithoutExactlyOneLine' => $ordersWithoutExactlyExpectedLines,
         'stockUnitsDecremented' => $stockUnitsDecremented,
+        'productsWithStockDecremented' => $productsWithStockDecremented,
         'expectedStockUnitsDecremented' => $expectedStockUnitsDecremented,
     ];
 };
@@ -602,6 +605,7 @@ $runLoad = static function (
             '--startAt=' . $startAt,
             '--waitMs=' . $waitMs,
             '--productCount=' . $productCount,
+            '--checkoutOffset=' . ($lane * 123457),
         ];
         $process = proc_open($command, [0 => ['file', '/dev/null', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $root);
         if (!is_resource($process)) {

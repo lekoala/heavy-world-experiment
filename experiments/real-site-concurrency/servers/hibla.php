@@ -78,9 +78,10 @@ $handle = static function (string $workload, array $query) use ($db): array {
             throw new InvalidArgumentException('missing checkout reference');
         }
         $productCount = max(2, (int) ($query['count'] ?? 10000));
-        [$firstProduct, $secondProduct] = realSiteCheckoutProductIds($sequence, $productCount);
-        $username = ($sequence % 2) === 0 ? 'user-a' : 'user-b';
-        $organization = ($sequence % 2) === 0 ? 'org-a' : 'org-b';
+        $checkoutSequence = max(0, (int) ($query['checkoutSeq'] ?? $sequence));
+        [$firstProduct, $secondProduct] = realSiteCheckoutProductIds($checkoutSequence, $productCount);
+        $username = ($checkoutSequence % 2) === 0 ? 'user-a' : 'user-b';
+        $organization = ($checkoutSequence % 2) === 0 ? 'org-a' : 'org-b';
         $result = await($db->transaction(static function ($transaction) use ($reference, $username, $organization, $firstProduct, $secondProduct) {
             $selected = await($transaction->query('SELECT id, price_minor FROM real_site.rs_products WHERE id IN (?,?)', [$firstProduct, $secondProduct]));
             $prices = [];

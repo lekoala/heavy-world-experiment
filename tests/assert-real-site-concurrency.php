@@ -140,6 +140,8 @@ foreach ($samples as $sample) {
         rsAssert(($sample['externalState']['orders'] ?? -1) === ($sample['load']['successfulCheckouts'] ?? -2), 'checkout orders do not exactly match successful responses: ' . $key, $failures);
         rsAssert(($sample['externalState']['orderLines'] ?? -1) === 2 * (int) ($sample['load']['successfulCheckouts'] ?? -2), 'checkout order lines do not exactly match successful responses: ' . $key, $failures);
         rsAssert(($sample['externalState']['stockUnitsDecremented'] ?? -1) === 3 * (int) ($sample['load']['successfulCheckouts'] ?? -2), 'checkout stock mutation does not exactly match successful responses: ' . $key, $failures);
+        rsAssert(($sample['externalState']['productsWithStockDecremented'] ?? 0) > 0, 'checkout stock mutation did not touch any product rows: ' . $key, $failures);
+        rsAssert(($sample['externalState']['productsWithStockDecremented'] ?? 1000000) <= 2 * (int) ($sample['load']['successfulCheckouts'] ?? 0), 'checkout touched more distinct product rows than line cardinality allows: ' . $key, $failures);
     }
     if (($sample['workload'] ?? null) === 'mixed') {
         $workloadCounts = is_array($sample['load']['workloadCounts'] ?? null) ? $sample['load']['workloadCounts'] : [];
