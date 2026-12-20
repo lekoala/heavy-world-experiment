@@ -305,6 +305,7 @@ function runSample(string $backend, int $size, string $scenario, int $cycles, in
         }
         usleep(100000);
         $setupEndProbe = controlRequest($controlSocket, $port, '/__bootgly-meta', 3.0);
+        $setupWallMs = (microtime(true) - $poolStarted) * 1000;
         $afterPool = serverTreeStats($serverPid, $clkTck);
 
         // Calibrate the control probe only after the client pool exists: for a
@@ -331,7 +332,7 @@ function runSample(string $backend, int $size, string $scenario, int $cycles, in
         $idleStartProbe = $calibrationPrevious;
         $setupRawCpuMs = workerCpuDelta($setupEndProbe, $setupStartProbe);
         $sample['setup'] = [
-            'wallMs' => round((microtime(true) - $poolStarted) * 1000, 3),
+            'wallMs' => round($setupWallMs, 3),
             'serverCpuMs' => round($afterPool['cpuMs'] - $beforePool['cpuMs'], 3),
             'workerCpuRawMs' => round($setupRawCpuMs, 3),
             'workerCpuMs' => round($setupRawCpuMs - $controlCpuMs, 3),
