@@ -24,6 +24,13 @@ if (!in_array($driver, ['pdo', 'hibla'], true)) {
 putenv('RS_KALY_DB_DRIVER=' . $driver);
 
 $experiment = dirname(__DIR__) . '/experiments/real-site-concurrency';
+require_once $experiment . '/pgsql-dsn.php';
+$database = realSiteRuntimeDatabaseConfig();
+putenv('RS_DB_HOST=' . $database['host']);
+putenv('RS_DB_PORT=' . $database['port']);
+putenv('RS_DB_NAME=' . $database['dbname']);
+putenv('RS_DB_USER=' . $database['user']);
+putenv('RS_DB_PASSWORD=' . $database['password']);
 require $experiment . '/kaly-app/vendor/autoload.php';
 
 $app = App::default($experiment . '/kaly-app');

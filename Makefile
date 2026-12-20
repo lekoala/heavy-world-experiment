@@ -354,7 +354,7 @@ bench-kaly-portability-ci: real-site-php86-image
 	php bin/real-site-setup.php
 	php bin/kaly-portability-surface.php benchmarks/results/ci-kaly-portability-surface.json >/dev/null
 	php tests/assert-kaly-portability-surface.php benchmarks/results/ci-kaly-portability-surface.json
-	docker run --rm --network host -e RS_DB_HOST=127.0.0.1 -e RS_DB_PORT=55432 -e RS_DB_NAME=heavy_world_test -e RS_DB_USER=heavy -e RS_DB_PASSWORD=heavy -v "$$(pwd):/app" -w /app heavy-world-php86-real-site:1 php bin/kaly-portability-isolation.php --driver=hibla --out=benchmarks/results/ci-kaly-portability-isolation.json >/dev/null
+	docker run --rm --network host -e HEAVY_WORLD_DSN -e HEAVY_WORLD_USER -e HEAVY_WORLD_PASSWORD -v "$$(pwd):/app" -w /app heavy-world-php86-real-site:1 php bin/kaly-portability-isolation.php --driver=hibla --out=benchmarks/results/ci-kaly-portability-isolation.json >/dev/null
 	php tests/assert-kaly-portability-isolation.php benchmarks/results/ci-kaly-portability-isolation.json
 	rm -f benchmarks/results/ci-kaly-portability.json.next
 	php bin/real-site-concurrency.php --suite=kaly-portability --phase=phase-e-application-portability --duration=0.5 --concurrencies=8 --workloads=mixed --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=1 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-kaly-portability.json.next
@@ -371,7 +371,7 @@ bench-kaly-portability: real-site-php86-image
 	php bin/real-site-setup.php
 	php bin/kaly-portability-surface.php benchmarks/results/kaly-portability-surface.json >/dev/null
 	php tests/assert-kaly-portability-surface.php benchmarks/results/kaly-portability-surface.json
-	docker run --rm --network host -e RS_DB_HOST=127.0.0.1 -e RS_DB_PORT=55432 -e RS_DB_NAME=heavy_world_test -e RS_DB_USER=heavy -e RS_DB_PASSWORD=heavy -v "$$(pwd):/app" -w /app heavy-world-php86-real-site:1 php bin/kaly-portability-isolation.php --driver=hibla --out=benchmarks/results/kaly-portability-isolation-php86.json >/dev/null
+	docker run --rm --network host -e HEAVY_WORLD_DSN -e HEAVY_WORLD_USER -e HEAVY_WORLD_PASSWORD -v "$$(pwd):/app" -w /app heavy-world-php86-real-site:1 php bin/kaly-portability-isolation.php --driver=hibla --out=benchmarks/results/kaly-portability-isolation-php86.json >/dev/null
 	php tests/assert-kaly-portability-isolation.php benchmarks/results/kaly-portability-isolation-php86.json
 	rm -f benchmarks/results/kaly-portability-php86.json.next
 	php bin/real-site-concurrency.php --suite=kaly-portability --phase=phase-e-application-portability --duration=2 --concurrencies=8,32,64 --workloads=mixed --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=3 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/kaly-portability-php86.json.next

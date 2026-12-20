@@ -78,75 +78,14 @@ if (!is_dir($experiment . '/vendor')) {
     throw new RuntimeException('missing experiment vendor directory; run composer install in experiments/real-site-concurrency');
 }
 
-$fixtureDsn = getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
-$parsePgsqlDsn = static function (string $dsn): array {
-    $conninfo = (string) preg_replace('/^pgsql:/i', '', $dsn);
-    $parts = [];
-    $length = strlen($conninfo);
-    $offset = 0;
-    while ($offset < $length) {
-        while ($offset < $length && (ctype_space($conninfo[$offset]) || $conninfo[$offset] === ';')) {
-            $offset++;
-        }
-        if ($offset >= $length) {
-            break;
-        }
-        $keyStart = $offset;
-        while ($offset < $length && !ctype_space($conninfo[$offset]) && !in_array($conninfo[$offset], ['=', ';'], true)) {
-            $offset++;
-        }
-        $key = substr($conninfo, $keyStart, $offset - $keyStart);
-        while ($offset < $length && ctype_space($conninfo[$offset])) {
-            $offset++;
-        }
-        if ($key === '' || $offset >= $length || $conninfo[$offset] !== '=') {
-            throw new RuntimeException('malformed PostgreSQL DSN near offset ' . $keyStart);
-        }
-        $offset++;
-        while ($offset < $length && ctype_space($conninfo[$offset])) {
-            $offset++;
-        }
-        $value = '';
-        if ($offset < $length && $conninfo[$offset] === "'") {
-            $offset++;
-            while ($offset < $length && $conninfo[$offset] !== "'") {
-                if ($conninfo[$offset] === '\\' && $offset + 1 < $length) {
-                    $offset++;
-                }
-                $value .= $conninfo[$offset];
-                $offset++;
-            }
-            if ($offset >= $length) {
-                throw new RuntimeException('unterminated quoted PostgreSQL DSN value for ' . $key);
-            }
-            $offset++;
-        } else {
-            while ($offset < $length && !ctype_space($conninfo[$offset]) && $conninfo[$offset] !== ';') {
-                if ($conninfo[$offset] === '\\' && $offset + 1 < $length) {
-                    $offset++;
-                }
-                $value .= $conninfo[$offset];
-                $offset++;
-            }
-        }
-        $parts[$key] = $value;
-    }
-    return $parts;
-};
-$fixtureDsnParts = $parsePgsqlDsn($fixtureDsn);
-$supportedDsnKeys = ['host', 'hostaddr', 'port', 'dbname', 'user', 'password'];
-$unsupportedDsnKeys = array_diff(array_keys($fixtureDsnParts), $supportedDsnKeys);
-if ($unsupportedDsnKeys !== []) {
-    throw new RuntimeException('unsupported HEAVY_WORLD_DSN options for real-site runtime containers: ' . implode(',', $unsupportedDsnKeys));
-}
-$fixtureUser = getenv('HEAVY_WORLD_USER') ?: ($fixtureDsnParts['user'] ?? 'heavy');
-$fixturePassword = getenv('HEAVY_WORLD_PASSWORD') ?: ($fixtureDsnParts['password'] ?? 'heavy');
-$runtimeDbHost = (string) (($fixtureDsnParts['hostaddr'] ?? '') !== '' ? $fixtureDsnParts['hostaddr'] : ($fixtureDsnParts['host'] ?? ''));
-$runtimeDbPort = (int) ($fixtureDsnParts['port'] ?? 5432);
-$runtimeDbName = $fixtureDsnParts['dbname'] ?? $fixtureUser;
-if ($runtimeDbHost === '' || str_starts_with($runtimeDbHost, '/') || str_contains($runtimeDbHost, ',')) {
-    throw new RuntimeException('real-site runtime containers require one TCP host or hostaddr in HEAVY_WORLD_DSN');
-}
+require_once $experiment . '/pgsql-dsn.php';
+$fixtureDatabase = realSiteRuntimeDatabaseConfig();
+$fixtureDsn = $fixtureDatabase['dsn'];
+$fixtureUser = $fixtureDatabase['user'];
+$fixturePassword = $fixtureDatabase['password'];
+$runtimeDbHost = $fixtureDatabase['host'];
+$runtimeDbPort = $fixtureDatabase['port'];
+$runtimeDbName = $fixtureDatabase['dbname'];
 $connectFixture = static function () use ($fixtureDsn, $fixtureUser, $fixturePassword): PDO {
     return PDO::connect($fixtureDsn, $fixtureUser, $fixturePassword, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
