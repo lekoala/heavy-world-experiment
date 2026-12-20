@@ -237,6 +237,15 @@ to other applications. It is evidence that the measured costs distribute
 additively in this probe and that the original “cost moves rather than
 disappears” conclusion survives integration.
 
+The decomposition is therefore a reconciliation model, not yet a predictive
+model outside the measured grid. A compact follow-up validation could fit its
+cell-local unit costs on selected cardinality/activity/lifetime combinations,
+then predict a held-out intermediate lifetime such as 16 or 32 cycles and
+compare both absolute error and mechanism ranking. That validation is useful
+if the model is meant to forecast unmeasured regimes; it is not a prerequisite
+for the server-shaped phase C, whose purpose is attribution under realistic
+connection topology rather than extrapolation.
+
 ## Validity perimeter and limitations
 
 - Both endpoints remain colocated in one PHP child process. Replacement cost
