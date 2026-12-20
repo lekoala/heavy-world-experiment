@@ -1,0 +1,2411 @@
+{
+    "suite": "kaly-portability-fpm-static-control",
+    "phase": "phase-e-application-portability-fpm-static-control",
+    "generatedAt": "2026-12-20T23:12:18+00:00",
+    "startedAt": "2026-12-20T23:11:30+00:00",
+    "measurementModel": {
+        "clients": "closed-loop keep-alive HTTP slots outside the measured server container; synchronized lane start; exact response validation for every response",
+        "serverCpu": "cgroup v2 cpu.stat usage_usec for the measured runtime container, with coarse /proc jiffies retained as fallback; includes nginx and PHP-FPM for fpm-pdo and kaly-fpm-pdo; baseline is one millisecond before the synchronized load start",
+        "postgresCpu": "cgroup v2 cpu.stat usage_usec for the shared PostgreSQL container",
+        "memory": "cgroup memory.current plus lifetime memory.peak for fresh server containers, and peak observed process-tree RSS from 100 ms samples; PostgreSQL memory is cumulative shared-service evidence, not sample attribution",
+        "topology": "server runtime in a Docker container on the host network; load client on host; PostgreSQL 18.7 in a separate container on the same host; mutable writes are truncated, product stock/catalog rows are rebuilt deterministically, statistics are analyzed and a checkpoint is taken outside the measured window before each sample",
+        "pdoConnectionReuse": "database workloads reuse one PDO object in persistent workers; php-fpm uses PDO persistent connections so connection establishment is outside the measured per-request mechanism; the Kaly PDO adapter is lazy and static responses do not open PDO"
+    },
+    "environment": {
+        "php": "8.6.1",
+        "nginx": "nginx version: nginx/1.22.1",
+        "postgres": "18.7 (Debian 18.7-1.pgdg13+5)",
+        "image": "heavy-world-php86-real-site:1",
+        "imageId": "sha256:1fea767d4b4fae45a31184191304f30679cdc6645da78a0c54dde237ec260640",
+        "dependencies": {
+            "amphp/amp": {
+                "version": "v3.1.3",
+                "reference": "73c38b323ff8d790abf0f76c56fcc892bda4111a"
+            },
+            "amphp/http-server": {
+                "version": "v3.4.10",
+                "reference": "cb929c33d7413d824dd17023c3e8f22c46c77667"
+            },
+            "bootgly/bootgly": {
+                "version": "v1.5.3",
+                "reference": "5735420bf619266a85f742c9f2a9fc03063d7a31"
+            },
+            "hiblaphp/event-loop": {
+                "version": "1.0.0-beta.4",
+                "reference": "d6ed1d133b2066dc9d831891769ffdc7e8cd1988"
+            },
+            "hiblaphp/http-server": {
+                "version": "1.0.0-beta.1",
+                "reference": "8639d84a2edbc6a681aee80bd3de2b3807e1bc88"
+            },
+            "hiblaphp/postgres": {
+                "version": "1.0.0-beta.5",
+                "reference": "b350a21881d71f37b4c16f8905779f839db3e97a"
+            },
+            "kinetis/persistence": {
+                "version": "v1.9.1",
+                "reference": "f4cc6dafedfbfa074b21a2ceb323b0966bc6098c"
+            },
+            "lekoala/kaly": {
+                "version": "0.21.0",
+                "reference": "3f641d54b3f3a78b9ff3b6b627cdcf0643de1642"
+            },
+            "lekoala/kaly-contracts": {
+                "version": "1.2.0",
+                "reference": "2ae81bc563a667806b238629fa09788deea926e8"
+            },
+            "lekoala/kaly-di": {
+                "version": "0.8.1",
+                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8"
+            },
+            "nyholm/psr7": {
+                "version": "1.8.3",
+                "reference": "26c1581611614447a5ff753a450390a23f3e323e"
+            },
+            "revolt/event-loop": {
+                "version": "v1.1.0",
+                "reference": "93999a4ffca70aaa3890c553001e9f8313a1895c"
+            }
+        },
+        "clockTicksPerSecond": 100,
+        "hostCpuCount": 8,
+        "kernel": "6.8.0-1060-aws",
+        "node": "v24.11.1"
+    },
+    "configuration": {
+        "runtimes": [
+            "fpm-pdo@4",
+            "fpm-pdo@32"
+        ],
+        "workloads": [
+            "static"
+        ],
+        "concurrencies": [
+            32,
+            64
+        ],
+        "durationSeconds": 2,
+        "repetitions": 3,
+        "phpWorkers": {
+            "fpm-pdo@4": 4,
+            "fpm-pdo@32": 32
+        },
+        "serverCpus": "1",
+        "asyncPoolWidth": 32,
+        "basePort": 20120,
+        "waitMs": 50,
+        "productCount": 10000,
+        "writeStatementsPerRequest": 2,
+        "transactionControlStatementsPerWrite": 2,
+        "checkoutStatementsPerRequest": 5,
+        "transactionControlStatementsPerCheckout": 2,
+        "mixedRequestDistribution": {
+            "read": 60,
+            "catalog": 20,
+            "report": 10,
+            "checkout": 10
+        },
+        "catalogRowsPerResponse": 20,
+        "reportRowsPerResponse": 20,
+        "checkoutLinesPerOrder": 2,
+        "amphpTcpNoDelay": true,
+        "hiblaStatementCache": true,
+        "cliOpcacheEnabled": true,
+        "jit": "disabled",
+        "zendAssertions": "-1"
+    },
+    "samples": [
+        {
+            "runtime": "fpm-pdo@4",
+            "workload": "static",
+            "concurrency": 32,
+            "repetition": 1,
+            "port": 20120,
+            "poolWidth": null,
+            "phpWorkers": 4,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 18.55
+            },
+            "load": {
+                "completedRequests": 18063,
+                "successfulRequests": 18063,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 18063
+                },
+                "statusHistogram": {
+                    "200": 18063
+                },
+                "responseBytes": 659475,
+                "wallSeconds": 2.008,
+                "clientCpuMilliseconds": 2979.85,
+                "clientCpuUtilizationPercent": 148.4,
+                "maxLaneCpuUtilizationPercent": 19.05,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0024,
+                    2.0014,
+                    2.0009,
+                    2.0006,
+                    2.0018,
+                    2.0012,
+                    2.0029,
+                    2.0007
+                ],
+                "throughputPerSecond": 8995.52,
+                "serverPeakObservedRssBytes": 142442496,
+                "postgresPeakObservedRssBytes": 187314176
+            },
+            "latency": {
+                "minMs": 0.156,
+                "meanMs": 3.518,
+                "p50Ms": 1.151,
+                "p90Ms": 2.389,
+                "p95Ms": 4.517,
+                "p99Ms": 70.103,
+                "maxMs": 72.05
+            },
+            "server": {
+                "cpuMilliseconds": 2011.68,
+                "cpuMillisecondsFallbackProc": 2020,
+                "cgroupMemoryPeakBytes": 24977408,
+                "cgroupMemoryEndBytes": 23375872,
+                "peakObservedRssBytes": 142442496,
+                "endRssBytes": 142442496,
+                "processCountAtEnd": 8,
+                "processes": [
+                    {
+                        "pid": 1203130,
+                        "command": "php servers/fpm-runtime.php --port=20120 --workers=4"
+                    },
+                    {
+                        "pid": 1203147,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1203149,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1203143,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1203159,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203158,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203157,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203156,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 119.603,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 206925824,
+                "peakObservedRssBytes": 187314176,
+                "endRssBytes": 187314176
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808291.003,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@32",
+            "workload": "static",
+            "concurrency": 32,
+            "repetition": 1,
+            "port": 20121,
+            "poolWidth": null,
+            "phpWorkers": 32,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 17.68
+            },
+            "load": {
+                "completedRequests": 15295,
+                "successfulRequests": 15295,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 15295
+                },
+                "statusHistogram": {
+                    "200": 15295
+                },
+                "responseBytes": 557059,
+                "wallSeconds": 2.033,
+                "clientCpuMilliseconds": 2874.667,
+                "clientCpuUtilizationPercent": 141.4,
+                "maxLaneCpuUtilizationPercent": 18.43,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0275,
+                    2.0319,
+                    2.0311,
+                    2.0305,
+                    2.0312,
+                    2.0305,
+                    2.0311,
+                    2.0315
+                ],
+                "throughputPerSecond": 7523.36,
+                "serverPeakObservedRssBytes": 632565760,
+                "postgresPeakObservedRssBytes": 188416000
+            },
+            "latency": {
+                "minMs": 0.142,
+                "meanMs": 4.206,
+                "p50Ms": 1.078,
+                "p90Ms": 3.013,
+                "p95Ms": 6.009,
+                "p99Ms": 74.851,
+                "maxMs": 86.416
+            },
+            "server": {
+                "cpuMilliseconds": 1978.302,
+                "cpuMillisecondsFallbackProc": 1970,
+                "cgroupMemoryPeakBytes": 49631232,
+                "cgroupMemoryEndBytes": 47505408,
+                "peakObservedRssBytes": 632565760,
+                "endRssBytes": 632565760,
+                "processCountAtEnd": 36,
+                "processes": [
+                    {
+                        "pid": 1203541,
+                        "command": "php servers/fpm-runtime.php --port=20121 --workers=32"
+                    },
+                    {
+                        "pid": 1203564,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1203565,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1203563,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1203597,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203596,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203595,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203594,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203593,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203592,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203591,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203590,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203589,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203588,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203587,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203586,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203585,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203584,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203583,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203582,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203581,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203580,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203579,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203578,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203577,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203576,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203575,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203574,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203573,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203572,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203571,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203570,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203569,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203568,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203567,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1203566,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 105.482,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207302656,
+                "peakObservedRssBytes": 188416000,
+                "endRssBytes": 188416000
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808294.908,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@4",
+            "workload": "static",
+            "concurrency": 64,
+            "repetition": 1,
+            "port": 20122,
+            "poolWidth": null,
+            "phpWorkers": 4,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 16.23
+            },
+            "load": {
+                "completedRequests": 20296,
+                "successfulRequests": 20296,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 20296
+                },
+                "statusHistogram": {
+                    "200": 20296
+                },
+                "responseBytes": 742096,
+                "wallSeconds": 2.069,
+                "clientCpuMilliseconds": 2685.847,
+                "clientCpuUtilizationPercent": 129.81,
+                "maxLaneCpuUtilizationPercent": 17.55,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0651,
+                    2.0654,
+                    2.0673,
+                    2.0614,
+                    2.065,
+                    2.066,
+                    2.0676,
+                    2.0646
+                ],
+                "throughputPerSecond": 9809.57,
+                "serverPeakObservedRssBytes": 142622720,
+                "postgresPeakObservedRssBytes": 188416000
+            },
+            "latency": {
+                "minMs": 0.186,
+                "meanMs": 6.479,
+                "p50Ms": 2.173,
+                "p90Ms": 4.26,
+                "p95Ms": 63.42,
+                "p99Ms": 72.114,
+                "maxMs": 74.636
+            },
+            "server": {
+                "cpuMilliseconds": 2079.955,
+                "cpuMillisecondsFallbackProc": 2110,
+                "cgroupMemoryPeakBytes": 25509888,
+                "cgroupMemoryEndBytes": 23650304,
+                "peakObservedRssBytes": 142622720,
+                "endRssBytes": 142622720,
+                "processCountAtEnd": 8,
+                "processes": [
+                    {
+                        "pid": 1203992,
+                        "command": "php servers/fpm-runtime.php --port=20122 --workers=4"
+                    },
+                    {
+                        "pid": 1204012,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1204017,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1204011,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1204023,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204022,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204021,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204020,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 107.526,
+                "cpuMillisecondsFallbackProc": 10,
+                "cgroupMemoryEndBytes": 207335424,
+                "peakObservedRssBytes": 188416000,
+                "endRssBytes": 188416000
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808298.901,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@32",
+            "workload": "static",
+            "concurrency": 64,
+            "repetition": 1,
+            "port": 20123,
+            "poolWidth": null,
+            "phpWorkers": 32,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 16.17
+            },
+            "load": {
+                "completedRequests": 16788,
+                "successfulRequests": 16788,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 16788
+                },
+                "statusHistogram": {
+                    "200": 16788
+                },
+                "responseBytes": 612300,
+                "wallSeconds": 2.066,
+                "clientCpuMilliseconds": 2672.88,
+                "clientCpuUtilizationPercent": 129.37,
+                "maxLaneCpuUtilizationPercent": 17.13,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0595,
+                    2.0632,
+                    2.0623,
+                    2.0635,
+                    2.062,
+                    2.0622,
+                    2.0633,
+                    2.0654
+                ],
+                "throughputPerSecond": 8125.85,
+                "serverPeakObservedRssBytes": 635006976,
+                "postgresPeakObservedRssBytes": 188416000
+            },
+            "latency": {
+                "minMs": 0.215,
+                "meanMs": 7.815,
+                "p50Ms": 2.167,
+                "p90Ms": 7.031,
+                "p95Ms": 71.776,
+                "p99Ms": 77.106,
+                "maxMs": 85.051
+            },
+            "server": {
+                "cpuMilliseconds": 2061.615,
+                "cpuMillisecondsFallbackProc": 2110,
+                "cgroupMemoryPeakBytes": 49803264,
+                "cgroupMemoryEndBytes": 47546368,
+                "peakObservedRssBytes": 635006976,
+                "endRssBytes": 635006976,
+                "processCountAtEnd": 36,
+                "processes": [
+                    {
+                        "pid": 1204422,
+                        "command": "php servers/fpm-runtime.php --port=20123 --workers=32"
+                    },
+                    {
+                        "pid": 1204442,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1204443,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1204441,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1204479,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204478,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204477,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204476,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204475,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204474,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204473,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204472,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204471,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204470,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204469,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204468,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204467,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204466,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204465,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204464,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204463,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204462,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204461,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204460,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204459,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204458,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204457,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204456,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204455,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204454,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204453,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204452,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204451,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204450,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204449,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204448,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 114.97,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207388672,
+                "peakObservedRssBytes": 188416000,
+                "endRssBytes": 188416000
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808302.884,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@32",
+            "workload": "static",
+            "concurrency": 32,
+            "repetition": 2,
+            "port": 20124,
+            "poolWidth": null,
+            "phpWorkers": 32,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 16.24
+            },
+            "load": {
+                "completedRequests": 15653,
+                "successfulRequests": 15653,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 15653
+                },
+                "statusHistogram": {
+                    "200": 15653
+                },
+                "responseBytes": 570305,
+                "wallSeconds": 2.005,
+                "clientCpuMilliseconds": 2605.233,
+                "clientCpuUtilizationPercent": 129.94,
+                "maxLaneCpuUtilizationPercent": 16.61,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0008,
+                    2.0019,
+                    2.0028,
+                    2.0036,
+                    2.002,
+                    2.002,
+                    2.0032,
+                    2.0037
+                ],
+                "throughputPerSecond": 7806.98,
+                "serverPeakObservedRssBytes": 637046784,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.148,
+                "meanMs": 4.057,
+                "p50Ms": 1.156,
+                "p90Ms": 2.648,
+                "p95Ms": 6.295,
+                "p99Ms": 73.394,
+                "maxMs": 80.83
+            },
+            "server": {
+                "cpuMilliseconds": 2023.807,
+                "cpuMillisecondsFallbackProc": 2010,
+                "cgroupMemoryPeakBytes": 49668096,
+                "cgroupMemoryEndBytes": 47382528,
+                "peakObservedRssBytes": 637046784,
+                "endRssBytes": 637046784,
+                "processCountAtEnd": 36,
+                "processes": [
+                    {
+                        "pid": 1204875,
+                        "command": "php servers/fpm-runtime.php --port=20124 --workers=32"
+                    },
+                    {
+                        "pid": 1204902,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1204903,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1204901,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1204935,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204934,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204933,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204932,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204931,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204930,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204929,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204928,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204927,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204926,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204925,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204924,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204923,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204922,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204921,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204920,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204919,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204918,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204917,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204916,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204915,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204914,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204913,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204912,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204911,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204910,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204909,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204908,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204907,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204906,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204905,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1204904,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 109.393,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207409152,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808306.879,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@4",
+            "workload": "static",
+            "concurrency": 32,
+            "repetition": 2,
+            "port": 20125,
+            "poolWidth": null,
+            "phpWorkers": 4,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 17.05
+            },
+            "load": {
+                "completedRequests": 17915,
+                "successfulRequests": 17915,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 17915
+                },
+                "statusHistogram": {
+                    "200": 17915
+                },
+                "responseBytes": 653999,
+                "wallSeconds": 2.01,
+                "clientCpuMilliseconds": 2741.272,
+                "clientCpuUtilizationPercent": 136.38,
+                "maxLaneCpuUtilizationPercent": 17.58,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0064,
+                    2.0092,
+                    2.0034,
+                    2.005,
+                    2.0074,
+                    2.0047,
+                    2.0043,
+                    2.0074
+                ],
+                "throughputPerSecond": 8912.94,
+                "serverPeakObservedRssBytes": 142319616,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.139,
+                "meanMs": 3.554,
+                "p50Ms": 1.108,
+                "p90Ms": 2.147,
+                "p95Ms": 4.392,
+                "p99Ms": 69.662,
+                "maxMs": 75.756
+            },
+            "server": {
+                "cpuMilliseconds": 1951.625,
+                "cpuMillisecondsFallbackProc": 1990,
+                "cgroupMemoryPeakBytes": 24895488,
+                "cgroupMemoryEndBytes": 23314432,
+                "peakObservedRssBytes": 142319616,
+                "endRssBytes": 142319616,
+                "processCountAtEnd": 8,
+                "processes": [
+                    {
+                        "pid": 1205310,
+                        "command": "php servers/fpm-runtime.php --port=20125 --workers=4"
+                    },
+                    {
+                        "pid": 1205333,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1205335,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1205332,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1205340,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205339,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205338,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205337,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 108.144,
+                "cpuMillisecondsFallbackProc": 10,
+                "cgroupMemoryEndBytes": 207507456,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808310.843,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@32",
+            "workload": "static",
+            "concurrency": 64,
+            "repetition": 2,
+            "port": 20126,
+            "poolWidth": null,
+            "phpWorkers": 32,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 15.35
+            },
+            "load": {
+                "completedRequests": 17242,
+                "successfulRequests": 17242,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 17242
+                },
+                "statusHistogram": {
+                    "200": 17242
+                },
+                "responseBytes": 629098,
+                "wallSeconds": 2.022,
+                "clientCpuMilliseconds": 2482.614,
+                "clientCpuUtilizationPercent": 122.78,
+                "maxLaneCpuUtilizationPercent": 15.64,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0188,
+                    2.0184,
+                    2.0133,
+                    2.017,
+                    2.0197,
+                    2.0172,
+                    2.0172,
+                    2.0182
+                ],
+                "throughputPerSecond": 8527.2,
+                "serverPeakObservedRssBytes": 629727232,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.257,
+                "meanMs": 7.447,
+                "p50Ms": 1.832,
+                "p90Ms": 6.622,
+                "p95Ms": 70.297,
+                "p99Ms": 77.91,
+                "maxMs": 82.328
+            },
+            "server": {
+                "cpuMilliseconds": 1984.073,
+                "cpuMillisecondsFallbackProc": 1940,
+                "cgroupMemoryPeakBytes": 49647616,
+                "cgroupMemoryEndBytes": 47468544,
+                "peakObservedRssBytes": 629727232,
+                "endRssBytes": 629637120,
+                "processCountAtEnd": 36,
+                "processes": [
+                    {
+                        "pid": 1205739,
+                        "command": "php servers/fpm-runtime.php --port=20126 --workers=32"
+                    },
+                    {
+                        "pid": 1205760,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1205763,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1205759,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1205795,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205794,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205793,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205792,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205791,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205790,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205789,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205788,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205787,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205786,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205785,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205784,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205783,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205782,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205781,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205780,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205779,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205778,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205777,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205776,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205775,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205774,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205773,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205772,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205771,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205770,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205769,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205768,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205767,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205766,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205765,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1205764,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 105.846,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207482880,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808314.762,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@4",
+            "workload": "static",
+            "concurrency": 64,
+            "repetition": 2,
+            "port": 20127,
+            "poolWidth": null,
+            "phpWorkers": 4,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 16.73
+            },
+            "load": {
+                "completedRequests": 19153,
+                "successfulRequests": 19153,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 19153
+                },
+                "statusHistogram": {
+                    "200": 19153
+                },
+                "responseBytes": 699805,
+                "wallSeconds": 2.041,
+                "clientCpuMilliseconds": 2732.348,
+                "clientCpuUtilizationPercent": 133.87,
+                "maxLaneCpuUtilizationPercent": 17.3,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0377,
+                    2.0364,
+                    2.0378,
+                    2.0377,
+                    2.0379,
+                    2.0382,
+                    2.0384,
+                    2.0401
+                ],
+                "throughputPerSecond": 9384.13,
+                "serverPeakObservedRssBytes": 140898304,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.224,
+                "meanMs": 6.776,
+                "p50Ms": 2.243,
+                "p90Ms": 4.68,
+                "p95Ms": 62.428,
+                "p99Ms": 72.321,
+                "maxMs": 75.682
+            },
+            "server": {
+                "cpuMilliseconds": 2000.05,
+                "cpuMillisecondsFallbackProc": 2060,
+                "cgroupMemoryPeakBytes": 25239552,
+                "cgroupMemoryEndBytes": 23592960,
+                "peakObservedRssBytes": 140898304,
+                "endRssBytes": 140898304,
+                "processCountAtEnd": 8,
+                "processes": [
+                    {
+                        "pid": 1206192,
+                        "command": "php servers/fpm-runtime.php --port=20127 --workers=4"
+                    },
+                    {
+                        "pid": 1206214,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1206215,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1206213,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1206219,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1206218,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1206217,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1206216,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 108.299,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207519744,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808318.688,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@4",
+            "workload": "static",
+            "concurrency": 32,
+            "repetition": 3,
+            "port": 20128,
+            "poolWidth": null,
+            "phpWorkers": 4,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 18.95
+            },
+            "load": {
+                "completedRequests": 17899,
+                "successfulRequests": 17899,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 17899
+                },
+                "statusHistogram": {
+                    "200": 17899
+                },
+                "responseBytes": 653407,
+                "wallSeconds": 2.004,
+                "clientCpuMilliseconds": 3037.948,
+                "clientCpuUtilizationPercent": 151.59,
+                "maxLaneCpuUtilizationPercent": 19.66,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0013,
+                    2.0011,
+                    2.0011,
+                    2.0033,
+                    2.0012,
+                    2.0028,
+                    2.0015,
+                    2.0009
+                ],
+                "throughputPerSecond": 8931.64,
+                "serverPeakObservedRssBytes": 141434880,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.172,
+                "meanMs": 3.549,
+                "p50Ms": 1.187,
+                "p90Ms": 2.398,
+                "p95Ms": 3.937,
+                "p99Ms": 69.383,
+                "maxMs": 71.887
+            },
+            "server": {
+                "cpuMilliseconds": 2062.993,
+                "cpuMillisecondsFallbackProc": 2100,
+                "cgroupMemoryPeakBytes": 24739840,
+                "cgroupMemoryEndBytes": 23257088,
+                "peakObservedRssBytes": 141434880,
+                "endRssBytes": 141434880,
+                "processCountAtEnd": 8,
+                "processes": [
+                    {
+                        "pid": 1206599,
+                        "command": "php servers/fpm-runtime.php --port=20128 --workers=4"
+                    },
+                    {
+                        "pid": 1206623,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1206624,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1206622,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1206628,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1206627,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1206626,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1206625,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 123.774,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207556608,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808322.612,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@32",
+            "workload": "static",
+            "concurrency": 32,
+            "repetition": 3,
+            "port": 20129,
+            "poolWidth": null,
+            "phpWorkers": 32,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 16.63
+            },
+            "load": {
+                "completedRequests": 14837,
+                "successfulRequests": 14837,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 14837
+                },
+                "statusHistogram": {
+                    "200": 14837
+                },
+                "responseBytes": 540113,
+                "wallSeconds": 2.008,
+                "clientCpuMilliseconds": 2671.331,
+                "clientCpuUtilizationPercent": 133.03,
+                "maxLaneCpuUtilizationPercent": 17.17,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0076,
+                    2.0067,
+                    2.0032,
+                    2.0061,
+                    2.0066,
+                    2.0068,
+                    2.0069,
+                    2.0069
+                ],
+                "throughputPerSecond": 7388.94,
+                "serverPeakObservedRssBytes": 628899840,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.132,
+                "meanMs": 4.288,
+                "p50Ms": 1.123,
+                "p90Ms": 2.864,
+                "p95Ms": 6.315,
+                "p99Ms": 75.111,
+                "maxMs": 81.332
+            },
+            "server": {
+                "cpuMilliseconds": 1953.808,
+                "cpuMillisecondsFallbackProc": 2030,
+                "cgroupMemoryPeakBytes": 49475584,
+                "cgroupMemoryEndBytes": 47484928,
+                "peakObservedRssBytes": 628899840,
+                "endRssBytes": 628879360,
+                "processCountAtEnd": 36,
+                "processes": [
+                    {
+                        "pid": 1207027,
+                        "command": "php servers/fpm-runtime.php --port=20129 --workers=32"
+                    },
+                    {
+                        "pid": 1207051,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1207052,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1207050,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1207084,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207083,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207082,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207081,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207080,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207079,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207078,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207077,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207076,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207075,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207074,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207073,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207072,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207071,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207070,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207069,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207068,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207067,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207066,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207065,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207064,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207063,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207062,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207061,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207060,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207059,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207058,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207057,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207056,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207055,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207054,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207053,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 117.99,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207593472,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808326.557,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@4",
+            "workload": "static",
+            "concurrency": 64,
+            "repetition": 3,
+            "port": 20130,
+            "poolWidth": null,
+            "phpWorkers": 4,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 17.88
+            },
+            "load": {
+                "completedRequests": 17819,
+                "successfulRequests": 17819,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 17819
+                },
+                "statusHistogram": {
+                    "200": 17819
+                },
+                "responseBytes": 650447,
+                "wallSeconds": 2.007,
+                "clientCpuMilliseconds": 2870.113,
+                "clientCpuUtilizationPercent": 143.01,
+                "maxLaneCpuUtilizationPercent": 18.71,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0013,
+                    2.0015,
+                    2.0023,
+                    2.001,
+                    2.0048,
+                    2.0022,
+                    2.0053,
+                    2.0024
+                ],
+                "throughputPerSecond": 8878.43,
+                "serverPeakObservedRssBytes": 141447168,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.285,
+                "meanMs": 7.149,
+                "p50Ms": 2.51,
+                "p90Ms": 5.908,
+                "p95Ms": 63.132,
+                "p99Ms": 71.157,
+                "maxMs": 74.466
+            },
+            "server": {
+                "cpuMilliseconds": 2030.767,
+                "cpuMillisecondsFallbackProc": 2040,
+                "cgroupMemoryPeakBytes": 25374720,
+                "cgroupMemoryEndBytes": 23592960,
+                "peakObservedRssBytes": 141447168,
+                "endRssBytes": 141418496,
+                "processCountAtEnd": 8,
+                "processes": [
+                    {
+                        "pid": 1207475,
+                        "command": "php servers/fpm-runtime.php --port=20130 --workers=4"
+                    },
+                    {
+                        "pid": 1207498,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1207500,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1207497,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1207504,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207503,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207502,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207501,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 121.629,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207630336,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808330.458,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        },
+        {
+            "runtime": "fpm-pdo@32",
+            "workload": "static",
+            "concurrency": 64,
+            "repetition": 3,
+            "port": 20131,
+            "poolWidth": null,
+            "phpWorkers": 32,
+            "correct": true,
+            "validation": {
+                "responsesExact": true,
+                "externalWriteRowsExact": true,
+                "architectureExact": true,
+                "architecture": {
+                    "phpFpmMasterPresent": true,
+                    "phpFpmWorkerCountExact": true,
+                    "nginxWorkerPresent": true
+                },
+                "clientCeilingRisk": false,
+                "clientHostCpuUtilizationPercent": 16.35
+            },
+            "load": {
+                "completedRequests": 14831,
+                "successfulRequests": 14831,
+                "transportErrors": 0,
+                "invalidResponses": 0,
+                "applicationErrors": 0,
+                "successfulCheckouts": 0,
+                "workloadCounts": {
+                    "static": 14831
+                },
+                "statusHistogram": {
+                    "200": 14831
+                },
+                "responseBytes": 539891,
+                "wallSeconds": 2.004,
+                "clientCpuMilliseconds": 2621.885,
+                "clientCpuUtilizationPercent": 130.83,
+                "maxLaneCpuUtilizationPercent": 17.02,
+                "clientLanes": 8,
+                "laneWallSeconds": [
+                    2.0022,
+                    2.0017,
+                    2.0016,
+                    2.0014,
+                    2.0029,
+                    2.0015,
+                    2.0021,
+                    2.0017
+                ],
+                "throughputPerSecond": 7400.7,
+                "serverPeakObservedRssBytes": 626393088,
+                "postgresPeakObservedRssBytes": 188420096
+            },
+            "latency": {
+                "minMs": 0.197,
+                "meanMs": 8.583,
+                "p50Ms": 2.325,
+                "p90Ms": 11.992,
+                "p95Ms": 69.378,
+                "p99Ms": 77.789,
+                "maxMs": 82.35
+            },
+            "server": {
+                "cpuMilliseconds": 1961.278,
+                "cpuMillisecondsFallbackProc": 1960,
+                "cgroupMemoryPeakBytes": 50257920,
+                "cgroupMemoryEndBytes": 47685632,
+                "peakObservedRssBytes": 626393088,
+                "endRssBytes": 626393088,
+                "processCountAtEnd": 36,
+                "processes": [
+                    {
+                        "pid": 1207886,
+                        "command": "php servers/fpm-runtime.php --port=20131 --workers=32"
+                    },
+                    {
+                        "pid": 1207916,
+                        "command": "nginx: master process nginx -c /tmp/real-site-fpm-1/nginx.conf -g daemon off;"
+                    },
+                    {
+                        "pid": 1207924,
+                        "command": "nginx: worker process"
+                    },
+                    {
+                        "pid": 1207915,
+                        "command": "php-fpm: master process (/tmp/real-site-fpm-1/php-fpm.conf)"
+                    },
+                    {
+                        "pid": 1207961,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207960,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207959,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207958,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207957,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207956,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207955,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207954,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207953,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207952,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207951,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207950,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207949,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207948,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207947,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207946,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207945,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207944,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207943,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207942,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207941,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207940,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207939,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207938,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207937,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207936,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207935,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207934,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207933,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207932,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207931,
+                        "command": "php-fpm: pool www"
+                    },
+                    {
+                        "pid": 1207930,
+                        "command": "php-fpm: pool www"
+                    }
+                ]
+            },
+            "postgres": {
+                "cpuMilliseconds": 107.141,
+                "cpuMillisecondsFallbackProc": 0,
+                "cgroupMemoryEndBytes": 207671296,
+                "peakObservedRssBytes": 188420096,
+                "endRssBytes": 188420096
+            },
+            "externalState": {
+                "orders": 0,
+                "orderLines": 0,
+                "checkoutOrders": 0,
+                "invalidOrders": 0,
+                "invalidOrderLines": 0,
+                "ordersWithoutExactlyOneLine": 0,
+                "stockUnitsDecremented": 0,
+                "productsWithStockDecremented": 0,
+                "expectedStockUnitsDecremented": 0
+            },
+            "databaseConnectionsAtEnd": {
+                "totalClientBackends": 1,
+                "fixtureBackendPid": 163555,
+                "runtimeClientBackends": 0,
+                "sinceServerStartUnix": 1797808334.51,
+                "states": {
+                    "active": 1
+                }
+            },
+            "failure": null
+        }
+    ]
+}

@@ -85,10 +85,21 @@ Source: [`benchmarks/results/kaly-portability-static-php86.json`](https://github
 
 The static control separates two costs that the mixed workload cannot isolate by itself:
 
-1. **Framework/request dispatch after boot.** At c64, persistent Kaly serves about half the direct-Hibla static throughput (8,893.4 versus 19,967.6 rps) and uses about twice the PHP CPU per request (0.107 versus 0.048 ms). Kaly is not free; routing, middleware, context, dependency resolution and response conversion have a real cost.
+1. **Hosted-framework request dispatch after boot.** At c64, persistent Kaly behind the experiment's Hibla↔PSR-7 bridge serves about half the direct-Hibla static throughput (8,893.4 versus 19,967.6 rps) and uses about twice the PHP CPU per request (0.107 versus 0.048 ms). Kaly is not free; routing, middleware, context, dependency resolution, PSR-7 handling and response conversion have a real cost. Because the bridge is included, this is a hosted-framework cost and an upper bound on Kaly-internal dispatch rather than a pure framework profile.
 2. **Shared-nothing application reconstruction.** PHP-FPM serves only about 633–679 static rps at c64, whatever the worker count, and uses about 1.5 PHP CPU ms/request. In this topology, moving from 4 to 32 workers does not increase throughput because the one-CPU serving container is already saturated by repeated boot/request work; it mostly increases memory/process ownership and tail latency.
 
 This is the central architectural separation: **the cost of using a framework is visible, but the cost of rebuilding that framework on every request is much larger.** A persistent runtime removes the second cost without requiring controllers to become asynchronous.
+
+A direct no-framework PHP-FPM control rules out “nginx/PHP-FPM is simply slow” as the explanation. Source: [`benchmarks/results/kaly-portability-fpm-static-control-php86.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/kaly-portability-fpm-static-control-php86.json); **12/12 correct samples**, same one-CPU container budget and same static response shape, but no Kaly application:
+
+| concurrency | deployment shape | throughput median (range) | PHP CPU ms/request | cgroup peak memory | processes |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 32 | direct PHP-FPM 4w | 8,931.6 rps (8,912.9–8,995.5) | 0.111 | 23.7 MiB | 8 |
+| 32 | direct PHP-FPM 32w | 7,523.4 rps (7,388.9–7,807.0) | 0.129 | 47.3 MiB | 36 |
+| 64 | direct PHP-FPM 4w | 9,384.1 rps (8,878.4–9,809.6) | 0.104 | 24.2 MiB | 8 |
+| 64 | direct PHP-FPM 32w | 8,125.9 rps (7,400.7–8,527.2) | 0.123 | 47.5 MiB | 36 |
+
+At c64, the same PHP-FPM/nginx shape without Kaly serves 9,384.1 rps with four workers and 8,125.9 rps with 32 workers, versus 678.5/632.2 rps for Kaly. FPM and nginx therefore do not explain the gap. The dominant difference is the work required to reconstruct and execute the Kaly application stack on every request. This control does not isolate a single line inside Kaly; it isolates the deployment overhead from the HTTP service wrapper.
 
 ## Code surface evidence
 
@@ -134,7 +145,7 @@ This is meaningful isolation evidence for the measured Kaly request lifecycle. I
 ## Boundaries
 
 - The Kaly application is intentionally small: CRUD-shaped controller, repository, renderer probe and array sessions. It is not a complete production application with authentication persistence, ORM, cache, queues, forms or a full template engine.
-- The PSR-7 bridge is experiment infrastructure, not a supported `kaly-runtime-hibla` package.
+- The PSR-7 bridge is experiment infrastructure, not a supported `kaly-runtime-hibla` package; static-control “framework cost” therefore includes its conversion cost.
 - The `BenchmarkDatabase` contract is local experiment evidence, not a kaly-db design commitment.
 - Closed-loop loopback clients measure cooperative server-shaped load, not open-loop Internet bursts.
 - Correctness under concurrency is measured; chaos/failure reliability is not. The experiment did not kill workers, restart PostgreSQL, drop connections, exhaust hostile pools or run for long enough to assess fragmentation.
@@ -149,6 +160,7 @@ docker compose up -d --wait postgres
 make bench-kaly-portability
 php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-php86.json
 php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-static-php86.json
+php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-fpm-static-control-php86.json
 php tests/assert-kaly-portability-isolation.php benchmarks/results/kaly-portability-isolation-php86.json
 php tests/assert-kaly-portability-surface.php benchmarks/results/kaly-portability-surface.json
 ```

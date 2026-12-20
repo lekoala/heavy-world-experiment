@@ -23,11 +23,12 @@ function rsAssert(bool $condition, string $message, array &$failures): void
 }
 
 $suite = (string) ($artifact['suite'] ?? '');
-rsAssert(in_array($suite, ['real-site-concurrency', 'real-workload-transfer', 'kaly-portability', 'kaly-portability-static'], true), 'suite identity mismatch', $failures);
+rsAssert(in_array($suite, ['real-site-concurrency', 'real-workload-transfer', 'kaly-portability', 'kaly-portability-static', 'kaly-portability-fpm-static-control'], true), 'suite identity mismatch', $failures);
 $expectedPhase = match ($suite) {
     'real-workload-transfer' => 'phase-d2-real-workload-transfer',
     'kaly-portability' => 'phase-e-application-portability',
     'kaly-portability-static' => 'phase-e-application-portability-static-control',
+    'kaly-portability-fpm-static-control' => 'phase-e-application-portability-fpm-static-control',
     default => 'phase-d1-blocking-application-work-transfer',
 };
 rsAssert(($artifact['phase'] ?? null) === $expectedPhase, 'phase identity mismatch', $failures);
@@ -47,7 +48,7 @@ foreach ($expectedDependencies as $package => [$version, $reference]) {
     rsAssert(($dependencies[$package]['reference'] ?? null) === $reference, $package . ' source revision mismatch', $failures);
 }
 
-if (in_array($suite, ['kaly-portability', 'kaly-portability-static'], true)) {
+if (in_array($suite, ['kaly-portability', 'kaly-portability-static', 'kaly-portability-fpm-static-control'], true)) {
     $expectedKalyDependencies = [
         'lekoala/kaly' => ['0.21.0', '3f641d54b3f3a78b9ff3b6b627cdcf0643de1642'],
         'lekoala/kaly-contracts' => ['1.2.0', '2ae81bc563a667806b238629fa09788deea926e8'],
@@ -69,22 +70,33 @@ $samples = is_array($artifact['samples'] ?? null) ? $artifact['samples'] : [];
 $expectedRuntimes = match ($suite) {
     'real-workload-transfer' => ['fpm-pdo@4', 'bootgly-pdo@4', 'fpm-pdo@32', 'bootgly-pdo@32', 'amphp-pdo', 'amphp-kinetis', 'hibla'],
     'kaly-portability', 'kaly-portability-static' => ['hibla', 'kaly-fpm-pdo@4', 'kaly-fpm-pdo@32', 'kaly-hibla-pdo', 'kaly-hibla-pg'],
+    'kaly-portability-fpm-static-control' => ['fpm-pdo@4', 'fpm-pdo@32'],
     default => ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'],
 };
 rsAssert($runtimes === $expectedRuntimes, 'runtime matrix mismatch', $failures);
 $expectedWorkloads = match ($suite) {
     'real-workload-transfer', 'kaly-portability' => ['mixed'],
-    'kaly-portability-static' => ['static'],
+    'kaly-portability-static', 'kaly-portability-fpm-static-control' => ['static'],
     default => ['static', 'read', 'write', 'wait'],
 };
 rsAssert($workloads === $expectedWorkloads, 'workload matrix mismatch', $failures);
 rsAssert($concurrencies !== [], 'missing concurrency matrix', $failures);
 $configuredWorkers = $config['phpWorkers'] ?? null;
-if (in_array($suite, ['real-workload-transfer', 'kaly-portability', 'kaly-portability-static'], true)) {
-    foreach ((str_starts_with($suite, 'kaly-portability') ? ['kaly-fpm-pdo@4'] : ['fpm-pdo@4', 'bootgly-pdo@4']) as $runtime) {
+if (in_array($suite, ['real-workload-transfer', 'kaly-portability', 'kaly-portability-static', 'kaly-portability-fpm-static-control'], true)) {
+    $fourWorkerRuntimes = match ($suite) {
+        'real-workload-transfer' => ['fpm-pdo@4', 'bootgly-pdo@4'],
+        'kaly-portability-fpm-static-control' => ['fpm-pdo@4'],
+        default => ['kaly-fpm-pdo@4'],
+    };
+    $thirtyTwoWorkerRuntimes = match ($suite) {
+        'real-workload-transfer' => ['fpm-pdo@32', 'bootgly-pdo@32'],
+        'kaly-portability-fpm-static-control' => ['fpm-pdo@32'],
+        default => ['kaly-fpm-pdo@32'],
+    };
+    foreach ($fourWorkerRuntimes as $runtime) {
         rsAssert(($configuredWorkers[$runtime] ?? null) === 4, $runtime . ' worker budget is not four', $failures);
     }
-    foreach ((str_starts_with($suite, 'kaly-portability') ? ['kaly-fpm-pdo@32'] : ['fpm-pdo@32', 'bootgly-pdo@32']) as $runtime) {
+    foreach ($thirtyTwoWorkerRuntimes as $runtime) {
         rsAssert(($configuredWorkers[$runtime] ?? null) === 32, $runtime . ' worker budget is not thirty-two', $failures);
     }
     rsAssert(($config['serverCpus'] ?? null) === '1', 'server CPU budget is not one core', $failures);
@@ -123,7 +135,7 @@ foreach ($samples as $sample) {
     rsAssert(in_array($sample['workload'] ?? null, $workloads, true), 'unknown workload in sample: ' . $key, $failures);
     $sampleRuntime = (string) ($sample['runtime'] ?? '');
     $expectedSampleWorkers = 1;
-    if (in_array($suite, ['real-workload-transfer', 'kaly-portability', 'kaly-portability-static'], true) && preg_match('/@(\d+)$/', $sampleRuntime, $workerMatches) === 1) {
+    if (in_array($suite, ['real-workload-transfer', 'kaly-portability', 'kaly-portability-static', 'kaly-portability-fpm-static-control'], true) && preg_match('/@(\d+)$/', $sampleRuntime, $workerMatches) === 1) {
         $expectedSampleWorkers = (int) $workerMatches[1];
     }
     rsAssert(($sample['phpWorkers'] ?? null) === $expectedSampleWorkers, 'sample worker count mismatch: ' . $key, $failures);

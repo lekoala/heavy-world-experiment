@@ -364,6 +364,10 @@ bench-kaly-portability-ci: real-site-php86-image
 	php bin/real-site-concurrency.php --suite=kaly-portability-static --phase=phase-e-application-portability-static-control --duration=0.5 --concurrencies=8 --workloads=static --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=1 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-kaly-portability-static.json.next
 	php tests/assert-real-site-concurrency.php benchmarks/results/ci-kaly-portability-static.json.next
 	mv benchmarks/results/ci-kaly-portability-static.json.next benchmarks/results/ci-kaly-portability-static.json
+	rm -f benchmarks/results/ci-kaly-portability-fpm-static-control.json.next
+	php bin/real-site-concurrency.php --suite=kaly-portability-fpm-static-control --phase=phase-e-application-portability-fpm-static-control --duration=0.5 --concurrencies=32 --workloads=static --runtimes=fpm-pdo@4,fpm-pdo@32 --repetitions=1 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-kaly-portability-fpm-static-control.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/ci-kaly-portability-fpm-static-control.json.next
+	mv benchmarks/results/ci-kaly-portability-fpm-static-control.json.next benchmarks/results/ci-kaly-portability-fpm-static-control.json
 
 bench-kaly-portability: real-site-php86-image
 	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
@@ -381,6 +385,10 @@ bench-kaly-portability: real-site-php86-image
 	php bin/real-site-concurrency.php --suite=kaly-portability-static --phase=phase-e-application-portability-static-control --duration=2 --concurrencies=8,32,64 --workloads=static --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=3 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/kaly-portability-static-php86.json.next
 	php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-static-php86.json.next
 	mv benchmarks/results/kaly-portability-static-php86.json.next benchmarks/results/kaly-portability-static-php86.json
+	rm -f benchmarks/results/kaly-portability-fpm-static-control-php86.json.next
+	php bin/real-site-concurrency.php --suite=kaly-portability-fpm-static-control --phase=phase-e-application-portability-fpm-static-control --duration=2 --concurrencies=32,64 --workloads=static --runtimes=fpm-pdo@4,fpm-pdo@32 --repetitions=3 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/kaly-portability-fpm-static-control-php86.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-fpm-static-control-php86.json.next
+	mv benchmarks/results/kaly-portability-fpm-static-control-php86.json.next benchmarks/results/kaly-portability-fpm-static-control-php86.json
 
 bench-cross-restoration:
 	php bin/restoration-variants.php --out=benchmarks/results/cross-process-restoration-variants.json

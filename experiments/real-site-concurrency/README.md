@@ -43,9 +43,9 @@ contract:
 | `wait` | indexed product lookup plus `pg_sleep(0.05)` | controlled server-side wait |
 
 The product fixture contains 10,000 rows and is built through PostgreSQL, not a
-dump. Mutable order tables are truncated and checkpointed before each warmup
-and again before the measured window, reducing checkpoint spillover between
-server cells. External row state is verified after each write sample:
+dump. Before each measured window, product rows are truncated and reinserted
+deterministically, mutable order tables are truncated, and the fixture is
+analyzed/checkpointed, reducing checkpoint spillover between server cells. External row state is verified after each write sample:
 successful HTTP responses, rows in `rs_orders` and rows in `rs_order_lines`
 must be exactly equal, every order must match its deterministic
 reference/user/organization, status, total and timestamp, and every order must
@@ -54,6 +54,7 @@ have exactly one line with the expected sku, quantity and unit price.
 `HEAVY_WORLD_DSN` accepts PostgreSQL semicolon- or whitespace-separated key/value
 syntax for `host`/`hostaddr`, `port`, `dbname`, `user` and `password`; other
 connection options such as TLS mode are outside this phase and fail explicitly.
+Runtime containers and the Kaly isolation probe use the same parsed endpoint.
 Runtime containers require one TCP host or hostaddr; Unix sockets and multi-host
 failover lists are outside this phase. If the endpoint is not the default local
 `127.0.0.1:55432` service, pass `--postgres-container=<id-or-name>` naming the
@@ -387,11 +388,15 @@ phase E from claiming a universal Kaly overhead ratio for database-backed work.
 
 The static control separates the costs more cleanly. At c64 persistent Kaly
 serves 8,893.4 rps versus 19,967.6 rps for direct Hibla, using 0.107 versus
-0.048 PHP CPU ms/request: framework dispatch after boot is real. PHP-FPM
+0.048 PHP CPU ms/request: hosted-framework dispatch after boot is real; the measurement includes the experiment Hibla↔PSR-7 bridge. PHP-FPM
 serves only about 633–679 rps and uses about 1.5 PHP CPU ms/request whether 4 or
 32 workers are present in the one-CPU topology: repeated application
 reconstruction dominates and extra workers mostly buy memory/process
-ownership, not throughput.
+ownership, not throughput. A same-budget no-framework PHP-FPM static control
+(`benchmarks/results/kaly-portability-fpm-static-control-php86.json`, 12/12
+correct samples) reaches 9,384.1 rps with four workers and 8,125.9 rps with 32
+workers at c64: nginx/FPM overhead alone therefore does not explain the Kaly
+PHP-FPM gap.
 
 The qualitative surface artifact records 3 shared business files / 223 lines
 with zero runtime-driver tokens, 5 runtime/database adapter files / 246 lines,
