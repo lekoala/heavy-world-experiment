@@ -57,8 +57,8 @@ foreach (explode(';', (string) preg_replace('/^pgsql:/', '', $fixtureDsn)) as $p
     }
 }
 $runtimeDbHost = $fixtureDsnParts['host'] ?? '127.0.0.1';
-$runtimeDbPort = (int) ($fixtureDsnParts['port'] ?? 55432);
-$runtimeDbName = $fixtureDsnParts['dbname'] ?? 'heavy_world_test';
+$runtimeDbPort = (int) ($fixtureDsnParts['port'] ?? 5432);
+$runtimeDbName = $fixtureDsnParts['dbname'] ?? $fixtureUser;
 $connectFixture = static function () use ($fixtureDsn, $fixtureUser, $fixturePassword): PDO {
     return PDO::connect($fixtureDsn, $fixtureUser, $fixturePassword, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
