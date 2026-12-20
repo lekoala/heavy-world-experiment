@@ -241,7 +241,7 @@ End-of-workload semantic PHP heap medians in sparse-long cells:
 
 | connections | Select | Poll/epoll | Poll − Select |
 | ---: | ---: | ---: | ---: |
-| 64 | 8,932,032 B | 8,804,432 B | −127,600 B |
+| 64 | 8,931,616 B | 8,804,432 B | −127,184 B |
 | 256 | 9,961,144 B | 9,993,832 B | +32,688 B |
 | 448 | 10,387,096 B | 10,515,016 B | +127,920 B |
 
