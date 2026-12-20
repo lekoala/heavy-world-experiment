@@ -13,7 +13,7 @@ The workload shape is the phase-D2 mixed workload, held constant:
 - 60% indexed product reads;
 - 20% catalog pages returning 20 products;
 - 10% grouped reports;
-- 10% checkout transactions with two order lines and three stock-decrement statements;
+- 10% checkout transactions with two order lines and three units of stock decrement across two stock-update statements;
 - 10,000 products, closed-loop validating clients, exact business responses and exact external writes;
 - PHP serving container constrained to one CPU; PostgreSQL 18.7 in a separate container on the same host;
 - PHP 8.6.1, OPcache enabled for CLI servers, JIT disabled, `zend.assertions=-1`;
