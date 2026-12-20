@@ -130,20 +130,20 @@ if (in_array('stream-select', $variants, true) && max($sizes) >= 1024) {
     ct(count($explicitFdFailures) === count($selectSamples) && $selectSamples !== [], 'stream-select FD_SETSIZE overflow is explicit at max scale', $failures);
 }
 
-// Below the descriptor-overflow boundary every variant included in the Linux
-// phase-A protocol must remain functionally correct. This separates mechanism
-// failure from ordinary measurement noise.
+// Every included variant must remain functionally correct. The only accepted
+// exception in the pinned Linux protocol is the explicit stream_select()
+// descriptor-overflow failure validated above.
 foreach ($sizes as $size) {
-    if ($size >= 1024) {
-        continue;
-    }
     foreach ($variants as $variant) {
+        if ($size >= 1024 && $variant === 'stream-select') {
+            continue;
+        }
         if ($variant !== 'stream-select' && !($artifact['environment']['ioPollAvailable'] ?? false)) {
             continue;
         }
         $cell = array_values(array_filter($all, static fn (array $sample): bool => ($sample['variant'] ?? null) === $variant && ($sample['size'] ?? null) === $size));
         $correct = array_values(array_filter($cell, static fn (array $sample): bool => ($sample['correct'] ?? false) === true));
-        ct(count($correct) === count($cell) && $cell !== [], 'all samples correct below fd boundary: ' . $variant . '@' . $size, $failures);
+        ct(count($correct) === count($cell) && $cell !== [], 'all samples correct outside expected select overflow: ' . $variant . '@' . $size, $failures);
     }
 }
 
