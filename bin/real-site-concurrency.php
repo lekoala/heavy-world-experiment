@@ -90,6 +90,9 @@ $parsePgsqlDsn = static function (string $dsn): array {
             $offset++;
         } else {
             while ($offset < $length && !ctype_space($conninfo[$offset]) && $conninfo[$offset] !== ';') {
+                if ($conninfo[$offset] === '\\' && $offset + 1 < $length) {
+                    $offset++;
+                }
                 $value .= $conninfo[$offset];
                 $offset++;
             }
@@ -106,7 +109,7 @@ if ($unsupportedDsnKeys !== []) {
 }
 $fixtureUser = getenv('HEAVY_WORLD_USER') ?: ($fixtureDsnParts['user'] ?? 'heavy');
 $fixturePassword = getenv('HEAVY_WORLD_PASSWORD') ?: ($fixtureDsnParts['password'] ?? 'heavy');
-$runtimeDbHost = (string) ($fixtureDsnParts['hostaddr'] ?? $fixtureDsnParts['host'] ?? '');
+$runtimeDbHost = (string) (($fixtureDsnParts['hostaddr'] ?? '') !== '' ? $fixtureDsnParts['hostaddr'] : ($fixtureDsnParts['host'] ?? ''));
 $runtimeDbPort = (int) ($fixtureDsnParts['port'] ?? 5432);
 $runtimeDbName = $fixtureDsnParts['dbname'] ?? $fixtureUser;
 if ($runtimeDbHost === '' || str_starts_with($runtimeDbHost, '/') || str_contains($runtimeDbHost, ',')) {
