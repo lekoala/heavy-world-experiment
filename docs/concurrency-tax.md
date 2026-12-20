@@ -39,7 +39,7 @@ The cost reappears at watcher ownership boundaries. Memory rows count PHP watche
 | watcher bookkeeping memory | **74 B/watcher** | 707 B/watcher | 638 B/watcher |
 | measured churn batch | **0.019 ms** | 0.026 ms | 0.140 ms |
 
-At 1,024 pairs, where `stream_select()` is already outside its valid colocated descriptor topology, epoll registration costs 2.057 ms versus 0.499 ms for the portable poll backend. `stream_select()` exhibits a different failure mode: at 1,024 colocated pairs it fails explicitly because stock Linux PHP uses `FD_SETSIZE=1024` and the harness itself owns more than 2,048 socket descriptors. That is real API evidence, not a universal remote-client connection limit.
+At 1,024 pairs, where `stream_select()` has already failed in the colocated descriptor topology, epoll registration costs 2.057 ms versus 0.499 ms for the portable poll backend. `stream_select()` exhibits a different failure mode: at 1,024 colocated pairs it fails explicitly because stock Linux PHP uses `FD_SETSIZE=1024` and the harness itself owns more than 2,048 socket descriptors. That is real API evidence, not a universal remote-client connection limit.
 
 Phase A therefore establishes cost transfer, not superiority: epoll waits efficiently, but registration, removal and watcher memory become explicit costs.
 
@@ -89,7 +89,7 @@ Median control-probe cost rises with cardinality under Select — 0.051/0.074/0.
 
 ### Sparse and dense workloads do not produce a stable epoll win
 
-Worker CPU ratios below are Poll/epoll divided by Select; 1× means equality. Above 1×, Poll/epoll consumes more CPU.
+Worker CPU ratios below are medians of three repetitions, adjusted by the calibrated control-probe correction, with Poll/epoll divided by Select; 1× means equality. Above 1×, Poll/epoll consumes more CPU.
 
 | workload regime | 64 connections | 256 connections | 448 connections | reading |
 |---|---:|---:|---:|---|
@@ -110,6 +110,10 @@ Sparse-long and sparse-churn cells perform exactly the same number of applicatio
 | 448 | 32.17 µs/replacement | 41.92 µs/replacement |
 
 The persistent-kernel-watcher penalty is about 9.8–24.3 µs per replacement in these server-shaped cells. That penalty is small beside dense useful work, but large beside sparse useful work. This is why connection lifetime and activity density matter more than the nominal speed of the waiting primitive.
+
+### Memory remains small, but ownership is visible
+
+End-of-workload semantic PHP heap medians in sparse-long cells are whole-worker memory, not isolated watcher bytes. Poll/epoll ends 127,184 B below Select at 64 connections, 32,688 B above it at 256 and 127,920 B above it at 448. The sign inversion at 64 and allocator granularity prevent a per-watcher interpretation, but the positive 256–448 trend is consistent with persistent watcher ownership adding memory beside the much larger Bootgly worker/connection state.
 
 ## Practical reading
 
