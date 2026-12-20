@@ -47,13 +47,17 @@ $workloads = is_array($config['workloads'] ?? null) ? $config['workloads'] : [];
 $concurrencies = is_array($config['concurrencies'] ?? null) ? $config['concurrencies'] : [];
 $repetitions = (int) ($config['repetitions'] ?? 0);
 $samples = is_array($artifact['samples'] ?? null) ? $artifact['samples'] : [];
-rsAssert($runtimes === ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'], 'runtime matrix mismatch', $failures);
+rsAssert($runtimes === ($suite === 'real-workload-transfer' ? ['fpm-pdo@4', 'bootgly-pdo@4', 'fpm-pdo@32', 'bootgly-pdo@32', 'amphp-pdo', 'amphp-kinetis', 'hibla'] : ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla']), 'runtime matrix mismatch', $failures);
 rsAssert($workloads === ($suite === 'real-workload-transfer' ? ['mixed'] : ['static', 'read', 'write', 'wait']), 'workload matrix mismatch', $failures);
 rsAssert($concurrencies !== [], 'missing concurrency matrix', $failures);
 $configuredWorkers = $config['phpWorkers'] ?? null;
 if ($suite === 'real-workload-transfer') {
-    rsAssert(($configuredWorkers['fpm-pdo'] ?? null) === 4, 'PHP-FPM worker budget is not four', $failures);
-    rsAssert(($configuredWorkers['bootgly-pdo'] ?? null) === 4, 'Bootgly worker budget is not four', $failures);
+    foreach (['fpm-pdo@4', 'bootgly-pdo@4'] as $runtime) {
+        rsAssert(($configuredWorkers[$runtime] ?? null) === 4, $runtime . ' worker budget is not four', $failures);
+    }
+    foreach (['fpm-pdo@32', 'bootgly-pdo@32'] as $runtime) {
+        rsAssert(($configuredWorkers[$runtime] ?? null) === 32, $runtime . ' worker budget is not thirty-two', $failures);
+    }
     rsAssert(($config['serverCpus'] ?? null) === '1', 'server CPU budget is not one core', $failures);
 } else {
     rsAssert(array_values(array_unique(array_map('intval', is_array($configuredWorkers) ? $configuredWorkers : []))) === [1], 'PHP worker count is not exactly one', $failures);
@@ -83,7 +87,11 @@ foreach ($samples as $sample) {
 
     rsAssert(in_array($sample['runtime'] ?? null, $runtimes, true), 'unknown runtime in sample: ' . $key, $failures);
     rsAssert(in_array($sample['workload'] ?? null, $workloads, true), 'unknown workload in sample: ' . $key, $failures);
-    $expectedSampleWorkers = $suite === 'real-workload-transfer' && in_array($sample['runtime'] ?? null, ['fpm-pdo', 'bootgly-pdo'], true) ? 4 : 1;
+    $sampleRuntime = (string) ($sample['runtime'] ?? '');
+    $expectedSampleWorkers = 1;
+    if ($suite === 'real-workload-transfer' && preg_match('/@(\d+)$/', $sampleRuntime, $workerMatches) === 1) {
+        $expectedSampleWorkers = (int) $workerMatches[1];
+    }
     rsAssert(($sample['phpWorkers'] ?? null) === $expectedSampleWorkers, 'sample worker count mismatch: ' . $key, $failures);
     if (in_array($sample['runtime'] ?? null, ['amphp-kinetis', 'hibla'], true)) {
         rsAssert(($sample['poolWidth'] ?? null) === ($config['asyncPoolWidth'] ?? null), 'async pool width mismatch: ' . $key, $failures);
@@ -114,7 +122,7 @@ foreach ($samples as $sample) {
     rsAssert(is_numeric($sample['databaseConnectionsAtEnd']['sinceServerStartUnix'] ?? null), 'missing server-lifetime backend cutoff: ' . $key, $failures);
     if (($sample['workload'] ?? null) === 'static') {
         rsAssert($runtimeBackends === 0, 'static workload unexpectedly retained runtime database connections: ' . $key, $failures);
-    } elseif (in_array($sample['runtime'] ?? null, ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo'], true)) {
+    } elseif ((in_array($sample['runtime'] ?? null, ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo'], true) || str_starts_with($sampleRuntime, 'fpm-pdo@') || str_starts_with($sampleRuntime, 'bootgly-pdo@'))) {
         rsAssert(is_int($runtimeBackends) && $runtimeBackends >= 1 && $runtimeBackends <= (int) ($sample['phpWorkers'] ?? 1), 'blocking runtime database connections outside worker bounds: ' . $key, $failures);
     } else {
         rsAssert(is_int($runtimeBackends) && $runtimeBackends >= 1 && $runtimeBackends <= (int) ($config['asyncPoolWidth'] ?? 0), 'async runtime database-connection count outside declared pool bounds: ' . $key, $failures);

@@ -335,7 +335,7 @@ bench-real-workload-transfer-ci: real-site-php86-image
 	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
 	php bin/real-site-setup.php
 	rm -f benchmarks/results/ci-real-workload-transfer.json.next
-	php bin/real-site-concurrency.php --suite=real-workload-transfer --phase=phase-d2-real-workload-transfer --duration=0.5 --concurrencies=1,8 --workloads=mixed --repetitions=1 --fpm-workers=4 --bootgly-workers=4 --server-cpus=1 --base-port=$(REAL_WORKLOAD_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-real-workload-transfer.json.next
+	php bin/real-site-concurrency.php --suite=real-workload-transfer --phase=phase-d2-real-workload-transfer --duration=0.5 --concurrencies=8 --workloads=mixed --runtimes=fpm-pdo@4,bootgly-pdo@4,fpm-pdo@32,bootgly-pdo@32,amphp-pdo,amphp-kinetis,hibla --repetitions=1 --fpm-workers=4 --bootgly-workers=4 --server-cpus=1 --base-port=$(REAL_WORKLOAD_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-real-workload-transfer.json.next
 	php tests/assert-real-site-concurrency.php benchmarks/results/ci-real-workload-transfer.json.next
 	mv benchmarks/results/ci-real-workload-transfer.json.next benchmarks/results/ci-real-workload-transfer.json
 
@@ -343,7 +343,7 @@ bench-real-workload-transfer: real-site-php86-image
 	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
 	php bin/real-site-setup.php
 	rm -f benchmarks/results/real-workload-transfer-php86.json.next
-	php bin/real-site-concurrency.php --suite=real-workload-transfer --phase=phase-d2-real-workload-transfer --duration=2 --concurrencies=1,8,32,64 --workloads=mixed --repetitions=3 --fpm-workers=4 --bootgly-workers=4 --server-cpus=1 --base-port=$(REAL_WORKLOAD_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/real-workload-transfer-php86.json.next
+	php bin/real-site-concurrency.php --suite=real-workload-transfer --phase=phase-d2-real-workload-transfer --duration=2 --concurrencies=8,32,64 --workloads=mixed --runtimes=fpm-pdo@4,bootgly-pdo@4,fpm-pdo@32,bootgly-pdo@32,amphp-pdo,amphp-kinetis,hibla --repetitions=3 --fpm-workers=4 --bootgly-workers=4 --server-cpus=1 --base-port=$(REAL_WORKLOAD_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/real-workload-transfer-php86.json.next
 	php tests/assert-real-site-concurrency.php benchmarks/results/real-workload-transfer-php86.json.next
 	mv benchmarks/results/real-workload-transfer-php86.json.next benchmarks/results/real-workload-transfer-php86.json
 

@@ -44,8 +44,24 @@ $suite = (string) ($options['suite'] ?? 'real-site-concurrency');
 $phase = (string) ($options['phase'] ?? 'phase-d1-blocking-application-work-transfer');
 
 $allowedWorkloads = ['static', 'read', 'write', 'wait', 'catalog', 'report', 'checkout', 'mixed'];
+$baseRuntimeName = static function (string $runtime): string {
+    return (string) preg_replace('/@\d+$/', '', $runtime);
+};
+$explicitWorkerCount = static function (string $runtime): ?int {
+    if (preg_match('/@(\d+)$/', $runtime, $matches) !== 1) {
+        return null;
+    }
+    return max(1, (int) $matches[1]);
+};
 $allowedRuntimes = ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'];
-if (array_diff($workloads, $allowedWorkloads) !== [] || array_diff($runtimeNames, $allowedRuntimes) !== []) {
+$invalidRuntimes = array_filter($runtimeNames, static function (string $runtime) use ($allowedRuntimes, $baseRuntimeName, $explicitWorkerCount): bool {
+    $base = $baseRuntimeName($runtime);
+    if (!in_array($base, $allowedRuntimes, true)) {
+        return true;
+    }
+    return $explicitWorkerCount($runtime) !== null && !in_array($base, ['fpm-pdo', 'bootgly-pdo'], true);
+});
+if (array_diff($workloads, $allowedWorkloads) !== [] || $invalidRuntimes !== []) {
     throw new RuntimeException('unknown workload or runtime in matrix');
 }
 if ((in_array('mixed', $workloads, true) || in_array('checkout', $workloads, true)) && $productCount < 2) {
@@ -463,7 +479,7 @@ $latencySummary = static function (array $latencies) use ($percentile): array {
     ];
 };
 
-$startRuntime = static function (string $runtime, int $port, int $workers, int $pool) use ($root, $image, $runCommand, $serverCpus, $runtimeDbHost, $runtimeDbPort, $runtimeDbName, $fixtureUser, $fixturePassword): array {
+$startRuntime = static function (string $runtime, int $port, int $workers, int $pool) use ($root, $image, $runCommand, $serverCpus, $baseRuntimeName, $runtimeDbHost, $runtimeDbPort, $runtimeDbName, $fixtureUser, $fixturePassword): array {
     $startedAtUnix = microtime(true);
     $name = 'hw-real-site-' . bin2hex(random_bytes(6));
     $envValues = [
@@ -497,7 +513,7 @@ $startRuntime = static function (string $runtime, int $port, int $workers, int $
     if ($serverCpus !== '') {
         array_splice($command, 5, 0, ['--cpus', $serverCpus]);
     }
-    $runtimeCommand = match ($runtime) {
+    $runtimeCommand = match ($baseRuntimeName($runtime)) {
         'fpm-pdo' => ['php', 'servers/fpm-runtime.php', '--port=' . $port, '--workers=' . $workers],
         'bootgly-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/bootgly.php', '--port=' . $port, '--workers=' . $workers],
         'amphp-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/amphp.php', '--port=' . $port, '--driver=pdo'],
@@ -730,7 +746,7 @@ $runLoad = static function (
     ];
 };
 
-$architectureChecks = static function (string $runtime, array $details, int $workers): array {
+$architectureChecks = static function (string $runtime, array $details, int $workers) use ($baseRuntimeName): array {
     $commands = array_map(static fn(array $row): string => (string) $row['command'], $details);
     $contains = static function (string $needle) use ($commands): bool {
         foreach ($commands as $command) {
@@ -749,7 +765,7 @@ $architectureChecks = static function (string $runtime, array $details, int $wor
         }
         return $count;
     };
-    return match ($runtime) {
+    return match ($baseRuntimeName($runtime)) {
         'fpm-pdo' => [
             'phpFpmMasterPresent' => $contains('php-fpm: master process'),
             'phpFpmWorkerCountExact' => $countContains('php-fpm: pool www') === $workers,
@@ -785,6 +801,15 @@ $phpVersion = trim($runCommand(['docker', 'run', '--rm', $image, 'php', '-r', 'e
 $nginxVersion = trim($runCommand(['docker', 'run', '--rm', $image, 'nginx', '-v'])['stderr']);
 $imageId = trim($runCommand(['docker', 'image', 'inspect', '--format', '{{.Id}}', $image])['stdout']);
 
+$runtimeWorkerCounts = [];
+foreach ($runtimeNames as $runtimeName) {
+    $runtimeWorkerCounts[$runtimeName] = $explicitWorkerCount($runtimeName) ?? match ($baseRuntimeName($runtimeName)) {
+        'fpm-pdo' => $fpmWorkers,
+        'bootgly-pdo' => $bootglyWorkers,
+        default => 1,
+    };
+}
+
 $samples = [];
 $nextPort = $basePort;
 $portAvailable = static function (int $port): bool {
@@ -815,7 +840,7 @@ foreach (range(1, $repetitions) as $repetition) {
                 $failure = null;
                 $logs = '';
                 try {
-                    $workerCount = match ($runtime) {
+                    $workerCount = $explicitWorkerCount($runtime) ?? match ($baseRuntimeName($runtime)) {
                         'fpm-pdo' => $fpmWorkers,
                         'bootgly-pdo' => $bootglyWorkers,
                         default => 1,
@@ -952,7 +977,7 @@ $artifact = [
         'concurrencies' => $concurrencies,
         'durationSeconds' => $durationSeconds,
         'repetitions' => $repetitions,
-        'phpWorkers' => ['fpm-pdo' => $fpmWorkers, 'bootgly-pdo' => $bootglyWorkers, 'amphp-pdo' => 1, 'amphp-kinetis' => 1, 'hibla' => 1],
+        'phpWorkers' => $runtimeWorkerCounts,
         'serverCpus' => $serverCpus === '' ? null : $serverCpus,
         'asyncPoolWidth' => $pool,
         'basePort' => $basePort,
