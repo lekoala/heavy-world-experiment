@@ -85,6 +85,9 @@ foreach ($samples as $sample) {
     rsAssert(($sample['correct'] ?? false) === true, 'sample is not correct: ' . $key . ' — ' . (string) ($sample['failure']['message'] ?? 'validation failure'), $failures);
     rsAssert(($sample['validation']['responsesExact'] ?? false) === true, 'exact response validation failed: ' . $key, $failures);
     rsAssert(($sample['validation']['externalWriteRowsExact'] ?? false) === true, 'external write-row validation failed: ' . $key, $failures);
+    rsAssert(is_int($sample['externalState']['invalidOrders'] ?? null), 'missing invalid-order content count: ' . $key, $failures);
+    rsAssert(is_int($sample['externalState']['invalidOrderLines'] ?? null), 'missing invalid-order-line content count: ' . $key, $failures);
+    rsAssert(is_int($sample['externalState']['ordersWithoutExactlyOneLine'] ?? null), 'missing order-line cardinality count: ' . $key, $failures);
     rsAssert(($sample['validation']['architectureExact'] ?? false) === true, 'runtime architecture validation failed: ' . $key, $failures);
     rsAssert(($sample['load']['transportErrors'] ?? 1) === 0, 'transport errors present: ' . $key, $failures);
     rsAssert(($sample['load']['invalidResponses'] ?? 1) === 0, 'invalid responses present: ' . $key, $failures);

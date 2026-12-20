@@ -78,9 +78,50 @@ $resetFixture = static function () use ($fixturePdo): void {
     $fixturePdo->exec('CHECKPOINT');
 };
 $fixtureCounts = static function () use ($fixturePdo): array {
+    $orders = $fixturePdo->query('SELECT id, reference, username, organization, status, total_minor, created_at FROM real_site.rs_orders')->fetchAll();
+    $lines = $fixturePdo->query('SELECT order_id, sku, quantity, unit_price_minor FROM real_site.rs_order_lines')->fetchAll();
+    $invalidOrders = 0;
+    $orderIds = [];
+    $expectedCreatedAt = strtotime('2026-01-01 00:00:00+00');
+    foreach ($orders as $order) {
+        $orderIds[(int) $order['id']] = true;
+        $validReference = preg_match('/-(\d+)$/', (string) $order['reference'], $matches) === 1;
+        $sequence = $validReference ? (int) $matches[1] : -1;
+        $expectedUser = ($sequence % 2) === 0 ? 'user-a' : 'user-b';
+        $expectedOrganization = ($sequence % 2) === 0 ? 'org-a' : 'org-b';
+        if (!$validReference
+            || $order['username'] !== $expectedUser
+            || $order['organization'] !== $expectedOrganization
+            || $order['status'] !== 'pending'
+            || (int) $order['total_minor'] !== 1234
+            || strtotime((string) $order['created_at']) !== $expectedCreatedAt) {
+            $invalidOrders++;
+        }
+    }
+    $invalidOrderLines = 0;
+    $lineCounts = [];
+    foreach ($lines as $line) {
+        $orderId = (int) $line['order_id'];
+        $lineCounts[$orderId] = ($lineCounts[$orderId] ?? 0) + 1;
+        if (!isset($orderIds[$orderId])
+            || $line['sku'] !== 'real-site-product-1'
+            || (int) $line['quantity'] !== 2
+            || (int) $line['unit_price_minor'] !== 617) {
+            $invalidOrderLines++;
+        }
+    }
+    $ordersWithoutExactlyOneLine = 0;
+    foreach ($orderIds as $orderId => $_) {
+        if (($lineCounts[$orderId] ?? 0) !== 1) {
+            $ordersWithoutExactlyOneLine++;
+        }
+    }
     return [
-        'orders' => (int) $fixturePdo->query('SELECT count(*) FROM real_site.rs_orders')->fetchColumn(),
-        'orderLines' => (int) $fixturePdo->query('SELECT count(*) FROM real_site.rs_order_lines')->fetchColumn(),
+        'orders' => count($orders),
+        'orderLines' => count($lines),
+        'invalidOrders' => $invalidOrders,
+        'invalidOrderLines' => $invalidOrderLines,
+        'ordersWithoutExactlyOneLine' => $ordersWithoutExactlyOneLine,
     ];
 };
 
@@ -621,7 +662,11 @@ foreach (range(1, $repetitions) as $repetition) {
                         $counts = $fixtureCounts();
                         $connections = $databaseConnections((float) $started['startedAtUnix']);
                         $expectedWriteRows = $workload === 'write' ? $load['successfulRequests'] : 0;
-                        $externalExact = $counts['orders'] === $expectedWriteRows && $counts['orderLines'] === $expectedWriteRows;
+                        $externalExact = $counts['orders'] === $expectedWriteRows
+                            && $counts['orderLines'] === $expectedWriteRows
+                            && $counts['invalidOrders'] === 0
+                            && $counts['invalidOrderLines'] === 0
+                            && $counts['ordersWithoutExactlyOneLine'] === 0;
                         $onlyHttp200 = count($load['statusHistogram']) === 1 && array_key_exists('200', $load['statusHistogram']);
                         $responsesExact = $load['completedRequests'] > 0
                             && $load['completedRequests'] === $load['successfulRequests']

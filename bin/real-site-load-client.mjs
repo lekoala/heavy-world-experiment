@@ -76,8 +76,8 @@ function validate(body, index) {
     if (!row || typeof row !== 'object') return 'missing-row';
     if (numeric(row.id) !== id) return 'row-id-mismatch';
     if (row.sku !== `real-site-product-${id}`) return 'row-sku-mismatch';
-    if (typeof row.name !== 'string' || row.name.length === 0) return 'row-name-mismatch';
-    if (numeric(row.price_minor) === null) return 'row-price-mismatch';
+    if (row.name !== `Real site product ${id}`) return 'row-name-mismatch';
+    if (numeric(row.price_minor) !== 500 + id * 17) return 'row-price-mismatch';
     if (workload === 'wait' && numeric(decoded.waitMs) !== waitMs) return 'wait-ms-mismatch';
     return null;
   }

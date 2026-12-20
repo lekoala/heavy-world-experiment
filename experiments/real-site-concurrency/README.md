@@ -45,9 +45,11 @@ contract:
 The product fixture contains 10,000 rows and is built through PostgreSQL, not a
 dump. Mutable order tables are truncated and checkpointed before each warmup
 and again before the measured window, reducing checkpoint spillover between
-server cells. External row counts are verified after each write sample:
-successful HTTP responses, rows in `rs_orders` and rows in `rs_order_lines`
-must be exactly equal.
+server cells. External row state is verified after each write sample: successful HTTP
+responses, rows in `rs_orders` and rows in `rs_order_lines` must be exactly
+equal, every order must match its deterministic reference/user/organization,
+status, total and timestamp, and every order must have exactly one line with
+the expected sku, quantity and unit price.
 
 ## Protocol
 
