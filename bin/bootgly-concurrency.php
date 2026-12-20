@@ -574,15 +574,59 @@ function exchangeBatch(array &$clients, array $requests, float $timeoutS): array
             'done' => false,
         ];
     }
-    $responses = 0;
-    $responseBytes = 0;
 
+    // Write the whole small request batch before reading any response. This
+    // keeps the intended synchronized server wakeup shape from depending on
+    // whether the client harness happens to interleave early reads with later
+    // writes on a multi-core loopback machine.
     while (microtime(true) < $deadline) {
-        $reads = [];
         $writes = [];
         $indexById = [];
-        $pending = 0;
         foreach ($states as $index => &$state) {
+            if ($state['offset'] >= strlen($state['write'])) {
+                continue;
+            }
+            $socket = $clients[$index]['socket'];
+            if (!is_resource($socket)) {
+                throw new RuntimeException('client socket closed before write at index ' . $index);
+            }
+            $remaining = substr($state['write'], $state['offset']);
+            $written = @fwrite($socket, $remaining);
+            if ($written === false) {
+                throw new RuntimeException('client write failed at index ' . $index);
+            }
+            $state['offset'] += $written;
+            if ($state['offset'] < strlen($state['write'])) {
+                $writes[] = $socket;
+                $indexById[(int) $socket] = $index;
+            }
+        }
+        unset($state);
+        if ($writes === []) {
+            break;
+        }
+
+        $reads = [];
+        $except = null;
+        $ready = @stream_select($reads, $writes, $except, 0, 100000);
+        if ($ready === false) {
+            throw new RuntimeException('client stream_select failed during request writes');
+        }
+    }
+
+    foreach ($states as $index => $state) {
+        if ($state['offset'] < strlen($state['write'])) {
+            throw new RuntimeException('request write timed out at index ' . $index);
+        }
+    }
+
+    $responses = 0;
+    $responseBytes = 0;
+    while (microtime(true) < $deadline) {
+        $reads = [];
+        $indexById = [];
+        $pending = 0;
+        foreach ($states as $index => $state) {
             if ($state['done']) {
                 continue;
             }
@@ -592,17 +636,13 @@ function exchangeBatch(array &$clients, array $requests, float $timeoutS): array
                 throw new RuntimeException('client socket closed before exchange at index ' . $index);
             }
             $indexById[(int) $socket] = $index;
-            if ($state['offset'] < strlen($state['write'])) {
-                $writes[] = $socket;
-            } else {
-                $reads[] = $socket;
-            }
+            $reads[] = $socket;
         }
-        unset($state);
         if ($pending === 0) {
             return ['responses' => $responses, 'responseBytes' => $responseBytes];
         }
 
+        $writes = [];
         $except = null;
         $ready = @stream_select($reads, $writes, $except, 0, 100000);
         if ($ready === false) {
@@ -612,21 +652,9 @@ function exchangeBatch(array &$clients, array $requests, float $timeoutS): array
             continue;
         }
 
-        foreach ($writes as $socket) {
-            $index = $indexById[(int) $socket] ?? null;
-            if ($index === null || $states[$index]['done']) {
-                continue;
-            }
-            $remaining = substr($states[$index]['write'], $states[$index]['offset']);
-            $written = @fwrite($socket, $remaining);
-            if ($written === false) {
-                throw new RuntimeException('client write failed at index ' . $index);
-            }
-            $states[$index]['offset'] += $written;
-        }
         foreach ($reads as $socket) {
             $index = $indexById[(int) $socket] ?? null;
-            if ($index === null || $states[$index]['done'] || $states[$index]['offset'] < strlen($states[$index]['write'])) {
+            if ($index === null || $states[$index]['done']) {
                 continue;
             }
             $chunk = @fread($socket, 8192);
