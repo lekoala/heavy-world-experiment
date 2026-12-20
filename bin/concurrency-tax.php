@@ -104,7 +104,10 @@ $dir = dirname($out);
 if (!is_dir($dir)) {
     mkdir($dir, 0777, true);
 }
-file_put_contents($out, json_encode($artifact, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+$written = file_put_contents($out, json_encode($artifact, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+if ($written === false) {
+    throw new RuntimeException('unable to write artifact: ' . $out);
+}
 echo 'wrote ', $out, "\n";
 
 function opt(array $options, string $name, string|int $default): string
