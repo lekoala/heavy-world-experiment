@@ -115,6 +115,8 @@ The shared business files are `BenchmarkController`, `ProductRepository` and the
 
 The runtime/database adapter group contains the module wiring, PDO adapter, Hibla adapter, PHP-FPM front controller and Hibla PSR-7 bridge. That is where execution-model knowledge is concentrated. Kaly is consumed as the pinned Composer package `lekoala/kaly 0.21.0`; there is no local path repository, Composer patch plugin or upstream framework modification.
 
+Benchmark orchestration, load generation and DSN parsing are excluded because they are experiment infrastructure rather than application runtime integration.
+
 The practical interpretation is not “only 246 lines are needed in general”. It is narrower: **for this CRUD-shaped application and a deliberately small database contract, the execution model can be confined to adapters instead of contaminating controllers and repositories.** A production framework integration would still need maturity work around errors, cancellation, observability, sessions, template engines and deployment supervision.
 
 ## Isolation under deliberate interleaving
@@ -165,4 +167,4 @@ php tests/assert-kaly-portability-isolation.php benchmarks/results/kaly-portabil
 php tests/assert-kaly-portability-surface.php benchmarks/results/kaly-portability-surface.json
 ```
 
-The CI-sized gate is `make bench-kaly-portability-ci`. Raw evidence is pinned in the four artifacts linked above, including PHP/PostgreSQL versions, dependency revisions, worker counts, pool width, CPU quota and workload shape.
+The CI-sized gate is `make bench-kaly-portability-ci`. Raw evidence is pinned in the five artifacts linked above, including PHP/PostgreSQL versions, dependency revisions, worker counts, pool width, CPU quota and workload shape.
