@@ -39,7 +39,10 @@ $app->middleware()->routed(new class($suspensions) implements MiddlewareInterfac
         $token = $request->getHeaderLine('X-Probe-Token');
         $this->suspensions[$token] = ($this->suspensions[$token] ?? 0) + 1;
         await(delay(0.001));
-        return $handler->handle($request);
+        $response = $handler->handle($request);
+        await(delay(0.001));
+        $this->suspensions[$token] = ($this->suspensions[$token] ?? 0) + 1;
+        return $response;
     }
 });
 $app->boot();
@@ -70,7 +73,7 @@ $a = $decoded['a'] ?? [];
 $b = $decoded['b'] ?? [];
 $checks = [
     'responsesPresent' => count($responses) === 2 && isset($a['page'], $b['page']),
-    'deliberateSuspensionsExact' => ($suspensions['a'] ?? 0) === 1 && ($suspensions['b'] ?? 0) === 1,
+    'deliberateSuspensionsExact' => ($suspensions['a'] ?? 0) === 2 && ($suspensions['b'] ?? 0) === 2,
     'tokensIsolated' => ($a['page']['token'] ?? null) === 'alpha' && ($b['page']['token'] ?? null) === 'beta',
     'httpContextsDistinct' => ($a['page']['requestId'] ?? null) !== ($b['page']['requestId'] ?? null),
     'authenticationIsolated' => ($a['page']['principalName'] ?? null) === 'principal-alpha'

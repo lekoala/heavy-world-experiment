@@ -395,7 +395,7 @@ ownership, not throughput.
 
 The qualitative surface artifact records 3 shared business files / 223 lines
 with zero runtime-driver tokens, 5 runtime/database adapter files / 246 lines,
-and 4 isolation-probe support files / 212 lines. Kaly is a pinned Composer
+and 4 isolation-probe support files / 215 lines. Kaly is a pinned Composer
 package with no local path repository or patch plugin.
 
 The isolation artifact passes deliberate interleaving checks for distinct
