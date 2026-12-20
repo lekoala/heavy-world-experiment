@@ -1019,5 +1019,10 @@ function median(array $values): ?float
         return null;
     }
     sort($values);
-    return round($values[(int) ((count($values) - 1) / 2)], 4);
+    $count = count($values);
+    $middle = intdiv($count, 2);
+    if ($count % 2 === 1) {
+        return round($values[$middle], 4);
+    }
+    return round(($values[$middle - 1] + $values[$middle]) / 2, 4);
 }
