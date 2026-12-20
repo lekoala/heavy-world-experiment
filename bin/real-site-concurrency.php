@@ -387,11 +387,32 @@ $latencySummary = static function (array $latencies) use ($percentile): array {
 $startRuntime = static function (string $runtime, int $port, int $workers, int $pool) use ($root, $image, $runCommand, $runtimeDbHost, $runtimeDbPort, $runtimeDbName, $fixtureUser, $fixturePassword): array {
     $startedAtUnix = microtime(true);
     $name = 'hw-real-site-' . bin2hex(random_bytes(6));
+    $envValues = [
+        'RS_DB_HOST' => $runtimeDbHost,
+        'RS_DB_PORT' => (string) $runtimeDbPort,
+        'RS_DB_NAME' => $runtimeDbName,
+        'RS_DB_USER' => $fixtureUser,
+        'RS_DB_PASSWORD' => $fixturePassword,
+    ];
+    foreach ($envValues as $envName => $envValue) {
+        if (str_contains($envValue, "\n") || str_contains($envValue, "\r")) {
+            throw new RuntimeException($envName . ' must not contain line breaks');
+        }
+    }
+    $envFile = tempnam(sys_get_temp_dir(), 'hw-real-site-env-');
+    if ($envFile === false) {
+        throw new RuntimeException('cannot create runtime environment file');
+    }
+    chmod($envFile, 0600);
+    $envContent = '';
+    foreach ($envValues as $envName => $envValue) {
+        $envContent .= $envName . '=' . $envValue . "\n";
+    }
+    file_put_contents($envFile, $envContent, LOCK_EX);
     $command = [
         'docker', 'run', '-d', '--name', $name, '--network', 'host',
         '--ulimit', 'nofile=65536:65536',
-        '-e', 'RS_DB_HOST=' . $runtimeDbHost, '-e', 'RS_DB_PORT=' . $runtimeDbPort,
-        '-e', 'RS_DB_NAME=' . $runtimeDbName, '-e', 'RS_DB_USER=' . $fixtureUser, '-e', 'RS_DB_PASSWORD=' . $fixturePassword,
+        '--env-file', $envFile,
         '-v', $root . ':/app', '-w', '/app/experiments/real-site-concurrency', $image,
     ];
     $runtimeCommand = match ($runtime) {
@@ -405,7 +426,11 @@ $startRuntime = static function (string $runtime, int $port, int $workers, int $
     foreach ($runtimeCommand as $part) {
         $command[] = $part;
     }
-    $result = $runCommand($command);
+    try {
+        $result = $runCommand($command);
+    } finally {
+        @unlink($envFile);
+    }
     $container = trim($result['stdout']);
     if ($result['exit'] !== 0 || $container === '') {
         throw new RuntimeException('runtime container did not start: ' . trim($result['stderr']));
