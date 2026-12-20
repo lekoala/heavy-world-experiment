@@ -45,11 +45,20 @@ contract:
 The product fixture contains 10,000 rows and is built through PostgreSQL, not a
 dump. Mutable order tables are truncated and checkpointed before each warmup
 and again before the measured window, reducing checkpoint spillover between
-server cells. External row state is verified after each write sample: successful HTTP
-responses, rows in `rs_orders` and rows in `rs_order_lines` must be exactly
-equal, every order must match its deterministic reference/user/organization,
-status, total and timestamp, and every order must have exactly one line with
-the expected sku, quantity and unit price.
+server cells. External row state is verified after each write sample:
+successful HTTP responses, rows in `rs_orders` and rows in `rs_order_lines`
+must be exactly equal, every order must match its deterministic
+reference/user/organization, status, total and timestamp, and every order must
+have exactly one line with the expected sku, quantity and unit price.
+
+`HEAVY_WORLD_DSN` accepts PostgreSQL semicolon- or whitespace-separated key/value
+syntax. Runtime containers require one TCP host; Unix sockets and multi-host
+failover lists are outside this phase. If the endpoint is not the default local
+`127.0.0.1:55432` service, pass `--postgres-container=<id-or-name>` naming the
+container that actually backs the endpoint. An unmanaged external database is
+unsupported here because PostgreSQL CPU/memory attribution is mandatory
+evidence; the harness fails rather than silently measuring the default
+container.
 
 ## Protocol
 

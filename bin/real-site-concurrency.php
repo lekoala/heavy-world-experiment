@@ -13,7 +13,7 @@ $root = dirname(__DIR__);
 $experiment = $root . '/experiments/real-site-concurrency';
 $options = getopt('', [
     'duration::', 'concurrencies::', 'workloads::', 'runtimes::', 'repetitions::',
-    'pool::', 'wait-ms::', 'product-count::', 'base-port::', 'out::', 'image::',
+    'pool::', 'wait-ms::', 'product-count::', 'base-port::', 'out::', 'image::', 'postgres-container::',
 ]);
 
 $durationSeconds = max(0.5, (float) ($options['duration'] ?? 2.0));
@@ -49,16 +49,64 @@ if (!is_dir($experiment . '/vendor')) {
 $fixtureDsn = getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
 $fixtureUser = getenv('HEAVY_WORLD_USER') ?: 'heavy';
 $fixturePassword = getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy';
-$fixtureDsnParts = [];
-foreach (explode(';', (string) preg_replace('/^pgsql:/', '', $fixtureDsn)) as $part) {
-    if (str_contains($part, '=')) {
-        [$key, $value] = explode('=', $part, 2);
-        $fixtureDsnParts[trim($key)] = trim($value);
+$parsePgsqlDsn = static function (string $dsn): array {
+    $conninfo = (string) preg_replace('/^pgsql:/i', '', $dsn);
+    $parts = [];
+    $length = strlen($conninfo);
+    $offset = 0;
+    while ($offset < $length) {
+        while ($offset < $length && (ctype_space($conninfo[$offset]) || $conninfo[$offset] === ';')) {
+            $offset++;
+        }
+        if ($offset >= $length) {
+            break;
+        }
+        $keyStart = $offset;
+        while ($offset < $length && !ctype_space($conninfo[$offset]) && !in_array($conninfo[$offset], ['=', ';'], true)) {
+            $offset++;
+        }
+        $key = substr($conninfo, $keyStart, $offset - $keyStart);
+        while ($offset < $length && ctype_space($conninfo[$offset])) {
+            $offset++;
+        }
+        if ($key === '' || $offset >= $length || $conninfo[$offset] !== '=') {
+            throw new RuntimeException('malformed PostgreSQL DSN near offset ' . $keyStart);
+        }
+        $offset++;
+        while ($offset < $length && ctype_space($conninfo[$offset])) {
+            $offset++;
+        }
+        $value = '';
+        if ($offset < $length && $conninfo[$offset] === "'") {
+            $offset++;
+            while ($offset < $length && $conninfo[$offset] !== "'") {
+                if ($conninfo[$offset] === '\\' && $offset + 1 < $length) {
+                    $offset++;
+                }
+                $value .= $conninfo[$offset];
+                $offset++;
+            }
+            if ($offset >= $length) {
+                throw new RuntimeException('unterminated quoted PostgreSQL DSN value for ' . $key);
+            }
+            $offset++;
+        } else {
+            while ($offset < $length && !ctype_space($conninfo[$offset]) && $conninfo[$offset] !== ';') {
+                $value .= $conninfo[$offset];
+                $offset++;
+            }
+        }
+        $parts[$key] = $value;
     }
-}
-$runtimeDbHost = $fixtureDsnParts['host'] ?? '127.0.0.1';
+    return $parts;
+};
+$fixtureDsnParts = $parsePgsqlDsn($fixtureDsn);
+$runtimeDbHost = $fixtureDsnParts['host'] ?? '';
 $runtimeDbPort = (int) ($fixtureDsnParts['port'] ?? 5432);
 $runtimeDbName = $fixtureDsnParts['dbname'] ?? $fixtureUser;
+if ($runtimeDbHost === '' || str_starts_with($runtimeDbHost, '/') || str_contains($runtimeDbHost, ',')) {
+    throw new RuntimeException('real-site runtime containers require one TCP host in HEAVY_WORLD_DSN');
+}
 $connectFixture = static function () use ($fixtureDsn, $fixtureUser, $fixturePassword): PDO {
     return PDO::connect($fixtureDsn, $fixtureUser, $fixturePassword, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -161,14 +209,21 @@ $runCommand = static function (array $command, ?string $cwd = null): array {
     return ['exit' => $exit, 'stdout' => (string) $stdout, 'stderr' => (string) $stderr];
 };
 
-$postgresContainer = trim($runCommand(['docker', 'compose', 'ps', '-q', 'postgres'], $root)['stdout']);
+$postgresContainer = trim((string) ($options['postgres-container'] ?? ''));
 if ($postgresContainer === '') {
-    $candidates = [];
-    exec('docker ps --format ' . escapeshellarg('{{.ID}} {{.Ports}}') . ' 2>/dev/null', $candidates);
-    foreach ($candidates as $candidate) {
-        if (str_contains($candidate, '55432')) {
-            $postgresContainer = trim((string) preg_split('/\s+/', $candidate)[0]);
-            break;
+    $defaultEndpoint = in_array(strtolower($runtimeDbHost), ['127.0.0.1', 'localhost', '::1'], true) && $runtimeDbPort === 55432;
+    if (!$defaultEndpoint) {
+        throw new RuntimeException('HEAVY_WORLD_DSN does not use the default local PostgreSQL endpoint; pass --postgres-container=<id-or-name> for the container backing that endpoint so resource attribution cannot target the wrong service');
+    }
+    $postgresContainer = trim($runCommand(['docker', 'compose', 'ps', '-q', 'postgres'], $root)['stdout']);
+    if ($postgresContainer === '') {
+        $candidates = [];
+        exec('docker ps --format ' . escapeshellarg('{{.ID}} {{.Ports}}') . ' 2>/dev/null', $candidates);
+        foreach ($candidates as $candidate) {
+            if (str_contains($candidate, '55432')) {
+                $postgresContainer = trim((string) preg_split('/\s+/', $candidate)[0]);
+                break;
+            }
         }
     }
 }

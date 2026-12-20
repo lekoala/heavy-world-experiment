@@ -93,7 +93,7 @@ make bench-cross-browser
 
 The PHP-only `make check` does not install or require Playwright.
 
-The Docker Compose service exposes PostgreSQL on `127.0.0.1:55432` with database `heavy_world_test`, user `heavy` and password `heavy`. Override `HEAVY_WORLD_DSN`, `HEAVY_WORLD_USER` and `HEAVY_WORLD_PASSWORD` for another disposable database. Never point the experiment at a non-disposable database: workers create and drop schemas, and strategy B intentionally mutates committed data.
+The Docker Compose service exposes PostgreSQL on `127.0.0.1:55432` with database `heavy_world_test`, user `heavy` and password `heavy`. Override `HEAVY_WORLD_DSN`, `HEAVY_WORLD_USER` and `HEAVY_WORLD_PASSWORD` for another disposable database. For the real-site concurrency harness, a non-default endpoint must be backed by a locally inspectable Docker container passed as `--postgres-container`, because database CPU attribution is mandatory. Never point the experiment at a non-disposable database: workers create and drop schemas, and strategy B intentionally mutates committed data.
 
 ## Strategies
 
