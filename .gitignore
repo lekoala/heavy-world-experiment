@@ -37,6 +37,10 @@ benchmarks/results/ci-parallel-e2e.json
 /benchmarks/results/ci-bootgly-concurrency.json.next
 /benchmarks/results/bootgly-concurrency-php86.json.next
 /experiments/bootgly-concurrency/vendor/
+/experiments/real-site-concurrency/vendor/
+/benchmarks/results/ci-real-site-concurrency.json
+/benchmarks/results/ci-real-site-concurrency.json.next
+/benchmarks/results/real-site-concurrency-php86.json.next
 /benchmarks/results/ci-di-transfer-cost.json
 /experiments/di-transfer/sources/
 /experiments/tpl-transfer/sources/

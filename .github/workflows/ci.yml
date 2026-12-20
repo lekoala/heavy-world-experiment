@@ -29,7 +29,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: pdo_pgsql, pcntl
+          extensions: pdo_pgsql, pcntl, sockets
 
       - name: Install dependencies
         run: composer install --no-interaction --prefer-dist
@@ -48,7 +48,7 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Structural benchmark gate
-        run: make bench-check bench-concurrency-tax-ci bench-concurrency-economics-ci bench-bootgly-concurrency-ci bench-transaction-cost-ci bench-coordination-tax-ci bench-representation-tax-ci bench-observation-tax-ci bench-rigor-tax-ci bench-guarantee-propagation-ci bench-doctrine-uow-ci bench-query-cost-ci bench-query-plans-ci bench-infra-sensitivity-ci bench-e2e-preparation-ci bench-parallel-e2e-ci bench-memoization-cost-ci bench-scoped-cache-ci bench-di-cost-ci bench-di-transfer-ci bench-tpl-transfer-ci bench-query-lifecycle-ci bench-result-cache-ci bench-template-cost-ci
+        run: make bench-check bench-concurrency-tax-ci bench-concurrency-economics-ci bench-bootgly-concurrency-ci bench-real-site-concurrency-ci bench-transaction-cost-ci bench-coordination-tax-ci bench-representation-tax-ci bench-observation-tax-ci bench-rigor-tax-ci bench-guarantee-propagation-ci bench-doctrine-uow-ci bench-query-cost-ci bench-query-plans-ci bench-infra-sensitivity-ci bench-e2e-preparation-ci bench-parallel-e2e-ci bench-memoization-cost-ci bench-scoped-cache-ci bench-di-cost-ci bench-di-transfer-ci bench-tpl-transfer-ci bench-query-lifecycle-ci bench-result-cache-ci bench-template-cost-ci
 
       - name: Cross-process correctness gates
         run: make test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering

@@ -13,6 +13,7 @@ Heavy World tested that claim in three narrowing steps rather than benchmarking 
 | A — feasibility | synthetic loopback socket watchers | is the mechanism difference measurable and attributable? |
 | B — economics | cardinality × activity density × connection lifetime | when does persistent watcher ownership amortize? |
 | C — server transfer | a minimal Bootgly HTTP server with external clients | does the mechanism result survive a real server shape? |
+| D1 — blocking-work transfer | static/read/write/wait PostgreSQL workloads in five minimal runtimes | does an event loop alone create real application concurrency, or must database I/O itself suspend? |
 
 The answer is more useful than a winner. **Efficient waiting moves cost: away from repeated descriptor-set scans, toward watcher registration, watcher memory and connection-generation ownership.** Whether that transfer helps depends on how often connections do useful work and how long they live.
 
@@ -115,6 +116,43 @@ The persistent-kernel-watcher penalty is about 9.8–24.3 µs per replacement in
 
 End-of-workload semantic PHP heap medians in sparse-long cells are whole-worker memory, not isolated watcher bytes. Poll/epoll ends 127,184 B below Select at 64 connections, 32,688 B above it at 256 and 127,920 B above it at 448. The sign inversion at 64 and allocator granularity prevent a per-watcher interpretation, but the positive 256–448 trend is consistent with persistent watcher ownership adding memory beside the much larger Bootgly worker/connection state.
 
+## Phase D1 — an event loop alone does not unblock PDO
+
+The first three phases still leave the real application question open: does a Bootgly-like server produce gains on database-backed work, or only on socket-shaped benchmarks? Phase D1 keeps exactly one PHP executor and compares five minimal mechanisms on the same PostgreSQL 18.7 schema and exact responses: PHP-FPM+PDO, Bootgly+PDO, amphp+PDO, amphp+Kinetis and Hibla HTTP/PostgreSQL. Hibla is a pinned beta implementation/robustness arm, not a maturity claim. The workload set is a static control, an indexed read, a two-insert transaction and a controlled indexed read plus `pg_sleep(50 ms)`. The full matrix has **180/180 correct samples**; write rows are externally exact and database backend counts are recorded at the end of every sample.
+
+### Controlled database wait
+
+At concurrency 1 every runtime executes about 19 responses/s for the 50 ms wait. At concurrency 32 the three blocking-PDO runtimes still execute about 19 responses/s, but mean latency rises to about 1.30 s because requests queue behind the single synchronous database call. The two independent Fiber-native PostgreSQL implementations scale almost ideally to the 32-connection pool ceiling:
+
+| concurrency-32 runtime | throughput | mean latency | retained PostgreSQL backends |
+|---|---:|---:|---:|
+| PHP-FPM + PDO | 19.2 rps | 1,298.01 ms | 1 |
+| Bootgly + PDO | 19.1 rps | 1,301.47 ms | 1 |
+| amphp + PDO | 19.1 rps | 1,302.79 ms | 1 |
+| amphp + Kinetis | **606.9 rps** | **52.08 ms** | 32 |
+| Hibla HTTP/PostgreSQL | **606.2 rps** | **52.09 ms** | 32 |
+
+This is direct evidence for the mechanism distinction. **A nonblocking socket layer does not make a blocking database call concurrent.** Kinetis and Hibla overlap the wait because their PostgreSQL protocol calls suspend Fibers and fan out across database connections. The backend counts are essential: the result is real concurrency, but it is purchased with database sessions and shared PostgreSQL capacity, not created from nothing.
+
+### Fast reads and writes have a smaller, resource-bounded gain
+
+For a fast indexed read at concurrency 32, Bootgly+PDO remains at 2,523.8 rps with 12.58 ms mean latency. amphp+Kinetis reaches 7,284.6 rps and Hibla 6,828.0 rps, with 4.35/4.64 ms mean latency — about 2.71–2.89× throughput, not the wait workload's 32× scaling. By then the single asynchronous PHP worker is about 96–97% of one core.
+
+For the two-insert transaction at concurrency 32, medians rise from 947.7 rps for Bootgly+PDO to 2,846.8 rps for amphp+Kinetis and 1,953.4 rps for Hibla. Mean latency falls from 33.43 ms to 11.14/16.23 ms. The cost is explicit: the asynchronous server is 94.8–95.2% of one core and PostgreSQL consumes 0.79–1.03 core-equivalents across its backends. Fast SQL concurrency is therefore not free efficiency; it converts previously idle waiting time into CPU-bound parallel work and then hits driver, worker and database limits.
+
+The static control exposes why benchmark-only evidence is misleading. Bootgly+PDO serves the no-database response at 37,897.3 rps at concurrency 32, yet the same runtime remains at 19.1 rps in the controlled database wait. Static serving strength does not transfer through a blocking PDO boundary.
+
+### Architectural reading
+
+The correct separation is not “sync framework versus async framework”. It is:
+
+1. socket waiting/ownership cost;
+2. application CPU and HTTP serving cost;
+3. whether each blocking resource suspends or occupies the worker;
+4. database fan-out, pool width and PostgreSQL CPU capacity.
+
+A persistent/evented runtime is necessary but not sufficient for this kind of concurrency. Fiber-native nonblocking database access is the mechanism that changes the wait regime. For CPU-bound fast SQL, multi-worker blocking processes remain a legitimate competitor because they too fan out database connections; this phase deliberately isolates one executor and does not claim production deployment sizing.
+
 ## Practical reading
 
 | connection regime | architectural reading |
@@ -122,11 +160,11 @@ End-of-workload semantic PHP heap medians in sparse-long cells are whole-worker 
 | long-lived, mostly idle connections | watcher-level evidence favors epoll, but the server transfer still showed no stable sparse HTTP win; measure the actual protocol/runtime before choosing |
 | dense request/response work | the event backend is secondary to common application and HTTP work |
 | short-lived or high-churn connections | persistent kernel watchers can lose their waiting advantage through repeated ownership changes |
-| blocking PDO/PostgreSQL work | unresolved: another resource may serialize the application regardless of event-loop quality |
+| blocking PDO/PostgreSQL work | the event loop alone does not help one serialized worker; use Fiber-native nonblocking database access or add correctly owned parallel workers |
 
 The correct design question is not “which poller is fastest?” It is:
 
-> **How many connections exist, how often do they do useful work, and how long does each generation live?**
+> **How many connections exist, how often do they do useful work, how long does each generation live — and does each downstream resource suspend or occupy the worker?**
 
 A server carrying long-lived mostly idle SSE or WebSocket-like connections is a different economic regime from short-lived API traffic, even if both use the same runtime and event backend. The experiment does not justify switching either blindly.
 
@@ -134,7 +172,6 @@ A server carrying long-lived mostly idle SSE or WebSocket-like connections is a 
 
 - behavior of remote clients, nonzero latency, packet loss or realistic Internet burst arrival;
 - TLS termination cost, HTTP/2, WebSocket or SSE semantics;
-- PostgreSQL/PDO blocking behavior;
 - PHP-FPM, FrankenPHP, RoadRunner, TrueAsync or multi-worker scaling;
 - behavior near or above Select's descriptor-set limit in a server topology;
 - a universal break-even lifetime in seconds or requests;
@@ -149,6 +186,8 @@ Detailed reports and raw artifacts:
 - [Concurrency tax feasibility](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrency-tax/README.md) — primitive `stream_select()` versus `Io\Poll` evidence;
 - [Concurrency economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrency-economics/README.md) — cardinality/activity/lifetime regimes and additive cost reconciliation;
 - [Bootgly server-shaped probe](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/bootgly-concurrency/README.md) — external-client HTTP server transfer test;
-- [raw Bootgly artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/bootgly-concurrency-php86.json) — all 54 server-shaped samples.
+- [real-site concurrency transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md) — blocking PDO versus Fiber-native PostgreSQL evidence;
+- [raw Bootgly artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/bootgly-concurrency-php86.json) — all 54 server-shaped samples;
+- [raw real-site artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/real-site-concurrency-php86.json) — all 180 phase-D1 samples.
 
-The architectural conclusion is deliberately negative as well as positive: efficient waiting is real, but it is only one term in connection economics. **A better way to wait does not remove the cost of owning the connections that are waiting.**
+The architectural conclusion is deliberately negative as well as positive: efficient waiting is real, but it is only one term in connection economics. **A better way to wait does not remove the cost of owning the connections that are waiting — and it does not unblock a worker whose database call never suspends.**
