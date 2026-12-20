@@ -52,10 +52,10 @@ $server->on(Events::RequestReceived, static function (Request $Request, Response
             $payload = $workload === 'static'
                 ? realSiteHandlePdo(null, $workload, $query)
                 : realSiteHandlePdo($pdo ??= realSitePdo(false), $workload, $query);
-            return $Response->send(body: json_encode($payload, JSON_UNESCAPED_SLASHES));
+            return $Response->JSON->send($payload, JSON_UNESCAPED_SLASHES);
         } catch (Throwable $failure) {
             $Response->code(500);
-            return $Response->send(body: json_encode(['error' => $failure->getMessage()], JSON_UNESCAPED_SLASHES));
+            return $Response->JSON->send(['error' => $failure->getMessage()], JSON_UNESCAPED_SLASHES);
         }
     };
     yield $Router->route('/*', $handler);
