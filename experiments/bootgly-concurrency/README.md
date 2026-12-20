@@ -66,7 +66,9 @@ Each workload runs 32 cycles. Cardinalities are 64, 256 and 448 client
 connections; each cell is repeated three times for both backends, producing 54
 samples.
 
-The client harness performs whole request/response batches and validates:
+The client harness writes each small request batch before reading responses,
+then performs whole response batches. This limits accidental variation in server
+wakeup batching caused by client read/write interleaving. It validates:
 
 - HTTP status 200 for every measured response;
 - exact response body equality with the unique request URI;
@@ -136,26 +138,28 @@ run-to-run spread.
 ### Idle waiting and probe cost expose the scanning difference
 
 The idle phase keeps all client connections open for 250 ms with no application
-requests. Raw sparse-long worker CPU below includes exactly one closing control
-probe; the calibrated residual subtracts the median cost of that probe measured
-at the same cardinality. The residual is therefore correction-model evidence,
-while raw values and calibration samples are direct measurements.
+requests and is independent of the following workload scenario. The table
+therefore pools the nine pre-scenario samples for each backend/cardinality.
+Raw worker CPU below includes exactly one closing control probe; the calibrated
+residual subtracts the median cost of that probe measured at the same
+cardinality. The residual is therefore correction-model evidence, while raw
+values and calibration samples are direct measurements.
 
 | client connections | Select raw idle | Poll/epoll raw idle | Select calibrated residual | Poll/epoll calibrated residual |
 | ---: | ---: | ---: | ---: | ---: |
-| 64 | 0.201 ms | 0.243 ms | 0.139 ms | 0.165 ms |
-| 256 | 0.323 ms | 0.194 ms | 0.246 ms | 0.156 ms |
-| 448 | 0.442 ms | 0.185 ms | 0.243 ms | 0.076 ms |
+| 64 | 0.198 ms | 0.209 ms | 0.147 ms | 0.131 ms |
+| 256 | 0.322 ms | 0.195 ms | 0.243 ms | 0.124 ms |
+| 448 | 0.462 ms | 0.175 ms | 0.306 ms | 0.126 ms |
 
 The calibrated control-probe cost itself shows why uncorrected idle CPU would
-misattribute measurement cost. In the same sparse-long cells its medians rise
-from 0.060/0.079/0.181 ms for Select at 64/256/448 connections, versus
-0.045/0.044/0.075 ms for Poll/epoll. This is direct evidence that the Select
-wakeup path scales with watched-set cardinality. After correction, the
-remaining Select idle cost is still higher at 256–448 connections, while
-Poll/epoll stays low. The absolute residual difference at 448 is about 0.17 ms
-over 250 ms: mechanism evidence, not a claim of a large server-level saving at
-this cardinality.
+misattribute measurement cost. In the same pooled pre-scenario cells its
+medians rise from 0.051/0.074/0.111 ms for Select at 64/256/448 connections,
+versus 0.048/0.057/0.045 ms for Poll/epoll. This is direct evidence that the
+Select wakeup path scales with watched-set cardinality. After correction, the
+remaining Select idle cost is higher at 256–448 connections, while Poll/epoll
+stays low. The absolute residual difference at 448 is about 0.18 ms over
+250 ms: mechanism evidence, not a claim of a large server-level saving at this
+cardinality.
 
 ### Sparse long-lived workload no longer has a simple winner
 
@@ -164,18 +168,17 @@ steady-state connection replacements implied by lifetime 64:
 
 | connections | Select | Poll/epoll | Poll/Select |
 | ---: | ---: | ---: | ---: |
-| 64 | 10.485 ms | 11.311 ms | 1.08× |
-| 256 | 31.134 ms | 27.782 ms | 0.89× |
-| 448 | 33.542 ms | 32.525 ms | 0.97× |
+| 64 | 7.111 ms | 8.477 ms | 1.19× |
+| 256 | 21.960 ms | 22.240 ms | 1.01× |
+| 448 | 35.713 ms | 43.360 ms | 1.21× |
 
 This is the important negative/counterexample result: the clean sparse-set
 epoll advantage from the primitive watcher harness does **not** directly become
 a uniform sparse HTTP workload win. Once real connection generations, HTTP
 handling and Bootgly event-loop bookkeeping are included, the sparse ranking is
-small, cardinality-dependent and non-monotonic. Select is slightly lower at 64,
-Poll/epoll lower at 256, and the medians nearly tie at 448. The artifact's
-repetition spread is material; these medians must not be read as a general
-framework ranking.
+small and fragile rather than a stable epoll win. Medians slightly favor
+Select, but repetition spreads overlap and the 256 medians nearly tie. These
+medians must not be read as a general framework ranking.
 
 ### Dense work leaves no stable backend winner
 
@@ -183,15 +186,16 @@ Dense-long total workload CPU:
 
 | connections | Select | Poll/epoll | Poll/Select |
 | ---: | ---: | ---: | ---: |
-| 64 | 57.252 ms | 55.195 ms | 0.96× |
-| 256 | 228.662 ms | 198.051 ms | 0.87× |
-| 448 | 269.504 ms | 311.556 ms | 1.16× |
+| 64 | 43.470 ms | 48.788 ms | 1.12× |
+| 256 | 176.281 ms | 200.605 ms | 1.14× |
+| 448 | 308.553 ms | 345.069 ms | 1.12× |
 
-The dense medians do not preserve a stable winner: Poll/epoll is modestly lower
-at 64–256 but higher at 448, with overlapping repetition spreads. The common
-HTTP request/response work dominates. This is consistent with the phase-B
-mechanism result that dense useful work makes the poller a secondary economic
-lever; it is not evidence of a server-level epoll advantage or disadvantage.
+The dense medians do not establish a robust winner: Poll/epoll is modestly
+higher in all three median cells, but repetition spreads overlap substantially.
+The common HTTP request/response work dominates. This is consistent with the
+phase-B mechanism result that dense useful work makes the poller a secondary
+economic lever; it is not evidence of a server-level epoll advantage or a
+portable disadvantage.
 
 ### High churn reverses the result in the real server
 
@@ -199,9 +203,9 @@ Sparse-churn total workload CPU:
 
 | connections | Select | Poll/epoll | Poll/Select |
 | ---: | ---: | ---: | ---: |
-| 64 | 74.823 ms | 110.510 ms | 1.48× |
-| 256 | 257.714 ms | 360.018 ms | 1.40× |
-| 448 | 422.982 ms | 589.091 ms | 1.39× |
+| 64 | 66.506 ms | 118.637 ms | 1.78× |
+| 256 | 261.125 ms | 403.937 ms | 1.55× |
+| 448 | 489.665 ms | 634.897 ms | 1.30× |
 
 This is the clearest workload-level reproduction of phase B. When every
 connection generation is replaced every cycle, Poll/epoll loses despite its
@@ -220,13 +224,13 @@ Median of the three pairwise estimates:
 
 | connections | Select | Poll/epoll |
 | ---: | ---: | ---: |
-| 64 | 30.20 µs/replacement | 50.82 µs/replacement |
-| 256 | 28.10 µs/replacement | 41.47 µs/replacement |
-| 448 | 27.60 µs/replacement | 39.48 µs/replacement |
+| 64 | 30.00 µs/replacement | 54.25 µs/replacement |
+| 256 | 29.66 µs/replacement | 47.33 µs/replacement |
+| 448 | 32.17 µs/replacement | 41.92 µs/replacement |
 
 The absolute cost is dominated by common connection lifecycle work rather than
 the poller alone, as in phase B. The backend-specific penalty is nevertheless
-consistent: Poll/epoll costs about 11.9–20.6 µs more per replacement than
+consistent: Poll/epoll costs about 9.8–24.3 µs more per replacement than
 Select in these server-shaped cells. That penalty is small beside dense useful
 work but large beside sparse useful work, which explains why lifetime and
 activity density rather than nominal poller speed determine the winner.
@@ -260,10 +264,10 @@ simple performance slogan:
    backend winner because most CPU is common HTTP/server work.
 3. **Sparse useful work does not automatically favor epoll.** Connection
    generation cost can consume the waiting advantage, producing the observed
-   small, non-monotonic sparse ranking.
+   small and fragile sparse ranking.
 4. **High churn is unfavorable to persistent kernel watchers.** The cost is
    paid for every connection generation, and Poll/epoll workload CPU is
-   1.39–1.48× Select across the measured cardinalities.
+   1.30–1.78× Select across the measured cardinalities.
 5. **The correct unit is connection lifetime × activity density × cardinality.**
    A server with long-lived mostly idle SSE/WebSocket-like connections is a
    different economic regime from short-lived API connections, even when both

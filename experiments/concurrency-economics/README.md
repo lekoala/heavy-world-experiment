@@ -295,8 +295,8 @@ These requirements are implemented in
 measured outcome preserves the economics rather than producing a simple epoll
 ranking: Select wakeup/probe cost grows with cardinality, dense HTTP work
 leaves no stable backend winner, sparse keep-alive workload ranking is small
-and non-monotonic, and high churn clearly reverses against persistent kernel
-watchers.
+and fragile rather than a stable epoll win, and high churn clearly reverses
+against persistent kernel watchers.
 
 Reproduce:
 
