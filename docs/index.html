@@ -39,7 +39,7 @@
   <div class="bar-row"><div class="bar-label"><span>Coordination</span><strong>−42.5% goodput</strong></div><small>Individually correct work can reduce system throughput when it executes inside a contended critical section.</small></div>
   <div class="bar-row"><div class="bar-label"><span>Observation</span><strong>12.7× → 7.0× cost ratio</strong></div><small>Instrumentation can preserve ranking while changing the measured magnitude; rank preservation is not fidelity proof.</small></div>
   <div class="bar-row"><div class="bar-label"><span>Validation</span><strong>51.5 s → 6.0 s at 10 probes</strong></div><small>Preparation amortization is a batching property: grouped PHPUnit matches the dependency-driven runtime; selection alone attacks only marginal execution.</small></div>
-  <div class="bar-row"><div class="bar-label"><span>Concurrency</span><strong>19.1 rps blocking PDO; 610.3 rps Fiber-native wait fan-out</strong></div><small>Efficient socket waiting is not application concurrency: the database call itself must suspend, and the gain is paid in database backends and CPU.</small></div>
+  <div class="bar-row"><div class="bar-label"><span>Concurrency</span><strong>19.1 rps blocking PDO; 606.9 rps Fiber-native wait fan-out</strong></div><small>Efficient socket waiting is not application concurrency: the database call itself must suspend, and the gain is paid in database backends and CPU.</small></div>
 </div>
 <p class="lesson">Practical rule: before optimizing an operation, define the result, the guarantees and the boundary in which they must hold. Then choose the smallest mechanism that provides exactly that.</p>
 <p class="source"><a href="synthesis.html">Read the practical synthesis</a> · <a href="overview.html">Read the short narrative</a> · <a href="findings.html">Inspect the verified-conclusions index</a></p>
@@ -79,7 +79,7 @@
 <div class="card">
 <h3><a href="concurrency-tax.html">Concurrency — watcher ownership economics</a></h3>
 <p>What it costs to wait efficiently — and why socket concurrency is not application concurrency. Epoll flattens idle scanning, but ownership moves into watcher registration, memory and churn; blocking PDO still serializes an evented worker.</p>
-<p class="foot">At 32 concurrent 50 ms SQL waits, Bootgly+PDO stays at 19.1 rps while Fiber-native Kinetis reaches 610.3 rps by fanning out to 32 database backends.</p>
+<p class="foot">At 32 concurrent 50 ms SQL waits, Bootgly+PDO stays at 19.1 rps while Fiber-native Kinetis reaches 606.9 rps by fanning out to 32 database backends.</p>
 <p class="source"><a href="concurrency-tax.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md">experiment evidence ↗</a></p>
 </div>
 <div class="card">

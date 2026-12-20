@@ -126,21 +126,21 @@ At concurrency 1 every runtime executes about 19 responses/s for the 50 ms wait.
 
 | concurrency-32 runtime | throughput | mean latency | retained PostgreSQL backends |
 |---|---:|---:|---:|
-| PHP-FPM + PDO | 19.2 rps | 1,297.07 ms | 1 |
-| Bootgly + PDO | 19.1 rps | 1,303.63 ms | 1 |
-| amphp + PDO | 19.1 rps | 1,303.01 ms | 1 |
-| amphp + Kinetis | **610.3 rps** | **52.15 ms** | 32 |
-| Hibla HTTP/PostgreSQL | **604.2 rps** | **52.24 ms** | 32 |
+| PHP-FPM + PDO | 19.2 rps | 1,298.01 ms | 1 |
+| Bootgly + PDO | 19.1 rps | 1,301.47 ms | 1 |
+| amphp + PDO | 19.1 rps | 1,302.79 ms | 1 |
+| amphp + Kinetis | **606.9 rps** | **52.08 ms** | 32 |
+| Hibla HTTP/PostgreSQL | **606.2 rps** | **52.09 ms** | 32 |
 
 This is direct evidence for the mechanism distinction. **A nonblocking socket layer does not make a blocking database call concurrent.** Kinetis and Hibla overlap the wait because their PostgreSQL protocol calls suspend Fibers and fan out across database connections. The backend counts are essential: the result is real concurrency, but it is purchased with database sessions and shared PostgreSQL capacity, not created from nothing.
 
 ### Fast reads and writes have a smaller, resource-bounded gain
 
-For a fast indexed read at concurrency 32, Bootgly+PDO remains at 2,478.0 rps with 12.79 ms mean latency. amphp+Kinetis reaches 7,502.0 rps and Hibla 6,597.1 rps, with 4.22/4.80 ms mean latency — about 2.66–3.03× throughput, not the wait workload's 32× scaling. By then the single asynchronous PHP worker is about 96–97% of one core.
+For a fast indexed read at concurrency 32, Bootgly+PDO remains at 2,523.8 rps with 12.58 ms mean latency. amphp+Kinetis reaches 7,284.6 rps and Hibla 6,828.0 rps, with 4.35/4.64 ms mean latency — about 2.71–2.89× throughput, not the wait workload's 32× scaling. By then the single asynchronous PHP worker is about 96–97% of one core.
 
-For the two-insert transaction at concurrency 32, medians rise from 1,016.7 rps for Bootgly+PDO to 3,602.1 rps for amphp+Kinetis and 2,823.7 rps for Hibla. Mean latency falls from 31.13 ms to 8.81/11.25 ms. The cost is explicit: the asynchronous server is 95.2–95.9% of one core and PostgreSQL consumes 0.80–1.16 core-equivalents across its backends. Fast SQL concurrency is therefore not free efficiency; it converts previously idle waiting time into CPU-bound parallel work and then hits driver, worker and database limits.
+For the two-insert transaction at concurrency 32, medians rise from 947.7 rps for Bootgly+PDO to 2,846.8 rps for amphp+Kinetis and 1,953.4 rps for Hibla. Mean latency falls from 33.43 ms to 11.14/16.23 ms. The cost is explicit: the asynchronous server is 94.8–95.2% of one core and PostgreSQL consumes 0.79–1.03 core-equivalents across its backends. Fast SQL concurrency is therefore not free efficiency; it converts previously idle waiting time into CPU-bound parallel work and then hits driver, worker and database limits.
 
-The static control exposes why benchmark-only evidence is misleading. Bootgly+PDO serves the no-database response at 44,549.2 rps at concurrency 32, yet the same runtime remains at 19.1 rps in the controlled database wait. Static serving strength does not transfer through a blocking PDO boundary.
+The static control exposes why benchmark-only evidence is misleading. Bootgly+PDO serves the no-database response at 37,897.3 rps at concurrency 32, yet the same runtime remains at 19.1 rps in the controlled database wait. Static serving strength does not transfer through a blocking PDO boundary.
 
 ### Architectural reading
 

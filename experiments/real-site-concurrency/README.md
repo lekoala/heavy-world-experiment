@@ -119,9 +119,9 @@ Source: [`benchmarks/results/real-site-concurrency-php86.json`](../../benchmarks
 The full artifact contains 180/180 correct samples on PHP 8.6.1, PostgreSQL
 18.7, nginx 1.22.1, Linux 6.8.0-1060-aws, Node.js v24.11.1 and the pinned
 dependency revisions recorded in the artifact. Every sample passed exact
-response validation; every write sample matched the externally counted order
-and order-line rows exactly. Static cells retained zero runtime database
-connections; blocking database cells retained exactly one. No sample tripped
+response validation; every write sample matched externally exact order rows,
+order-line rows and one-line-per-order cardinality. Static cells retained zero
+runtime database connections; blocking database cells retained exactly one. No sample tripped
 the client-CPU ceiling guard. Figures below are medians of three rotated
 repetitions. CPU percentages are one-core-equivalent utilization of the
 relevant container while the closed-loop measurement window was active; they
@@ -130,31 +130,31 @@ are local measurements, not production capacity estimates.
 ### Controlled database wait: the mechanism difference is decisive
 
 The wait workload performs one indexed product read plus `pg_sleep(50 ms)`.
-At concurrency 1 all runtimes serialize the same way, around 18.5–19.1
-successful responses/s.
+At concurrency 1 all runtimes serialize the same way, around 18.4–19.1 successful
+responses/s.
 
 | concurrency | runtime | throughput | mean latency | retained PostgreSQL backends |
 | ---: | --- | ---: | ---: | ---: |
-| 8 | PHP-FPM + PDO | 19.0 rps | 387.63 ms | 1 |
+| 8 | PHP-FPM + PDO | 19.1 rps | 386.06 ms | 1 |
 | 8 | Bootgly + PDO | 19.1 rps | 386.57 ms | 1 |
-| 8 | amphp + PDO | 19.1 rps | 387.54 ms | 1 |
-| 8 | amphp + Kinetis | **152.5 rps** | **52.22 ms** | 8 |
-| 8 | Hibla HTTP/PostgreSQL | **152.3 rps** | **52.35 ms** | 8 |
-| 32 | PHP-FPM + PDO | 19.2 rps | 1,297.07 ms | 1 |
-| 32 | Bootgly + PDO | 19.1 rps | 1,303.63 ms | 1 |
-| 32 | amphp + PDO | 19.1 rps | 1,303.01 ms | 1 |
-| 32 | amphp + Kinetis | **610.3 rps** | **52.15 ms** | 32 |
-| 32 | Hibla HTTP/PostgreSQL | **604.2 rps** | **52.24 ms** | 32 |
+| 8 | amphp + PDO | 19.1 rps | 387.32 ms | 1 |
+| 8 | amphp + Kinetis | **153.0 rps** | **52.11 ms** | 8 |
+| 8 | Hibla HTTP/PostgreSQL | **152.5 rps** | **52.26 ms** | 8 |
+| 32 | PHP-FPM + PDO | 19.2 rps | 1,298.01 ms | 1 |
+| 32 | Bootgly + PDO | 19.1 rps | 1,301.47 ms | 1 |
+| 32 | amphp + PDO | 19.1 rps | 1,302.79 ms | 1 |
+| 32 | amphp + Kinetis | **606.9 rps** | **52.08 ms** | 32 |
+| 32 | Hibla HTTP/PostgreSQL | **606.2 rps** | **52.09 ms** | 32 |
 
 This is the central transfer result. Bootgly's evented server does not create
 application concurrency while the request performs blocking PDO/PostgreSQL
 work. Fiber-native nonblocking PostgreSQL clients do overlap the same wait,
 but the retained backend counts show the cost mechanism explicitly: the gain
-is database fan-out, not free capacity. At concurrency 32 both independent
-asynchronous implementations remain near the ideal 32 × 20 rps ceiling for a
-50 ms wait. Server CPU is about 15.5% (Kinetis) and 20.4% (Hibla) of one core
-and PostgreSQL about 17.2%/14.9% in those cells, so the 32-connection pool
-width rather than CPU is the immediate cap in this experiment.
+is database fan-out, not free capacity. At concurrency 32 both independent asynchronous
+implementations remain near the ideal 32 × 20 rps ceiling for a 50 ms wait. Server CPU
+is about 16.6% (Kinetis) and 19.0% (Hibla) of one core and PostgreSQL about 17.2%/13.8%
+in those cells, so the 32-connection pool width rather than CPU is the immediate cap in
+this experiment.
 
 ### Fast indexed reads: overlap helps until the PHP worker saturates
 
@@ -166,61 +166,58 @@ one core:
 
 | concurrency | runtime | throughput | mean latency | server CPU | PostgreSQL CPU | backends |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 8 | Bootgly + PDO | 2,189.8 rps | 3.60 ms | 25.7% | 31.8% | 1 |
-| 8 | amphp + PDO | 2,400.0 rps | 3.28 ms | 40.3% | 33.5% | 1 |
-| 8 | amphp + Kinetis | **6,671.7 rps** | **1.16 ms** | 95.8% | 70.0% | 8 |
-| 8 | Hibla HTTP/PostgreSQL | **5,795.5 rps** | **1.35 ms** | 97.2% | 38.1% | 8 |
-| 32 | Bootgly + PDO | 2,478.0 rps | 12.79 ms | 25.9% | 32.0% | 1 |
-| 32 | amphp + PDO | 2,696.3 rps | 11.76 ms | 40.4% | 32.3% | 1 |
-| 32 | amphp + Kinetis | **7,502.0 rps** | **4.22 ms** | 96.7% | 72.7% | 32 |
-| 32 | Hibla HTTP/PostgreSQL | **6,597.1 rps** | **4.80 ms** | 95.9% | 44.4% | 32 |
+| 8 | Bootgly + PDO | 2,352.1 rps | 3.35 ms | 28.0% | 32.6% | 1 |
+| 8 | amphp + PDO | 2,430.2 rps | 3.24 ms | 40.9% | 32.6% | 1 |
+| 8 | amphp + Kinetis | **6,831.4 rps** | **1.13 ms** | 95.7% | 73.1% | 8 |
+| 8 | Hibla HTTP/PostgreSQL | **5,987.5 rps** | **1.30 ms** | 96.4% | 40.4% | 8 |
+| 32 | Bootgly + PDO | 2,523.8 rps | 12.58 ms | 26.7% | 33.8% | 1 |
+| 32 | amphp + PDO | 2,596.6 rps | 12.23 ms | 41.5% | 32.9% | 1 |
+| 32 | amphp + Kinetis | **7,284.6 rps** | **4.35 ms** | 96.5% | 75.0% | 32 |
+| 32 | Hibla HTTP/PostgreSQL | **6,828.0 rps** | **4.64 ms** | 96.2% | 46.6% | 32 |
 
-The c32 asynchronous gain is therefore real but bounded: about 2.66–3.03× the
-Bootgly+PDO throughput with about 2.67–3.03× lower mean latency, not the 32×
-scaling seen in the controlled wait. The database-cost difference between
-Kinetis and Hibla is implementation evidence, not a driver ranking: Hibla's
-default prepared-statement cache is enabled as shipped, while Kinetis uses its
-own libpq extended-query path. Fast SQL is CPU- and protocol-sensitive; it must
-not be interpreted as if it were the clean wait mechanism.
+The c32 asynchronous gain is therefore real but bounded: about 2.71–2.89× the
+Bootgly+PDO throughput with about 2.71–2.89× lower mean latency, not the 32× scaling
+seen in the controlled wait. The database-cost difference between Kinetis and Hibla is
+implementation evidence, not a driver ranking: Hibla's default prepared-statement cache
+is enabled as shipped, while Kinetis uses its own libpq extended-query path. Fast SQL is
+CPU- and protocol-sensitive; it must not be interpreted as if it were the clean wait
+mechanism.
 
 ### Transactional writes: throughput rises by spending otherwise idle CPU
 
 Each write executes exactly two business inserts inside one transaction.
-Blocking throughput remains below about 1,020 rps at all client concurrencies
-in the one-worker topology. At concurrency 32, asynchronous implementations
-reach roughly 2.8–3.5× the Bootgly+PDO throughput, with wide repetition
-spreads in some cells:
+Blocking throughput remains below about 1,020 rps at all client concurrencies in the
+one-worker topology. Asynchronous implementations reach roughly 2.1–3.0× the c32
+Bootgly+PDO throughput, with wide repetition spreads in some cells:
 
 | concurrency | runtime | throughput median (range) | mean latency | server CPU | PostgreSQL CPU | backends |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 8 | Bootgly + PDO | 923.4 rps (863.5–923.6) | 8.59 ms | 17.1% | 35.5% | 1 |
-| 8 | amphp + PDO | 969.1 rps (863.2–1,023.9) | 8.18 ms | 23.0% | 36.3% | 1 |
-| 8 | amphp + Kinetis | **2,825.0 rps (2,583.5–2,825.6)** | **2.78 ms** | 89.9% | 92.9% | 8 |
-| 8 | Hibla HTTP/PostgreSQL | **2,223.6 rps (1,942.2–2,316.7)** | **3.55 ms** | 94.6% | 62.9% | 8 |
-| 32 | Bootgly + PDO | 1,016.7 rps (691.5–1,074.5) | 31.13 ms | 18.2% | 36.8% | 1 |
-| 32 | amphp + PDO | 977.4 rps (933.6–996.1) | 32.32 ms | 23.5% | 35.2% | 1 |
-| 32 | amphp + Kinetis | **3,602.1 rps (2,385.0–3,661.9)** | **8.81 ms** | 95.2% | 115.8% | 32 |
-| 32 | Hibla HTTP/PostgreSQL | **2,823.7 rps (1,871.2–3,001.5)** | **11.25 ms** | 95.9% | 80.0% | 32 |
+| 8 | Bootgly + PDO | 869.7 rps (815.5–912.4) | 9.13 ms | 16.7% | 35.0% | 1 |
+| 8 | amphp + PDO | 941.2 rps (724.8–1,014.4) | 8.43 ms | 22.6% | 35.3% | 1 |
+| 8 | amphp + Kinetis | **2,227.7 rps (1,832.5–3,061.8)** | **3.53 ms** | 79.0% | 81.9% | 8 |
+| 8 | Hibla HTTP/PostgreSQL | **2,032.3 rps (1,754.5–2,194.6)** | **3.88 ms** | 91.4% | 63.8% | 8 |
+| 32 | Bootgly + PDO | 947.7 rps (933.0–1,092.4) | 33.43 ms | 18.5% | 37.1% | 1 |
+| 32 | amphp + PDO | 953.7 rps (839.6–968.5) | 33.17 ms | 22.3% | 35.1% | 1 |
+| 32 | amphp + Kinetis | **2,846.8 rps (2,507.5–2,876.2)** | **11.14 ms** | 95.2% | 103.0% | 32 |
+| 32 | Hibla HTTP/PostgreSQL | **1,953.4 rps (1,522.4–2,346.6)** | **16.23 ms** | 94.8% | 78.5% | 32 |
 
 The important economic reading is not the largest throughput number. In these
-cells the single asynchronous PHP worker is already near saturation, and
-PostgreSQL consumes about 0.80–1.16 core-equivalents of CPU across its
-backends. Nonblocking I/O converts idle waiting into useful parallel work; it
-does not remove the CPU cost of parsing requests, managing Fibers/pools or
-executing writes in PostgreSQL. Kinetis is faster than Hibla in the write
-medians while Hibla uses less measured PostgreSQL CPU, so the write workload
-is implementation-sensitive evidence rather than a framework ranking.
+cells the single asynchronous PHP worker is already near saturation, and PostgreSQL
+consumes about 0.79–1.03 core-equivalents of CPU across its backends. Nonblocking I/O
+converts idle waiting into useful parallel work; it does not remove the CPU cost of
+parsing requests, managing Fibers/pools or executing writes in PostgreSQL. Kinetis is
+faster than Hibla in the write medians while Hibla uses less measured PostgreSQL CPU, so
+the write workload is implementation-sensitive evidence rather than a framework ranking.
 
 ### Static control: a no-database benchmark answers the wrong question
 
-The static control never opens a database connection. At concurrency 32,
-median throughput is 44,549.2 rps for Bootgly+PDO, 23,126.6 rps for Hibla,
-16,069.9 rps for amphp+PDO, 14,592.5 rps for PHP-FPM+PDO and 14,306.7 rps for
-amphp+Kinetis. Bootgly's single worker is about 95.7% of one core in that
-cell. These are useful serving-layer controls, but they are precisely the kind
-of result that must not be extrapolated to database-backed sites: the same
-Bootgly+PDO runtime remains at 19.1 rps in the c32 controlled wait because the
-PDO call serializes the worker.
+The static control never opens a database connection. At concurrency 32, median
+throughput is 37,897.3 rps for Bootgly+PDO, 19,178.0 rps for Hibla, 15,042.9 rps for
+amphp+PDO, 13,420.0 rps for PHP-FPM+PDO and 14,289.6 rps for amphp+Kinetis. Bootgly's
+single worker is about 96.3% of one core in that cell. These are useful serving-layer
+controls, but they are precisely the kind of result that must not be extrapolated to
+database-backed sites: the same Bootgly+PDO runtime remains at 19.1 rps in the c32
+controlled wait because the PDO call serializes the worker.
 
 ### Phase-D1 conclusion
 
