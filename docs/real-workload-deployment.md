@@ -140,7 +140,8 @@ The 32-worker PDO arms isolate the traditional scaling answer. They can supply t
 4. **Persistent workers using PDO must be sized like blocking workers.** If using Bootgly or another persistent server with PDO, worker count is the concurrency mechanism. Measure memory, process supervision and database connection count explicitly.
 5. **Use Fiber-native PostgreSQL when waiting dominates and the database can absorb the fan-out.** The phase-D1 controlled wait shows the mechanism clearly; this phase shows that a realistic mixed workload compresses the throughput benefit; the surviving advantage is primarily memory/process-efficient fan-out plus lower cost in some cells.
 6. **Cap and monitor the pool.** Track active/idle PostgreSQL backends, pool queueing, p95/p99 latency, PHP CPU milliseconds per successful request and PostgreSQL CPU milliseconds per successful request. Throughput without those costs hides the transfer.
-7. **Do not generalize Hibla beta evidence into production readiness.** The mechanism is independently confirmed, but maturity, failure behavior and maintainability are separate axes.
+7. **Treat hot-row write contention as a separate ceiling.** This artifact deliberately disperses stock updates; when a popular row serializes transactions, no client-side database driver can remove that database constraint. Use the coordination-tax evidence for that axis.
+8. **Do not generalize Hibla beta evidence into production readiness.** The mechanism is independently confirmed, but maturity, failure behavior and maintainability are separate axes.
 
 ## Reproduce
 
