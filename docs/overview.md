@@ -92,9 +92,11 @@ The economics probe makes the regimes explicit. Sparse long-lived sockets favor 
 
 The blocking-work transfer then separates runtime shape from database mechanism. With one PHP executor and a controlled 50 ms PostgreSQL wait, Bootgly+PDO remains near 19 rps at 32 concurrent clients because synchronous PDO occupies the worker; Kinetis and Hibla reach 606.2–606.9 rps by suspending Fibers and fanning out to 32 PostgreSQL backends. Fast reads and writes show smaller gains bounded by PHP CPU, PostgreSQL CPU, driver implementation and pool width.
 
+The real-workload deployment transfer completes the practical comparison: blocking PDO can also obtain database fan-out through multiple workers, but those workers own memory and processes. Fiber-native pools reduce PHP process ownership for the same nominal fan-out; they do not remove the PostgreSQL cost. The deployment decision is therefore how to express a bounded database-backend budget — conventional workers/replicas or a capped Fiber pool — not whether “async” is universally faster.
+
 **Lesson:** A poller is not a concurrency strategy. Ask how many connections exist, how often they perform useful work, how long each generation lives — and whether the database call itself blocks the worker — before paying for persistent watcher or Fiber ownership.
 
-[Concurrency tax public report](concurrency-tax.md) · [server-shaped evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/bootgly-concurrency/README.md) · [blocking-work evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md)
+[Concurrency tax public report](concurrency-tax.md) · [server-shaped evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/bootgly-concurrency/README.md) · [blocking-work evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md) · [real-workload deployment report](real-workload-deployment.md)
 
 ## Phase VI — The Coordination Tax
 

@@ -160,7 +160,7 @@ A persistent/evented runtime is necessary but not sufficient for this kind of co
 | long-lived, mostly idle connections | watcher-level evidence favors epoll, but the server transfer still showed no stable sparse HTTP win; measure the actual protocol/runtime before choosing |
 | dense request/response work | the event backend is secondary to common application and HTTP work |
 | short-lived or high-churn connections | persistent kernel watchers can lose their waiting advantage through repeated ownership changes |
-| blocking PDO/PostgreSQL work | the event loop alone does not help one serialized worker; use Fiber-native nonblocking database access or add correctly owned parallel workers |
+| blocking PDO/PostgreSQL work | the event loop alone does not help one serialized worker; use Fiber-native nonblocking database access or add correctly owned parallel workers — the follow-on [real-workload deployment report](real-workload-deployment.md) prices that choice |
 
 The correct design question is not “which poller is fastest?” It is:
 
@@ -188,6 +188,7 @@ Detailed reports and raw artifacts:
 - [Bootgly server-shaped probe](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/bootgly-concurrency/README.md) — external-client HTTP server transfer test;
 - [real-site concurrency transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md) — blocking PDO versus Fiber-native PostgreSQL evidence;
 - [raw Bootgly artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/bootgly-concurrency-php86.json) — all 54 server-shaped samples;
-- [raw real-site artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/real-site-concurrency-php86.json) — all 180 phase-D1 samples.
+- [raw real-site artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/real-site-concurrency-php86.json) — all 180 phase-D1 samples;
+- [real-workload deployment report](real-workload-deployment.md) — phase-D2 practical worker/pool fan-out economics.
 
 The architectural conclusion is deliberately negative as well as positive: efficient waiting is real, but it is only one term in connection economics. **A better way to wait does not remove the cost of owning the connections that are waiting — and it does not unblock a worker whose database call never suspends.**

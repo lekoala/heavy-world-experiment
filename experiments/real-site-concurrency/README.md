@@ -1,4 +1,4 @@
-# Real-Site Concurrency — phase D1 probe
+# Real-Site Concurrency — phases D1/D2
 
 Status: **measured experiment**. This is not a framework ranking, not a
 production sizing benchmark and not evidence about multi-worker deployment. It
@@ -6,7 +6,7 @@ tests whether Fiber-native nonblocking PostgreSQL access changes the economics
 of one PHP executor when HTTP requests perform small but realistic database
 operations.
 
-Raw artifact: `benchmarks/results/real-site-concurrency-php86.json`
+Raw artifacts: `benchmarks/results/real-site-concurrency-php86.json` and `benchmarks/results/real-workload-transfer-php86.json`
 
 Structural assertions: `tests/assert-real-site-concurrency.php`
 
@@ -124,7 +124,7 @@ digest, nginx, Node.js and PostgreSQL versions are part of the artifact.
   implementation/robustness evidence for the mechanism, not a production
   recommendation or maturity judgment.
 
-## Results
+## Phase-D1 results
 
 Source: [`benchmarks/results/real-site-concurrency-php86.json`](../../benchmarks/results/real-site-concurrency-php86.json).
 The full artifact contains 180/180 correct samples on PHP 8.6.1, PostgreSQL
@@ -242,3 +242,93 @@ This experiment does not yet compare that mechanism with a realistically sized
 multi-worker PHP-FPM deployment, which can also fan out database connections
 by adding processes. That deployment-economics comparison is the remaining
 uncertainty, not a missing framework ranking.
+
+## Phase D2 — realistic mixed-workload deployment transfer
+
+Phase D2 answers the remaining practical question left open by D1: whether the
+mechanism survives a mixed application-shaped workload when blocking PDO is
+also allowed to scale through multiple workers. It is still not a framework
+ranking or a production sizing study.
+
+Raw artifact: `benchmarks/results/real-workload-transfer-php86.json`
+
+### Workload
+
+The `mixed` workload deterministically distributes requests as 60% indexed
+product reads, 20% catalog pages, 10% reporting aggregates and 10% checkout
+transactions. A checkout reads two products, inserts one order, inserts two
+order lines and updates two stock rows inside one transaction: five business
+SQL statements plus transaction control. Responses are therefore realistic in
+shape without introducing framework, session, template or cache noise.
+
+Correctness is deliberately strict. Every response is validated for exact
+payload content. External PostgreSQL state must then reconcile exactly:
+checkout order rows, deterministic references/user/organization/total/timestamp,
+two correctly priced lines per order and the exact stock decrement. Product
+stock/catalog rows are rebuilt deterministically outside every measurement
+window and analyzer statistics plus a checkpoint are taken before measurement,
+so fixture restoration itself does not accumulate table bloat across repetitions.
+
+### Deployment topology
+
+The measured PHP serving container is constrained to one CPU. The matrix
+contrasts seven deployment shapes: PHP-FPM+PDO with 4 or 32 workers,
+Bootgly+PDO with 4 or 32 persistent workers, one blocking amphp+PDO process as
+negative control, one amphp+Kinetis process with a 32-connection pool, and one
+Hibla process with a 32-connection pool. Full measurement uses concurrencies
+8/32/64, two seconds per sample and three rotated repetitions: 63 samples.
+
+The 32-worker PDO arms are fan-out controls, not recommendations. They test the
+traditional alternative explicitly: if Fiber-native PostgreSQL gains concurrency
+by opening 32 database backends from one PHP process, what does it cost to
+obtain the same nominal backend fan-out by owning 32 blocking PHP workers?
+Memory, process count, CPU per successful request, latency and throughput are
+therefore read together.
+
+### Phase-D2 interpretation boundaries
+
+- One CPU is a controlled small-container budget, not universal production
+  sizing. Four workers is a small reference point; 32 workers is a fan-out
+  control.
+- The workload is realistic in shape but intentionally compact: no framework
+  router, authentication, templates, sessions, cache, queue or ORM.
+- Closed-loop cooperating clients measure sustainable completed work and
+  queueing latency, not open-loop arrival bursts.
+- Correctness under concurrency is measured exactly. Fault injection, worker
+  kills, PostgreSQL restart, TCP failure, hostile pool exhaustion and long-run
+  memory fragmentation are outside this phase.
+- Hibla remains beta implementation evidence; phase D2 is not a production
+  maturity endorsement.
+
+### Phase-D2 results
+
+Source: [`benchmarks/results/real-workload-transfer-php86.json`](../../benchmarks/results/real-workload-transfer-php86.json);
+public interpretation: [`docs/real-workload-deployment.md`](../../docs/real-workload-deployment.md).
+The final artifact contains 63/63 correct samples on PHP 8.6.1, PostgreSQL
+18.7 and the pinned dependency revisions recorded in the artifact. Every
+response was exactly correct; every checkout reconciled externally to exactly
+one order, two correct lines and three units of stock decrement.
+
+Median throughput at concurrency 8/32/64 was:
+
+| deployment shape | c8 | c32 | c64 | c64 peak memory/processes |
+| --- | ---: | ---: | ---: | ---: |
+| PHP-FPM 4w + PDO | 2,801.6 rps | 2,841.1 rps | 2,920.1 rps | 25.8 MiB / 8 |
+| Bootgly 4w + PDO | 3,533.6 rps | 4,266.8 rps | 4,047.4 rps | 29.4 MiB / 5 |
+| PHP-FPM 32w + PDO | 2,877.4 rps | 2,896.6 rps | 2,762.3 rps | 58.7 MiB / 36 |
+| Bootgly 32w + PDO | 4,845.8 rps | **5,329.2 rps** | 3,729.6 rps | 89.3 MiB / 33 |
+| amphp 1p + PDO | 1,368.9 rps | 1,505.8 rps | 1,491.1 rps | 18.2 MiB / 1 |
+| amphp 1p + Kinetis | 4,171.2 rps | 4,622.9 rps | 4,764.1 rps | 20.9 MiB / 1 |
+| Hibla 1p + PostgreSQL | 3,856.4 rps | 4,654.2 rps | **5,073.9 rps** | 23.5 MiB / 1 |
+
+The practical result is narrower than “async wins”. Blocking PDO becomes
+credible when expressed through multiple persistent workers: Bootgly 4w + PDO
+reaches 4,047.4 rps at c64 with four database backends. Buying 32-way fan-out
+through Bootgly workers is fastest at c32 but costs 87.0 MiB peak memory in
+that cell and degrades into a wide 3,193.0–5,180.9 rps range at c64. Moving
+PHP-FPM from 4 to 32 workers does not materially improve throughput in the
+one-CPU topology while raising memory from 23–25 to 56–59 MiB. Fiber-native
+PostgreSQL pools therefore show their clearest practical advantage as
+memory/process-efficient fan-out: Hibla is strongest at c64 and Kinetis is
+stable across all three concurrencies, each with one PHP process. Their
+implementations remain distinct evidence, not a driver maturity ranking.
