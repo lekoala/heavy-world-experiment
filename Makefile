@@ -296,15 +296,17 @@ bootgly-php86-image:
 
 bench-bootgly-concurrency-ci: bootgly-php86-image
 	cd experiments/bootgly-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
-	rm -f benchmarks/results/ci-bootgly-concurrency.json
-	docker run --rm --user "$$(id -u):$$(id -g)" --ulimit nofile=65536:65536 -v "$$(pwd):/app" -w /app -e HWXP_RUNTIME_IMAGE=heavy-world-php86-bootgly:1 heavy-world-php86-bootgly:1 php bin/bootgly-concurrency.php --sizes=32,128 --cycles=8 --idle-ms=100 --repetitions=1 --timeout-ms=5000 --out=benchmarks/results/ci-bootgly-concurrency.json
-	php tests/assert-bootgly-concurrency.php benchmarks/results/ci-bootgly-concurrency.json
+	rm -f benchmarks/results/ci-bootgly-concurrency.json.next
+	docker run --rm --user "$$(id -u):$$(id -g)" --ulimit nofile=65536:65536 -v "$$(pwd):/app" -w /app -e HWXP_RUNTIME_IMAGE=heavy-world-php86-bootgly:1 heavy-world-php86-bootgly:1 php bin/bootgly-concurrency.php --sizes=32,128 --cycles=8 --idle-ms=100 --repetitions=1 --timeout-ms=5000 --out=benchmarks/results/ci-bootgly-concurrency.json.next
+	php tests/assert-bootgly-concurrency.php benchmarks/results/ci-bootgly-concurrency.json.next
+	mv benchmarks/results/ci-bootgly-concurrency.json.next benchmarks/results/ci-bootgly-concurrency.json
 
 bench-bootgly-concurrency: bootgly-php86-image
 	cd experiments/bootgly-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
-	rm -f benchmarks/results/bootgly-concurrency-php86.json
-	docker run --rm --user "$$(id -u):$$(id -g)" --ulimit nofile=65536:65536 -v "$$(pwd):/app" -w /app -e HWXP_RUNTIME_IMAGE=heavy-world-php86-bootgly:1 heavy-world-php86-bootgly:1 php bin/bootgly-concurrency.php --sizes=64,256,448 --cycles=32 --idle-ms=250 --repetitions=3 --timeout-ms=5000 --out=benchmarks/results/bootgly-concurrency-php86.json
-	php tests/assert-bootgly-concurrency.php benchmarks/results/bootgly-concurrency-php86.json
+	rm -f benchmarks/results/bootgly-concurrency-php86.json.next
+	docker run --rm --user "$$(id -u):$$(id -g)" --ulimit nofile=65536:65536 -v "$$(pwd):/app" -w /app -e HWXP_RUNTIME_IMAGE=heavy-world-php86-bootgly:1 heavy-world-php86-bootgly:1 php bin/bootgly-concurrency.php --sizes=64,256,448 --cycles=32 --idle-ms=250 --repetitions=3 --timeout-ms=5000 --out=benchmarks/results/bootgly-concurrency-php86.json.next
+	php tests/assert-bootgly-concurrency.php benchmarks/results/bootgly-concurrency-php86.json.next
+	mv benchmarks/results/bootgly-concurrency-php86.json.next benchmarks/results/bootgly-concurrency-php86.json
 
 bench-cross-restoration:
 	php bin/restoration-variants.php --out=benchmarks/results/cross-process-restoration-variants.json
