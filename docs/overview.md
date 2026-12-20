@@ -1,6 +1,6 @@
 # What Heavy World Taught Us
 
-*Eight measured phases plus cross-cutting annexes. One principle: do only the work that is necessary, at the right boundary, with the right guarantees.*
+*Eight numbered phases plus measured cross-cutting investigations. One principle: do only the work that is necessary, at the right boundary, with the right guarantees.*
 
 Heavy World is an experimental laboratory for understanding software execution costs. It started with integration testing and progressively expanded into database access, application architecture, caching, dependency injection, template rendering, runtime profiling and the validation process itself.
 
@@ -82,6 +82,18 @@ Compiled dependency injection also changes role: it remains useful for cold star
 
 [Runtime shift experiment](runtime-shift.md)
 
+## Measured annex — The Concurrency Tax
+
+**What does it cost to wait for many connections efficiently?**
+
+PHP 8.6 `Io\Poll` with Linux epoll does make the primitive waiting mechanism cheaper: idle CPU stays almost flat while scanning mechanisms grow with the watched set. But the cost is moved rather than eliminated. Persistent watchers require registration, removal and memory ownership, so activity density and connection lifetime decide whether the transfer pays.
+
+The economics probe makes the regimes explicit. Sparse long-lived sockets favor epoll; dense per-event dispatch converges across mechanisms; replacement every cycle reverses the result through watcher churn. The server-shaped Bootgly probe then preserves the important counterexample: the primitive sparse-set advantage does not automatically become a sparse HTTP workload win. In the measured one-worker server, sparse and dense workload repetitions overlap, while in high churn Poll/epoll uses 1.30–1.78× the worker CPU of Select.
+
+**Lesson:** A poller is not a concurrency strategy. Ask how many connections exist, how often they perform useful work and how long each generation lives before paying for persistent watcher ownership.
+
+[Concurrency tax public report](concurrency-tax.md) · [server-shaped experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/bootgly-concurrency/README.md)
+
 ## Phase VI — The Coordination Tax
 
 **What happens when efficient executions must coordinate?**
@@ -155,7 +167,7 @@ The more robust reading is **boundary alignment**: align the boundary at which w
 
 | Boundary | Practical question | Heavy World example |
 | --- | --- | --- |
-| Lifetime | How long may this object, connection, cache entry or fixture live? | rebuilding 57 fixture worlds versus one correctly isolated reference world |
+| Lifetime | How long may this object, connection, cache entry or fixture live? | rebuilding 57 fixture worlds versus one correctly isolated reference world; socket watchers amortized only across sufficiently long-lived connection generations |
 | Volume and granularity | How much work is demanded, and at what granularity? | 302 versus 4 SQL queries; item-level versus list-level template partials |
 | Placement | Where does work naturally belong? | initialization moved out of the persistent-request hot path; validation moved to the trust boundary |
 | Consumer contract | What shape and precision does the consumer actually need? | detailed entity graphs versus view-specific summary projections |
@@ -221,4 +233,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) · [Rigor tax prototype](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) · [Phase VII representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) · [Observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md) · [Validation economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md) · [Raw evidence](https://github.com/lekoala/heavy-world-experiment/tree/main/benchmarks/results)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Concurrency tax](concurrency-tax.md) · [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) · [Rigor tax prototype](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) · [Phase VII representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) · [Observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md) · [Validation economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md) · [Raw evidence](https://github.com/lekoala/heavy-world-experiment/tree/main/benchmarks/results)

@@ -123,6 +123,7 @@ Measured phases and major experiments:
 - [experiments/e2e-preparation/README.md](experiments/e2e-preparation/README.md) — the preparation tax of end-to-end scenarios, navigation depth and HTTP preparation;
 - [experiments/parallel-e2e/README.md](experiments/parallel-e2e/README.md) — parallelization speedup versus suite quality, fixture-cost multiplication and latency overlap;
 - [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
+- [docs/concurrency-tax.md](docs/concurrency-tax.md) — public concurrency synthesis: efficient waiting as cost transfer across primitive, economics and server-shaped evidence;
 - [experiments/concurrency-tax/README.md](experiments/concurrency-tax/README.md) — socket-watcher retention, wakeup, churn, memory and descriptor-overflow feasibility evidence for `stream_select()` and PHP 8.6 `Io\Poll`;
 - [experiments/concurrency-economics/README.md](experiments/concurrency-economics/README.md) — measured cardinality/activity/lifetime break-even regimes and additive cost accounting for socket watchers;
 - [experiments/bootgly-concurrency/README.md](experiments/bootgly-concurrency/README.md) — server-shaped Bootgly evidence with external clients: cardinality-dependent Select scan cost, no dense winner and high-churn reversal;
