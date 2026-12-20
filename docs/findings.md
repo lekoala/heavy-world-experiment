@@ -79,7 +79,7 @@ On pinned Linux PHP 8.6.1/8.5.14 Docker images, loopback TCP connection pairs in
 - watcher ownership moved cost elsewhere: at 1,024 pairs epoll registration was 2.057 ms versus 0.499 ms for the poll backend, and persistent watcher bookkeeping retained about 646–710 B per watched socket versus 74 B per watcher-array entry for `stream_select()` at 448 pairs;
 - every `stream_select()` repetition failed explicitly at 1,024 loopback pairs because stock PHP's `FD_SETSIZE=1024` cannot scan the high-numbered descriptors; because the harness colocates both endpoints, this is descriptor-topology evidence rather than a universal remote-client connection limit.
 
-Feasibility conclusion: better I/O multiplexing measurably makes waiting cheaper, but it does not eliminate cost — it transfers part of it into watcher registration, lifecycle churn and memory ownership. A server-shaped Bootgly probe is justified only after client endpoints move outside the measured server process.
+Feasibility conclusion: better I/O multiplexing measurably makes waiting cheaper, but it does not eliminate cost — it transfers part of it into watcher registration, lifecycle churn and memory ownership. The next uncertainty is economic rather than merely mechanical: cardinality, activity density and connection lifetime should determine where persistent watchers amortize. A concurrency-economics probe therefore precedes server-shaped Bootgly evidence; Bootgly becomes phase C after that break-even map, with client endpoints moved outside the measured server process.
 
 ## Observation tax — feasibility probe
 
