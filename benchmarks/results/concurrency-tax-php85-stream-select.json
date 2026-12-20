@@ -1,0 +1,875 @@
+{
+    "suite": "concurrency-tax",
+    "phase": "phase-a-io-multiplexing-feasibility",
+    "generatedAt": "2026-12-20T09:40:45+00:00",
+    "environment": {
+        "php": "8.5.14",
+        "runtimeImage": "php:8.5.14-cli-bookworm@sha256:a46a30aa1caf32c10565e24aba8c311842c48befea929bfe8881f4aaa6dd056d",
+        "sapi": "cli",
+        "os": "Linux",
+        "ioPollAvailable": false,
+        "ioPollBackends": [],
+        "openFileLimit": {
+            "soft": "65536",
+            "hard": "65536"
+        }
+    },
+    "configuration": {
+        "sizes": [
+            64,
+            256,
+            448,
+            1024
+        ],
+        "activePerWave": 32,
+        "waves": 5,
+        "idleRounds": 5,
+        "churnRounds": 3,
+        "churnCount": 16,
+        "repetitions": 3,
+        "idleTimeoutUs": 1000,
+        "variants": [
+            "stream-select"
+        ]
+    },
+    "samples": [
+        {
+            "variant": "stream-select",
+            "size": 64,
+            "repetition": 0,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 64,
+                "wallMs": 1.228
+            },
+            "registration": {
+                "wallMs": 0.006,
+                "watchers": 64,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 699032,
+                "connectionDeltaBytes": 89600,
+                "afterRegistrationBytes": 703360,
+                "watcherDeltaBytes": 4328
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.347,
+                "wallMs": 5.352,
+                "cpuMs": 0.117,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.476,
+                "dispatchMs": 0.32,
+                "waitMs": 0.033,
+                "wallMs": 0.801,
+                "cpuMs": 0.801
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.002,
+                "addMs": 0.004,
+                "wallMs": 0.009,
+                "cpuMs": 0.009
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 0.464
+            },
+            "process": {
+                "wallMs": 7.886,
+                "cpuMs": 2.649,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 0
+        },
+        {
+            "variant": "stream-select",
+            "size": 256,
+            "repetition": 0,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 256,
+                "wallMs": 4.754
+            },
+            "registration": {
+                "wallMs": 0.026,
+                "watchers": 256,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 956312,
+                "connectionDeltaBytes": 346880,
+                "afterRegistrationBytes": 977280,
+                "watcherDeltaBytes": 20968
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.4,
+                "wallMs": 5.406,
+                "cpuMs": 0.253,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.477,
+                "dispatchMs": 0.545,
+                "waitMs": 0.251,
+                "wallMs": 1.026,
+                "cpuMs": 1.027
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.003,
+                "addMs": 0.009,
+                "wallMs": 0.017,
+                "cpuMs": 0.016
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 2.093
+            },
+            "process": {
+                "wallMs": 13.344,
+                "cpuMs": 8.191,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 1
+        },
+        {
+            "variant": "stream-select",
+            "size": 448,
+            "repetition": 0,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 448,
+                "wallMs": 8.331
+            },
+            "registration": {
+                "wallMs": 0.052,
+                "watchers": 448,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 1198488,
+                "connectionDeltaBytes": 589056,
+                "afterRegistrationBytes": 1231744,
+                "watcherDeltaBytes": 33256
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.538,
+                "wallMs": 5.544,
+                "cpuMs": 0.528,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.49,
+                "dispatchMs": 0.43,
+                "waitMs": 0.145,
+                "wallMs": 0.924,
+                "cpuMs": 0.924
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.003,
+                "addMs": 0.012,
+                "wallMs": 0.019,
+                "cpuMs": 0.02
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 3.779
+            },
+            "process": {
+                "wallMs": 18.675,
+                "cpuMs": 13.658,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 2
+        },
+        {
+            "variant": "stream-select",
+            "size": 1024,
+            "repetition": 0,
+            "correct": false,
+            "failure": {
+                "phase": "idle",
+                "type": "RuntimeException",
+                "message": "stream_select(): You MUST recompile PHP with a larger value of FD_SETSIZE.\nIt is set to 1024, but you have descriptors numbered at least as high as 2053.\n --enable-fd-setsize=3072 is recommended, but you may want to set it\nto equal the maximum number of open files supported by your system,\nin order to avoid seeing this error again at a later date."
+            },
+            "setup": {
+                "connections": 1024,
+                "wallMs": 18.979
+            },
+            "registration": {
+                "wallMs": 0.082,
+                "watchers": 1024,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 1970072,
+                "connectionDeltaBytes": 1360640,
+                "afterRegistrationBytes": 2032000,
+                "watcherDeltaBytes": 61928
+            },
+            "cleanup": {
+                "wallMs": 8.317
+            },
+            "process": {
+                "wallMs": 27.443,
+                "cpuMs": 27.443,
+                "peakMemoryBytes": 4194304
+            },
+            "executionIndex": 3
+        },
+        {
+            "variant": "stream-select",
+            "size": 64,
+            "repetition": 1,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 64,
+                "wallMs": 1.328
+            },
+            "registration": {
+                "wallMs": 0.005,
+                "watchers": 64,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 699032,
+                "connectionDeltaBytes": 89600,
+                "afterRegistrationBytes": 703360,
+                "watcherDeltaBytes": 4328
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.327,
+                "wallMs": 5.333,
+                "cpuMs": 0.086,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.543,
+                "dispatchMs": 0.33,
+                "waitMs": 0.023,
+                "wallMs": 0.877,
+                "cpuMs": 0.877
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.002,
+                "addMs": 0.003,
+                "wallMs": 0.009,
+                "cpuMs": 0.009
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 0.543
+            },
+            "process": {
+                "wallMs": 8.117,
+                "cpuMs": 2.867,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 4
+        },
+        {
+            "variant": "stream-select",
+            "size": 256,
+            "repetition": 1,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 256,
+                "wallMs": 4.527
+            },
+            "registration": {
+                "wallMs": 0.029,
+                "watchers": 256,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 956312,
+                "connectionDeltaBytes": 346880,
+                "afterRegistrationBytes": 977280,
+                "watcherDeltaBytes": 20968
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.398,
+                "wallMs": 5.404,
+                "cpuMs": 0.248,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.468,
+                "dispatchMs": 0.357,
+                "waitMs": 0.079,
+                "wallMs": 0.828,
+                "cpuMs": 0.829
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.002,
+                "addMs": 0.009,
+                "wallMs": 0.015,
+                "cpuMs": 0.015
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 1.962
+            },
+            "process": {
+                "wallMs": 12.786,
+                "cpuMs": 7.628,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 5
+        },
+        {
+            "variant": "stream-select",
+            "size": 448,
+            "repetition": 1,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 448,
+                "wallMs": 7.989
+            },
+            "registration": {
+                "wallMs": 0.05,
+                "watchers": 448,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 1198488,
+                "connectionDeltaBytes": 589056,
+                "afterRegistrationBytes": 1231744,
+                "watcherDeltaBytes": 33256
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.554,
+                "wallMs": 5.56,
+                "cpuMs": 0.499,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.473,
+                "dispatchMs": 0.422,
+                "waitMs": 0.136,
+                "wallMs": 0.899,
+                "cpuMs": 0.899
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.003,
+                "addMs": 0.016,
+                "wallMs": 0.023,
+                "cpuMs": 0.023
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 3.35
+            },
+            "process": {
+                "wallMs": 17.893,
+                "cpuMs": 12.832,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 6
+        },
+        {
+            "variant": "stream-select",
+            "size": 1024,
+            "repetition": 1,
+            "correct": false,
+            "failure": {
+                "phase": "idle",
+                "type": "RuntimeException",
+                "message": "stream_select(): You MUST recompile PHP with a larger value of FD_SETSIZE.\nIt is set to 1024, but you have descriptors numbered at least as high as 2053.\n --enable-fd-setsize=3072 is recommended, but you may want to set it\nto equal the maximum number of open files supported by your system,\nin order to avoid seeing this error again at a later date."
+            },
+            "setup": {
+                "connections": 1024,
+                "wallMs": 18.908
+            },
+            "registration": {
+                "wallMs": 0.113,
+                "watchers": 1024,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 1970072,
+                "connectionDeltaBytes": 1360640,
+                "afterRegistrationBytes": 2032000,
+                "watcherDeltaBytes": 61928
+            },
+            "cleanup": {
+                "wallMs": 8.135
+            },
+            "process": {
+                "wallMs": 27.251,
+                "cpuMs": 27.186,
+                "peakMemoryBytes": 4194304
+            },
+            "executionIndex": 7
+        },
+        {
+            "variant": "stream-select",
+            "size": 64,
+            "repetition": 2,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 64,
+                "wallMs": 1.248
+            },
+            "registration": {
+                "wallMs": 0.006,
+                "watchers": 64,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 699032,
+                "connectionDeltaBytes": 89600,
+                "afterRegistrationBytes": 703360,
+                "watcherDeltaBytes": 4328
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.313,
+                "wallMs": 5.317,
+                "cpuMs": 0.074,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.457,
+                "dispatchMs": 0.295,
+                "waitMs": 0.023,
+                "wallMs": 0.754,
+                "cpuMs": 0.754
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.001,
+                "addMs": 0.003,
+                "wallMs": 0.008,
+                "cpuMs": 0.008
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 0.442
+            },
+            "process": {
+                "wallMs": 7.795,
+                "cpuMs": 2.55,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 8
+        },
+        {
+            "variant": "stream-select",
+            "size": 256,
+            "repetition": 2,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 256,
+                "wallMs": 4.845
+            },
+            "registration": {
+                "wallMs": 0.023,
+                "watchers": 256,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 956312,
+                "connectionDeltaBytes": 346880,
+                "afterRegistrationBytes": 977280,
+                "watcherDeltaBytes": 20968
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.357,
+                "wallMs": 5.361,
+                "cpuMs": 0.224,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.49,
+                "dispatchMs": 0.381,
+                "waitMs": 0.07,
+                "wallMs": 0.875,
+                "cpuMs": 0.874
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.001,
+                "addMs": 0.008,
+                "wallMs": 0.015,
+                "cpuMs": 0.014
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 1.9
+            },
+            "process": {
+                "wallMs": 13.048,
+                "cpuMs": 7.842,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 9
+        },
+        {
+            "variant": "stream-select",
+            "size": 448,
+            "repetition": 2,
+            "correct": true,
+            "failure": null,
+            "setup": {
+                "connections": 448,
+                "wallMs": 7.985
+            },
+            "registration": {
+                "wallMs": 0.048,
+                "watchers": 448,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 1198488,
+                "connectionDeltaBytes": 589056,
+                "afterRegistrationBytes": 1231744,
+                "watcherDeltaBytes": 33256
+            },
+            "idle": {
+                "rounds": 5,
+                "events": 0,
+                "timeouts": 5,
+                "waitMs": 5.719,
+                "wallMs": 5.727,
+                "cpuMs": 0.594,
+                "correctlyIdle": true
+            },
+            "wakeup": {
+                "activePerWave": 32,
+                "waves": 5,
+                "waitCalls": 5,
+                "readinessEvents": 160,
+                "emptyWaits": 0,
+                "bytesRead": 160,
+                "checksum": 10720,
+                "activationMs": 0.654,
+                "dispatchMs": 0.526,
+                "waitMs": 0.19,
+                "wallMs": 1.188,
+                "cpuMs": 1.188
+            },
+            "churn": {
+                "rounds": 3,
+                "watchersPerRound": 16,
+                "operations": 48,
+                "removeMs": 0.003,
+                "addMs": 0.011,
+                "wallMs": 0.02,
+                "cpuMs": 0.02
+            },
+            "verification": {
+                "expectedBytes": 160,
+                "actualBytes": 160,
+                "expectedChecksum": 10720,
+                "actualChecksum": 10720,
+                "bytesMatch": true,
+                "checksumMatch": true
+            },
+            "cleanup": {
+                "wallMs": 3.349
+            },
+            "process": {
+                "wallMs": 18.342,
+                "cpuMs": 13.208,
+                "peakMemoryBytes": 2097152
+            },
+            "executionIndex": 10
+        },
+        {
+            "variant": "stream-select",
+            "size": 1024,
+            "repetition": 2,
+            "correct": false,
+            "failure": {
+                "phase": "idle",
+                "type": "RuntimeException",
+                "message": "stream_select(): You MUST recompile PHP with a larger value of FD_SETSIZE.\nIt is set to 1024, but you have descriptors numbered at least as high as 2053.\n --enable-fd-setsize=3072 is recommended, but you may want to set it\nto equal the maximum number of open files supported by your system,\nin order to avoid seeing this error again at a later date."
+            },
+            "setup": {
+                "connections": 1024,
+                "wallMs": 19.249
+            },
+            "registration": {
+                "wallMs": 0.082,
+                "watchers": 1024,
+                "backend": "stream_select"
+            },
+            "memory": {
+                "beforeConnectionsBytes": 609432,
+                "beforeRegistrationBytes": 1970072,
+                "connectionDeltaBytes": 1360640,
+                "afterRegistrationBytes": 2032000,
+                "watcherDeltaBytes": 61928
+            },
+            "cleanup": {
+                "wallMs": 8.143
+            },
+            "process": {
+                "wallMs": 27.54,
+                "cpuMs": 27.536,
+                "peakMemoryBytes": 4194304
+            },
+            "executionIndex": 11
+        }
+    ],
+    "summary": [
+        {
+            "size": 64,
+            "variant": "stream-select",
+            "samples": 3,
+            "correctSamples": 3,
+            "failedSamples": 0,
+            "failurePhases": [],
+            "registrationMs": 0.006,
+            "connectionDeltaBytes": 89600,
+            "watcherDeltaBytes": 4328,
+            "idleWaitMs": 5.327,
+            "idleWallMs": 5.333,
+            "idleCpuMs": 0.086,
+            "wakeupActivationMs": 0.476,
+            "wakeupDispatchMs": 0.32,
+            "wakeupWaitMs": 0.023,
+            "wakeupWallMs": 0.801,
+            "wakeupCpuMs": 0.801,
+            "churnWallMs": 0.009,
+            "churnCpuMs": 0.009,
+            "processCpuMs": 2.649,
+            "peakMemoryBytes": 2097152
+        },
+        {
+            "size": 256,
+            "variant": "stream-select",
+            "samples": 3,
+            "correctSamples": 3,
+            "failedSamples": 0,
+            "failurePhases": [],
+            "registrationMs": 0.026,
+            "connectionDeltaBytes": 346880,
+            "watcherDeltaBytes": 20968,
+            "idleWaitMs": 5.398,
+            "idleWallMs": 5.404,
+            "idleCpuMs": 0.248,
+            "wakeupActivationMs": 0.477,
+            "wakeupDispatchMs": 0.381,
+            "wakeupWaitMs": 0.079,
+            "wakeupWallMs": 0.875,
+            "wakeupCpuMs": 0.874,
+            "churnWallMs": 0.015,
+            "churnCpuMs": 0.015,
+            "processCpuMs": 7.842,
+            "peakMemoryBytes": 2097152
+        },
+        {
+            "size": 448,
+            "variant": "stream-select",
+            "samples": 3,
+            "correctSamples": 3,
+            "failedSamples": 0,
+            "failurePhases": [],
+            "registrationMs": 0.05,
+            "connectionDeltaBytes": 589056,
+            "watcherDeltaBytes": 33256,
+            "idleWaitMs": 5.554,
+            "idleWallMs": 5.56,
+            "idleCpuMs": 0.528,
+            "wakeupActivationMs": 0.49,
+            "wakeupDispatchMs": 0.43,
+            "wakeupWaitMs": 0.145,
+            "wakeupWallMs": 0.924,
+            "wakeupCpuMs": 0.924,
+            "churnWallMs": 0.02,
+            "churnCpuMs": 0.02,
+            "processCpuMs": 13.208,
+            "peakMemoryBytes": 2097152
+        },
+        {
+            "size": 1024,
+            "variant": "stream-select",
+            "samples": 3,
+            "correctSamples": 0,
+            "failedSamples": 3,
+            "failurePhases": [
+                "idle"
+            ]
+        }
+    ],
+    "wallMs": 359.8
+}
