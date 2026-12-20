@@ -49,6 +49,16 @@ if (!is_dir($experiment . '/vendor')) {
 $fixtureDsn = getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
 $fixtureUser = getenv('HEAVY_WORLD_USER') ?: 'heavy';
 $fixturePassword = getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy';
+$fixtureDsnParts = [];
+foreach (explode(';', (string) preg_replace('/^pgsql:/', '', $fixtureDsn)) as $part) {
+    if (str_contains($part, '=')) {
+        [$key, $value] = explode('=', $part, 2);
+        $fixtureDsnParts[trim($key)] = trim($value);
+    }
+}
+$runtimeDbHost = $fixtureDsnParts['host'] ?? '127.0.0.1';
+$runtimeDbPort = (int) ($fixtureDsnParts['port'] ?? 55432);
+$runtimeDbName = $fixtureDsnParts['dbname'] ?? 'heavy_world_test';
 $connectFixture = static function () use ($fixtureDsn, $fixtureUser, $fixturePassword): PDO {
     return PDO::connect($fixtureDsn, $fixtureUser, $fixturePassword, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
@@ -254,14 +264,14 @@ $latencySummary = static function (array $latencies) use ($percentile): array {
     ];
 };
 
-$startRuntime = static function (string $runtime, int $port, int $workers, int $pool) use ($root, $image, $runCommand): array {
+$startRuntime = static function (string $runtime, int $port, int $workers, int $pool) use ($root, $image, $runCommand, $runtimeDbHost, $runtimeDbPort, $runtimeDbName, $fixtureUser, $fixturePassword): array {
     $startedAtUnix = microtime(true);
     $name = 'hw-real-site-' . bin2hex(random_bytes(6));
     $command = [
         'docker', 'run', '-d', '--name', $name, '--network', 'host',
         '--ulimit', 'nofile=65536:65536',
-        '-e', 'RS_DB_HOST=127.0.0.1', '-e', 'RS_DB_PORT=55432',
-        '-e', 'RS_DB_NAME=heavy_world_test', '-e', 'RS_DB_USER=heavy', '-e', 'RS_DB_PASSWORD=heavy',
+        '-e', 'RS_DB_HOST=' . $runtimeDbHost, '-e', 'RS_DB_PORT=' . $runtimeDbPort,
+        '-e', 'RS_DB_NAME=' . $runtimeDbName, '-e', 'RS_DB_USER=' . $fixtureUser, '-e', 'RS_DB_PASSWORD=' . $fixturePassword,
         '-v', $root . ':/app', '-w', '/app/experiments/real-site-concurrency', $image,
     ];
     $runtimeCommand = match ($runtime) {
