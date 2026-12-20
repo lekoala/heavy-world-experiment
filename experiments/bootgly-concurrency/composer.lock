@@ -1,0 +1,85 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "ac0919a02c9dbfa04f68553f1b628001",
+    "packages": [
+        {
+            "name": "bootgly/bootgly",
+            "version": "v1.5.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/bootgly/bootgly.git",
+                "reference": "5735420bf619266a85f742c9f2a9fc03063d7a31"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/bootgly/bootgly/zipball/5735420bf619266a85f742c9f2a9fc03063d7a31",
+                "reference": "5735420bf619266a85f742c9f2a9fc03063d7a31",
+                "shasum": ""
+            },
+            "require": {
+                "ext-openssl": "*",
+                "php": "^8.5"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "2.3.5"
+            },
+            "suggest": {
+                "ext-fileinfo": "Required by the MIME upload validator (ADI/Validators/MIME), which sniffs the uploaded bytes",
+                "ext-pcntl": "Required by the Console platform on Linux (workers, forks and signals)",
+                "ext-posix": "Required by the Console platform on Linux (process control and privileges)",
+                "ext-readline": "Line editing, history and TAB completion in the servers' Interactive console",
+                "ext-sockets": "Required by the UDP server (UDP_Server_CLI, exclusive port binding) and by the hot reload of the TCP and HTTP servers (listener handoff)",
+                "ext-sqlite3": "Required by the SQLite database driver (ADI/Databases/SQL/Drivers/SQLite)"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "./autoboot.php"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Rodrigo Vieira",
+                    "email": "rodrigo@bootgly.com",
+                    "homepage": "https://www.bootgly.com/"
+                }
+            ],
+            "description": "The Bootgly PHP Framework.",
+            "keywords": [
+                "bootable",
+                "bootgly",
+                "framework",
+                "php"
+            ],
+            "support": {
+                "issues": "https://github.com/bootgly/bootgly/issues",
+                "source": "https://github.com/bootgly/bootgly/tree/v1.5.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/bootgly",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-12-20T05:58:52+00:00",
+            "published-time": "2026-12-20T05:59:01+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "stable",
+    "stability-flags": {},
+    "prefer-stable": false,
+    "prefer-lowest": false,
+    "platform": {},
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}
