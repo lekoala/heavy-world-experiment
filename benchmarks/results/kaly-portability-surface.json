@@ -1,0 +1,135 @@
+{
+    "suite": "kaly-portability-surface",
+    "generatedAt": "2026-12-20T22:43:48+00:00",
+    "correct": true,
+    "measurement": {
+        "runtimeTokens": [
+            "Hibla",
+            "await",
+            "Fiber",
+            "Promise",
+            "PostgresClient",
+            "HttpServer",
+            "PDO"
+        ],
+        "businessRuntimeTokenTotal": 0,
+        "frameworkConsumption": {
+            "package": "lekoala/kaly",
+            "constraint": "0.21.0",
+            "localPathRepositories": [],
+            "patchPluginPresent": false
+        }
+    },
+    "groups": {
+        "sharedBusinessCode": {
+            "files": 3,
+            "lines": 223,
+            "bytes": 8311,
+            "entries": [
+                {
+                    "file": "kaly-app/modules/Benchmark/src/Controller/BenchmarkController.php",
+                    "lines": 88,
+                    "bytes": 2524,
+                    "runtimeOrDriverTokens": []
+                },
+                {
+                    "file": "kaly-app/modules/Benchmark/src/Repository/ProductRepository.php",
+                    "lines": 110,
+                    "bytes": 5111,
+                    "runtimeOrDriverTokens": []
+                },
+                {
+                    "file": "kaly-app/modules/Benchmark/src/Database/BenchmarkDatabase.php",
+                    "lines": 25,
+                    "bytes": 676,
+                    "runtimeOrDriverTokens": []
+                }
+            ]
+        },
+        "runtimeOrDriverAdapters": {
+            "files": 5,
+            "lines": 246,
+            "bytes": 7736,
+            "entries": [
+                {
+                    "file": "kaly-app/modules/Benchmark/config.php",
+                    "lines": 51,
+                    "bytes": 2116,
+                    "runtimeOrDriverTokens": {
+                        "Hibla": 3,
+                        "PostgresClient": 2,
+                        "PDO": 7
+                    }
+                },
+                {
+                    "file": "kaly-app/modules/Benchmark/src/Database/PdoBenchmarkDatabase.php",
+                    "lines": 69,
+                    "bytes": 1771,
+                    "runtimeOrDriverTokens": {
+                        "PDO": 7
+                    }
+                },
+                {
+                    "file": "kaly-app/modules/Benchmark/src/Database/HiblaBenchmarkDatabase.php",
+                    "lines": 44,
+                    "bytes": 1200,
+                    "runtimeOrDriverTokens": {
+                        "Hibla": 3,
+                        "await": 5,
+                        "PostgresClient": 2
+                    }
+                },
+                {
+                    "file": "kaly-app/public/index.php",
+                    "lines": 10,
+                    "bytes": 144,
+                    "runtimeOrDriverTokens": []
+                },
+                {
+                    "file": "servers/hibla-kaly.php",
+                    "lines": 72,
+                    "bytes": 2505,
+                    "runtimeOrDriverTokens": {
+                        "Hibla": 7,
+                        "await": 2,
+                        "HttpServer": 5
+                    }
+                }
+            ]
+        },
+        "isolationProbeSupport": {
+            "files": 4,
+            "lines": 212,
+            "bytes": 8345,
+            "entries": [
+                {
+                    "file": "kaly-app/modules/Benchmark/src/Controller/IsolationController.php",
+                    "lines": 44,
+                    "bytes": 1435,
+                    "runtimeOrDriverTokens": []
+                },
+                {
+                    "file": "kaly-app/modules/Benchmark/src/Repository/IsolationRepository.php",
+                    "lines": 31,
+                    "bytes": 1004,
+                    "runtimeOrDriverTokens": []
+                },
+                {
+                    "file": "kaly-app/modules/Benchmark/src/View/ProbeRenderer.php",
+                    "lines": 27,
+                    "bytes": 957,
+                    "runtimeOrDriverTokens": []
+                },
+                {
+                    "file": "bin/kaly-portability-isolation.php",
+                    "lines": 110,
+                    "bytes": 4949,
+                    "runtimeOrDriverTokens": {
+                        "Hibla": 4,
+                        "await": 2
+                    }
+                }
+            ]
+        }
+    }
+}

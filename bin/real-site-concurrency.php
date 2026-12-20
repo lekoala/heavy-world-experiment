@@ -57,13 +57,13 @@ $explicitWorkerCount = static function (string $runtime): ?int {
     }
     return $workers;
 };
-$allowedRuntimes = ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'];
+$allowedRuntimes = ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla', 'kaly-fpm-pdo', 'kaly-hibla-pdo', 'kaly-hibla-pg'];
 $invalidRuntimes = array_filter($runtimeNames, static function (string $runtime) use ($allowedRuntimes, $baseRuntimeName, $explicitWorkerCount): bool {
     $base = $baseRuntimeName($runtime);
     if (!in_array($base, $allowedRuntimes, true)) {
         return true;
     }
-    return $explicitWorkerCount($runtime) !== null && !in_array($base, ['fpm-pdo', 'bootgly-pdo'], true);
+    return $explicitWorkerCount($runtime) !== null && !in_array($base, ['fpm-pdo', 'bootgly-pdo', 'kaly-fpm-pdo'], true);
 });
 if (array_diff($workloads, $allowedWorkloads) !== [] || $invalidRuntimes !== []) {
     throw new RuntimeException('unknown workload or runtime in matrix');
@@ -525,6 +525,9 @@ $startRuntime = static function (string $runtime, int $port, int $workers, int $
     }
     $runtimeCommand = match ($baseRuntimeName($runtime)) {
         'fpm-pdo' => ['php', 'servers/fpm-runtime.php', '--port=' . $port, '--workers=' . $workers],
+        'kaly-fpm-pdo' => ['php', 'servers/fpm-runtime.php', '--port=' . $port, '--workers=' . $workers, '--script=kaly-app/public/index.php'],
+        'kaly-hibla-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/hibla-kaly.php', '--port=' . $port, '--driver=pdo'],
+        'kaly-hibla-pg' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/hibla-kaly.php', '--port=' . $port, '--driver=hibla', '--pool=' . $pool],
         'bootgly-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/bootgly.php', '--port=' . $port, '--workers=' . $workers],
         'amphp-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/amphp.php', '--port=' . $port, '--driver=pdo'],
         'amphp-kinetis' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/amphp.php', '--port=' . $port, '--driver=kinetis', '--pool=' . $pool],
@@ -782,7 +785,7 @@ $architectureChecks = static function (string $runtime, array $details, int $wor
         return $count;
     };
     return match ($baseRuntimeName($runtime)) {
-        'fpm-pdo' => [
+        'fpm-pdo', 'kaly-fpm-pdo' => [
             'phpFpmMasterPresent' => $contains('php-fpm: master process'),
             'phpFpmWorkerCountExact' => $countContains('php-fpm: pool www') === $workers,
             'nginxWorkerPresent' => $contains('nginx: worker process'),
@@ -799,20 +802,28 @@ $architectureChecks = static function (string $runtime, array $details, int $wor
             'singlePhpProcess' => count($details) === 1,
             'hiblaCommandPresent' => $contains('servers/hibla.php'),
         ],
+        'kaly-hibla-pdo', 'kaly-hibla-pg' => [
+            'singlePhpProcess' => count($details) === 1,
+            'hiblaKalyCommandPresent' => $contains('servers/hibla-kaly.php'),
+        ],
         default => [],
     };
 };
 
 $dependencyVersions = [];
-$lock = json_decode((string) file_get_contents($experiment . '/composer.lock'), true);
-foreach ($lock['packages'] ?? [] as $package) {
-    if (in_array($package['name'], ['bootgly/bootgly', 'amphp/http-server', 'amphp/amp', 'revolt/event-loop', 'kinetis/persistence', 'hiblaphp/http-server', 'hiblaphp/postgres', 'hiblaphp/event-loop'], true)) {
-        $dependencyVersions[$package['name']] = [
-            'version' => $package['version'],
-            'reference' => $package['source']['reference'] ?? $package['dist']['reference'] ?? null,
-        ];
+$trackedDependencies = ['bootgly/bootgly', 'amphp/http-server', 'amphp/amp', 'revolt/event-loop', 'kinetis/persistence', 'hiblaphp/http-server', 'hiblaphp/postgres', 'hiblaphp/event-loop', 'lekoala/kaly', 'lekoala/kaly-di', 'lekoala/kaly-contracts', 'nyholm/psr7'];
+foreach ([$experiment . '/composer.lock', $experiment . '/kaly-app/composer.lock'] as $lockFile) {
+    $lock = json_decode((string) file_get_contents($lockFile), true);
+    foreach ($lock['packages'] ?? [] as $package) {
+        if (in_array($package['name'], $trackedDependencies, true)) {
+            $dependencyVersions[$package['name']] = [
+                'version' => $package['version'],
+                'reference' => $package['source']['reference'] ?? $package['dist']['reference'] ?? null,
+            ];
+        }
     }
 }
+ksort($dependencyVersions);
 $phpVersion = trim($runCommand(['docker', 'run', '--rm', $image, 'php', '-r', 'echo PHP_VERSION;'])['stdout']);
 $nginxVersion = trim($runCommand(['docker', 'run', '--rm', $image, 'nginx', '-v'])['stderr']);
 $imageId = trim($runCommand(['docker', 'image', 'inspect', '--format', '{{.Id}}', $image])['stdout']);
@@ -820,7 +831,7 @@ $imageId = trim($runCommand(['docker', 'image', 'inspect', '--format', '{{.Id}}'
 $runtimeWorkerCounts = [];
 foreach ($runtimeNames as $runtimeName) {
     $runtimeWorkerCounts[$runtimeName] = $explicitWorkerCount($runtimeName) ?? match ($baseRuntimeName($runtimeName)) {
-        'fpm-pdo' => $fpmWorkers,
+        'fpm-pdo', 'kaly-fpm-pdo' => $fpmWorkers,
         'bootgly-pdo' => $bootglyWorkers,
         default => 1,
     };
@@ -857,7 +868,7 @@ foreach (range(1, $repetitions) as $repetition) {
                 $logs = '';
                 try {
                     $workerCount = $explicitWorkerCount($runtime) ?? match ($baseRuntimeName($runtime)) {
-                        'fpm-pdo' => $fpmWorkers,
+                        'fpm-pdo', 'kaly-fpm-pdo' => $fpmWorkers,
                         'bootgly-pdo' => $bootglyWorkers,
                         default => 1,
                     };
@@ -901,7 +912,7 @@ foreach (range(1, $repetitions) as $repetition) {
                             'concurrency' => $concurrency,
                             'repetition' => $repetition,
                             'port' => $port,
-                            'poolWidth' => in_array($runtime, ['amphp-kinetis', 'hibla'], true) ? $pool : null,
+                            'poolWidth' => in_array($baseRuntimeName($runtime), ['amphp-kinetis', 'hibla', 'kaly-hibla-pg'], true) ? $pool : null,
                             'phpWorkers' => $workerCount,
                             'correct' => $responsesExact && $externalExact && $architectureExact,
                             'validation' => [
@@ -946,7 +957,7 @@ foreach (range(1, $repetitions) as $repetition) {
                         'concurrency' => $concurrency,
                         'repetition' => $repetition,
                         'port' => $port,
-                        'poolWidth' => in_array($runtime, ['amphp-kinetis', 'hibla'], true) ? $pool : null,
+                        'poolWidth' => in_array($baseRuntimeName($runtime), ['amphp-kinetis', 'hibla', 'kaly-hibla-pg'], true) ? $pool : null,
                         'phpWorkers' => $workerCount,
                         'correct' => false,
                         'failure' => $failure,
@@ -969,11 +980,11 @@ $artifact = [
     'startedAt' => $startedAt,
     'measurementModel' => [
         'clients' => 'closed-loop keep-alive HTTP slots outside the measured server container; synchronized lane start; exact response validation for every response',
-        'serverCpu' => 'cgroup v2 cpu.stat usage_usec for the measured runtime container, with coarse /proc jiffies retained as fallback; includes nginx and PHP-FPM for fpm-pdo; baseline is one millisecond before the synchronized load start',
+        'serverCpu' => 'cgroup v2 cpu.stat usage_usec for the measured runtime container, with coarse /proc jiffies retained as fallback; includes nginx and PHP-FPM for fpm-pdo and kaly-fpm-pdo; baseline is one millisecond before the synchronized load start',
         'postgresCpu' => 'cgroup v2 cpu.stat usage_usec for the shared PostgreSQL container',
         'memory' => 'cgroup memory.current plus lifetime memory.peak for fresh server containers, and peak observed process-tree RSS from 100 ms samples; PostgreSQL memory is cumulative shared-service evidence, not sample attribution',
         'topology' => 'server runtime in a Docker container on the host network; load client on host; PostgreSQL 18.7 in a separate container on the same host; mutable writes are truncated, product stock/catalog rows are rebuilt deterministically, statistics are analyzed and a checkpoint is taken outside the measured window before each sample',
-        'pdoConnectionReuse' => 'database workloads reuse one PDO object in persistent workers; php-fpm uses PDO persistent connections so connection establishment is outside the measured per-request mechanism; static responses do not open PDO',
+        'pdoConnectionReuse' => 'database workloads reuse one PDO object in persistent workers; php-fpm uses PDO persistent connections so connection establishment is outside the measured per-request mechanism; the Kaly PDO adapter is lazy and static responses do not open PDO',
     ],
     'environment' => [
         'php' => $phpVersion,

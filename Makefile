@@ -1,8 +1,9 @@
-.PHONY: test-phpunit setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-coordination-tax bench-coordination-tax-ci bench-representation-tax bench-representation-tax-ci bench-rigor-tax bench-rigor-tax-ci bench-guarantee-propagation bench-guarantee-propagation-ci bench-observation-tax bench-observation-tax-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci bench-concurrency-tax bench-concurrency-tax-ci bench-concurrency-economics bench-concurrency-economics-ci bench-bootgly-concurrency bench-bootgly-concurrency-ci bootgly-php86-image real-site-php86-image bench-real-site-concurrency bench-real-site-concurrency-ci bench-real-workload-transfer bench-real-workload-transfer-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy test-runtime-shift test-runtime-shift-ci bench-runtime-shift bench-runtime-amortization probe-runtime-isolation probe-runtime-persistent-pdo bench-runtime-longevity bench-runtime-concurrency bench-runtime-saturation lint analyze check check-cross
+.PHONY: test-phpunit setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-coordination-tax bench-coordination-tax-ci bench-representation-tax bench-representation-tax-ci bench-rigor-tax bench-rigor-tax-ci bench-guarantee-propagation bench-guarantee-propagation-ci bench-observation-tax bench-observation-tax-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci bench-concurrency-tax bench-concurrency-tax-ci bench-concurrency-economics bench-concurrency-economics-ci bench-bootgly-concurrency bench-bootgly-concurrency-ci bootgly-php86-image real-site-php86-image bench-real-site-concurrency bench-real-site-concurrency-ci bench-real-workload-transfer bench-real-workload-transfer-ci bench-kaly-portability bench-kaly-portability-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy test-runtime-shift test-runtime-shift-ci bench-runtime-shift bench-runtime-amortization probe-runtime-isolation probe-runtime-persistent-pdo bench-runtime-longevity bench-runtime-concurrency bench-runtime-saturation lint analyze check check-cross
 
 REAL_SITE_BASE_PORT ?= 18120
 REAL_SITE_POSTGRES_CONTAINER ?=
 REAL_WORKLOAD_BASE_PORT ?= 19120
+KALY_PORTABILITY_BASE_PORT ?= 20120
 
 setup:
 	composer install
@@ -346,6 +347,40 @@ bench-real-workload-transfer: real-site-php86-image
 	php bin/real-site-concurrency.php --suite=real-workload-transfer --phase=phase-d2-real-workload-transfer --duration=2 --concurrencies=8,32,64 --workloads=mixed --runtimes=fpm-pdo@4,bootgly-pdo@4,fpm-pdo@32,bootgly-pdo@32,amphp-pdo,amphp-kinetis,hibla --repetitions=3 --fpm-workers=4 --bootgly-workers=4 --server-cpus=1 --base-port=$(REAL_WORKLOAD_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/real-workload-transfer-php86.json.next
 	php tests/assert-real-site-concurrency.php benchmarks/results/real-workload-transfer-php86.json.next
 	mv benchmarks/results/real-workload-transfer-php86.json.next benchmarks/results/real-workload-transfer-php86.json
+
+bench-kaly-portability-ci: real-site-php86-image
+	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	cd experiments/real-site-concurrency/kaly-app && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	php bin/real-site-setup.php
+	php bin/kaly-portability-surface.php benchmarks/results/ci-kaly-portability-surface.json >/dev/null
+	php tests/assert-kaly-portability-surface.php benchmarks/results/ci-kaly-portability-surface.json
+	docker run --rm --network host -e RS_DB_HOST=127.0.0.1 -e RS_DB_PORT=55432 -e RS_DB_NAME=heavy_world_test -e RS_DB_USER=heavy -e RS_DB_PASSWORD=heavy -v "$$(pwd):/app" -w /app heavy-world-php86-real-site:1 php bin/kaly-portability-isolation.php --driver=hibla --out=benchmarks/results/ci-kaly-portability-isolation.json >/dev/null
+	php tests/assert-kaly-portability-isolation.php benchmarks/results/ci-kaly-portability-isolation.json
+	rm -f benchmarks/results/ci-kaly-portability.json.next
+	php bin/real-site-concurrency.php --suite=kaly-portability --phase=phase-e-application-portability --duration=0.5 --concurrencies=8 --workloads=mixed --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=1 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-kaly-portability.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/ci-kaly-portability.json.next
+	mv benchmarks/results/ci-kaly-portability.json.next benchmarks/results/ci-kaly-portability.json
+	rm -f benchmarks/results/ci-kaly-portability-static.json.next
+	php bin/real-site-concurrency.php --suite=kaly-portability-static --phase=phase-e-application-portability-static-control --duration=0.5 --concurrencies=8 --workloads=static --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=1 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-kaly-portability-static.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/ci-kaly-portability-static.json.next
+	mv benchmarks/results/ci-kaly-portability-static.json.next benchmarks/results/ci-kaly-portability-static.json
+
+bench-kaly-portability: real-site-php86-image
+	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	cd experiments/real-site-concurrency/kaly-app && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	php bin/real-site-setup.php
+	php bin/kaly-portability-surface.php benchmarks/results/kaly-portability-surface.json >/dev/null
+	php tests/assert-kaly-portability-surface.php benchmarks/results/kaly-portability-surface.json
+	docker run --rm --network host -e RS_DB_HOST=127.0.0.1 -e RS_DB_PORT=55432 -e RS_DB_NAME=heavy_world_test -e RS_DB_USER=heavy -e RS_DB_PASSWORD=heavy -v "$$(pwd):/app" -w /app heavy-world-php86-real-site:1 php bin/kaly-portability-isolation.php --driver=hibla --out=benchmarks/results/kaly-portability-isolation-php86.json >/dev/null
+	php tests/assert-kaly-portability-isolation.php benchmarks/results/kaly-portability-isolation-php86.json
+	rm -f benchmarks/results/kaly-portability-php86.json.next
+	php bin/real-site-concurrency.php --suite=kaly-portability --phase=phase-e-application-portability --duration=2 --concurrencies=8,32,64 --workloads=mixed --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=3 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/kaly-portability-php86.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-php86.json.next
+	mv benchmarks/results/kaly-portability-php86.json.next benchmarks/results/kaly-portability-php86.json
+	rm -f benchmarks/results/kaly-portability-static-php86.json.next
+	php bin/real-site-concurrency.php --suite=kaly-portability-static --phase=phase-e-application-portability-static-control --duration=2 --concurrencies=8,32,64 --workloads=static --runtimes=hibla,kaly-fpm-pdo@4,kaly-fpm-pdo@32,kaly-hibla-pdo,kaly-hibla-pg --repetitions=3 --fpm-workers=4 --server-cpus=1 --base-port=$(KALY_PORTABILITY_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/kaly-portability-static-php86.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-static-php86.json.next
+	mv benchmarks/results/kaly-portability-static-php86.json.next benchmarks/results/kaly-portability-static-php86.json
 
 bench-cross-restoration:
 	php bin/restoration-variants.php --out=benchmarks/results/cross-process-restoration-variants.json
