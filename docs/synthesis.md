@@ -22,6 +22,8 @@ Heavy World repeatedly compared implementations that produced equivalent results
 - cache lifetime is not cache validity: correct mutation and rollback behavior required invalidation wired to semantic dependencies and transaction boundaries;
 - persistent runtimes separate application lifetime from connection lifetime; in the small connection-bound probe, connection reuse captured nearly all measured SQL-touching latency reduction even when the application graph was rebuilt;
 - persistence without lifecycle isolation is incorrect, not merely risky: identity, callbacks, static state, cached fragments and transactions verifiably crossed requests;
+- shared-nothing reconstruction is not pure waste: it is also the recurring price of temporal isolation, so persistent runtimes must replace that discarded guarantee explicitly rather than merely claiming the saving;
+- asynchronous database access does not make database work faster; it allows more independent database work to proceed without multiplying PHP processes, and only while the database has capacity for the additional fan-out;
 - efficient waiting is a cost transfer rather than free capacity: epoll flattens idle scanning, but persistent watcher registration and removal become explicit costs, and short connection generations can reverse the result;
 - an individually efficient transaction can reduce coordinated throughput when it holds a contended row lock while performing independent work;
 - one SQL statement is not inherently cheaper than several: independent to-many joins transferred 3,000 rows where grouped loading transferred 1,400 rows for the same canonical result, increasing logical payload volume;
@@ -355,7 +357,22 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - consider persistent PDO or connection pooling only after understanding per-worker scope and session-state obligations (PgBouncer itself remains unmeasured in Heavy World);
 - use explicit per-request context where practical rather than relying on broad reset;
 - make failed reset non-reusable and verify real supervisor replacement;
-- compare persistence under workloads with actual SQL or transaction cost, not only minimal requests.
+- compare persistence under workloads with actual SQL or transaction cost, not only minimal requests;
+- express database fan-out either as workers/replicas or as a bounded asynchronous pool, then count memory/process ownership and PostgreSQL backends in the same budget.
+
+**Separate three runtime decisions**
+
+Do not collapse runtime selection into “sync versus async”. These choices are independent:
+
+| decision | shared-nothing default | persistent/concurrent alternative | replacement obligation |
+| --- | --- | --- | --- |
+| application-state lifetime | rebuild ordinary state per request | retain object graphs/workers across requests | explicit cleanup, dependency lifecycle audit, reset/retirement and supervision |
+| I/O behavior | blocking calls occupy the worker | suspend a Fiber during waits | correct cancellation, timeout, pool and interleaving semantics |
+| in-process concurrency | one request per PHP context | interleave several requests in one process | shared-state isolation and ownership discipline across interleavings |
+
+This separation matters because a developer can want asynchronous fan-out inside one request — several independent API or database calls composed before response — without adopting a persistent multi-request server. Heavy World has measured worker/pool fan-out economics, not that narrower composition; treat it as a design hypothesis requiring its own evidence.
+
+The real-workload evidence also preserves the reverse trade-off. Bootgly 4w+PDO reached about 79% of Kinetis throughput at c64 with four PostgreSQL backends instead of 32 and a better p95 in that cell, while the Fiber-native arms completed more work at lower median total CPU cost and with one PHP process. The economic question is therefore not whether persistence or asynchrony is “modern”; it is which recurring cost buys which guarantee and resource shape.
 
 **Guarantees to preserve**
 
@@ -517,6 +534,7 @@ Classification meanings:
 | Socket-watcher efficiency depends on activity density and connection lifetime | Demonstrated | sparse long-lived epoll advantage, dense dispatch convergence and churn reversal in [concurrency economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrency-economics/README.md), transferred with counterexamples in [server-shaped Bootgly evidence](concurrency-tax.md) | Loopback synchronized batches, pinned PHP/Bootgly revisions, one worker; no TLS, remote clients, PostgreSQL or multi-worker scaling |
 | An evented/persistent PHP server alone does not create concurrency for blocking database work | Demonstrated in the one-executor phase-D1 topology | blocking PDO remained at about 19 rps with ~1.30 s mean latency for 32 concurrent 50 ms waits, while Kinetis/Hibla Fiber-native PostgreSQL reached 606.2–606.9 rps by fanning out to 32 database backends; fast read/write gains were smaller and CPU/pool bounded in [real-site concurrency](concurrency-tax.md#phase-d1--an-event-loop-alone-does-not-unblock-pdo) | Exact synthetic server-shaped workloads, pinned PHP 8.6.1/PostgreSQL 18.7, loopback clients, one PHP executor and pool width 32; production multi-worker/PHP-FPM sizing remains unmeasured |
 | Fiber-native database concurrency is memory/process-efficient fan-out, not a universal real-workload winner | Demonstrated in the one-CPU phase-D2 mixed-workload topology | Kinetis/Hibla reach 1.27×/1.18× Bootgly 4w+PDO throughput at c64 with lower total CPU cost and one PHP process (20.9–23.5 MiB peak memory); Bootgly 32w+PDO remains close to Kinetis and above Hibla in throughput but pays 89.9 MiB/33 processes, while PHP-FPM worker scaling is only modest in [real-workload deployment](real-workload-deployment.md) | Balanced mixed read/catalog/report/checkout workload with dispersed stock updates, colocated PostgreSQL, closed-loop clients, 63/63 exact samples, one-CPU PHP quota; no TLS, remote network, framework/session/template overhead, hot-row contention, multi-core/replica sizing or fault-injection evidence |
+| PHP shared-nothing execution cost is partly payment for temporal isolation | Supported interpretation | runtime persistence removes initialization but leaked identity/static/transaction state without explicit cleanup in [runtime shift](runtime-shift.md); the real-workload matrix shows blocking workers remain economically competitive in some cells even when Fiber pools are more memory/process-efficient | Interpretive synthesis, not a direct measurement of maintenance or failure-audit cost; external resources and persistent connections can escape the default cleanup boundary |
 | Lock scope is a system-level interference cost under contended rows | Demonstrated | goodput reductions under popular/hot-row contention in [coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) | Finite synchronized batch, controlled CPU work, PostgreSQL read-committed; open-loop capacity remains untested |
 | Deadlock retry correctness does not imply throughput recovery | Demonstrated in adversarial workload | retries raised success counts but consumed large repeated work in the same experiment | Deliberate upper-bound collision ordering, no backoff; not a normal-workload prediction |
 | SQL statement count alone cannot price a correct read | Demonstrated | fetch join 3,000 rows/361,149 logical payload bytes versus grouped 1,400 rows/37,268 in [representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) | Fixed 100×10×3 cardinality, local PostgreSQL, logical payload proxy rather than wire bytes |

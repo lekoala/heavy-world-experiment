@@ -105,7 +105,33 @@ PHP-FPM shows only modest worker scaling in this topology. Moving from 4 to 32 w
 Checkout stock updates are deliberately dispersed: in all 63 samples, the number of distinct product rows touched exactly equals two per successful checkout. This removes artificial stock-row clustering from the measurement, but it also means the workload is not evidence about hot-row lock contention. The separate coordination-tax experiment is the relevant evidence for that axis.
 
 
-Wide repetition ranges remain visible because this is a real contended workload rather than a single-statement microbenchmark. The medians are useful, but the ranges are part of the evidence: do not convert small differences into a framework ranking.
+Wide repetition ranges remain visible because this is a real contended workload rather than a single-statement microbenchmark. The medians are useful, but the ranges are part of the evidence: do not convert small differences into a framework ranking. In particular, Bootgly 32w+PDO ranges from 4,042.7 to 6,012.4 rps at c64; its 5,965.7 rps median is competitive evidence, not proof of stable throughput under repetition.
+
+## The shared-nothing trade-off
+
+The most useful architectural comparison is not Kinetis against PHP-FPM. It is Bootgly with only four blocking workers against the Fiber-native pool:
+
+| c64 shape | throughput | p95 latency | PostgreSQL backends | cgroup peak / process count | total CPU ms/request |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Bootgly 4w + PDO | 4,850.4 rps | 20.48 ms | 4 | 29.4 MiB / 5 | 0.487 |
+| amphp 1p + Kinetis | 6,140.4 rps | 26.61 ms | 32 | 20.9 MiB / 1 | 0.434 |
+| Hibla 1p + PostgreSQL | 5,713.7 rps | 30.30 ms | 32 | 23.5 MiB / 1 | 0.398 |
+
+Bootgly 4w reaches about 79% of Kinetis throughput with eight times fewer PostgreSQL backends and a better p95 in this cell. Kinetis and Hibla still complete more work with lower median total CPU cost and a single PHP process. Neither observation is a winner declaration; together they make the real trade-off explicit.
+
+PHP's shared-nothing request lifecycle is not merely a historical limitation. Its repeated initialization and process ownership are also the recurring price of a strong temporal-isolation guarantee: ordinary application state is naturally discarded at the end of the request. A persistent runtime reduces that recurring cost, but must replace the discarded guarantee with explicit request context, dependency lifecycle audit, reset/retirement behavior and worker supervision. A Fiber runtime adds another obligation: interleaved work must not corrupt shared state. Phase D2 measures execution cost, not the full production cost of maintaining those replacement guarantees.
+
+Three runtime decisions are independent and should not be collapsed into “sync versus async”:
+
+1. **Application-state lifetime** — rebuild per request or preserve workers across requests.
+2. **I/O suspension** — occupy the worker during database/API waits or suspend a Fiber and resume it later.
+3. **In-process request concurrency** — execute one request per PHP context or interleave several in the same process.
+
+A shared-nothing request could still use asynchronous fan-out inside that request — for example, concurrent independent API calls — without adopting a persistent multi-request server. Heavy World has not measured that composition here; it is an architectural implication to test, not a result of this artifact.
+
+The public conclusion is therefore narrower and more durable than a driver ranking:
+
+> **The value of asynchronous PHP is not that it makes database work faster. It allows more independent database work to proceed without multiplying PHP processes — and it has that value only while PostgreSQL actually has capacity to execute the additional work.**
 
 ## Reliability: what is and is not proven
 

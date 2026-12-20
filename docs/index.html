@@ -85,7 +85,7 @@
 <div class="card">
 <h3><a href="real-workload-deployment.html">Concurrency — real-workload deployment</a></h3>
 <p>Which database concurrency mechanism is worth deploying when requests mix reads, catalog pages, reports and transactional checkouts. Fiber-native pools reduce PHP process ownership, while blocking PDO can buy the same fan-out only by paying for workers.</p>
-<p class="foot">Size the PostgreSQL backend budget first; then choose workers or pool width as the way to express it.</p>
+<p class="foot">Asynchronous PHP does not make database work faster; it lets more independent database work proceed without multiplying PHP processes, within PostgreSQL's real capacity.</p>
 <p class="source"><a href="real-workload-deployment.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md">experiment evidence ↗</a></p>
 </div>
 <div class="card">
