@@ -1,6 +1,6 @@
 {
     "suite": "kaly-portability-isolation",
-    "generatedAt": "2026-12-20T22:57:51+00:00",
+    "generatedAt": "2026-12-20T23:07:15+00:00",
     "driver": "hibla",
     "correct": true,
     "checks": {
@@ -28,10 +28,10 @@
                 "principalName": "principal-alpha",
                 "permissionAllowed": true,
                 "sessionOwner": "alpha",
-                "requestId": "7bef1e877903ce8954eb1b0013a10d28",
+                "requestId": "76bcd2d09fedae665da746e948a5ae11",
                 "transactionProbe": {
-                    "firstBackendPid": 156277,
-                    "secondBackendPid": 156277
+                    "firstBackendPid": 161428,
+                    "secondBackendPid": 161428
                 }
             },
             "sharedAuthAuthenticated": true,
@@ -48,10 +48,10 @@
                 "principalName": "principal-beta",
                 "permissionAllowed": true,
                 "sessionOwner": "beta",
-                "requestId": "99e3ba2e813233f3192ec0f93ede5fb4",
+                "requestId": "f6c257ab102de1ffe98bbb622830d0ec",
                 "transactionProbe": {
-                    "firstBackendPid": 156278,
-                    "secondBackendPid": 156278
+                    "firstBackendPid": 161429,
+                    "secondBackendPid": 161429
                 }
             },
             "sharedAuthAuthenticated": true,

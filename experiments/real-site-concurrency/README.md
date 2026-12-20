@@ -378,24 +378,24 @@ backends in every runtime.
 ### Results
 
 Both full matrices contain **45/45 correct samples**. In the mixed workload at
-concurrency 64, Kaly+Hibla+PDO reaches 1,301.4 rps with one database backend,
-while the same Kaly code using Hibla PostgreSQL reaches 2,979.8 rps with 32
+concurrency 64, Kaly+Hibla+PDO reaches 1,269.7 rps with one database backend,
+while the same Kaly code using Hibla PostgreSQL reaches 3,544.8 rps with 32
 backends: the nonblocking-driver mechanism survives the framework boundary.
-The direct no-framework Hibla control has a higher median (4,042.1 rps) but
-wide repetition overlap, so phase E does not claim a precise universal Kaly
-overhead ratio for database-backed work.
+The direct no-framework Hibla control has a higher median (4,777.1 rps,
+1.35× Kaly+Hibla PostgreSQL), but endpoint mix and database saturation keep
+phase E from claiming a universal Kaly overhead ratio for database-backed work.
 
 The static control separates the costs more cleanly. At c64 persistent Kaly
-serves 8,814.5 rps versus 17,322.9 rps for direct Hibla, using 0.109 versus
-0.055 PHP CPU ms/request: framework dispatch after boot is real. PHP-FPM
-serves only about 647 rps and uses about 1.5 PHP CPU ms/request whether 4 or
+serves 8,893.4 rps versus 19,967.6 rps for direct Hibla, using 0.107 versus
+0.048 PHP CPU ms/request: framework dispatch after boot is real. PHP-FPM
+serves only about 633–679 rps and uses about 1.5 PHP CPU ms/request whether 4 or
 32 workers are present in the one-CPU topology: repeated application
 reconstruction dominates and extra workers mostly buy memory/process
 ownership, not throughput.
 
 The qualitative surface artifact records 3 shared business files / 223 lines
 with zero runtime-driver tokens, 5 runtime/database adapter files / 246 lines,
-and 4 isolation-probe support files / 215 lines. Kaly is a pinned Composer
+and 4 isolation-probe support files / 222 lines. Kaly is a pinned Composer
 package with no local path repository or patch plugin.
 
 The isolation artifact passes deliberate interleaving checks for distinct
