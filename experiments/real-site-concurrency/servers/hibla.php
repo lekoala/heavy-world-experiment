@@ -24,7 +24,8 @@ $dbPort = (int) (getenv('RS_DB_PORT') ?: 55432);
 $database = getenv('RS_DB_NAME') ?: 'heavy_world_test';
 $user = getenv('RS_DB_USER') ?: 'heavy';
 $password = getenv('RS_DB_PASSWORD') ?: 'heavy';
-$uri = 'postgresql://' . rawurlencode($user) . ':' . rawurlencode($password) . '@' . $host . ':' . $dbPort . '/' . $database;
+$uriHost = str_contains($host, ':') && !str_starts_with($host, '[') ? '[' . $host . ']' : $host;
+$uri = 'postgresql://' . rawurlencode($user) . ':' . rawurlencode($password) . '@' . $uriHost . ':' . $dbPort . '/' . rawurlencode($database);
 $db = new PostgresClient($uri, maxConnections: $pool, enableStatementCache: true);
 
 /** @param array<string,string> $query @return array<string,mixed> */

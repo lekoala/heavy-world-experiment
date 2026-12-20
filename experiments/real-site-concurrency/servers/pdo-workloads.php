@@ -9,8 +9,9 @@ function realSitePdo(bool $persistent = false): PDO
     $database = getenv('RS_DB_NAME') ?: 'heavy_world_test';
     $user = getenv('RS_DB_USER') ?: 'heavy';
     $password = getenv('RS_DB_PASSWORD') ?: 'heavy';
+    $quote = static fn(string $value): string => "'" . str_replace(['\\', "'"], ['\\\\', "\\'"], $value) . "'";
 
-    return PDO::connect('pgsql:host=' . $host . ';port=' . $port . ';dbname=' . $database, $user, $password, [
+    return PDO::connect('pgsql:host=' . $quote($host) . ';port=' . $port . ';dbname=' . $quote($database), $user, $password, [
         PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_PERSISTENT => $persistent,
