@@ -258,8 +258,10 @@ The `mixed` workload deterministically distributes requests as 60% indexed
 product reads, 20% catalog pages, 10% reporting aggregates and 10% checkout
 transactions within each 100-request cycle. Endpoint order uses a coprime
 permutation so checkout/reporting work is present in short prefixes instead
-of grouping them after a long read-heavy prefix; measured per-sample endpoint
-counts are recorded in the artifact. A checkout reads two products, inserts one order,
+of grouping them after a long read-heavy prefix. Checkout product selection is
+decoupled from endpoint scheduling through an independent lane-offset checkout
+ordinal, preventing artificial stock-row locality; measured endpoint counts and
+distinct stock rows touched are recorded in the artifact. A checkout reads two products, inserts one order,
 inserts two order lines and updates two stock rows inside one transaction:
 five business SQL statements plus transaction control. Responses are therefore
 realistic in shape without introducing framework, session, template or cache
@@ -317,23 +319,24 @@ Median throughput at concurrency 8/32/64 was:
 
 | deployment shape | c8 | c32 | c64 | c64 peak memory/processes |
 | --- | ---: | ---: | ---: | ---: |
-| PHP-FPM 4w + PDO | 2,873.8 rps | 2,818.3 rps | 2,945.7 rps | 25.4 MiB / 8 |
-| Bootgly 4w + PDO | 3,447.0 rps | 3,839.4 rps | 4,140.0 rps | 29.3 MiB / 5 |
-| PHP-FPM 32w + PDO | 2,691.1 rps | 2,780.0 rps | 2,960.2 rps | 58.7 MiB / 36 |
-| Bootgly 32w + PDO | 4,607.9 rps | 4,777.9 rps | **4,830.4 rps** | 89.6 MiB / 33 |
-| amphp 1p + PDO | 1,250.8 rps | 1,309.1 rps | 1,258.9 rps | 18.1 MiB / 1 |
-| amphp 1p + Kinetis | 3,974.1 rps | **5,007.5 rps** | 4,509.9 rps | 20.8 MiB / 1 |
-| Hibla 1p + PostgreSQL | 3,534.3 rps | 4,640.8 rps | 3,994.6 rps | 23.2 MiB / 1 |
+| PHP-FPM 4w + PDO | 3,240.0 rps | 3,215.3 rps | 3,237.5 rps | 25.4 MiB / 8 |
+| Bootgly 4w + PDO | 4,377.9 rps | 5,126.4 rps | 4,850.4 rps | 29.4 MiB / 5 |
+| PHP-FPM 32w + PDO | 3,068.3 rps | 3,437.9 rps | 3,565.0 rps | 59.1 MiB / 36 |
+| Bootgly 32w + PDO | 5,484.3 rps | 5,451.5 rps | 5,965.7 rps | 89.9 MiB / 33 |
+| amphp 1p + PDO | 1,361.5 rps | 1,383.4 rps | 1,521.5 rps | 18.3 MiB / 1 |
+| amphp 1p + Kinetis | 5,445.4 rps | 5,126.1 rps | **6,140.4 rps** | 20.9 MiB / 1 |
+| Hibla 1p + PostgreSQL | 4,801.5 rps | 5,343.1 rps | 5,713.7 rps | 23.5 MiB / 1 |
 
-The practical result is narrower than “async wins”. Blocking PDO becomes
-credible when expressed through multiple persistent workers: Bootgly 4w + PDO
-reaches 4,140.0 rps at c64 with four database backends. Buying 32-way fan-out
-through Bootgly workers leads the c64 throughput table at 4,830.4 rps, but
-costs 89.6 MiB peak memory and 33 processes. Moving PHP-FPM from 4 to 32
-workers does not materially improve throughput in the one-CPU topology while
-raising memory from 23–25 to 56–59 MiB. Fiber-native PostgreSQL pools
-therefore show their clearest practical advantage as memory/process-efficient
-fan-out rather than guaranteed throughput: Kinetis leads c32 at 5,007.5 rps,
-while Hibla has the lowest median total CPU cost per request at c32/c64. Both
-retain one PHP process. Their implementations remain distinct evidence, not a
-driver maturity ranking.
+The practical result is narrower than “async always wins”, but stronger than
+a memory-only trade-off. At c64 Kinetis/Hibla reach 1.27×/1.18× the Bootgly
+4w+PDO throughput with lower total CPU cost per successful request, while
+retaining one PHP process. Blocking PDO remains credible when expressed through
+multiple persistent workers: Bootgly 4w+PDO reaches 4,850.4 rps at c64 with
+four database backends, and Bootgly 32w+PDO reaches 5,965.7 rps — close to
+Kinetis and above Hibla — at the cost of 89.9 MiB peak memory and 33 processes.
+PHP-FPM worker scaling is comparatively modest: moving from 4 to 32 workers
+raises c32/c64 throughput only about 7–10% while raising memory from 23–25 to
+56–59 MiB. Stock updates in this artifact are deliberately dispersed (exactly
+two distinct product rows per successful checkout), so these numbers are not
+hot-row lock-contention evidence. The implementations remain distinct evidence,
+not a driver maturity ranking.

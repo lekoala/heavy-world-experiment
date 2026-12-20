@@ -11,7 +11,7 @@ Phase D2 does not produce a universal winner. It produces a narrower, more usefu
 | Ordinary CRUD traffic, mostly fast SQL, moderate concurrency | Do not adopt asynchronous database access only because a controlled-wait benchmark is spectacular. PHP-FPM + PDO remains a valid simple baseline, although it was not the cheapest serving mechanism in this topology. |
 | A persistent/evented PHP server that still uses PDO | Treat workers as the unit of database concurrency. Bootgly + PDO was competitive only because it ran multiple workers; a single blocking event-loop process is not a deployment shape for concurrent database traffic. |
 | Requests spend substantial time waiting for PostgreSQL and the database has headroom | A Fiber-native nonblocking PostgreSQL driver is the strongest measured mechanism for memory/process-efficient fan-out. It reduces PHP process count for a given database fan-out, but the pool width becomes a database capacity control and fast mixed SQL compresses the throughput advantage. |
-| Equal database fan-out can instead be bought with many blocking workers | Possible, but not free: 32 PDO workers reached or exceeded the throughput of the asynchronous pool arms while retaining much more PHP memory and process ownership. Measure whether that memory/process cost is preferable to driver complexity. |
+| Equal database fan-out can instead be bought with many blocking workers | Possible, but not free: 32 PDO workers approached or exceeded the throughput of the asynchronous pool arms depending on the cell, while retaining much more PHP memory and process ownership. Measure whether that memory/process cost is preferable to driver complexity. |
 | Production adoption today | Treat the pinned Hibla beta packages as mechanism evidence, not a maturity endorsement. Kinetis is the independent implementation evidence here, not a sponsored winner. Evaluate failure handling, observability and ecosystem fit before adopting either. |
 
 The most important operational equation is simple:
@@ -31,7 +31,7 @@ This phase uses the same minimal HTTP/database implementations as phase D1, but 
 | reporting query | 10% | grouped aggregate over the 10,000-product catalog |
 | checkout | 10% | transaction reading 2 products, inserting one order, inserting two lines and updating two stock rows |
 
-Endpoint order uses a coprime permutation of each 100-request cycle, preserving exact cycle totals without grouping checkouts after a long read-heavy prefix that slower runtimes would under-sample; measured per-sample endpoint counts are recorded in the artifact.
+Endpoint order uses a coprime permutation of each 100-request cycle, preserving exact cycle totals without grouping checkouts after a long read-heavy prefix that slower runtimes would under-sample. Checkout product selection is intentionally decoupled from that endpoint order: each lane uses an independent lane-offset checkout ordinal, so stock-write locality is not an artifact of endpoint scheduling. Measured per-sample endpoint counts and distinct stock rows touched are recorded in the artifact.
 
 A checkout executes five business SQL statements plus transaction control. The exact response contract validates every row returned to the client. External database validation then checks order references, users, organizations, totals, timestamps, line cardinality, line contents and the exact stock decrement. This is stronger than counting HTTP 200 responses.
 
@@ -58,49 +58,51 @@ Source: `benchmarks/results/real-workload-transfer-php86.json`; 63/63 correct sa
 
 | concurrency | deployment shape | throughput median (range) | mean latency | p95 latency | PHP CPU ms/request | PostgreSQL CPU ms/request | total CPU ms/request | backends |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 8 | PHP-FPM 4w + PDO | 2873.8 rps (2860.3–2934.2) | 2.72 ms | 5.26 ms | 0.343 | 0.463 | 0.806 | 4 |
-| 8 | Bootgly 4w + PDO | 3447.0 rps (3429.1–3796.1) | 2.26 ms | 5.44 ms | 0.189 | 0.405 | 0.594 | 4 |
-| 8 | PHP-FPM 32w + PDO | 2691.1 rps (2536.1–2800.8) | 2.90 ms | 6.86 ms | 0.371 | 0.511 | 0.882 | 32 |
-| 8 | Bootgly 32w + PDO | 4607.9 rps (4134.2–4899.3) | 1.68 ms | 4.37 ms | 0.199 | 0.407 | 0.606 | 13 |
-| 8 | amphp 1p + PDO | 1250.8 rps (1139.9–1296.9) | 6.31 ms | 12.71 ms | 0.218 | 0.370 | 0.588 | 1 |
-| 8 | amphp 1p + Kinetis | 3974.1 rps (2286.1–4193.0) | 1.95 ms | 5.74 ms | 0.236 | 0.364 | 0.600 | 8 |
-| 8 | Hibla 1p + PostgreSQL | 3534.3 rps (2013.0–3615.0) | 2.20 ms | 6.50 ms | 0.264 | 0.287 | 0.551 | 8 |
-| 32 | PHP-FPM 4w + PDO | 2818.3 rps (2816.6–2847.1) | 11.22 ms | 25.34 ms | 0.351 | 0.484 | 0.835 | 4 |
-| 32 | Bootgly 4w + PDO | 3839.4 rps (3578.1–4271.4) | 8.24 ms | 16.56 ms | 0.174 | 0.419 | 0.593 | 4 |
-| 32 | PHP-FPM 32w + PDO | 2780.0 rps (2759.1–2823.2) | 11.28 ms | 51.95 ms | 0.352 | 0.508 | 0.860 | 32 |
-| 32 | Bootgly 32w + PDO | 4777.9 rps (4725.9–4853.9) | 6.55 ms | 25.52 ms | 0.208 | 0.409 | 0.617 | 27 |
-| 32 | amphp 1p + PDO | 1309.1 rps (1280.0–1317.9) | 24.18 ms | 34.71 ms | 0.200 | 0.356 | 0.556 | 1 |
-| 32 | amphp 1p + Kinetis | 5007.5 rps (4808.6–5608.0) | 6.32 ms | 19.32 ms | 0.186 | 0.353 | 0.535 | 32 |
-| 32 | Hibla 1p + PostgreSQL | 4640.8 rps (4120.8–4662.5) | 6.80 ms | 20.09 ms | 0.204 | 0.279 | 0.478 | 32 |
-| 64 | PHP-FPM 4w + PDO | 2945.7 rps (2768.7–3006.4) | 21.46 ms | 37.62 ms | 0.338 | 0.466 | 0.804 | 4 |
-| 64 | Bootgly 4w + PDO | 4140.0 rps (3981.2–4212.8) | 15.27 ms | 25.07 ms | 0.168 | 0.408 | 0.575 | 4 |
-| 64 | PHP-FPM 32w + PDO | 2960.2 rps (2881.8–3028.8) | 21.34 ms | 61.87 ms | 0.332 | 0.498 | 0.828 | 32 |
-| 64 | Bootgly 32w + PDO | 4830.4 rps (4502.2–4935.4) | 12.96 ms | 42.91 ms | 0.203 | 0.436 | 0.639 | 32 |
-| 64 | amphp 1p + PDO | 1258.9 rps (1237.8–1300.3) | 49.99 ms | 67.29 ms | 0.209 | 0.379 | 0.581 | 1 |
-| 64 | amphp 1p + Kinetis | 4509.9 rps (3691.4–4667.2) | 14.04 ms | 39.39 ms | 0.209 | 0.371 | 0.573 | 32 |
-| 64 | Hibla 1p + PostgreSQL | 3994.6 rps (3956.3–4239.1) | 15.84 ms | 44.43 ms | 0.233 | 0.301 | 0.525 | 32 |
+| 8 | PHP-FPM 4w + PDO | 3240.0 rps (3154.3–3284.0) | 2.42 ms | 3.99 ms | 0.307 | 0.404 | 0.711 | 4 |
+| 8 | Bootgly 4w + PDO | 4377.9 rps (3777.4–4576.6) | 1.78 ms | 4.07 ms | 0.164 | 0.351 | 0.514 | 4 |
+| 8 | PHP-FPM 32w + PDO | 3068.3 rps (3067.8–3196.1) | 2.54 ms | 4.81 ms | 0.324 | 0.427 | 0.751 | 32 |
+| 8 | Bootgly 32w + PDO | 5484.3 rps (5342.6–5502.7) | 1.41 ms | 3.69 ms | 0.172 | 0.339 | 0.511 | 13 |
+| 8 | amphp 1p + PDO | 1361.5 rps (1349.9–1409.5) | 5.80 ms | 12.01 ms | 0.194 | 0.321 | 0.516 | 1 |
+| 8 | amphp 1p + Kinetis | 5445.4 rps (5052.8–5577.4) | 1.42 ms | 4.00 ms | 0.171 | 0.279 | 0.450 | 8 |
+| 8 | Hibla 1p + PostgreSQL | 4801.5 rps (4217.9–4806.9) | 1.62 ms | 4.44 ms | 0.197 | 0.226 | 0.423 | 8 |
+| 32 | PHP-FPM 4w + PDO | 3215.3 rps (3209.8–3293.7) | 9.86 ms | 27.29 ms | 0.310 | 0.407 | 0.718 | 4 |
+| 32 | Bootgly 4w + PDO | 5126.4 rps (5123.8–5176.8) | 6.17 ms | 10.90 ms | 0.142 | 0.323 | 0.465 | 4 |
+| 32 | PHP-FPM 32w + PDO | 3437.9 rps (2513.6–3464.4) | 9.16 ms | 50.42 ms | 0.293 | 0.406 | 0.694 | 32 |
+| 32 | Bootgly 32w + PDO | 5451.5 rps (5310.4–5784.0) | 5.76 ms | 22.44 ms | 0.180 | 0.350 | 0.530 | 29 |
+| 32 | amphp 1p + PDO | 1383.4 rps (1353.3–1450.9) | 22.94 ms | 32.69 ms | 0.180 | 0.315 | 0.495 | 1 |
+| 32 | amphp 1p + Kinetis | 5126.1 rps (3546.7–5976.6) | 6.17 ms | 18.62 ms | 0.184 | 0.326 | 0.511 | 32 |
+| 32 | Hibla 1p + PostgreSQL | 5343.1 rps (4286.6–5555.0) | 5.93 ms | 16.61 ms | 0.180 | 0.234 | 0.408 | 32 |
+| 64 | PHP-FPM 4w + PDO | 3237.5 rps (3151.5–3316.0) | 19.55 ms | 38.92 ms | 0.309 | 0.408 | 0.717 | 4 |
+| 64 | Bootgly 4w + PDO | 4850.4 rps (4734.3–5190.9) | 13.06 ms | 20.48 ms | 0.147 | 0.340 | 0.487 | 4 |
+| 64 | PHP-FPM 32w + PDO | 3565.0 rps (3524.8–3620.7) | 17.73 ms | 58.66 ms | 0.275 | 0.390 | 0.667 | 32 |
+| 64 | Bootgly 32w + PDO | 5965.7 rps (4042.7–6012.4) | 10.58 ms | 38.21 ms | 0.167 | 0.345 | 0.513 | 32 |
+| 64 | amphp 1p + PDO | 1521.5 rps (1447.0–1577.3) | 41.46 ms | 54.34 ms | 0.178 | 0.321 | 0.499 | 1 |
+| 64 | amphp 1p + Kinetis | 6140.4 rps (6095.4–6259.6) | 10.31 ms | 26.61 ms | 0.152 | 0.281 | 0.434 | 32 |
+| 64 | Hibla 1p + PostgreSQL | 5713.7 rps (5615.6–5788.2) | 11.10 ms | 30.30 ms | 0.165 | 0.233 | 0.398 | 32 |
 
 Peak memory and process ownership at concurrency 64 make the traditional fan-out bill explicit:
 
 | shape | cgroup peak memory | process count |
 | --- | ---: | ---: |
 | PHP-FPM 4w + PDO | 25.4 MiB | 8 |
-| Bootgly 4w + PDO | 29.3 MiB | 5 |
-| PHP-FPM 32w + PDO | 58.7 MiB | 36 |
-| Bootgly 32w + PDO | 89.6 MiB | 33 |
-| amphp 1p + PDO | 18.1 MiB | 1 |
-| amphp 1p + Kinetis | 20.8 MiB | 1 |
-| Hibla 1p + PostgreSQL | 23.2 MiB | 1 |
+| Bootgly 4w + PDO | 29.4 MiB | 5 |
+| PHP-FPM 32w + PDO | 59.1 MiB | 36 |
+| Bootgly 32w + PDO | 89.9 MiB | 33 |
+| amphp 1p + PDO | 18.3 MiB | 1 |
+| amphp 1p + Kinetis | 20.9 MiB | 1 |
+| Hibla 1p + PostgreSQL | 23.5 MiB | 1 |
 
 ### What changed relative to the controlled-wait probe
 
-The mixed workload compresses the phase-D1 effect even further once endpoint prefixes are balanced. At concurrency 32, Kinetis reaches 1.30× and Hibla 1.21× the Bootgly 4-worker throughput, with lower total CPU cost per successful request. At concurrency 64 those throughput ratios fall to 1.09× and 0.96×; Hibla's range overlaps the blocking 4-worker baseline. This is still evidence that Fiber-native PostgreSQL can overlap database work, but it is not a throughput guarantee for fast mixed SQL.
+The realistic mix still compresses the phase-D1 effect, but after balancing endpoint prefixes and decoupling stock-write locality the separation is clearly visible. At concurrency 64, Kinetis reaches 1.27× and Hibla 1.18× the Bootgly 4-worker throughput, with lower total CPU cost per successful request (0.434/0.398 versus 0.487 ms). Hibla has the lowest median total CPU cost in every concurrency row. This is strong evidence that Fiber-native PostgreSQL can overlap database work in a mixed workload; it is still not an unconditional driver ranking.
 
-Blocking workers are highly competitive on throughput. Bootgly 4w + PDO reaches 4,140.0 rps at concurrency 64 with only four database backends, the lowest PHP CPU cost per request and a 25.07 ms p95. Bootgly 32w + PDO leads the c64 throughput table at 4,830.4 rps, but pays 89.6 MiB peak memory and 33 processes. The same fan-out can therefore be bought traditionally; the bill is memory/process ownership rather than driver complexity.
+The c32 row is less clean: Kinetis has a wide 3,546.7–5,976.6 rps repetition range and its median ties the Bootgly 4-worker baseline, while Hibla reaches 1.04×. At c64 the Kinetis range is tight and the separation is clear. Those differences are exactly why the table retains ranges rather than converting medians into marketing points.
 
-PHP-FPM illustrates why worker count alone is not a scaling lever. Moving from 4 to 32 workers does not improve median throughput materially (about 2.7–3.0k rps across the matrix), while memory rises from 23–25 MiB to 56–59 MiB and tail latency worsens at concurrency 32/64. In this one-CPU topology, PHP-FPM/nginx serving CPU is already near the quota; additional database fan-out cannot compensate for that serving bottleneck.
+Blocking workers remain highly competitive on throughput. Bootgly 4w + PDO reaches 4,850.4 rps at concurrency 64 with only four database backends and a 20.48 ms p95. Bootgly 32w + PDO reaches 5,965.7 rps in the same cell — close to Kinetis and above Hibla — but pays 89.9 MiB peak memory and 33 processes. The same fan-out can therefore be bought traditionally; the bill is memory/process ownership rather than driver complexity.
 
-The Fiber-native arms deliver database fan-out without PHP process multiplication. Kinetis measures 3,974.1/5,007.5/4,509.9 rps across concurrency 8/32/64; Hibla measures 3,534.3/4,640.8/3,994.6 rps and the lowest median total CPU cost per request at concurrency 32/64. Their c8 repetition ranges are wide, so the medians should not be over-read. This is mechanism evidence, not a driver ranking: Hibla's pinned beta implementation uses its shipped statement cache, while Kinetis uses its own PostgreSQL protocol path, and their maturity/operational semantics differ.
+PHP-FPM shows only modest worker scaling in this topology. Moving from 4 to 32 workers raises c32/c64 throughput by roughly 7–10%, far below the 8× worker increase, while memory rises from 23–25 MiB to 56–59 MiB and tail latency worsens sharply. At c8 the 32-worker arm is slightly slower. PHP-FPM/nginx serving CPU is already near the one-core quota; extra database fan-out cannot compensate proportionally for that serving bottleneck.
+
+Checkout stock updates are deliberately dispersed: in all 63 samples, the number of distinct product rows touched exactly equals two per successful checkout. This removes artificial stock-row clustering from the measurement, but it also means the workload is not evidence about hot-row lock contention. The separate coordination-tax experiment is the relevant evidence for that axis.
 
 
 Wide repetition ranges remain visible because this is a real contended workload rather than a single-statement microbenchmark. The medians are useful, but the ranges are part of the evidence: do not convert small differences into a framework ranking.
