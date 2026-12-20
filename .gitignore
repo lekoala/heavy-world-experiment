@@ -31,6 +31,7 @@ benchmarks/results/ci-parallel-e2e.json
 /benchmarks/results/ci-orm-compile-cost.json
 /benchmarks/results/ci-plan-selectivity.json
 /benchmarks/results/ci-result-cache-cost.json
+/benchmarks/results/ci-concurrency-tax.json
 /benchmarks/results/ci-di-transfer-cost.json
 /experiments/di-transfer/sources/
 /experiments/tpl-transfer/sources/
