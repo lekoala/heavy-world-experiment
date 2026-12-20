@@ -252,42 +252,15 @@ cheaper, while making watcher ownership more expensive and more explicit.**
 - No conclusion is made about Bootgly, TrueAsync, PHP-FPM, PostgreSQL, HTTP
   throughput or a million connections.
 
-## Smallest justified phase B — concurrency economics
+## Phase B outcome
 
-The evidence justifies measuring the watcher break-even map before introducing
-a server framework. Phase B should vary cardinality, activity density and
-connection lifetime independently while preserving the same exact-work
-invariants:
-
-1. **cardinality** — scale the watched connection set without changing the
-   amount of useful work;
-2. **activity** — compare sparse activations with dense activations in which
-   dispatch dominates;
-3. **lifetime** — compare long-lived watchers with high-churn replacement so
-   registration amortization becomes measurable;
-4. fit or reject the phase-A cost-accounting equation using structural event
-   counts, CPU and memory, preserving negative cells rather than forcing a
-   single ranking.
-
-Application impact remains hypothetical, not concluded:
-
-| usage shape | hypothesis to test later |
-| --- | --- |
-| classical CRUD | undemonstrated; request density and framework cost may dominate polling |
-| keep-alive API | potentially favorable when idle connections accumulate |
-| SSE / realtime notifications | promising because cardinality and idle time are high |
-| WebSocket | promising for the same reason, subject to frame-processing cost |
-| asynchronous proxy | promising when downstream waits dominate |
-| application with blocking PDO | benefit may be limited because efficient polling does not unblock database work |
-
-Only after that economics map should phase C move client endpoints outside the
-measured server process and test equivalent Bootgly routes with its Select and
-Poll backends forced, if supported without patching upstream code. That server
-probe must preserve identical route behavior, exact response accounting,
-rotated order, structural artifacts and explicit failure cells, then add
-close/hangup, deadline and partial-read probes before TLS or PostgreSQL.
-PHP-FPM and TrueAsync remain later architectural controls only if the
-mechanism-level signal survives those phases.
+The concurrency-economics probe justified by this feasibility result is now
+measured in [../concurrency-economics/README.md](../concurrency-economics/README.md).
+It varies cardinality, activity density and connection lifetime independently,
+validates an additive cost decomposition in the measured cells and identifies
+the sparse/long-lived versus dense/high-churn regimes. Bootgly remains the
+subsequent server-shaped phase C, with client endpoints moved outside the
+measured server process.
 
 Reproduce:
 
