@@ -1,6 +1,7 @@
 .PHONY: test-phpunit setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-coordination-tax bench-coordination-tax-ci bench-representation-tax bench-representation-tax-ci bench-rigor-tax bench-rigor-tax-ci bench-guarantee-propagation bench-guarantee-propagation-ci bench-observation-tax bench-observation-tax-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci bench-concurrency-tax bench-concurrency-tax-ci bench-concurrency-economics bench-concurrency-economics-ci bench-bootgly-concurrency bench-bootgly-concurrency-ci bootgly-php86-image real-site-php86-image bench-real-site-concurrency bench-real-site-concurrency-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy test-runtime-shift test-runtime-shift-ci bench-runtime-shift bench-runtime-amortization probe-runtime-isolation probe-runtime-persistent-pdo bench-runtime-longevity bench-runtime-concurrency bench-runtime-saturation lint analyze check check-cross
 
 REAL_SITE_BASE_PORT ?= 18120
+REAL_SITE_POSTGRES_CONTAINER ?=
 
 setup:
 	composer install
@@ -317,7 +318,7 @@ bench-real-site-concurrency-ci: real-site-php86-image
 	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
 	php bin/real-site-setup.php
 	rm -f benchmarks/results/ci-real-site-concurrency.json.next
-	php bin/real-site-concurrency.php --duration=0.5 --concurrencies=1,8 --workloads=static,read,write,wait --repetitions=1 --base-port=$(REAL_SITE_BASE_PORT) --out=benchmarks/results/ci-real-site-concurrency.json.next
+	php bin/real-site-concurrency.php --duration=0.5 --concurrencies=1,8 --workloads=static,read,write,wait --repetitions=1 --base-port=$(REAL_SITE_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-real-site-concurrency.json.next
 	php tests/assert-real-site-concurrency.php benchmarks/results/ci-real-site-concurrency.json.next
 	mv benchmarks/results/ci-real-site-concurrency.json.next benchmarks/results/ci-real-site-concurrency.json
 
@@ -325,7 +326,7 @@ bench-real-site-concurrency: real-site-php86-image
 	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
 	php bin/real-site-setup.php
 	rm -f benchmarks/results/real-site-concurrency-php86.json.next
-	php bin/real-site-concurrency.php --duration=2 --concurrencies=1,8,32 --workloads=static,read,write,wait --repetitions=3 --base-port=$(REAL_SITE_BASE_PORT) --out=benchmarks/results/real-site-concurrency-php86.json.next
+	php bin/real-site-concurrency.php --duration=2 --concurrencies=1,8,32 --workloads=static,read,write,wait --repetitions=3 --base-port=$(REAL_SITE_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/real-site-concurrency-php86.json.next
 	php tests/assert-real-site-concurrency.php benchmarks/results/real-site-concurrency-php86.json.next
 	mv benchmarks/results/real-site-concurrency-php86.json.next benchmarks/results/real-site-concurrency-php86.json
 
