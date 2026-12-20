@@ -469,7 +469,7 @@ function registerWatchers(string $variant, array $connections): array
     ];
 }
 
-function measureEconomicsWorkload(array $state, int $active, int $cycles, int $idleWaits, int $timeoutUs, int $dispatchTimeoutUs, int $lifetime): array
+function measureEconomicsWorkload(array &$state, int $active, int $cycles, int $idleWaits, int $timeoutUs, int $dispatchTimeoutUs, int $lifetime): array
 {
     $wallStarted = microtime(true);
     $cpuStarted = cpuMs();

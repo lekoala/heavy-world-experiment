@@ -101,13 +101,13 @@ medians of three repetitions:
 
 | watched pairs | stream-select | Io\Poll poll | Io\Poll epoll |
 | ---: | ---: | ---: | ---: |
-| 64 | 0.033 ms/cycle | 0.031 ms/cycle | 0.027 ms/cycle |
-| 256 | 0.096 ms/cycle | 0.086 ms/cycle | 0.069 ms/cycle |
-| 448 | 0.187 ms/cycle | 0.175 ms/cycle | 0.116 ms/cycle |
-| 1,024 | FD_SETSIZE failure | 0.474 ms/cycle | 0.281 ms/cycle |
+| 64 | 0.033 ms/cycle | 0.031 ms/cycle | 0.026 ms/cycle |
+| 256 | 0.097 ms/cycle | 0.085 ms/cycle | 0.071 ms/cycle |
+| 448 | 0.184 ms/cycle | 0.160 ms/cycle | 0.118 ms/cycle |
+| 1,024 | FD_SETSIZE failure | 0.464 ms/cycle | 0.280 ms/cycle |
 
-At 448 pairs epoll uses 62% of the `stream_select()` polling-path CPU; at
-1,024 pairs it uses 59% of the persistent-poll CPU. This is the favorable
+At 448 pairs epoll uses 64% of the `stream_select()` polling-path CPU; at
+1,024 pairs it uses 60% of the persistent-poll CPU. This is the favorable
 regime expected from phase A: many watched connections, little activity and a
 lifetime long enough for watcher registration to amortize.
 
@@ -117,13 +117,13 @@ Activity denominator 1 (100% active per cycle), lifetime 64 cycles:
 
 | watched pairs | stream-select | Io\Poll poll | Io\Poll epoll |
 | ---: | ---: | ---: | ---: |
-| 64 | 0.123 ms/cycle | 0.123 ms/cycle | 0.120 ms/cycle |
-| 256 | 0.485 ms/cycle | 0.487 ms/cycle | 0.502 ms/cycle |
-| 448 | 0.900 ms/cycle | 0.935 ms/cycle | 0.951 ms/cycle |
-| 1,024 | FD_SETSIZE failure | 2.230 ms/cycle | 2.212 ms/cycle |
+| 64 | 0.122 ms/cycle | 0.122 ms/cycle | 0.120 ms/cycle |
+| 256 | 0.483 ms/cycle | 0.486 ms/cycle | 0.504 ms/cycle |
+| 448 | 0.942 ms/cycle | 0.933 ms/cycle | 0.911 ms/cycle |
+| 1,024 | FD_SETSIZE failure | 2.161 ms/cycle | 2.193 ms/cycle |
 
-At 448 pairs epoll is slightly worse than both alternatives; at 1,024 it is
-only marginally ahead of persistent poll. These are small local timing
+At 448 pairs the three mechanisms differ by only about 3%; at 1,024 epoll is
+only marginally behind persistent poll. These are small local timing
 differences, not a ranking reversal worth generalizing. The robust conclusion
 is narrower: once almost every connection is active, useful activation/read
 work dominates and the waiting mechanism stops being the economic lever.
@@ -132,15 +132,15 @@ The per-event dispatch breakdown shows why. At 448 pairs and lifetime 64:
 
 | activity density | stream-select | Io\Poll poll | Io\Poll epoll |
 | ---: | ---: | ---: | ---: |
-| 6.25% | 4.366 µs/event | 4.134 µs/event | 2.788 µs/event |
-| 25% | 2.357 µs/event | 2.331 µs/event | 2.086 µs/event |
-| 100% | 1.858 µs/event | 1.948 µs/event | 1.970 µs/event |
+| 6.25% | 4.366 µs/event | 3.830 µs/event | 2.877 µs/event |
+| 25% | 2.401 µs/event | 2.294 µs/event | 2.094 µs/event |
+| 100% | 1.946 µs/event | 1.936 µs/event | 1.892 µs/event |
 
 Per-event dispatch falls with density in every mechanism because the fixed
 cost of a wait is amortized over more ready connections. Epoll's sparse-set
 dispatch advantage shrinks as density rises and disappears at 100%. Activation
 adds another approximately 3.0–3.5 µs/event in all mechanisms, so total
-activation+dispatch converges around 4.9–5.2 µs/event in the dense cells.
+activation+dispatch converges around 5.0–5.2 µs/event in the dense cells.
 
 ### Lifetime determines whether epoll amortizes
 
@@ -148,13 +148,13 @@ Sparse activity at 448 pairs, polling-path CPU per cycle:
 
 | lifetime | stream-select | Io\Poll poll | Io\Poll epoll |
 | ---: | ---: | ---: | ---: |
-| 64 cycles | 0.187 | 0.175 | **0.116** |
-| 8 cycles | 0.190 | **0.166** | 0.255 |
-| 1 cycle | 0.246 | 0.296 | 1.476 |
+| 64 cycles | 0.184 | 0.160 | **0.118** |
+| 8 cycles | 0.193 | **0.163** | 0.254 |
+| 1 cycle | 0.253 | 0.287 | 1.335 |
 
 The break-even is explicit: at lifetime 64 epoll wins; at lifetime 8 it is
 already behind the persistent poll backend and `stream_select()`; at lifetime
-1 its polling-path cost is about 5–6× either alternative. Under this protocol
+1 its polling-path cost is about 5× either alternative. Under this protocol
 the crossover lies somewhere between 8 and 64 cycles, not at a universal
 constant.
 
@@ -163,12 +163,12 @@ pairs, sparse activity and lifetime 1 (7,168 replacements per sample):
 
 | mechanism | watcher removal | watcher re-addition | total watcher churn |
 | --- | ---: | ---: | ---: |
-| stream-select | 0.074 µs/replacement | 0.073 µs/replacement | 0.147 µs/replacement |
-| Io\Poll poll | 0.117 µs/replacement | 0.204 µs/replacement | 0.321 µs/replacement |
-| Io\Poll epoll | 1.274 µs/replacement | 1.833 µs/replacement | 3.107 µs/replacement |
+| stream-select | 0.073 µs/replacement | 0.078 µs/replacement | 0.151 µs/replacement |
+| Io\Poll poll | 0.115 µs/replacement | 0.196 µs/replacement | 0.311 µs/replacement |
+| Io\Poll epoll | 1.188 µs/replacement | 1.629 µs/replacement | 2.817 µs/replacement |
 
-The epoll re-addition cost closely matches its separate initial registration
-cost at the same cardinality (1.833 versus 1.893 µs/watcher). This is direct
+The epoll re-addition cost has the same per-watcher magnitude as its separate
+initial registration cost at the same cardinality (1.629 versus 1.864 µs/watcher). This is direct
 evidence for treating registration as a per-connection-generation cost rather
 than hiding it as a one-time benchmark detail.
 
@@ -176,14 +176,14 @@ than hiding it as a one-time benchmark detail.
 
 Watcher churn is not the whole cost of connection replacement. In the same
 448-pair sparse lifetime-1 cells, the colocated close/connect/accept work
-costs a median of about 26.8 µs per replacement across mechanisms. This is
-roughly 9× the epoll watcher churn cost and more than 80× the
+costs a median of about 25.5 µs per replacement across mechanisms. This is
+roughly 9× the epoll watcher churn cost and more than 150× the
 `stream_select()` watcher-array update cost.
 
 Consequently the integrated high-churn workload is dominated by connection
 lifecycle work rather than polling. At 448 sparse lifetime-1 cells, total
-workload CPU per cycle is 12.359 ms for `stream_select()`, 11.477 ms for
-persistent poll and 14.120 ms for epoll. Those totals include the common but
+workload CPU per cycle is 11.872 ms for `stream_select()`, 11.305 ms for
+persistent poll and 12.876 ms for epoll. Those totals include the common but
 topologically distorted TCP endpoint replacement cost; they must not be read
 as server-only cost. The robust mechanism-specific fact is the watcher churn
 table above. The robust architectural fact is that reducing connection churn
@@ -218,18 +218,18 @@ Two independent marginal checks support this decomposition at 448 pairs:
 
 - replacement marginal cost, obtained by differencing lifetime 1 versus
   lifetime 8 cells and dividing by the exact replacement-count delta, is
-  27.15/24.99/31.50 µs per replacement for select/poll/epoll. Directly
+  25.88/24.61/28.05 µs per replacement for select/poll/epoll. Directly
   measured socket+watcher component cost in the lifetime-1 cells is
-  26.91/25.02/31.01 µs per replacement. Agreement is within 1.6%;
+  25.85/24.63/28.34 µs per replacement. Agreement is within 1.0%;
 - event marginal cost, obtained by differencing dense versus sparse lifetime-64
-  cells and dividing by the exact event-count delta, is 4.77/4.91/5.28 µs per
+  cells and dividing by the exact event-count delta, is 5.28/4.97/5.08 µs per
   additional event. Direct dense activation+dispatch component cost is
-  4.88/5.05/5.17 µs/event. Agreement is within 2.6%.
+  5.22/5.02/5.04 µs/event. Agreement is within 1.3%.
 
 Component closure is also tight at the economically relevant scales: after
 summing idle, activation, dispatch, socket replacement and watcher churn CPU,
-the unexplained residual median is 1.06% of workload CPU at 448 pairs and
-0.74% at 1,024 pairs. Small 64-pair cells have a larger relative residual
+the unexplained residual median is 0.95% of workload CPU at 448 pairs and
+0.69% at 1,024 pairs. Small 64-pair cells have a larger relative residual
 because loop control and instrumentation overhead are not amortized.
 
 This is not a global linear regression and should not be used to extrapolate
