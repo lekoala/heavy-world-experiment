@@ -1,0 +1,136 @@
+<?php
+
+declare(strict_types=1);
+
+$file = $argv[1] ?? null;
+if (!is_string($file) || !is_file($file)) {
+    fwrite(STDERR, "usage: php tests/assert-real-site-concurrency.php <artifact.json>\n");
+    exit(2);
+}
+
+$artifact = json_decode((string) file_get_contents($file), true);
+if (!is_array($artifact)) {
+    fwrite(STDERR, "invalid JSON artifact\n");
+    exit(1);
+}
+
+$failures = [];
+function rsAssert(bool $condition, string $message, array &$failures): void
+{
+    if (!$condition) {
+        $failures[] = $message;
+    }
+}
+
+rsAssert(($artifact['suite'] ?? null) === 'real-site-concurrency', 'suite identity mismatch', $failures);
+rsAssert(($artifact['phase'] ?? null) === 'phase-d1-blocking-application-work-transfer', 'phase identity mismatch', $failures);
+rsAssert(version_compare((string) ($artifact['environment']['php'] ?? '0'), '8.6.0', '>='), 'artifact was not produced on PHP 8.6+', $failures);
+rsAssert(str_starts_with((string) ($artifact['environment']['postgres'] ?? ''), '18.'), 'artifact was not produced against PostgreSQL 18', $failures);
+
+$dependencies = $artifact['environment']['dependencies'] ?? [];
+$expectedDependencies = [
+    'bootgly/bootgly' => ['v1.5.3', '5735420bf619266a85f742c9f2a9fc03063d7a31'],
+    'amphp/http-server' => ['v3.4.10', 'cb929c33d7413d824dd17023c3e8f22c46c77667'],
+    'kinetis/persistence' => ['v1.9.1', 'f4cc6dafedfbfa074b21a2ceb323b0966bc6098c'],
+    'hiblaphp/http-server' => ['1.0.0-beta.1', '8639d84a2edbc6a681aee80bd3de2b3807e1bc88'],
+    'hiblaphp/postgres' => ['1.0.0-beta.5', 'b350a21881d71f37b4c16f8905779f839db3e97a'],
+];
+foreach ($expectedDependencies as $package => [$version, $reference]) {
+    rsAssert(($dependencies[$package]['version'] ?? null) === $version, $package . ' version is not pinned to ' . $version, $failures);
+    rsAssert(($dependencies[$package]['reference'] ?? null) === $reference, $package . ' source revision mismatch', $failures);
+}
+
+$config = is_array($artifact['configuration'] ?? null) ? $artifact['configuration'] : [];
+$runtimes = is_array($config['runtimes'] ?? null) ? $config['runtimes'] : [];
+$workloads = is_array($config['workloads'] ?? null) ? $config['workloads'] : [];
+$concurrencies = is_array($config['concurrencies'] ?? null) ? $config['concurrencies'] : [];
+$repetitions = (int) ($config['repetitions'] ?? 0);
+$samples = is_array($artifact['samples'] ?? null) ? $artifact['samples'] : [];
+rsAssert($runtimes === ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'], 'runtime matrix mismatch', $failures);
+rsAssert($workloads === ['static', 'read', 'write', 'wait'], 'workload matrix mismatch', $failures);
+rsAssert($concurrencies !== [], 'missing concurrency matrix', $failures);
+rsAssert(($config['phpWorkers'] ?? null) === 1, 'PHP worker count is not exactly one', $failures);
+rsAssert(($config['writeStatementsPerRequest'] ?? null) === 2, 'write statement count mismatch', $failures);
+rsAssert(($config['amphpTcpNoDelay'] ?? null) === true, 'amphp TCP_NODELAY configuration missing', $failures);
+rsAssert(($config['hiblaStatementCache'] ?? null) === true, 'Hibla statement-cache configuration missing', $failures);
+rsAssert(($config['cliOpcacheEnabled'] ?? null) === true, 'CLI OPcache configuration missing', $failures);
+rsAssert(($config['jit'] ?? null) === 'disabled', 'JIT is not disabled', $failures);
+rsAssert(($config['zendAssertions'] ?? null) === '-1', 'zend.assertions is not disabled', $failures);
+rsAssert(count($samples) === count($runtimes) * count($workloads) * count($concurrencies) * $repetitions, 'sample count does not match the exact matrix', $failures);
+
+$seen = [];
+foreach ($samples as $sample) {
+    if (!is_array($sample)) {
+        rsAssert(false, 'non-object sample', $failures);
+        continue;
+    }
+    $key = implode(':', [
+        (string) ($sample['runtime'] ?? '?'),
+        (string) ($sample['workload'] ?? '?'),
+        (string) ($sample['concurrency'] ?? '?'),
+        (string) ($sample['repetition'] ?? '?'),
+    ]);
+    rsAssert(!isset($seen[$key]), 'duplicate sample cell: ' . $key, $failures);
+    $seen[$key] = true;
+
+    rsAssert(in_array($sample['runtime'] ?? null, $runtimes, true), 'unknown runtime in sample: ' . $key, $failures);
+    rsAssert(in_array($sample['workload'] ?? null, $workloads, true), 'unknown workload in sample: ' . $key, $failures);
+    rsAssert(($sample['phpWorkers'] ?? null) === 1, 'sample worker count mismatch: ' . $key, $failures);
+    if (in_array($sample['runtime'] ?? null, ['amphp-kinetis', 'hibla'], true)) {
+        rsAssert(($sample['poolWidth'] ?? null) === ($config['asyncPoolWidth'] ?? null), 'async pool width mismatch: ' . $key, $failures);
+    } else {
+        rsAssert(($sample['poolWidth'] ?? null) === null, 'blocking runtime unexpectedly declares an async pool: ' . $key, $failures);
+    }
+
+    rsAssert(($sample['correct'] ?? false) === true, 'sample is not correct: ' . $key . ' — ' . (string) ($sample['failure']['message'] ?? 'validation failure'), $failures);
+    rsAssert(($sample['validation']['responsesExact'] ?? false) === true, 'exact response validation failed: ' . $key, $failures);
+    rsAssert(($sample['validation']['externalWriteRowsExact'] ?? false) === true, 'external write-row validation failed: ' . $key, $failures);
+    rsAssert(($sample['validation']['architectureExact'] ?? false) === true, 'runtime architecture validation failed: ' . $key, $failures);
+    rsAssert(($sample['load']['transportErrors'] ?? 1) === 0, 'transport errors present: ' . $key, $failures);
+    rsAssert(($sample['load']['invalidResponses'] ?? 1) === 0, 'invalid responses present: ' . $key, $failures);
+    rsAssert(($sample['load']['applicationErrors'] ?? 1) === 0, 'application errors present: ' . $key, $failures);
+    rsAssert(($sample['load']['completedRequests'] ?? 0) === ($sample['load']['successfulRequests'] ?? -1), 'completed/successful response count mismatch: ' . $key, $failures);
+    rsAssert(($sample['load']['throughputPerSecond'] ?? 0) > 0, 'throughput is not positive: ' . $key, $failures);
+    rsAssert(($sample['server']['cpuMilliseconds'] ?? -1) >= 0, 'negative server CPU measurement: ' . $key, $failures);
+    rsAssert(($sample['postgres']['cpuMilliseconds'] ?? -1) >= 0, 'negative PostgreSQL CPU measurement: ' . $key, $failures);
+    rsAssert(($sample['server']['peakObservedRssBytes'] ?? 0) > 0, 'missing server memory measurement: ' . $key, $failures);
+    rsAssert(($sample['server']['cgroupMemoryEndBytes'] ?? 0) > 0, 'missing server cgroup memory measurement: ' . $key, $failures);
+
+    $runtimeBackends = $sample['databaseConnectionsAtEnd']['runtimeClientBackends'] ?? null;
+    rsAssert(is_int($runtimeBackends), 'missing runtime database-connection count: ' . $key, $failures);
+    rsAssert(is_int($sample['databaseConnectionsAtEnd']['fixtureBackendPid'] ?? null), 'missing fixture backend identity: ' . $key, $failures);
+    rsAssert(is_numeric($sample['databaseConnectionsAtEnd']['sinceServerStartUnix'] ?? null), 'missing server-lifetime backend cutoff: ' . $key, $failures);
+    if (($sample['workload'] ?? null) === 'static') {
+        rsAssert($runtimeBackends === 0, 'static workload unexpectedly retained runtime database connections: ' . $key, $failures);
+    } elseif (in_array($sample['runtime'] ?? null, ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo'], true)) {
+        rsAssert($runtimeBackends === 1, 'blocking single-worker runtime does not retain exactly one database connection: ' . $key, $failures);
+    } else {
+        rsAssert(is_int($runtimeBackends) && $runtimeBackends >= 1 && $runtimeBackends <= (int) ($config['asyncPoolWidth'] ?? 0), 'async runtime database-connection count outside declared pool bounds: ' . $key, $failures);
+    }
+
+    if (($sample['workload'] ?? null) === 'write') {
+        rsAssert(($sample['externalState']['orders'] ?? -1) === ($sample['load']['successfulRequests'] ?? -2), 'write orders do not exactly match successful responses: ' . $key, $failures);
+        rsAssert(($sample['externalState']['orderLines'] ?? -1) === ($sample['load']['successfulRequests'] ?? -2), 'write order lines do not exactly match successful responses: ' . $key, $failures);
+    } else {
+        rsAssert(($sample['externalState']['orders'] ?? -1) === 0, 'non-write sample left order rows: ' . $key, $failures);
+        rsAssert(($sample['externalState']['orderLines'] ?? -1) === 0, 'non-write sample left order-line rows: ' . $key, $failures);
+    }
+}
+
+foreach ($runtimes as $runtime) {
+    foreach ($workloads as $workload) {
+        foreach ($concurrencies as $concurrency) {
+            for ($repetition = 1; $repetition <= $repetitions; $repetition++) {
+                $key = $runtime . ':' . $workload . ':' . $concurrency . ':' . $repetition;
+                rsAssert(isset($seen[$key]), 'missing exact matrix sample: ' . $key, $failures);
+            }
+        }
+    }
+}
+
+if ($failures !== []) {
+    fwrite(STDERR, "real-site-concurrency assertions failed:\n - " . implode("\n - ", $failures) . "\n");
+    exit(1);
+}
+
+echo "real-site-concurrency assertions passed\n";

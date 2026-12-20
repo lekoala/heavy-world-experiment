@@ -1,0 +1,12 @@
+{
+    "minimum-stability": "beta",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.5",
+        "amphp/http-server": "^3.4.10",
+        "bootgly/bootgly": "v1.5.3",
+        "hiblaphp/http-server": "1.0.0-beta.1",
+        "hiblaphp/postgres": "1.0.0-beta.5",
+        "kinetis/persistence": "^1.9.1"
+    }
+}

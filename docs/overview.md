@@ -90,9 +90,11 @@ PHP 8.6 `Io\Poll` with Linux epoll does make the primitive waiting mechanism che
 
 The economics probe makes the regimes explicit. Sparse long-lived sockets favor epoll; dense per-event dispatch converges across mechanisms; replacement every cycle reverses the result through watcher churn. The server-shaped Bootgly probe then preserves the important counterexample: the primitive sparse-set advantage does not automatically become a sparse HTTP workload win. In the measured one-worker server, sparse and dense workload repetitions overlap, while in high churn Poll/epoll uses 1.30–1.78× the worker CPU of Select.
 
-**Lesson:** A poller is not a concurrency strategy. Ask how many connections exist, how often they perform useful work and how long each generation lives before paying for persistent watcher ownership.
+The blocking-work transfer then separates runtime shape from database mechanism. With one PHP executor and a controlled 50 ms PostgreSQL wait, Bootgly+PDO remains near 19 rps at 32 concurrent clients because synchronous PDO occupies the worker; Kinetis and Hibla reach 604.2–610.3 rps by suspending Fibers and fanning out to 32 PostgreSQL backends. Fast reads and writes show smaller gains bounded by PHP CPU, PostgreSQL CPU, driver implementation and pool width.
 
-[Concurrency tax public report](concurrency-tax.md) · [server-shaped experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/bootgly-concurrency/README.md)
+**Lesson:** A poller is not a concurrency strategy. Ask how many connections exist, how often they perform useful work, how long each generation lives — and whether the database call itself blocks the worker — before paying for persistent watcher or Fiber ownership.
+
+[Concurrency tax public report](concurrency-tax.md) · [server-shaped evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/bootgly-concurrency/README.md) · [blocking-work evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md)
 
 ## Phase VI — The Coordination Tax
 
