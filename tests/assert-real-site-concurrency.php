@@ -22,8 +22,9 @@ function rsAssert(bool $condition, string $message, array &$failures): void
     }
 }
 
-rsAssert(($artifact['suite'] ?? null) === 'real-site-concurrency', 'suite identity mismatch', $failures);
-rsAssert(($artifact['phase'] ?? null) === 'phase-d1-blocking-application-work-transfer', 'phase identity mismatch', $failures);
+$suite = (string) ($artifact['suite'] ?? '');
+rsAssert(in_array($suite, ['real-site-concurrency', 'real-workload-transfer'], true), 'suite identity mismatch', $failures);
+rsAssert(($artifact['phase'] ?? null) === ($suite === 'real-workload-transfer' ? 'phase-d2-real-workload-transfer' : 'phase-d1-blocking-application-work-transfer'), 'phase identity mismatch', $failures);
 rsAssert(version_compare((string) ($artifact['environment']['php'] ?? '0'), '8.6.0', '>='), 'artifact was not produced on PHP 8.6+', $failures);
 rsAssert(str_starts_with((string) ($artifact['environment']['postgres'] ?? ''), '18.'), 'artifact was not produced against PostgreSQL 18', $failures);
 
@@ -46,10 +47,26 @@ $workloads = is_array($config['workloads'] ?? null) ? $config['workloads'] : [];
 $concurrencies = is_array($config['concurrencies'] ?? null) ? $config['concurrencies'] : [];
 $repetitions = (int) ($config['repetitions'] ?? 0);
 $samples = is_array($artifact['samples'] ?? null) ? $artifact['samples'] : [];
-rsAssert($runtimes === ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'], 'runtime matrix mismatch', $failures);
-rsAssert($workloads === ['static', 'read', 'write', 'wait'], 'workload matrix mismatch', $failures);
+rsAssert($runtimes === ($suite === 'real-workload-transfer' ? ['fpm-pdo@4', 'bootgly-pdo@4', 'fpm-pdo@32', 'bootgly-pdo@32', 'amphp-pdo', 'amphp-kinetis', 'hibla'] : ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla']), 'runtime matrix mismatch', $failures);
+rsAssert($workloads === ($suite === 'real-workload-transfer' ? ['mixed'] : ['static', 'read', 'write', 'wait']), 'workload matrix mismatch', $failures);
 rsAssert($concurrencies !== [], 'missing concurrency matrix', $failures);
-rsAssert(($config['phpWorkers'] ?? null) === 1, 'PHP worker count is not exactly one', $failures);
+$configuredWorkers = $config['phpWorkers'] ?? null;
+if ($suite === 'real-workload-transfer') {
+    foreach (['fpm-pdo@4', 'bootgly-pdo@4'] as $runtime) {
+        rsAssert(($configuredWorkers[$runtime] ?? null) === 4, $runtime . ' worker budget is not four', $failures);
+    }
+    foreach (['fpm-pdo@32', 'bootgly-pdo@32'] as $runtime) {
+        rsAssert(($configuredWorkers[$runtime] ?? null) === 32, $runtime . ' worker budget is not thirty-two', $failures);
+    }
+    rsAssert(($config['serverCpus'] ?? null) === '1', 'server CPU budget is not one core', $failures);
+    rsAssert(($config['mixedRequestDistribution'] ?? null) === ['read' => 60, 'catalog' => 20, 'report' => 10, 'checkout' => 10], 'mixed workload distribution mismatch', $failures);
+    rsAssert(($config['checkoutStatementsPerRequest'] ?? null) === 5, 'checkout statement count mismatch', $failures);
+    rsAssert(($config['checkoutLinesPerOrder'] ?? null) === 2, 'checkout line cardinality mismatch', $failures);
+} elseif (is_array($configuredWorkers)) {
+    rsAssert(array_values(array_unique(array_map('intval', $configuredWorkers))) === [1], 'PHP worker count is not exactly one', $failures);
+} else {
+    rsAssert($configuredWorkers === 1, 'legacy PHP worker count is not exactly one', $failures);
+}
 rsAssert(($config['writeStatementsPerRequest'] ?? null) === 2, 'write statement count mismatch', $failures);
 rsAssert(($config['amphpTcpNoDelay'] ?? null) === true, 'amphp TCP_NODELAY configuration missing', $failures);
 rsAssert(($config['hiblaStatementCache'] ?? null) === true, 'Hibla statement-cache configuration missing', $failures);
@@ -75,7 +92,12 @@ foreach ($samples as $sample) {
 
     rsAssert(in_array($sample['runtime'] ?? null, $runtimes, true), 'unknown runtime in sample: ' . $key, $failures);
     rsAssert(in_array($sample['workload'] ?? null, $workloads, true), 'unknown workload in sample: ' . $key, $failures);
-    rsAssert(($sample['phpWorkers'] ?? null) === 1, 'sample worker count mismatch: ' . $key, $failures);
+    $sampleRuntime = (string) ($sample['runtime'] ?? '');
+    $expectedSampleWorkers = 1;
+    if ($suite === 'real-workload-transfer' && preg_match('/@(\d+)$/', $sampleRuntime, $workerMatches) === 1) {
+        $expectedSampleWorkers = (int) $workerMatches[1];
+    }
+    rsAssert(($sample['phpWorkers'] ?? null) === $expectedSampleWorkers, 'sample worker count mismatch: ' . $key, $failures);
     if (in_array($sample['runtime'] ?? null, ['amphp-kinetis', 'hibla'], true)) {
         rsAssert(($sample['poolWidth'] ?? null) === ($config['asyncPoolWidth'] ?? null), 'async pool width mismatch: ' . $key, $failures);
     } else {
@@ -105,8 +127,8 @@ foreach ($samples as $sample) {
     rsAssert(is_numeric($sample['databaseConnectionsAtEnd']['sinceServerStartUnix'] ?? null), 'missing server-lifetime backend cutoff: ' . $key, $failures);
     if (($sample['workload'] ?? null) === 'static') {
         rsAssert($runtimeBackends === 0, 'static workload unexpectedly retained runtime database connections: ' . $key, $failures);
-    } elseif (in_array($sample['runtime'] ?? null, ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo'], true)) {
-        rsAssert($runtimeBackends === 1, 'blocking single-worker runtime does not retain exactly one database connection: ' . $key, $failures);
+    } elseif ((in_array($sample['runtime'] ?? null, ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo'], true) || str_starts_with($sampleRuntime, 'fpm-pdo@') || str_starts_with($sampleRuntime, 'bootgly-pdo@'))) {
+        rsAssert(is_int($runtimeBackends) && $runtimeBackends >= 1 && $runtimeBackends <= (int) ($sample['phpWorkers'] ?? 1), 'blocking runtime database connections outside worker bounds: ' . $key, $failures);
     } else {
         rsAssert(is_int($runtimeBackends) && $runtimeBackends >= 1 && $runtimeBackends <= (int) ($config['asyncPoolWidth'] ?? 0), 'async runtime database-connection count outside declared pool bounds: ' . $key, $failures);
     }
@@ -114,7 +136,25 @@ foreach ($samples as $sample) {
     if (($sample['workload'] ?? null) === 'write') {
         rsAssert(($sample['externalState']['orders'] ?? -1) === ($sample['load']['successfulRequests'] ?? -2), 'write orders do not exactly match successful responses: ' . $key, $failures);
         rsAssert(($sample['externalState']['orderLines'] ?? -1) === ($sample['load']['successfulRequests'] ?? -2), 'write order lines do not exactly match successful responses: ' . $key, $failures);
-    } else {
+    } elseif (in_array($sample['workload'] ?? null, ['checkout', 'mixed'], true)) {
+        rsAssert(($sample['externalState']['orders'] ?? -1) === ($sample['load']['successfulCheckouts'] ?? -2), 'checkout orders do not exactly match successful responses: ' . $key, $failures);
+        rsAssert(($sample['externalState']['orderLines'] ?? -1) === 2 * (int) ($sample['load']['successfulCheckouts'] ?? -2), 'checkout order lines do not exactly match successful responses: ' . $key, $failures);
+        rsAssert(($sample['externalState']['stockUnitsDecremented'] ?? -1) === 3 * (int) ($sample['load']['successfulCheckouts'] ?? -2), 'checkout stock mutation does not exactly match successful responses: ' . $key, $failures);
+        rsAssert(($sample['externalState']['productsWithStockDecremented'] ?? 0) > 0, 'checkout stock mutation did not touch any product rows: ' . $key, $failures);
+        rsAssert(($sample['externalState']['productsWithStockDecremented'] ?? 1000000) <= 2 * (int) ($sample['load']['successfulCheckouts'] ?? 0), 'checkout touched more distinct product rows than line cardinality allows: ' . $key, $failures);
+    }
+    if (($sample['workload'] ?? null) === 'mixed') {
+        $workloadCounts = is_array($sample['load']['workloadCounts'] ?? null) ? $sample['load']['workloadCounts'] : [];
+        $successfulRequests = (int) ($sample['load']['successfulRequests'] ?? 0);
+        rsAssert(array_sum(array_map('intval', $workloadCounts)) === $successfulRequests, 'mixed workload counts do not cover every successful response: ' . $key, $failures);
+        $countTolerance = max(8, (int) ceil($successfulRequests * 0.03));
+        foreach (['read' => 0.60, 'catalog' => 0.20, 'report' => 0.10, 'checkout' => 0.10] as $endpoint => $share) {
+            $expectedCount = $successfulRequests * $share;
+            $actualCount = (int) ($workloadCounts[$endpoint] ?? -1000000);
+            rsAssert(abs($actualCount - $expectedCount) <= $countTolerance, 'mixed workload ' . $endpoint . ' count outside measured distribution tolerance: ' . $key, $failures);
+        }
+    }
+    if (!in_array($sample['workload'] ?? null, ['write', 'checkout', 'mixed'], true)) {
         rsAssert(($sample['externalState']['orders'] ?? -1) === 0, 'non-write sample left order rows: ' . $key, $failures);
         rsAssert(($sample['externalState']['orderLines'] ?? -1) === 0, 'non-write sample left order-line rows: ' . $key, $failures);
     }

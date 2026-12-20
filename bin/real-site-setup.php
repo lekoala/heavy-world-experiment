@@ -16,7 +16,9 @@ CREATE TABLE real_site.rs_products (
     sku TEXT NOT NULL UNIQUE,
     name TEXT NOT NULL,
     price_minor INTEGER NOT NULL CHECK (price_minor >= 0),
-    active BOOLEAN NOT NULL DEFAULT TRUE
+    active BOOLEAN NOT NULL DEFAULT TRUE,
+    category INTEGER NOT NULL CHECK (category >= 0),
+    stock INTEGER NOT NULL CHECK (stock >= 0)
 );
 CREATE TABLE real_site.rs_orders (
     id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -35,9 +37,10 @@ CREATE TABLE real_site.rs_order_lines (
     unit_price_minor INTEGER NOT NULL CHECK (unit_price_minor >= 0)
 );
 SQL);
-$pdo->exec("INSERT INTO real_site.rs_products (sku, name, price_minor, active)
-    SELECT 'real-site-product-' || g, 'Real site product ' || g, 500 + g * 17, TRUE
+$pdo->exec("INSERT INTO real_site.rs_products (sku, name, price_minor, active, category, stock)
+    SELECT 'real-site-product-' || g, 'Real site product ' || g, 500 + g * 17, TRUE, g % 20, 100000 + g
     FROM generate_series(1, 10000) g");
+$pdo->exec('CREATE INDEX rs_products_category_price_idx ON real_site.rs_products (category, price_minor, id) WHERE active');
 
 echo json_encode([
     'schema' => $schema,
