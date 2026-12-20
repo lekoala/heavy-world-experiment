@@ -18,14 +18,6 @@ if (!is_dir($runDir) && !mkdir($runDir, 0777, true) && !is_dir($runDir)) {
 }
 chmod($runDir, 0777);
 
-$envLines = '';
-foreach (['RS_DB_HOST', 'RS_DB_PORT', 'RS_DB_NAME', 'RS_DB_USER', 'RS_DB_PASSWORD'] as $name) {
-    $value = getenv($name);
-    if (is_string($value) && $value !== '') {
-        $envLines .= 'env[' . $name . '] = ' . str_replace(["\\", "\""], ["\\\\", "\\\""], $value) . "\n";
-    }
-}
-
 $fpmConfig = <<<CONF
 [global]
 pid = {$runDir}/php-fpm.pid
@@ -44,8 +36,8 @@ pm.max_children = {$workers}
 pm.max_requests = 0
 request_terminate_timeout = 30s
 catch_workers_output = yes
-clear_env = yes
-{$envLines}php_admin_flag[display_errors] = off
+clear_env = no
+php_admin_flag[display_errors] = off
 php_admin_value[zend.assertions] = -1
 php_admin_value[opcache.enable] = 1
 php_admin_value[opcache.jit] = disable
