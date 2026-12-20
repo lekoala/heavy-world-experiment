@@ -35,7 +35,7 @@ The experimental map is now broader than the original fixture-lifecycle axis:
 | Query cost | How can SQL work amplification be detected? | Measured experiment |
 | Query plans | How can data-access strategies be protected? | Measured experiment |
 | Runtime shift | Which costs and obligations move when the application survives across requests? | Measured experiment |
-| Concurrency tax | What does it cost to retain, wake and re-register concurrent socket watchers? | Economics probe measured |
+| Concurrency tax | What does it cost to retain, wake and re-register concurrent socket watchers? | Economics plus server-shaped Bootgly probe measured |
 | Coordination tax | What happens when efficient operations contend for shared state? | Measured experiment |
 | Representation tax | What does the shape of the same correct read result cost? | Measured experiment |
 | Rigor and guarantee propagation | What does it cost to establish, preserve and evolve correctness guarantees? | Feasibility prototype plus measured propagation experiment |
@@ -80,6 +80,7 @@ make bench-transaction-cost   # Small+Standard transaction-cost matrix
 make bench-coordination-tax   # concurrent contention, lock-scope and retry matrix
 make bench-concurrency-tax    # PHP 8.5 control plus PHP 8.6 stream_select/Io\Poll watcher matrix
 make bench-concurrency-economics # cardinality × activity density × lifetime watcher economics matrix
+make bench-bootgly-concurrency   # external-client Bootgly Select versus Poll/epoll server matrix
 make bench-representation-tax   # canonical read representation, projection and retention matrix
 make bench-guarantee-propagation # guarantee propagation, contract evolution and diagnostic-value matrix
 
@@ -124,6 +125,7 @@ Measured phases and major experiments:
 - [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
 - [experiments/concurrency-tax/README.md](experiments/concurrency-tax/README.md) — socket-watcher retention, wakeup, churn, memory and descriptor-overflow feasibility evidence for `stream_select()` and PHP 8.6 `Io\Poll`;
 - [experiments/concurrency-economics/README.md](experiments/concurrency-economics/README.md) — measured cardinality/activity/lifetime break-even regimes and additive cost accounting for socket watchers;
+- [experiments/bootgly-concurrency/README.md](experiments/bootgly-concurrency/README.md) — server-shaped Bootgly evidence with external clients: cardinality-dependent Select scan cost, no dense winner and high-churn reversal;
 - [experiments/coordination-tax/README.md](experiments/coordination-tax/README.md) — concurrent business-operation goodput, lock scope, transaction shape and deadlock retry economics;
 - [experiments/representation-tax/README.md](experiments/representation-tax/README.md) — relational, transfer, materialization, transformation and memory-retention costs of canonical read representations.
 

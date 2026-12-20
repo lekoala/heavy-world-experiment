@@ -1,0 +1,4891 @@
+{
+    "suite": "bootgly-concurrency",
+    "phase": "phase-c-server-shaped-concurrency",
+    "generatedAt": "2026-12-20T12:16:05+00:00",
+    "environment": {
+        "php": "8.6.1",
+        "runtimeImage": "heavy-world-php86-bootgly:1",
+        "baseRuntimeImage": "php:8.6.1-cli-bookworm@sha256:3afec3b5a1050347a82a9eeaafe48c707a1e877c4413f6d2867120e58b209df8",
+        "sapi": "cli",
+        "os": "Linux",
+        "effectiveUid": 1000,
+        "bootgly": {
+            "name": "bootgly/bootgly",
+            "version": "v1.5.3",
+            "reference": "5735420bf619266a85f742c9f2a9fc03063d7a31"
+        },
+        "openFileLimit": {
+            "soft": "65536",
+            "hard": "65536"
+        }
+    },
+    "configuration": {
+        "sizes": [
+            64,
+            256,
+            448
+        ],
+        "scenarios": [
+            "sparse-long",
+            "dense-long",
+            "sparse-churn"
+        ],
+        "scenarioDefinitions": {
+            "sparse-long": {
+                "activityDenominator": 16,
+                "lifetime": 64,
+                "label": "sparse activity, long-lived keep-alive connections"
+            },
+            "dense-long": {
+                "activityDenominator": 1,
+                "lifetime": 64,
+                "label": "dense activity, long-lived keep-alive connections"
+            },
+            "sparse-churn": {
+                "activityDenominator": 16,
+                "lifetime": 1,
+                "label": "sparse activity, replacement every cycle"
+            }
+        },
+        "backends": [
+            "select",
+            "poll"
+        ],
+        "cycles": 32,
+        "idleMs": 250,
+        "repetitions": 3,
+        "timeoutMs": 5000,
+        "workers": 1,
+        "controlConnections": 1,
+        "protocol": "HTTP/1.1 loopback; exact URI echo; clients outside the measured server process tree"
+    },
+    "samples": [
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 8,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 9,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.06,
+                "cpuCostSamplesMs": [
+                    0.14,
+                    0.078,
+                    0.06,
+                    0.055,
+                    0.054
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.853,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.619,
+                "workerCpuMs": 1.559,
+                "serverMemoryBytes": 58388480,
+                "workerMemoryBytes": 8742400,
+                "workerPeakMemoryBytes": 8809496,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.204,
+                "workerCpuMs": 0.144
+            },
+            "workload": {
+                "wallMs": 12.093,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 8.268,
+                "workerCpuMs": 8.208,
+                "serverMemoryPeakBytes": 58589184,
+                "serverMemoryAfterBytes": 58589184,
+                "workerMemoryBytes": 8932032,
+                "workerPeakMemoryBytes": 8999128,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 676.135,
+                "cpuMs": 13.047,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 13,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 14,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.062,
+                "cpuCostSamplesMs": [
+                    0.062,
+                    0.05,
+                    0.046,
+                    0.075,
+                    0.072
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.831,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 2.124,
+                "workerCpuMs": 2.062,
+                "serverMemoryBytes": 58535936,
+                "workerMemoryBytes": 8741968,
+                "workerPeakMemoryBytes": 8809064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.201,
+                "workerCpuMs": 0.139
+            },
+            "workload": {
+                "wallMs": 24.119,
+                "serverCpuMs": 20,
+                "workerCpuRawMs": 18.261,
+                "workerCpuMs": 18.199,
+                "serverMemoryPeakBytes": 58732544,
+                "serverMemoryAfterBytes": 58732544,
+                "workerMemoryBytes": 8931616,
+                "workerPeakMemoryBytes": 8998712,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 687.849,
+                "cpuMs": 17.781,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 18,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 19,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.059,
+                "cpuCostSamplesMs": [
+                    0.095,
+                    0.079,
+                    0.059,
+                    0.052,
+                    0.041
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.629,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.802,
+                "workerCpuMs": 1.743,
+                "serverMemoryBytes": 58519552,
+                "workerMemoryBytes": 8742416,
+                "workerPeakMemoryBytes": 8809512,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.189,
+                "workerCpuMs": 0.13
+            },
+            "workload": {
+                "wallMs": 18.594,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 10.544,
+                "workerCpuMs": 10.485,
+                "serverMemoryPeakBytes": 58720256,
+                "serverMemoryAfterBytes": 58720256,
+                "workerMemoryBytes": 8932048,
+                "workerPeakMemoryBytes": 8999144,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 681.382,
+                "cpuMs": 20.012,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 23,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 24,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.112,
+                "cpuCostSamplesMs": [
+                    0.105,
+                    0.05,
+                    0.19,
+                    0.112,
+                    0.34
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 103.425,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.864,
+                "workerCpuMs": 1.752,
+                "serverMemoryBytes": 58101760,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.243,
+                "workerCpuMs": 0.131
+            },
+            "workload": {
+                "wallMs": 17.823,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 11.864,
+                "workerCpuMs": 11.752,
+                "serverMemoryPeakBytes": 58306560,
+                "serverMemoryAfterBytes": 58306560,
+                "workerMemoryBytes": 8804432,
+                "workerPeakMemoryBytes": 8871528,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 682.508,
+                "cpuMs": 17.717,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 28,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 29,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.045,
+                "cpuCostSamplesMs": [
+                    0.053,
+                    0.045,
+                    0.044,
+                    0.044,
+                    0.048
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.425,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.894,
+                "workerCpuMs": 1.849,
+                "serverMemoryBytes": 58028032,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.21,
+                "workerCpuMs": 0.165
+            },
+            "workload": {
+                "wallMs": 11.873,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 8.109,
+                "workerCpuMs": 8.064,
+                "serverMemoryPeakBytes": 58232832,
+                "serverMemoryAfterBytes": 58232832,
+                "workerMemoryBytes": 8804432,
+                "workerPeakMemoryBytes": 8871528,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 678.693,
+                "cpuMs": 13.802,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 33,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 34,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.041,
+                "cpuCostSamplesMs": [
+                    0.07,
+                    0.044,
+                    0.041,
+                    0.039,
+                    0.038
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.608,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.917,
+                "workerCpuMs": 1.876,
+                "serverMemoryBytes": 58073088,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.349,
+                "workerCpuMs": 0.308
+            },
+            "workload": {
+                "wallMs": 15.55,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 11.352,
+                "workerCpuMs": 11.311,
+                "serverMemoryPeakBytes": 58277888,
+                "serverMemoryAfterBytes": 58277888,
+                "workerMemoryBytes": 8804432,
+                "workerPeakMemoryBytes": 8871528,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1180.528,
+                "cpuMs": 15.056,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 38,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 39,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.116,
+                "cpuCostSamplesMs": [
+                    0.154,
+                    0.166,
+                    0.116,
+                    0.059,
+                    0.065
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 103.681,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.486,
+                "workerCpuMs": 1.37,
+                "serverMemoryBytes": 58953728,
+                "workerMemoryBytes": 8741968,
+                "workerPeakMemoryBytes": 8809064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.266,
+                "workerCpuMs": 0.15
+            },
+            "workload": {
+                "wallMs": 62.207,
+                "serverCpuMs": 60,
+                "workerCpuRawMs": 57.368,
+                "workerCpuMs": 57.252,
+                "serverMemoryPeakBytes": 59740160,
+                "serverMemoryAfterBytes": 59740160,
+                "workerMemoryBytes": 9499176,
+                "workerPeakMemoryBytes": 9566320,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 2048,
+                "responseBytes": 305152,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 2048,
+                "actualResponses": 2048,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 728.829,
+                "cpuMs": 53.004,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 43,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 44,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.048,
+                "cpuCostSamplesMs": [
+                    0.098,
+                    0.061,
+                    0.048,
+                    0.041,
+                    0.041
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.847,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.68,
+                "workerCpuMs": 1.632,
+                "serverMemoryBytes": 58667008,
+                "workerMemoryBytes": 8742416,
+                "workerPeakMemoryBytes": 8809512,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.196,
+                "workerCpuMs": 0.148
+            },
+            "workload": {
+                "wallMs": 74.469,
+                "serverCpuMs": 70,
+                "workerCpuRawMs": 67.752,
+                "workerCpuMs": 67.704,
+                "serverMemoryPeakBytes": 59461632,
+                "serverMemoryAfterBytes": 59461632,
+                "workerMemoryBytes": 9499608,
+                "workerPeakMemoryBytes": 9566752,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 2048,
+                "responseBytes": 305152,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 2048,
+                "actualResponses": 2048,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 738.409,
+                "cpuMs": 65.726,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 48,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 49,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.045,
+                "cpuCostSamplesMs": [
+                    0.079,
+                    0.065,
+                    0.045,
+                    0.044,
+                    0.043
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 103.242,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.879,
+                "workerCpuMs": 1.834,
+                "serverMemoryBytes": 58490880,
+                "workerMemoryBytes": 8741968,
+                "workerPeakMemoryBytes": 8809064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.244,
+                "workerCpuMs": 0.199
+            },
+            "workload": {
+                "wallMs": 59.038,
+                "serverCpuMs": 50,
+                "workerCpuRawMs": 50.714,
+                "workerCpuMs": 50.669,
+                "serverMemoryPeakBytes": 59277312,
+                "serverMemoryAfterBytes": 59277312,
+                "workerMemoryBytes": 9499176,
+                "workerPeakMemoryBytes": 9566320,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 2048,
+                "responseBytes": 305152,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 2048,
+                "actualResponses": 2048,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 723.329,
+                "cpuMs": 56.375,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 53,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 54,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.045,
+                "cpuCostSamplesMs": [
+                    0.058,
+                    0.056,
+                    0.045,
+                    0.039,
+                    0.038
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 103.416,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 2.505,
+                "workerCpuMs": 2.46,
+                "serverMemoryBytes": 58052608,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.291,
+                "workerCpuMs": 0.246
+            },
+            "workload": {
+                "wallMs": 60.908,
+                "serverCpuMs": 60,
+                "workerCpuRawMs": 55.24,
+                "workerCpuMs": 55.195,
+                "serverMemoryPeakBytes": 58851328,
+                "serverMemoryAfterBytes": 58851328,
+                "workerMemoryBytes": 9371992,
+                "workerPeakMemoryBytes": 9443616,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 2048,
+                "responseBytes": 305152,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 2048,
+                "actualResponses": 2048,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 727.58,
+                "cpuMs": 54.318,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 58,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 59,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.043,
+                "cpuCostSamplesMs": [
+                    0.118,
+                    0.091,
+                    0.043,
+                    0.04,
+                    0.041
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 103.341,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.914,
+                "workerCpuMs": 1.871,
+                "serverMemoryBytes": 58437632,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.201,
+                "workerCpuMs": 0.158
+            },
+            "workload": {
+                "wallMs": 74.094,
+                "serverCpuMs": 70,
+                "workerCpuRawMs": 67.448,
+                "workerCpuMs": 67.405,
+                "serverMemoryPeakBytes": 59236352,
+                "serverMemoryAfterBytes": 59236352,
+                "workerMemoryBytes": 9371992,
+                "workerPeakMemoryBytes": 9443616,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 2048,
+                "responseBytes": 305152,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 2048,
+                "actualResponses": 2048,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 737.725,
+                "cpuMs": 65.214,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 63,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 64,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.053,
+                "cpuCostSamplesMs": [
+                    0.083,
+                    0.099,
+                    0.053,
+                    0.045,
+                    0.047
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 103.687,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.896,
+                "workerCpuMs": 1.843,
+                "serverMemoryBytes": 58052608,
+                "workerMemoryBytes": 8614352,
+                "workerPeakMemoryBytes": 8681448,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.178,
+                "workerCpuMs": 0.125
+            },
+            "workload": {
+                "wallMs": 59.9,
+                "serverCpuMs": 50,
+                "workerCpuRawMs": 54.235,
+                "workerCpuMs": 54.182,
+                "serverMemoryPeakBytes": 58851328,
+                "serverMemoryAfterBytes": 58851328,
+                "workerMemoryBytes": 9371560,
+                "workerPeakMemoryBytes": 9443184,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 2048,
+                "responseBytes": 305152,
+                "replacements": 32
+            },
+            "verification": {
+                "expectedResponses": 2048,
+                "actualResponses": 2048,
+                "responsesMatch": true,
+                "expectedReplacements": 32,
+                "actualReplacements": 32,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 724.038,
+                "cpuMs": 53.629,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 68,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 69,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.051,
+                "cpuCostSamplesMs": [
+                    0.084,
+                    0.069,
+                    0.051,
+                    0.038,
+                    0.037
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 103.458,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.751,
+                "workerCpuMs": 1.7,
+                "serverMemoryBytes": 58589184,
+                "workerMemoryBytes": 8741968,
+                "workerPeakMemoryBytes": 8809064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.201,
+                "workerCpuMs": 0.15
+            },
+            "workload": {
+                "wallMs": 98.102,
+                "serverCpuMs": 80,
+                "workerCpuRawMs": 86.07,
+                "workerCpuMs": 86.019,
+                "serverMemoryPeakBytes": 58912768,
+                "serverMemoryAfterBytes": 58912768,
+                "workerMemoryBytes": 8938944,
+                "workerPeakMemoryBytes": 9028552,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 2048
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 2048,
+                "actualReplacements": 2048,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 762.529,
+                "cpuMs": 75.948,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 73,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 74,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.043,
+                "cpuCostSamplesMs": [
+                    0.056,
+                    0.05,
+                    0.043,
+                    0.041,
+                    0.039
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.33,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.472,
+                "workerCpuMs": 1.429,
+                "serverMemoryBytes": 58544128,
+                "workerMemoryBytes": 8741968,
+                "workerPeakMemoryBytes": 8809064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.191,
+                "workerCpuMs": 0.148
+            },
+            "workload": {
+                "wallMs": 81.475,
+                "serverCpuMs": 80,
+                "workerCpuRawMs": 74.866,
+                "workerCpuMs": 74.823,
+                "serverMemoryPeakBytes": 58851328,
+                "serverMemoryAfterBytes": 58851328,
+                "workerMemoryBytes": 8934848,
+                "workerPeakMemoryBytes": 9047512,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 2048
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 2048,
+                "actualReplacements": 2048,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 743.998,
+                "cpuMs": 65.15,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 64,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 78,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 79,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.043,
+                "cpuCostSamplesMs": [
+                    0.05,
+                    0.046,
+                    0.043,
+                    0.043,
+                    0.043
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 104.245,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.431,
+                "workerCpuMs": 1.388,
+                "serverMemoryBytes": 58462208,
+                "workerMemoryBytes": 8741968,
+                "workerPeakMemoryBytes": 8809064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.189,
+                "workerCpuMs": 0.146
+            },
+            "workload": {
+                "wallMs": 76.767,
+                "serverCpuMs": 70,
+                "workerCpuRawMs": 71.406,
+                "workerCpuMs": 71.363,
+                "serverMemoryPeakBytes": 58785792,
+                "serverMemoryAfterBytes": 58785792,
+                "workerMemoryBytes": 8938944,
+                "workerPeakMemoryBytes": 9007592,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 2048
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 2048,
+                "actualReplacements": 2048,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 741.697,
+                "cpuMs": 60.208,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 83,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 84,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.035,
+                "cpuCostSamplesMs": [
+                    0.047,
+                    0.041,
+                    0.035,
+                    0.034,
+                    0.033
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.847,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.836,
+                "workerCpuMs": 1.801,
+                "serverMemoryBytes": 58040320,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.161,
+                "workerCpuMs": 0.126
+            },
+            "workload": {
+                "wallMs": 113.621,
+                "serverCpuMs": 110,
+                "workerCpuRawMs": 106.884,
+                "workerCpuMs": 106.849,
+                "serverMemoryPeakBytes": 58277888,
+                "serverMemoryAfterBytes": 58277888,
+                "workerMemoryBytes": 8819536,
+                "workerPeakMemoryBytes": 8886632,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 2048
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 2048,
+                "actualReplacements": 2048,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 781.047,
+                "cpuMs": 64.567,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 88,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 89,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.05,
+                "cpuCostSamplesMs": [
+                    0.074,
+                    0.05,
+                    0.049,
+                    0.051,
+                    0.048
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.786,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.718,
+                "workerCpuMs": 1.668,
+                "serverMemoryBytes": 58019840,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.2,
+                "workerCpuMs": 0.15
+            },
+            "workload": {
+                "wallMs": 123.837,
+                "serverCpuMs": 110,
+                "workerCpuRawMs": 110.56,
+                "workerCpuMs": 110.51,
+                "serverMemoryPeakBytes": 58249216,
+                "serverMemoryAfterBytes": 58249216,
+                "workerMemoryBytes": 8811328,
+                "workerPeakMemoryBytes": 8878424,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 2048
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 2048,
+                "actualReplacements": 2048,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 787.428,
+                "cpuMs": 90.278,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 64,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 93,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 94,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.05,
+                "cpuCostSamplesMs": [
+                    0.09,
+                    0.051,
+                    0.05,
+                    0.045,
+                    0.046
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 64
+            },
+            "setup": {
+                "wallMs": 102.629,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 1.884,
+                "workerCpuMs": 1.834,
+                "serverMemoryBytes": 58015744,
+                "workerMemoryBytes": 8614800,
+                "workerPeakMemoryBytes": 8681896,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.189,
+                "workerCpuMs": 0.139
+            },
+            "workload": {
+                "wallMs": 131.314,
+                "serverCpuMs": 130,
+                "workerCpuRawMs": 123.996,
+                "workerCpuMs": 123.946,
+                "serverMemoryPeakBytes": 58245120,
+                "serverMemoryAfterBytes": 58245120,
+                "workerMemoryBytes": 8811344,
+                "workerPeakMemoryBytes": 8878440,
+                "workerMemoryAllocatedBytes": 10485760,
+                "responses": 128,
+                "responseBytes": 19072,
+                "replacements": 2048
+            },
+            "verification": {
+                "expectedResponses": 128,
+                "actualResponses": 128,
+                "responsesMatch": true,
+                "expectedReplacements": 2048,
+                "actualReplacements": 2048,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 794.966,
+                "cpuMs": 75.07,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 98,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 99,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.077,
+                "cpuCostSamplesMs": [
+                    0.124,
+                    0.077,
+                    0.099,
+                    0.072,
+                    0.064
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 106.919,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 5.501,
+                "workerCpuMs": 5.424,
+                "serverMemoryBytes": 59121664,
+                "workerMemoryBytes": 9197600,
+                "workerPeakMemoryBytes": 9264696,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.323,
+                "workerCpuMs": 0.246
+            },
+            "workload": {
+                "wallMs": 26.904,
+                "serverCpuMs": 20,
+                "workerCpuRawMs": 23.433,
+                "workerCpuMs": 23.356,
+                "serverMemoryPeakBytes": 59691008,
+                "serverMemoryAfterBytes": 59691008,
+                "workerMemoryBytes": 9961096,
+                "workerPeakMemoryBytes": 10028192,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 699.973,
+                "cpuMs": 30.032,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 103,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 104,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.079,
+                "cpuCostSamplesMs": [
+                    0.13,
+                    0.079,
+                    0.069,
+                    0.085,
+                    0.077
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 109.434,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 5.598,
+                "workerCpuMs": 5.519,
+                "serverMemoryBytes": 58826752,
+                "workerMemoryBytes": 9197648,
+                "workerPeakMemoryBytes": 9264744,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.314,
+                "workerCpuMs": 0.235
+            },
+            "workload": {
+                "wallMs": 49.188,
+                "serverCpuMs": 40,
+                "workerCpuRawMs": 37.573,
+                "workerCpuMs": 37.494,
+                "serverMemoryPeakBytes": 59392000,
+                "serverMemoryAfterBytes": 59392000,
+                "workerMemoryBytes": 9961144,
+                "workerPeakMemoryBytes": 10028240,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 721.843,
+                "cpuMs": 39.972,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 108,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 109,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.089,
+                "cpuCostSamplesMs": [
+                    0.117,
+                    0.099,
+                    0.089,
+                    0.087,
+                    0.087
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 108.142,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 6.995,
+                "workerCpuMs": 6.906,
+                "serverMemoryBytes": 58982400,
+                "workerMemoryBytes": 9197648,
+                "workerPeakMemoryBytes": 9264744,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.337,
+                "workerCpuMs": 0.248
+            },
+            "workload": {
+                "wallMs": 36.297,
+                "serverCpuMs": 30,
+                "workerCpuRawMs": 31.223,
+                "workerCpuMs": 31.134,
+                "serverMemoryPeakBytes": 59547648,
+                "serverMemoryAfterBytes": 59547648,
+                "workerMemoryBytes": 9961144,
+                "workerPeakMemoryBytes": 10028240,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 707.951,
+                "cpuMs": 37.236,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 113,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 114,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.037,
+                "cpuCostSamplesMs": [
+                    0.046,
+                    0.038,
+                    0.037,
+                    0.037,
+                    0.035
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 107.133,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 6.366,
+                "workerCpuMs": 6.329,
+                "serverMemoryBytes": 58707968,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.194,
+                "workerCpuMs": 0.157
+            },
+            "workload": {
+                "wallMs": 32.353,
+                "serverCpuMs": 30,
+                "workerCpuRawMs": 25.612,
+                "workerCpuMs": 25.575,
+                "serverMemoryPeakBytes": 59469824,
+                "serverMemoryAfterBytes": 59469824,
+                "workerMemoryBytes": 9993832,
+                "workerPeakMemoryBytes": 10060928,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 702.017,
+                "cpuMs": 34.91,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 118,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 119,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.049,
+                "cpuCostSamplesMs": [
+                    0.117,
+                    0.063,
+                    0.049,
+                    0.041,
+                    0.038
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 106.828,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 6.079,
+                "workerCpuMs": 6.03,
+                "serverMemoryBytes": 58798080,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.183,
+                "workerCpuMs": 0.134
+            },
+            "workload": {
+                "wallMs": 43.858,
+                "serverCpuMs": 30,
+                "workerCpuRawMs": 27.831,
+                "workerCpuMs": 27.782,
+                "serverMemoryPeakBytes": 59559936,
+                "serverMemoryAfterBytes": 59559936,
+                "workerMemoryBytes": 9993832,
+                "workerPeakMemoryBytes": 10060928,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 713.095,
+                "cpuMs": 41.837,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 123,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 124,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.044,
+                "cpuCostSamplesMs": [
+                    0.121,
+                    0.051,
+                    0.044,
+                    0.039,
+                    0.038
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 108.165,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 9.066,
+                "workerCpuMs": 9.022,
+                "serverMemoryBytes": 58609664,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.2,
+                "workerCpuMs": 0.156
+            },
+            "workload": {
+                "wallMs": 36.216,
+                "serverCpuMs": 30,
+                "workerCpuRawMs": 30.302,
+                "workerCpuMs": 30.258,
+                "serverMemoryPeakBytes": 59371520,
+                "serverMemoryAfterBytes": 59371520,
+                "workerMemoryBytes": 9993832,
+                "workerPeakMemoryBytes": 10060928,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 708.542,
+                "cpuMs": 36.957,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 128,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 129,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.094,
+                "cpuCostSamplesMs": [
+                    0.116,
+                    0.104,
+                    0.094,
+                    0.089,
+                    0.088
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 108.467,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.29,
+                "workerCpuMs": 7.196,
+                "serverMemoryBytes": 59416576,
+                "workerMemoryBytes": 9198080,
+                "workerPeakMemoryBytes": 9265176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.324,
+                "workerCpuMs": 0.23
+            },
+            "workload": {
+                "wallMs": 240.482,
+                "serverCpuMs": 240,
+                "workerCpuRawMs": 233.542,
+                "workerCpuMs": 233.448,
+                "serverMemoryPeakBytes": 60026880,
+                "serverMemoryAfterBytes": 60026880,
+                "workerMemoryBytes": 9967432,
+                "workerPeakMemoryBytes": 10063392,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 8192,
+                "responseBytes": 1220608,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 8192,
+                "actualResponses": 8192,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 910.737,
+                "cpuMs": 226.853,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 133,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 134,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.075,
+                "cpuCostSamplesMs": [
+                    0.085,
+                    0.079,
+                    0.074,
+                    0.068,
+                    0.075
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 106.695,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 5.543,
+                "workerCpuMs": 5.468,
+                "serverMemoryBytes": 59195392,
+                "workerMemoryBytes": 9197648,
+                "workerPeakMemoryBytes": 9264744,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.33,
+                "workerCpuMs": 0.255
+            },
+            "workload": {
+                "wallMs": 214,
+                "serverCpuMs": 210,
+                "workerCpuRawMs": 203.415,
+                "workerCpuMs": 203.34,
+                "serverMemoryPeakBytes": 59826176,
+                "serverMemoryAfterBytes": 59826176,
+                "workerMemoryBytes": 9967000,
+                "workerPeakMemoryBytes": 10062960,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 8192,
+                "responseBytes": 1220608,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 8192,
+                "actualResponses": 8192,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 885.582,
+                "cpuMs": 214.446,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 138,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 139,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.07,
+                "cpuCostSamplesMs": [
+                    0.079,
+                    0.077,
+                    0.07,
+                    0.066,
+                    0.064
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 108.879,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 6.76,
+                "workerCpuMs": 6.69,
+                "serverMemoryBytes": 58900480,
+                "workerMemoryBytes": 9197648,
+                "workerPeakMemoryBytes": 9264744,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.528,
+                "workerCpuMs": 0.458
+            },
+            "workload": {
+                "wallMs": 235.732,
+                "serverCpuMs": 230,
+                "workerCpuRawMs": 228.732,
+                "workerCpuMs": 228.662,
+                "serverMemoryPeakBytes": 59523072,
+                "serverMemoryAfterBytes": 59523072,
+                "workerMemoryBytes": 9967000,
+                "workerPeakMemoryBytes": 10062960,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 8192,
+                "responseBytes": 1220608,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 8192,
+                "actualResponses": 8192,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 908.436,
+                "cpuMs": 231.888,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 143,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 144,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.04,
+                "cpuCostSamplesMs": [
+                    0.052,
+                    0.044,
+                    0.04,
+                    0.039,
+                    0.038
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 108.15,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.331,
+                "workerCpuMs": 7.291,
+                "serverMemoryBytes": 58720256,
+                "workerMemoryBytes": 9213952,
+                "workerPeakMemoryBytes": 9281048,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.193,
+                "workerCpuMs": 0.153
+            },
+            "workload": {
+                "wallMs": 253.605,
+                "serverCpuMs": 250,
+                "workerCpuRawMs": 242.082,
+                "workerCpuMs": 242.042,
+                "serverMemoryPeakBytes": 59572224,
+                "serverMemoryAfterBytes": 59572224,
+                "workerMemoryBytes": 9999688,
+                "workerPeakMemoryBytes": 10090912,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 8192,
+                "responseBytes": 1220608,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 8192,
+                "actualResponses": 8192,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 924.38,
+                "cpuMs": 229.102,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 148,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 149,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.035,
+                "cpuCostSamplesMs": [
+                    0.047,
+                    0.038,
+                    0.034,
+                    0.035,
+                    0.033
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 106.624,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 6.252,
+                "workerCpuMs": 6.217,
+                "serverMemoryBytes": 58773504,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.185,
+                "workerCpuMs": 0.15
+            },
+            "workload": {
+                "wallMs": 211.556,
+                "serverCpuMs": 200,
+                "workerCpuRawMs": 198.086,
+                "workerCpuMs": 198.051,
+                "serverMemoryPeakBytes": 59568128,
+                "serverMemoryAfterBytes": 59568128,
+                "workerMemoryBytes": 9999688,
+                "workerPeakMemoryBytes": 10090912,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 8192,
+                "responseBytes": 1220608,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 8192,
+                "actualResponses": 8192,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 879.954,
+                "cpuMs": 201.616,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 153,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 154,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.04,
+                "cpuCostSamplesMs": [
+                    0.08,
+                    0.041,
+                    0.035,
+                    0.04,
+                    0.033
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 106.085,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 5.173,
+                "workerCpuMs": 5.133,
+                "serverMemoryBytes": 58773504,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.181,
+                "workerCpuMs": 0.141
+            },
+            "workload": {
+                "wallMs": 186.931,
+                "serverCpuMs": 180,
+                "workerCpuRawMs": 178.253,
+                "workerCpuMs": 178.213,
+                "serverMemoryPeakBytes": 59568128,
+                "serverMemoryAfterBytes": 59568128,
+                "workerMemoryBytes": 9999688,
+                "workerPeakMemoryBytes": 10090912,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 8192,
+                "responseBytes": 1220608,
+                "replacements": 128
+            },
+            "verification": {
+                "expectedResponses": 8192,
+                "actualResponses": 8192,
+                "responsesMatch": true,
+                "expectedReplacements": 128,
+                "actualReplacements": 128,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 854.566,
+                "cpuMs": 182.905,
+                "peakMemoryBytes": 4194304
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 158,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 159,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.104,
+                "cpuCostSamplesMs": [
+                    0.115,
+                    0.1,
+                    0.091,
+                    0.104,
+                    0.129
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 106.073,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 4.911,
+                "workerCpuMs": 4.807,
+                "serverMemoryBytes": 58937344,
+                "workerMemoryBytes": 9197648,
+                "workerPeakMemoryBytes": 9264744,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.336,
+                "workerCpuMs": 0.232
+            },
+            "workload": {
+                "wallMs": 262.483,
+                "serverCpuMs": 260,
+                "workerCpuRawMs": 255.191,
+                "workerCpuMs": 255.087,
+                "serverMemoryPeakBytes": 59506688,
+                "serverMemoryAfterBytes": 59506688,
+                "workerMemoryBytes": 9970152,
+                "workerPeakMemoryBytes": 10044072,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 8192
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 8192,
+                "actualReplacements": 8192,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 930.724,
+                "cpuMs": 219.571,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 163,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 164,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.065,
+                "cpuCostSamplesMs": [
+                    0.075,
+                    0.065,
+                    0.06,
+                    0.059,
+                    0.065
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 114.215,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 6.206,
+                "workerCpuMs": 6.141,
+                "serverMemoryBytes": 59076608,
+                "workerMemoryBytes": 9197648,
+                "workerPeakMemoryBytes": 9264744,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.328,
+                "workerCpuMs": 0.263
+            },
+            "workload": {
+                "wallMs": 263.417,
+                "serverCpuMs": 270,
+                "workerCpuRawMs": 258.164,
+                "workerCpuMs": 258.099,
+                "serverMemoryPeakBytes": 59645952,
+                "serverMemoryAfterBytes": 59645952,
+                "workerMemoryBytes": 9970152,
+                "workerPeakMemoryBytes": 10044072,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 8192
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 8192,
+                "actualReplacements": 8192,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 944.579,
+                "cpuMs": 227.966,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 256,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 168,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 169,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.07,
+                "cpuCostSamplesMs": [
+                    0.127,
+                    0.081,
+                    0.07,
+                    0.064,
+                    0.061
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 105.997,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.136,
+                "workerCpuMs": 7.066,
+                "serverMemoryBytes": 58843136,
+                "workerMemoryBytes": 9198080,
+                "workerPeakMemoryBytes": 9265176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.306,
+                "workerCpuMs": 0.236
+            },
+            "workload": {
+                "wallMs": 262.933,
+                "serverCpuMs": 260,
+                "workerCpuRawMs": 257.784,
+                "workerCpuMs": 257.714,
+                "serverMemoryPeakBytes": 59437056,
+                "serverMemoryAfterBytes": 59437056,
+                "workerMemoryBytes": 9970152,
+                "workerPeakMemoryBytes": 10044072,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 8192
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 8192,
+                "actualReplacements": 8192,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 932.763,
+                "cpuMs": 220.875,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 173,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 174,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.124,
+                "cpuCostSamplesMs": [
+                    0.126,
+                    0.121,
+                    0.258,
+                    0.124,
+                    0.116
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 108.537,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 5.528,
+                "workerCpuMs": 5.404,
+                "serverMemoryBytes": 58925056,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.214,
+                "workerCpuMs": 0.09
+            },
+            "workload": {
+                "wallMs": 364.831,
+                "serverCpuMs": 360,
+                "workerCpuRawMs": 360.142,
+                "workerCpuMs": 360.018,
+                "serverMemoryPeakBytes": 59719680,
+                "serverMemoryAfterBytes": 59719680,
+                "workerMemoryBytes": 10002424,
+                "workerPeakMemoryBytes": 10069520,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 8192
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 8192,
+                "actualReplacements": 8192,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1038.073,
+                "cpuMs": 219.675,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 178,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 179,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.047,
+                "cpuCostSamplesMs": [
+                    0.096,
+                    0.058,
+                    0.047,
+                    0.044,
+                    0.042
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 106.345,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 6.22,
+                "workerCpuMs": 6.173,
+                "serverMemoryBytes": 58716160,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.175,
+                "workerCpuMs": 0.128
+            },
+            "workload": {
+                "wallMs": 350.011,
+                "serverCpuMs": 350,
+                "workerCpuRawMs": 346.335,
+                "workerCpuMs": 346.288,
+                "serverMemoryPeakBytes": 59514880,
+                "serverMemoryAfterBytes": 59514880,
+                "workerMemoryBytes": 10002424,
+                "workerPeakMemoryBytes": 10069520,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 8192
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 8192,
+                "actualReplacements": 8192,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1027.343,
+                "cpuMs": 220.695,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 256,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 183,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 184,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.113,
+                "cpuCostSamplesMs": [
+                    0.113,
+                    0.113,
+                    0.112,
+                    0.119,
+                    0.101
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 256
+            },
+            "setup": {
+                "wallMs": 107.354,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 5.41,
+                "workerCpuMs": 5.297,
+                "serverMemoryBytes": 58634240,
+                "workerMemoryBytes": 9213968,
+                "workerPeakMemoryBytes": 9281064,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.198,
+                "workerCpuMs": 0.085
+            },
+            "workload": {
+                "wallMs": 383.401,
+                "serverCpuMs": 370,
+                "workerCpuRawMs": 367.453,
+                "workerCpuMs": 367.34,
+                "serverMemoryPeakBytes": 59445248,
+                "serverMemoryAfterBytes": 59445248,
+                "workerMemoryBytes": 10002408,
+                "workerPeakMemoryBytes": 10069504,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 512,
+                "responseBytes": 76288,
+                "replacements": 8192
+            },
+            "verification": {
+                "expectedResponses": 512,
+                "actualResponses": 512,
+                "responsesMatch": true,
+                "expectedReplacements": 8192,
+                "actualReplacements": 8192,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1051.474,
+                "cpuMs": 214.386,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 188,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 189,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.241,
+                "cpuCostSamplesMs": [
+                    0.241,
+                    0.285,
+                    0.241,
+                    0.229,
+                    0.241
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 111.607,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.589,
+                "workerCpuMs": 7.348,
+                "serverMemoryBytes": 59506688,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.479,
+                "workerCpuMs": 0.238
+            },
+            "workload": {
+                "wallMs": 36.197,
+                "serverCpuMs": 30,
+                "workerCpuRawMs": 33.903,
+                "workerCpuMs": 33.662,
+                "serverMemoryPeakBytes": 60186624,
+                "serverMemoryAfterBytes": 60186624,
+                "workerMemoryBytes": 10387096,
+                "workerPeakMemoryBytes": 10483104,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 710.261,
+                "cpuMs": 36.877,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 193,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 194,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.169,
+                "cpuCostSamplesMs": [
+                    0.288,
+                    0.169,
+                    0.117,
+                    0.205,
+                    0.13
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.66,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.496,
+                "workerCpuMs": 7.327,
+                "serverMemoryBytes": 59203584,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.442,
+                "workerCpuMs": 0.273
+            },
+            "workload": {
+                "wallMs": 35.315,
+                "serverCpuMs": 40,
+                "workerCpuRawMs": 33.264,
+                "workerCpuMs": 33.095,
+                "serverMemoryPeakBytes": 59916288,
+                "serverMemoryAfterBytes": 59916288,
+                "workerMemoryBytes": 10387096,
+                "workerPeakMemoryBytes": 10483104,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 708.825,
+                "cpuMs": 36.531,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 198,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 199,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.181,
+                "cpuCostSamplesMs": [
+                    0.224,
+                    0.207,
+                    0.181,
+                    0.128,
+                    0.109
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.96,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.732,
+                "workerCpuMs": 7.551,
+                "serverMemoryBytes": 59801600,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.424,
+                "workerCpuMs": 0.243
+            },
+            "workload": {
+                "wallMs": 38.798,
+                "serverCpuMs": 40,
+                "workerCpuRawMs": 33.723,
+                "workerCpuMs": 33.542,
+                "serverMemoryPeakBytes": 60477440,
+                "serverMemoryAfterBytes": 60477440,
+                "workerMemoryBytes": 10387096,
+                "workerPeakMemoryBytes": 10482960,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 712.213,
+                "cpuMs": 40.783,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 203,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 204,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.112,
+                "cpuCostSamplesMs": [
+                    0.12,
+                    0.112,
+                    0.116,
+                    0.097,
+                    0.069
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.693,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 9.226,
+                "workerCpuMs": 9.114,
+                "serverMemoryBytes": 59277312,
+                "workerMemoryBytes": 9736208,
+                "workerPeakMemoryBytes": 9803304,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 0.188,
+                "workerCpuMs": 0.076
+            },
+            "workload": {
+                "wallMs": 35.987,
+                "serverCpuMs": 30,
+                "workerCpuRawMs": 32.037,
+                "workerCpuMs": 31.925,
+                "serverMemoryPeakBytes": 60076032,
+                "serverMemoryAfterBytes": 60076032,
+                "workerMemoryBytes": 10515016,
+                "workerPeakMemoryBytes": 10584704,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 711.226,
+                "cpuMs": 38.727,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 208,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 209,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.047,
+                "cpuCostSamplesMs": [
+                    0.047,
+                    0.133,
+                    0.103,
+                    0.045,
+                    0.038
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 109.187,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 9.21,
+                "workerCpuMs": 9.163,
+                "serverMemoryBytes": 59150336,
+                "workerMemoryBytes": 9736208,
+                "workerPeakMemoryBytes": 9803304,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.185,
+                "workerCpuMs": 0.138
+            },
+            "workload": {
+                "wallMs": 36.476,
+                "serverCpuMs": 30,
+                "workerCpuRawMs": 32.572,
+                "workerCpuMs": 32.525,
+                "serverMemoryPeakBytes": 59957248,
+                "serverMemoryAfterBytes": 59957248,
+                "workerMemoryBytes": 10515016,
+                "workerPeakMemoryBytes": 10584704,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 710.792,
+                "cpuMs": 40.116,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "sparse-long",
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 213,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 214,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.075,
+                "cpuCostSamplesMs": [
+                    0.091,
+                    0.087,
+                    0.075,
+                    0.046,
+                    0.035
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 109.256,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 9.785,
+                "workerCpuMs": 9.71,
+                "serverMemoryBytes": 59252736,
+                "workerMemoryBytes": 9736208,
+                "workerPeakMemoryBytes": 9803304,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.145,
+                "workerCpuMs": 0.07
+            },
+            "workload": {
+                "wallMs": 41.787,
+                "serverCpuMs": 50,
+                "workerCpuRawMs": 37.63,
+                "workerCpuMs": 37.555,
+                "serverMemoryPeakBytes": 60051456,
+                "serverMemoryAfterBytes": 60051456,
+                "workerMemoryBytes": 10515016,
+                "workerPeakMemoryBytes": 10584704,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 714.41,
+                "cpuMs": 38.807,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 218,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 219,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.154,
+                "cpuCostSamplesMs": [
+                    0.169,
+                    0.161,
+                    0.146,
+                    0.154,
+                    0.154
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.977,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 9.7,
+                "workerCpuMs": 9.546,
+                "serverMemoryBytes": 59449344,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.403,
+                "workerCpuMs": 0.249
+            },
+            "workload": {
+                "wallMs": 304.634,
+                "serverCpuMs": 300,
+                "workerCpuRawMs": 297.46,
+                "workerCpuMs": 297.306,
+                "serverMemoryPeakBytes": 60227584,
+                "serverMemoryAfterBytes": 60227584,
+                "workerMemoryBytes": 10385624,
+                "workerPeakMemoryBytes": 10557816,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 14336,
+                "responseBytes": 2136064,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 14336,
+                "actualResponses": 14336,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 977.976,
+                "cpuMs": 310.599,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 223,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 224,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.119,
+                "cpuCostSamplesMs": [
+                    0.168,
+                    0.128,
+                    0.119,
+                    0.113,
+                    0.107
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.52,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 8.144,
+                "workerCpuMs": 8.025,
+                "serverMemoryBytes": 59318272,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.506,
+                "workerCpuMs": 0.387
+            },
+            "workload": {
+                "wallMs": 259.303,
+                "serverCpuMs": 260,
+                "workerCpuRawMs": 253.811,
+                "workerCpuMs": 253.692,
+                "serverMemoryPeakBytes": 60063744,
+                "serverMemoryAfterBytes": 60063744,
+                "workerMemoryBytes": 10385624,
+                "workerPeakMemoryBytes": 10564984,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 14336,
+                "responseBytes": 2136064,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 14336,
+                "actualResponses": 14336,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 931.902,
+                "cpuMs": 266.035,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 228,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 229,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.212,
+                "cpuCostSamplesMs": [
+                    0.211,
+                    0.212,
+                    0.209,
+                    0.212,
+                    0.23
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 111.731,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 8.031,
+                "workerCpuMs": 7.819,
+                "serverMemoryBytes": 59437056,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.446,
+                "workerCpuMs": 0.234
+            },
+            "workload": {
+                "wallMs": 277.689,
+                "serverCpuMs": 270,
+                "workerCpuRawMs": 269.716,
+                "workerCpuMs": 269.504,
+                "serverMemoryPeakBytes": 60190720,
+                "serverMemoryAfterBytes": 60190720,
+                "workerMemoryBytes": 10385624,
+                "workerPeakMemoryBytes": 10541824,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 14336,
+                "responseBytes": 2136064,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 14336,
+                "actualResponses": 14336,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 952.05,
+                "cpuMs": 278.917,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 233,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 234,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.114,
+                "cpuCostSamplesMs": [
+                    0.117,
+                    0.114,
+                    0.112,
+                    0.112,
+                    0.114
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 117.179,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 8.976,
+                "workerCpuMs": 8.862,
+                "serverMemoryBytes": 59244544,
+                "workerMemoryBytes": 9736192,
+                "workerPeakMemoryBytes": 9803288,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.176,
+                "workerCpuMs": 0.062
+            },
+            "workload": {
+                "wallMs": 302.274,
+                "serverCpuMs": 290,
+                "workerCpuRawMs": 287.592,
+                "workerCpuMs": 287.478,
+                "serverMemoryPeakBytes": 60211200,
+                "serverMemoryAfterBytes": 60211200,
+                "workerMemoryBytes": 10513592,
+                "workerPeakMemoryBytes": 10621296,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 14336,
+                "responseBytes": 2136064,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 14336,
+                "actualResponses": 14336,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 980.705,
+                "cpuMs": 304.821,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 238,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 239,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.114,
+                "cpuCostSamplesMs": [
+                    0.114,
+                    0.121,
+                    0.117,
+                    0.086,
+                    0.052
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 111.558,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 9.885,
+                "workerCpuMs": 9.771,
+                "serverMemoryBytes": 59211776,
+                "workerMemoryBytes": 9736192,
+                "workerPeakMemoryBytes": 9803288,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.161,
+                "workerCpuMs": 0.047
+            },
+            "workload": {
+                "wallMs": 320.186,
+                "serverCpuMs": 310,
+                "workerCpuRawMs": 311.67,
+                "workerCpuMs": 311.556,
+                "serverMemoryPeakBytes": 60182528,
+                "serverMemoryAfterBytes": 60182528,
+                "workerMemoryBytes": 10513592,
+                "workerPeakMemoryBytes": 10621296,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 14336,
+                "responseBytes": 2136064,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 14336,
+                "actualResponses": 14336,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 992.824,
+                "cpuMs": 323.11,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "dense-long",
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 243,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 244,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.04,
+                "cpuCostSamplesMs": [
+                    0.055,
+                    0.044,
+                    0.04,
+                    0.035,
+                    0.036
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.282,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 10.647,
+                "workerCpuMs": 10.607,
+                "serverMemoryBytes": 59113472,
+                "workerMemoryBytes": 9736208,
+                "workerPeakMemoryBytes": 9803304,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.153,
+                "workerCpuMs": 0.113
+            },
+            "workload": {
+                "wallMs": 322.983,
+                "serverCpuMs": 310,
+                "workerCpuRawMs": 314.424,
+                "workerCpuMs": 314.384,
+                "serverMemoryPeakBytes": 60088320,
+                "serverMemoryAfterBytes": 60088320,
+                "workerMemoryBytes": 10513592,
+                "workerPeakMemoryBytes": 10621296,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 14336,
+                "responseBytes": 2136064,
+                "replacements": 224
+            },
+            "verification": {
+                "expectedResponses": 14336,
+                "actualResponses": 14336,
+                "responsesMatch": true,
+                "expectedReplacements": 224,
+                "actualReplacements": 224,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 994.439,
+                "cpuMs": 326.289,
+                "peakMemoryBytes": 6291456
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 248,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 249,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.223,
+                "cpuCostSamplesMs": [
+                    0.223,
+                    0.223,
+                    0.224,
+                    0.223,
+                    0.226
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 112.132,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.616,
+                "workerCpuMs": 7.393,
+                "serverMemoryBytes": 59301888,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 0.493,
+                "workerCpuMs": 0.27
+            },
+            "workload": {
+                "wallMs": 477.829,
+                "serverCpuMs": 390,
+                "workerCpuRawMs": 400.427,
+                "workerCpuMs": 400.204,
+                "serverMemoryPeakBytes": 59920384,
+                "serverMemoryAfterBytes": 59920384,
+                "workerMemoryBytes": 10388392,
+                "workerPeakMemoryBytes": 10466688,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 14336
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 14336,
+                "actualReplacements": 14336,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1155.87,
+                "cpuMs": 424.293,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 253,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 254,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.135,
+                "cpuCostSamplesMs": [
+                    0.135,
+                    0.173,
+                    0.149,
+                    0.13,
+                    0.111
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 109.98,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 7.61,
+                "workerCpuMs": 7.475,
+                "serverMemoryBytes": 59506688,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 0.398,
+                "workerCpuMs": 0.263
+            },
+            "workload": {
+                "wallMs": 647.653,
+                "serverCpuMs": 430,
+                "workerCpuRawMs": 432.655,
+                "workerCpuMs": 432.52,
+                "serverMemoryPeakBytes": 60153856,
+                "serverMemoryAfterBytes": 60153856,
+                "workerMemoryBytes": 10390088,
+                "workerPeakMemoryBytes": 10467048,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 14336
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 14336,
+                "actualReplacements": 14336,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1320.365,
+                "cpuMs": 581.847,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "select",
+            "size": 448,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 258,
+                "loop": "Bootgly\\WPI\\Events\\Select",
+                "kernel": null,
+                "workerPid": 259,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.127,
+                "cpuCostSamplesMs": [
+                    0.148,
+                    0.127,
+                    0.125,
+                    0.126,
+                    0.128
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.819,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 9.642,
+                "workerCpuMs": 9.515,
+                "serverMemoryBytes": 59736064,
+                "workerMemoryBytes": 9600080,
+                "workerPeakMemoryBytes": 9667176,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.417,
+                "workerCpuMs": 0.29
+            },
+            "workload": {
+                "wallMs": 427.402,
+                "serverCpuMs": 430,
+                "workerCpuRawMs": 423.109,
+                "workerCpuMs": 422.982,
+                "serverMemoryPeakBytes": 60379136,
+                "serverMemoryAfterBytes": 60379136,
+                "workerMemoryBytes": 10388392,
+                "workerPeakMemoryBytes": 10466688,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 14336
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 14336,
+                "actualReplacements": 14336,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1100.373,
+                "cpuMs": 371.294,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 0,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 263,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 264,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.04,
+                "cpuCostSamplesMs": [
+                    0.06,
+                    0.044,
+                    0.04,
+                    0.038,
+                    0.037
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 110.265,
+                "serverCpuMs": 10,
+                "workerCpuRawMs": 10.58,
+                "workerCpuMs": 10.54,
+                "serverMemoryBytes": 59469824,
+                "workerMemoryBytes": 9736208,
+                "workerPeakMemoryBytes": 9803304,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.168,
+                "workerCpuMs": 0.128
+            },
+            "workload": {
+                "wallMs": 593.96,
+                "serverCpuMs": 580,
+                "workerCpuRawMs": 589.131,
+                "workerCpuMs": 589.091,
+                "serverMemoryPeakBytes": 60358656,
+                "serverMemoryAfterBytes": 60358656,
+                "workerMemoryBytes": 10517592,
+                "workerPeakMemoryBytes": 10643848,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 14336
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 14336,
+                "actualReplacements": 14336,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1307.249,
+                "cpuMs": 346.597,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 1,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 268,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 269,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.04,
+                "cpuCostSamplesMs": [
+                    0.05,
+                    0.044,
+                    0.04,
+                    0.037,
+                    0.036
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 109.153,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 9.329,
+                "workerCpuMs": 9.289,
+                "serverMemoryBytes": 58961920,
+                "workerMemoryBytes": 9736192,
+                "workerPeakMemoryBytes": 9803288,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.162,
+                "workerCpuMs": 0.122
+            },
+            "workload": {
+                "wallMs": 587.892,
+                "serverCpuMs": 590,
+                "workerCpuRawMs": 583.089,
+                "workerCpuMs": 583.049,
+                "serverMemoryPeakBytes": 59867136,
+                "serverMemoryAfterBytes": 59867136,
+                "workerMemoryBytes": 10515880,
+                "workerPeakMemoryBytes": 10619256,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 14336
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 14336,
+                "actualReplacements": 14336,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1258.545,
+                "cpuMs": 347.762,
+                "peakMemoryBytes": 2097152
+            }
+        },
+        {
+            "backend": "poll",
+            "size": 448,
+            "scenario": "sparse-churn",
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "cycles": 32,
+            "repetition": 2,
+            "correct": true,
+            "serverIdentity": {
+                "rootPid": 273,
+                "loop": "Bootgly\\WPI\\Events\\Poll",
+                "kernel": "Epoll",
+                "workerPid": 274,
+                "metaStatus": 200
+            },
+            "control": {
+                "cpuCostMs": 0.111,
+                "cpuCostSamplesMs": [
+                    0.113,
+                    0.111,
+                    0.113,
+                    0.09,
+                    0.039
+                ],
+                "persistentConnection": true,
+                "calibratedAtClientCardinality": 448
+            },
+            "setup": {
+                "wallMs": 109.676,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 8.64,
+                "workerCpuMs": 8.529,
+                "serverMemoryBytes": 59265024,
+                "workerMemoryBytes": 9736208,
+                "workerPeakMemoryBytes": 9803304,
+                "workerMemoryAllocatedBytes": 10485760,
+                "serverProcesses": 2
+            },
+            "idle": {
+                "wallMs": 250,
+                "serverCpuMs": 0,
+                "workerCpuRawMs": 0.153,
+                "workerCpuMs": 0.042
+            },
+            "workload": {
+                "wallMs": 634.345,
+                "serverCpuMs": 630,
+                "workerCpuRawMs": 629.645,
+                "workerCpuMs": 629.534,
+                "serverMemoryPeakBytes": 60329984,
+                "serverMemoryAfterBytes": 60329984,
+                "workerMemoryBytes": 10585192,
+                "workerPeakMemoryBytes": 10686872,
+                "workerMemoryAllocatedBytes": 12582912,
+                "responses": 896,
+                "responseBytes": 133504,
+                "replacements": 14336
+            },
+            "verification": {
+                "expectedResponses": 896,
+                "actualResponses": 896,
+                "responsesMatch": true,
+                "expectedReplacements": 14336,
+                "actualReplacements": 14336,
+                "replacementsMatch": true
+            },
+            "edgeValidation": {
+                "partialRequestOk": true,
+                "abortSurvivedOk": true
+            },
+            "logs": {
+                "stdoutTail": "\u001b[36m\nStarting Server...\n\u001b[0m\u001b[36mForking 1 workers... \n\u001b[0m\u001b[1;32m\nRunning in Foreground mode (no UI)...\n\n\u001b[0m\u001b[35mStopping 1 worker(s)...\n\u001b[0m\u001b[35m1 worker(s) stopped!\n\u001b[0m",
+                "stderrTail": ""
+            },
+            "process": {
+                "wallMs": 1306.068,
+                "cpuMs": 347.824,
+                "peakMemoryBytes": 2097152
+            }
+        }
+    ],
+    "summary": [
+        {
+            "size": 64,
+            "scenario": "dense-long",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.158,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 1.871,
+            "workloadServerCpuMsMedian": 60,
+            "workloadWorkerCpuMsMedian": 55.195,
+            "workloadWallMsMedian": 60.908,
+            "serverMemoryPeakBytesMedian": 58851328,
+            "workerMemoryBytesMedian": 9371992,
+            "workerPeakMemoryBytesMedian": 9443616,
+            "responsesMedian": 2048,
+            "replacementsMedian": 32
+        },
+        {
+            "size": 64,
+            "scenario": "dense-long",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 64,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.15,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 1.632,
+            "workloadServerCpuMsMedian": 60,
+            "workloadWorkerCpuMsMedian": 57.252,
+            "workloadWallMsMedian": 62.207,
+            "serverMemoryPeakBytesMedian": 59461632,
+            "workerMemoryBytesMedian": 9499176,
+            "workerPeakMemoryBytesMedian": 9566320,
+            "responsesMedian": 2048,
+            "replacementsMedian": 32
+        },
+        {
+            "size": 64,
+            "scenario": "sparse-churn",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.139,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 1.801,
+            "workloadServerCpuMsMedian": 110,
+            "workloadWorkerCpuMsMedian": 110.51,
+            "workloadWallMsMedian": 123.837,
+            "serverMemoryPeakBytesMedian": 58249216,
+            "workerMemoryBytesMedian": 8811344,
+            "workerPeakMemoryBytesMedian": 8878440,
+            "responsesMedian": 128,
+            "replacementsMedian": 2048
+        },
+        {
+            "size": 64,
+            "scenario": "sparse-churn",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 4,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.148,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 1.429,
+            "workloadServerCpuMsMedian": 80,
+            "workloadWorkerCpuMsMedian": 74.823,
+            "workloadWallMsMedian": 81.475,
+            "serverMemoryPeakBytesMedian": 58851328,
+            "workerMemoryBytesMedian": 8938944,
+            "workerPeakMemoryBytesMedian": 9028552,
+            "responsesMedian": 128,
+            "replacementsMedian": 2048
+        },
+        {
+            "size": 64,
+            "scenario": "sparse-long",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.165,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 1.849,
+            "workloadServerCpuMsMedian": 10,
+            "workloadWorkerCpuMsMedian": 11.311,
+            "workloadWallMsMedian": 15.55,
+            "serverMemoryPeakBytesMedian": 58277888,
+            "workerMemoryBytesMedian": 8804432,
+            "workerPeakMemoryBytesMedian": 8871528,
+            "responsesMedian": 128,
+            "replacementsMedian": 32
+        },
+        {
+            "size": 64,
+            "scenario": "sparse-long",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 4,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.139,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 1.743,
+            "workloadServerCpuMsMedian": 10,
+            "workloadWorkerCpuMsMedian": 10.485,
+            "workloadWallMsMedian": 18.594,
+            "serverMemoryPeakBytesMedian": 58720256,
+            "workerMemoryBytesMedian": 8932032,
+            "workerPeakMemoryBytesMedian": 8999128,
+            "responsesMedian": 128,
+            "replacementsMedian": 32
+        },
+        {
+            "size": 256,
+            "scenario": "dense-long",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.15,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 6.217,
+            "workloadServerCpuMsMedian": 200,
+            "workloadWorkerCpuMsMedian": 198.051,
+            "workloadWallMsMedian": 211.556,
+            "serverMemoryPeakBytesMedian": 59568128,
+            "workerMemoryBytesMedian": 9999688,
+            "workerPeakMemoryBytesMedian": 10090912,
+            "responsesMedian": 8192,
+            "replacementsMedian": 128
+        },
+        {
+            "size": 256,
+            "scenario": "dense-long",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 256,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.255,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 6.69,
+            "workloadServerCpuMsMedian": 230,
+            "workloadWorkerCpuMsMedian": 228.662,
+            "workloadWallMsMedian": 235.732,
+            "serverMemoryPeakBytesMedian": 59826176,
+            "workerMemoryBytesMedian": 9967000,
+            "workerPeakMemoryBytesMedian": 10062960,
+            "responsesMedian": 8192,
+            "replacementsMedian": 128
+        },
+        {
+            "size": 256,
+            "scenario": "sparse-churn",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.09,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 5.404,
+            "workloadServerCpuMsMedian": 360,
+            "workloadWorkerCpuMsMedian": 360.018,
+            "workloadWallMsMedian": 364.831,
+            "serverMemoryPeakBytesMedian": 59514880,
+            "workerMemoryBytesMedian": 10002424,
+            "workerPeakMemoryBytesMedian": 10069520,
+            "responsesMedian": 512,
+            "replacementsMedian": 8192
+        },
+        {
+            "size": 256,
+            "scenario": "sparse-churn",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 16,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.236,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 6.141,
+            "workloadServerCpuMsMedian": 260,
+            "workloadWorkerCpuMsMedian": 257.714,
+            "workloadWallMsMedian": 262.933,
+            "serverMemoryPeakBytesMedian": 59506688,
+            "workerMemoryBytesMedian": 9970152,
+            "workerPeakMemoryBytesMedian": 10044072,
+            "responsesMedian": 512,
+            "replacementsMedian": 8192
+        },
+        {
+            "size": 256,
+            "scenario": "sparse-long",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.156,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 6.329,
+            "workloadServerCpuMsMedian": 30,
+            "workloadWorkerCpuMsMedian": 27.782,
+            "workloadWallMsMedian": 36.216,
+            "serverMemoryPeakBytesMedian": 59469824,
+            "workerMemoryBytesMedian": 9993832,
+            "workerPeakMemoryBytesMedian": 10060928,
+            "responsesMedian": 512,
+            "replacementsMedian": 128
+        },
+        {
+            "size": 256,
+            "scenario": "sparse-long",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 16,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.246,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 5.519,
+            "workloadServerCpuMsMedian": 30,
+            "workloadWorkerCpuMsMedian": 31.134,
+            "workloadWallMsMedian": 36.297,
+            "serverMemoryPeakBytesMedian": 59547648,
+            "workerMemoryBytesMedian": 9961144,
+            "workerPeakMemoryBytesMedian": 10028240,
+            "responsesMedian": 512,
+            "replacementsMedian": 128
+        },
+        {
+            "size": 448,
+            "scenario": "dense-long",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.062,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 9.771,
+            "workloadServerCpuMsMedian": 310,
+            "workloadWorkerCpuMsMedian": 311.556,
+            "workloadWallMsMedian": 320.186,
+            "serverMemoryPeakBytesMedian": 60182528,
+            "workerMemoryBytesMedian": 10513592,
+            "workerPeakMemoryBytesMedian": 10621296,
+            "responsesMedian": 14336,
+            "replacementsMedian": 224
+        },
+        {
+            "size": 448,
+            "scenario": "dense-long",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 1,
+            "lifetime": 64,
+            "activePerCycle": 448,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.249,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 8.025,
+            "workloadServerCpuMsMedian": 270,
+            "workloadWorkerCpuMsMedian": 269.504,
+            "workloadWallMsMedian": 277.689,
+            "serverMemoryPeakBytesMedian": 60190720,
+            "workerMemoryBytesMedian": 10385624,
+            "workerPeakMemoryBytesMedian": 10557816,
+            "responsesMedian": 14336,
+            "replacementsMedian": 224
+        },
+        {
+            "size": 448,
+            "scenario": "sparse-churn",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.122,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 9.289,
+            "workloadServerCpuMsMedian": 590,
+            "workloadWorkerCpuMsMedian": 589.091,
+            "workloadWallMsMedian": 593.96,
+            "serverMemoryPeakBytesMedian": 60329984,
+            "workerMemoryBytesMedian": 10517592,
+            "workerPeakMemoryBytesMedian": 10643848,
+            "responsesMedian": 896,
+            "replacementsMedian": 14336
+        },
+        {
+            "size": 448,
+            "scenario": "sparse-churn",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 1,
+            "activePerCycle": 28,
+            "idleServerCpuMsMedian": 10,
+            "idleWorkerCpuMsMedian": 0.27,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 7.475,
+            "workloadServerCpuMsMedian": 430,
+            "workloadWorkerCpuMsMedian": 422.982,
+            "workloadWallMsMedian": 477.829,
+            "serverMemoryPeakBytesMedian": 60153856,
+            "workerMemoryBytesMedian": 10388392,
+            "workerPeakMemoryBytesMedian": 10466688,
+            "responsesMedian": 896,
+            "replacementsMedian": 14336
+        },
+        {
+            "size": 448,
+            "scenario": "sparse-long",
+            "backend": "poll",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.076,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 9.163,
+            "workloadServerCpuMsMedian": 30,
+            "workloadWorkerCpuMsMedian": 32.525,
+            "workloadWallMsMedian": 36.476,
+            "serverMemoryPeakBytesMedian": 60051456,
+            "workerMemoryBytesMedian": 10515016,
+            "workerPeakMemoryBytesMedian": 10584704,
+            "responsesMedian": 896,
+            "replacementsMedian": 224
+        },
+        {
+            "size": 448,
+            "scenario": "sparse-long",
+            "backend": "select",
+            "samples": 3,
+            "correctSamples": 3,
+            "activityDenominator": 16,
+            "lifetime": 64,
+            "activePerCycle": 28,
+            "idleServerCpuMsMedian": 0,
+            "idleWorkerCpuMsMedian": 0.243,
+            "setupServerCpuMsMedian": 0,
+            "setupWorkerCpuMsMedian": 7.348,
+            "workloadServerCpuMsMedian": 40,
+            "workloadWorkerCpuMsMedian": 33.542,
+            "workloadWallMsMedian": 36.197,
+            "serverMemoryPeakBytesMedian": 60186624,
+            "workerMemoryBytesMedian": 10387096,
+            "workerPeakMemoryBytesMedian": 10483104,
+            "responsesMedian": 896,
+            "replacementsMedian": 224
+        }
+    ],
+    "wallMs": 47859.955
+}

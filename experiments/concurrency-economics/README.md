@@ -271,10 +271,10 @@ connection topology rather than extrapolation.
 - No conclusion is made about Bootgly, TrueAsync, PHP-FPM, PostgreSQL, HTTP
   throughput or a million connections.
 
-## Smallest justified phase C
+## Phase C design and outcome
 
-The break-even map now justifies a server-shaped probe. The smallest useful
-phase C is not a generic throughput benchmark:
+The break-even map justified a server-shaped probe. The required phase C was
+not a generic throughput benchmark:
 
 1. move client endpoints outside the measured server process so descriptor
    count, memory and TCP lifecycle cost represent server-side connections
@@ -289,6 +289,14 @@ phase C is not a generic throughput benchmark:
    PostgreSQL;
 6. keep PHP-FPM and TrueAsync as later architectural controls only if the
    mechanism-level signal survives the server-shaped probe.
+
+These requirements are implemented in
+[../bootgly-concurrency/README.md](../bootgly-concurrency/README.md). The
+measured outcome preserves the economics rather than producing a simple epoll
+ranking: Select wakeup/probe cost grows with cardinality, dense HTTP work
+leaves no stable backend winner, sparse keep-alive workload ranking is small
+and non-monotonic, and high churn clearly reverses against persistent kernel
+watchers.
 
 Reproduce:
 
