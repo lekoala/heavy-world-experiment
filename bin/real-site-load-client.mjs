@@ -36,7 +36,9 @@ function requestIndex(sequenceNumber) {
 
 function endpointFor(index) {
   if (workload !== 'mixed') return workload;
-  const bucket = index % 100;
+  // Coprime permutation: exact 60/20/10/10 totals per 100 requests without
+  // placing all checkouts in a tail position that slow runtimes never reach.
+  const bucket = ((index % 100) * 37) % 100;
   if (bucket < 60) return 'read';
   if (bucket < 80) return 'catalog';
   if (bucket < 90) return 'report';

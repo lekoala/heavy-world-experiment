@@ -140,7 +140,19 @@ foreach ($samples as $sample) {
         rsAssert(($sample['externalState']['orders'] ?? -1) === ($sample['load']['successfulCheckouts'] ?? -2), 'checkout orders do not exactly match successful responses: ' . $key, $failures);
         rsAssert(($sample['externalState']['orderLines'] ?? -1) === 2 * (int) ($sample['load']['successfulCheckouts'] ?? -2), 'checkout order lines do not exactly match successful responses: ' . $key, $failures);
         rsAssert(($sample['externalState']['stockUnitsDecremented'] ?? -1) === 3 * (int) ($sample['load']['successfulCheckouts'] ?? -2), 'checkout stock mutation does not exactly match successful responses: ' . $key, $failures);
-    } else {
+    }
+    if (($sample['workload'] ?? null) === 'mixed') {
+        $workloadCounts = is_array($sample['load']['workloadCounts'] ?? null) ? $sample['load']['workloadCounts'] : [];
+        $successfulRequests = (int) ($sample['load']['successfulRequests'] ?? 0);
+        rsAssert(array_sum(array_map('intval', $workloadCounts)) === $successfulRequests, 'mixed workload counts do not cover every successful response: ' . $key, $failures);
+        $countTolerance = max(8, (int) ceil($successfulRequests * 0.03));
+        foreach (['read' => 0.60, 'catalog' => 0.20, 'report' => 0.10, 'checkout' => 0.10] as $endpoint => $share) {
+            $expectedCount = $successfulRequests * $share;
+            $actualCount = (int) ($workloadCounts[$endpoint] ?? -1000000);
+            rsAssert(abs($actualCount - $expectedCount) <= $countTolerance, 'mixed workload ' . $endpoint . ' count outside measured distribution tolerance: ' . $key, $failures);
+        }
+    }
+    if (!in_array($sample['workload'] ?? null, ['write', 'checkout', 'mixed'], true)) {
         rsAssert(($sample['externalState']['orders'] ?? -1) === 0, 'non-write sample left order rows: ' . $key, $failures);
         rsAssert(($sample['externalState']['orderLines'] ?? -1) === 0, 'non-write sample left order-line rows: ' . $key, $failures);
     }
