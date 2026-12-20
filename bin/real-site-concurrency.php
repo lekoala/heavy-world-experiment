@@ -47,8 +47,6 @@ if (!is_dir($experiment . '/vendor')) {
 }
 
 $fixtureDsn = getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test';
-$fixtureUser = getenv('HEAVY_WORLD_USER') ?: 'heavy';
-$fixturePassword = getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy';
 $parsePgsqlDsn = static function (string $dsn): array {
     $conninfo = (string) preg_replace('/^pgsql:/i', '', $dsn);
     $parts = [];
@@ -101,11 +99,18 @@ $parsePgsqlDsn = static function (string $dsn): array {
     return $parts;
 };
 $fixtureDsnParts = $parsePgsqlDsn($fixtureDsn);
-$runtimeDbHost = $fixtureDsnParts['host'] ?? '';
+$supportedDsnKeys = ['host', 'hostaddr', 'port', 'dbname', 'user', 'password'];
+$unsupportedDsnKeys = array_diff(array_keys($fixtureDsnParts), $supportedDsnKeys);
+if ($unsupportedDsnKeys !== []) {
+    throw new RuntimeException('unsupported HEAVY_WORLD_DSN options for real-site runtime containers: ' . implode(',', $unsupportedDsnKeys));
+}
+$fixtureUser = getenv('HEAVY_WORLD_USER') ?: ($fixtureDsnParts['user'] ?? 'heavy');
+$fixturePassword = getenv('HEAVY_WORLD_PASSWORD') ?: ($fixtureDsnParts['password'] ?? 'heavy');
+$runtimeDbHost = (string) ($fixtureDsnParts['hostaddr'] ?? $fixtureDsnParts['host'] ?? '');
 $runtimeDbPort = (int) ($fixtureDsnParts['port'] ?? 5432);
 $runtimeDbName = $fixtureDsnParts['dbname'] ?? $fixtureUser;
 if ($runtimeDbHost === '' || str_starts_with($runtimeDbHost, '/') || str_contains($runtimeDbHost, ',')) {
-    throw new RuntimeException('real-site runtime containers require one TCP host in HEAVY_WORLD_DSN');
+    throw new RuntimeException('real-site runtime containers require one TCP host or hostaddr in HEAVY_WORLD_DSN');
 }
 $connectFixture = static function () use ($fixtureDsn, $fixtureUser, $fixturePassword): PDO {
     return PDO::connect($fixtureDsn, $fixtureUser, $fixturePassword, [

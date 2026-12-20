@@ -52,7 +52,9 @@ reference/user/organization, status, total and timestamp, and every order must
 have exactly one line with the expected sku, quantity and unit price.
 
 `HEAVY_WORLD_DSN` accepts PostgreSQL semicolon- or whitespace-separated key/value
-syntax. Runtime containers require one TCP host; Unix sockets and multi-host
+syntax for `host`/`hostaddr`, `port`, `dbname`, `user` and `password`; other
+connection options such as TLS mode are outside this phase and fail explicitly.
+Runtime containers require one TCP host or hostaddr; Unix sockets and multi-host
 failover lists are outside this phase. If the endpoint is not the default local
 `127.0.0.1:55432` service, pass `--postgres-container=<id-or-name>` naming the
 container that actually backs the endpoint. An unmanaged external database is
