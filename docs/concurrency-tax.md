@@ -119,7 +119,7 @@ End-of-workload semantic PHP heap medians in sparse-long cells are whole-worker 
 
 | connection regime | architectural reading |
 |---|---|
-| long-lived, mostly idle connections | plausible epoll regime; the mechanism evidence is favorable, but SSE/WebSocket protocol cost remains unmeasured here |
+| long-lived, mostly idle connections | watcher-level evidence favors epoll, but the server transfer still showed no stable sparse HTTP win; measure the actual protocol/runtime before choosing |
 | dense request/response work | the event backend is secondary to common application and HTTP work |
 | short-lived or high-churn connections | persistent kernel watchers can lose their waiting advantage through repeated ownership changes |
 | blocking PDO/PostgreSQL work | unresolved: another resource may serialize the application regardless of event-loop quality |
