@@ -386,9 +386,9 @@ $runLoad = static function (
         $lanes[] = ['process' => $process, 'pipes' => $pipes, 'stdout' => '', 'stderr' => '', 'exitCode' => null];
     }
 
-    $startDelayMicroseconds = (int) max(0, ($startAt / 1000 - microtime(true)) * 1_000_000);
-    if ($startDelayMicroseconds > 0) {
-        usleep($startDelayMicroseconds);
+    $baselineDelayMicroseconds = (int) max(0, (($startAt - 1) / 1000 - microtime(true)) * 1_000_000);
+    if ($baselineDelayMicroseconds > 0) {
+        usleep($baselineDelayMicroseconds);
     }
     $serverStart = $procStats($serverRootPids);
     $postgresStart = $procStats($postgresRootPids);
@@ -705,7 +705,7 @@ $artifact = [
     'startedAt' => $startedAt,
     'measurementModel' => [
         'clients' => 'closed-loop keep-alive HTTP slots outside the measured server container; synchronized lane start; exact response validation for every response',
-        'serverCpu' => 'cgroup v2 cpu.stat usage_usec for the measured runtime container, with coarse /proc jiffies retained as fallback; includes nginx and PHP-FPM for fpm-pdo',
+        'serverCpu' => 'cgroup v2 cpu.stat usage_usec for the measured runtime container, with coarse /proc jiffies retained as fallback; includes nginx and PHP-FPM for fpm-pdo; baseline is one millisecond before the synchronized load start',
         'postgresCpu' => 'cgroup v2 cpu.stat usage_usec for the shared PostgreSQL container',
         'memory' => 'cgroup memory.current plus lifetime memory.peak for fresh server containers, and peak observed process-tree RSS from 100 ms samples; PostgreSQL memory is cumulative shared-service evidence, not sample attribution',
         'topology' => 'server runtime in a Docker container on the host network; load client on host; PostgreSQL 18.7 in a separate container on the same host; mutable writes are truncated and checkpointed outside the measured window before each sample',

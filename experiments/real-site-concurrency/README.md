@@ -62,9 +62,10 @@ The load client runs on the host outside the measured server container. It uses
 closed-loop keep-alive HTTP slots with synchronized lane starts. Every response
 is validated for exact workload, sequence, product identity or write reference;
 invalid JSON, application errors, transport errors and non-200 responses fail
-the sample. CPU measurement starts at the synchronized load start. Measurement stops only
-after outstanding closed-loop requests have finished, so latency, throughput
-and server CPU cover the same work window.
+the sample. CPU measurement starts one millisecond before the synchronized load start so
+first-request work cannot precede the baseline. Measurement stops only after
+outstanding closed-loop requests have finished, so latency, throughput and
+server CPU cover the same work window.
 
 Server CPU is measured with cgroup v2 `cpu.stat usage_usec` for the runtime
 container. PostgreSQL CPU is measured separately for the database container.
