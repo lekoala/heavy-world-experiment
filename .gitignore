@@ -52,6 +52,7 @@ benchmarks/results/ci-parallel-e2e.json
 /benchmarks/results/ci-kaly-portability-static.json.next
 /benchmarks/results/ci-kaly-portability-fpm-static-control.json
 /benchmarks/results/ci-kaly-portability-fpm-static-control.json.next
+/benchmarks/results/kaly-portability-fpm-static-control-php86.json.next
 /benchmarks/results/kaly-portability-static-php86.json.next
 /benchmarks/results/kaly-portability-php86.json.next
 /benchmarks/results/real-workload-transfer-php86.json.next
