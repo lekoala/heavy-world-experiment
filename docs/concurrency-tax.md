@@ -6,7 +6,7 @@
 
 PHP 8.6 introduces `Io\Poll`, including a Linux `epoll` backend. The tempting conclusion is immediate: replace `stream_select()` with kernel-managed watchers and concurrent PHP becomes cheaper.
 
-Heavy World tested that claim in three narrowing steps rather than benchmarking frameworks directly:
+Heavy World tested that claim through successive narrowing steps rather than benchmarking frameworks directly:
 
 | phase | measured object | question |
 |---|---|---|
@@ -14,6 +14,7 @@ Heavy World tested that claim in three narrowing steps rather than benchmarking 
 | B — economics | cardinality × activity density × connection lifetime | when does persistent watcher ownership amortize? |
 | C — server transfer | a minimal Bootgly HTTP server with external clients | does the mechanism result survive a real server shape? |
 | D1 — blocking-work transfer | static/read/write/wait PostgreSQL workloads in five minimal runtimes | does an event loop alone create real application concurrency, or must database I/O itself suspend? |
+| D2 — real-workload deployment | mixed read/catalog/report/checkout traffic across worker/pool topologies | how should developers express a bounded PostgreSQL backend budget in deployment? |
 
 The answer is more useful than a winner. **Efficient waiting moves cost: away from repeated descriptor-set scans, toward watcher registration, watcher memory and connection-generation ownership.** Whether that transfer helps depends on how often connections do useful work and how long they live.
 
@@ -192,3 +193,5 @@ Detailed reports and raw artifacts:
 - [real-workload deployment report](real-workload-deployment.md) — phase-D2 practical worker/pool fan-out economics.
 
 The architectural conclusion is deliberately negative as well as positive: efficient waiting is real, but it is only one term in connection economics. **A better way to wait does not remove the cost of owning the connections that are waiting — and it does not unblock a worker whose database call never suspends.**
+
+Across the full series, the deployment lesson is equally narrow: asynchronous PHP does not make PostgreSQL work faster. It allows more independent database work to proceed without multiplying PHP processes, within the real capacity of PostgreSQL. Shared-nothing PHP is not merely obsolete overhead in that comparison: its recurring reconstruction is partly the price of temporal isolation, and persistent or concurrent runtimes must explicitly replace the isolation guarantee they remove. The detailed deployment trade-off, including worker memory/process ownership and backend fan-out, is consolidated in the [real-workload deployment report](real-workload-deployment.md).
