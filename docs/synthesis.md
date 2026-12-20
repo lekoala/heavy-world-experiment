@@ -547,6 +547,16 @@ The existing evidence does not answer every important question. The following di
 
 **Useful question:** which diagnostics should be always-on in development, CI or production, and which must remain opt-in?
 
+### Concurrency under blocking application work
+
+**Status:** motivated by the completed watcher phases; not yet measured.
+
+**Distinct mechanism:** event-loop quality versus serialization imposed by blocking application resources. The watcher experiments establish how waiting/ownership costs distribute when the HTTP work is minimal, but they do not measure what happens when PDO/PostgreSQL or another synchronous resource dominates the request lifecycle.
+
+**Why not redundant:** runtime persistence measures repeated initialization and connection lifetime; the concurrency phases measure socket-watcher economics. Neither prices the point at which a blocking resource makes event-loop quality secondary.
+
+**Useful question:** when does nonblocking I/O stop mattering because another resource imposes serialization, and which part of the application should become asynchronous — if any — before the poller is the bottleneck?
+
 ### The Delivery Tax
 
 **Distinct mechanism:** work is displaced across time and process boundaries through jobs, outboxes, retries, deduplication and polling/notifications.
