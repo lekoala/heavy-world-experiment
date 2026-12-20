@@ -14,6 +14,7 @@ $experiment = $root . '/experiments/real-site-concurrency';
 $options = getopt('', [
     'duration::', 'concurrencies::', 'workloads::', 'runtimes::', 'repetitions::',
     'pool::', 'wait-ms::', 'product-count::', 'base-port::', 'out::', 'image::', 'postgres-container::',
+    'fpm-workers::', 'bootgly-workers::', 'server-cpus::', 'suite::', 'phase::',
 ]);
 
 $durationSeconds = max(0.5, (float) ($options['duration'] ?? 2.0));
@@ -36,11 +37,19 @@ $waitMs = max(0, (int) ($options['wait-ms'] ?? 50));
 $productCount = max(1, (int) ($options['product-count'] ?? 10000));
 $out = (string) ($options['out'] ?? $root . '/benchmarks/results/real-site-concurrency.json');
 $image = (string) ($options['image'] ?? 'heavy-world-php86-real-site:1');
+$fpmWorkers = max(1, (int) ($options['fpm-workers'] ?? 1));
+$bootglyWorkers = max(1, (int) ($options['bootgly-workers'] ?? 1));
+$serverCpus = trim((string) ($options['server-cpus'] ?? ''));
+$suite = (string) ($options['suite'] ?? 'real-site-concurrency');
+$phase = (string) ($options['phase'] ?? 'phase-d1-blocking-application-work-transfer');
 
-$allowedWorkloads = ['static', 'read', 'write', 'wait'];
+$allowedWorkloads = ['static', 'read', 'write', 'wait', 'catalog', 'report', 'checkout', 'mixed'];
 $allowedRuntimes = ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'];
 if (array_diff($workloads, $allowedWorkloads) !== [] || array_diff($runtimeNames, $allowedRuntimes) !== []) {
     throw new RuntimeException('unknown workload or runtime in matrix');
+}
+if ((in_array('mixed', $workloads, true) || in_array('checkout', $workloads, true)) && $productCount < 2) {
+    throw new RuntimeException('checkout and mixed workloads require at least two products');
 }
 if (!is_dir($experiment . '/vendor')) {
     throw new RuntimeException('missing experiment vendor directory; run composer install in experiments/real-site-concurrency');
@@ -130,54 +139,116 @@ if ($productRows !== $productCount) {
 }
 
 $resetFixture = static function () use ($fixturePdo): void {
-    $fixturePdo->exec('TRUNCATE real_site.rs_orders, real_site.rs_order_lines RESTART IDENTITY CASCADE');
+    $fixturePdo->exec('TRUNCATE real_site.rs_order_lines, real_site.rs_orders, real_site.rs_products RESTART IDENTITY CASCADE');
+    $fixturePdo->exec("INSERT INTO real_site.rs_products (sku, name, price_minor, active, category, stock)
+        SELECT 'real-site-product-' || g, 'Real site product ' || g, 500 + g * 17, TRUE, g % 20, 100000 + g
+        FROM generate_series(1, 10000) g");
+    $fixturePdo->exec('ANALYZE real_site.rs_products');
     $fixturePdo->exec('CHECKPOINT');
 };
-$fixtureCounts = static function () use ($fixturePdo): array {
+$checkoutProductIds = static function (int $sequence) use ($productCount): array {
+    $first = 1 + (($sequence * 37) % $productCount);
+    $second = (($first - 1 + 4999) % $productCount) + 1;
+    if ($second === $first && $productCount > 1) {
+        $second = ($first % $productCount) + 1;
+    }
+    return [$first, $second];
+};
+$fixtureCounts = static function () use ($fixturePdo, $checkoutProductIds): array {
     $orders = $fixturePdo->query('SELECT id, reference, username, organization, status, total_minor, created_at FROM real_site.rs_orders')->fetchAll();
     $lines = $fixturePdo->query('SELECT order_id, sku, quantity, unit_price_minor FROM real_site.rs_order_lines')->fetchAll();
     $invalidOrders = 0;
     $orderIds = [];
+    $checkoutOrders = 0;
+    $expectedStockUnitsDecremented = 0;
     $expectedCreatedAt = strtotime('2026-01-01 00:00:00+00');
+    $orderExpectations = [];
     foreach ($orders as $order) {
-        $orderIds[(int) $order['id']] = true;
-        $validReference = preg_match('/-(\d+)$/', (string) $order['reference'], $matches) === 1;
-        $sequence = $validReference ? (int) $matches[1] : -1;
+        $orderId = (int) $order['id'];
+        $orderIds[$orderId] = true;
+        $validReference = preg_match('/^(checkout|rs)-.*-(\d+)$/', (string) $order['reference'], $matches) === 1;
+        $kind = $validReference ? $matches[1] : '';
+        $sequence = $validReference ? (int) $matches[2] : -1;
         $expectedUser = ($sequence % 2) === 0 ? 'user-a' : 'user-b';
         $expectedOrganization = ($sequence % 2) === 0 ? 'org-a' : 'org-b';
-        if (!$validReference
-            || $order['username'] !== $expectedUser
-            || $order['organization'] !== $expectedOrganization
-            || $order['status'] !== 'pending'
-            || (int) $order['total_minor'] !== 1234
-            || strtotime((string) $order['created_at']) !== $expectedCreatedAt) {
+        $expectedLines = [];
+        $expectedTotal = 0;
+        if ($validReference && $kind === 'rs') {
+            $expectedTotal = 1234;
+            $expectedLines = [['productId' => 1, 'quantity' => 2, 'unitPriceMinor' => 617]];
+        } elseif ($validReference && $kind === 'checkout') {
+            [$firstProduct, $secondProduct] = $checkoutProductIds($sequence);
+            $expectedLines = [
+                ['productId' => $firstProduct, 'quantity' => 1, 'unitPriceMinor' => 500 + $firstProduct * 17],
+                ['productId' => $secondProduct, 'quantity' => 2, 'unitPriceMinor' => 500 + $secondProduct * 17],
+            ];
+            usort($expectedLines, static fn(array $left, array $right): int => $left['productId'] <=> $right['productId']);
+            $expectedTotal = array_sum(array_map(static fn(array $item): int => $item['quantity'] * $item['unitPriceMinor'], $expectedLines));
+        }
+        $validOrder = $validReference
+            && $order['username'] === $expectedUser
+            && $order['organization'] === $expectedOrganization
+            && $order['status'] === 'pending'
+            && (int) $order['total_minor'] === $expectedTotal
+            && strtotime((string) $order['created_at']) === $expectedCreatedAt;
+        if (!$validOrder) {
             $invalidOrders++;
+        } else {
+            $orderExpectations[$orderId] = $expectedLines;
+            if ($kind === 'checkout') {
+                $checkoutOrders++;
+                $expectedStockUnitsDecremented += array_sum(array_column($expectedLines, 'quantity'));
+            }
         }
     }
     $invalidOrderLines = 0;
-    $lineCounts = [];
+    $linesByOrder = [];
     foreach ($lines as $line) {
         $orderId = (int) $line['order_id'];
-        $lineCounts[$orderId] = ($lineCounts[$orderId] ?? 0) + 1;
-        if (!isset($orderIds[$orderId])
-            || $line['sku'] !== 'real-site-product-1'
-            || (int) $line['quantity'] !== 2
-            || (int) $line['unit_price_minor'] !== 617) {
-            $invalidOrderLines++;
+        $linesByOrder[$orderId][] = $line;
+    }
+    $ordersWithoutExactlyExpectedLines = 0;
+    foreach ($orderExpectations as $orderId => $expectedLines) {
+        $actualLines = $linesByOrder[$orderId] ?? [];
+        if (count($actualLines) !== count($expectedLines)) {
+            $ordersWithoutExactlyExpectedLines++;
+            $invalidOrderLines += abs(count($actualLines) - count($expectedLines));
+        }
+        $actualByProduct = [];
+        foreach ($actualLines as $line) {
+            if (preg_match('/^real-site-product-(\d+)$/', (string) $line['sku'], $matches) !== 1) {
+                $invalidOrderLines++;
+                continue;
+            }
+            $actualByProduct[(int) $matches[1]] = [
+                'quantity' => (int) $line['quantity'],
+                'unitPriceMinor' => (int) $line['unit_price_minor'],
+            ];
+        }
+        foreach ($expectedLines as $expectedLine) {
+            $actual = $actualByProduct[$expectedLine['productId']] ?? null;
+            if ($actual === null
+                || $actual['quantity'] !== $expectedLine['quantity']
+                || $actual['unitPriceMinor'] !== $expectedLine['unitPriceMinor']) {
+                $invalidOrderLines++;
+            }
         }
     }
-    $ordersWithoutExactlyOneLine = 0;
-    foreach ($orderIds as $orderId => $_) {
-        if (($lineCounts[$orderId] ?? 0) !== 1) {
-            $ordersWithoutExactlyOneLine++;
+    foreach ($linesByOrder as $orderId => $orphanLines) {
+        if (!isset($orderExpectations[$orderId])) {
+            $invalidOrderLines += count($orphanLines);
         }
     }
+    $stockUnitsDecremented = (int) $fixturePdo->query('SELECT COALESCE(sum((100000 + id) - stock), 0) FROM real_site.rs_products')->fetchColumn();
     return [
         'orders' => count($orders),
         'orderLines' => count($lines),
+        'checkoutOrders' => $checkoutOrders,
         'invalidOrders' => $invalidOrders,
         'invalidOrderLines' => $invalidOrderLines,
-        'ordersWithoutExactlyOneLine' => $ordersWithoutExactlyOneLine,
+        'ordersWithoutExactlyOneLine' => $ordersWithoutExactlyExpectedLines,
+        'stockUnitsDecremented' => $stockUnitsDecremented,
+        'expectedStockUnitsDecremented' => $expectedStockUnitsDecremented,
     ];
 };
 
@@ -392,7 +463,7 @@ $latencySummary = static function (array $latencies) use ($percentile): array {
     ];
 };
 
-$startRuntime = static function (string $runtime, int $port, int $workers, int $pool) use ($root, $image, $runCommand, $runtimeDbHost, $runtimeDbPort, $runtimeDbName, $fixtureUser, $fixturePassword): array {
+$startRuntime = static function (string $runtime, int $port, int $workers, int $pool) use ($root, $image, $runCommand, $serverCpus, $runtimeDbHost, $runtimeDbPort, $runtimeDbName, $fixtureUser, $fixturePassword): array {
     $startedAtUnix = microtime(true);
     $name = 'hw-real-site-' . bin2hex(random_bytes(6));
     $envValues = [
@@ -423,6 +494,9 @@ $startRuntime = static function (string $runtime, int $port, int $workers, int $
         '--env-file', $envFile,
         '-v', $root . ':/app', '-w', '/app/experiments/real-site-concurrency', $image,
     ];
+    if ($serverCpus !== '') {
+        array_splice($command, 5, 0, ['--cpus', $serverCpus]);
+    }
     $runtimeCommand = match ($runtime) {
         'fpm-pdo' => ['php', 'servers/fpm-runtime.php', '--port=' . $port, '--workers=' . $workers],
         'bootgly-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/bootgly.php', '--port=' . $port, '--workers=' . $workers],
@@ -592,6 +666,7 @@ $runLoad = static function (
     $transportErrors = 0;
     $invalidResponses = 0;
     $applicationErrors = 0;
+    $successfulCheckouts = 0;
     $responseBytes = 0;
     $clientCpuMilliseconds = 0.0;
     $maxLaneCpuUtilization = 0.0;
@@ -610,6 +685,7 @@ $runLoad = static function (
         $transportErrors += (int) $result['transportErrors'];
         $invalidResponses += (int) $result['invalidResponses'];
         $applicationErrors += (int) $result['applicationErrors'];
+        $successfulCheckouts += (int) ($result['successfulCheckouts'] ?? 0);
         $responseBytes += (int) $result['responseBytes'];
         $clientCpuMilliseconds += (float) $result['clientCpuMilliseconds'];
         $maxLaneCpuUtilization = max($maxLaneCpuUtilization, (float) $result['clientCpuUtilizationPercent']);
@@ -631,6 +707,7 @@ $runLoad = static function (
         'transportErrors' => $transportErrors,
         'invalidResponses' => $invalidResponses,
         'applicationErrors' => $applicationErrors,
+        'successfulCheckouts' => $successfulCheckouts,
         'statusHistogram' => $statusHistogram,
         'responseBytes' => $responseBytes,
         'wallSeconds' => $wallSeconds,
@@ -738,7 +815,12 @@ foreach (range(1, $repetitions) as $repetition) {
                 $failure = null;
                 $logs = '';
                 try {
-                    $started = $startRuntime($runtime, $port, 1, $pool);
+                    $workerCount = match ($runtime) {
+                        'fpm-pdo' => $fpmWorkers,
+                        'bootgly-pdo' => $bootglyWorkers,
+                        default => 1,
+                    };
+                    $started = $startRuntime($runtime, $port, $workerCount, $pool);
                     try {
                         $waitReady($port);
                         $runLoad($port, $workload, $cell . '-warmup', $concurrency, 0.35, [$started['rootPid']], [$postgresRootPid], $procStats, $started['container'], $postgresContainer, true);
@@ -746,15 +828,23 @@ foreach (range(1, $repetitions) as $repetition) {
 
                         $load = $runLoad($port, $workload, $cell, $concurrency, $durationSeconds, [$started['rootPid']], [$postgresRootPid], $procStats, $started['container'], $postgresContainer);
                         $details = $treeDetails([$started['rootPid']]);
-                        $architecture = $architectureChecks($runtime, $details, 1);
+                        $architecture = $architectureChecks($runtime, $details, $workerCount);
                         $counts = $fixtureCounts();
                         $connections = $databaseConnections((float) $started['startedAtUnix']);
-                        $expectedWriteRows = $workload === 'write' ? $load['successfulRequests'] : 0;
+                        $expectedWriteRows = match ($workload) {
+                            'write' => $load['successfulRequests'],
+                            'checkout', 'mixed' => $load['successfulCheckouts'],
+                            default => 0,
+                        };
+                        $expectedLinesPerOrder = $workload === 'write' ? 1 : (in_array($workload, ['checkout', 'mixed'], true) ? 2 : 0);
+                        $expectedStockUnits = in_array($workload, ['checkout', 'mixed'], true) ? 3 * $load['successfulCheckouts'] : 0;
                         $externalExact = $counts['orders'] === $expectedWriteRows
-                            && $counts['orderLines'] === $expectedWriteRows
+                            && $counts['orderLines'] === $expectedWriteRows * $expectedLinesPerOrder
                             && $counts['invalidOrders'] === 0
                             && $counts['invalidOrderLines'] === 0
-                            && $counts['ordersWithoutExactlyOneLine'] === 0;
+                            && $counts['ordersWithoutExactlyOneLine'] === 0
+                            && $counts['stockUnitsDecremented'] === $expectedStockUnits
+                            && $counts['expectedStockUnitsDecremented'] === $expectedStockUnits;
                         $onlyHttp200 = count($load['statusHistogram']) === 1 && array_key_exists('200', $load['statusHistogram']);
                         $responsesExact = $load['completedRequests'] > 0
                             && $load['completedRequests'] === $load['successfulRequests']
@@ -771,7 +861,7 @@ foreach (range(1, $repetitions) as $repetition) {
                             'repetition' => $repetition,
                             'port' => $port,
                             'poolWidth' => in_array($runtime, ['amphp-kinetis', 'hibla'], true) ? $pool : null,
-                            'phpWorkers' => 1,
+                            'phpWorkers' => $workerCount,
                             'correct' => $responsesExact && $externalExact && $architectureExact,
                             'validation' => [
                                 'responsesExact' => $responsesExact,
@@ -816,7 +906,7 @@ foreach (range(1, $repetitions) as $repetition) {
                         'repetition' => $repetition,
                         'port' => $port,
                         'poolWidth' => in_array($runtime, ['amphp-kinetis', 'hibla'], true) ? $pool : null,
-                        'phpWorkers' => 1,
+                        'phpWorkers' => $workerCount,
                         'correct' => false,
                         'failure' => $failure,
                     ];
@@ -832,8 +922,8 @@ foreach (range(1, $repetitions) as $repetition) {
 }
 
 $artifact = [
-    'suite' => 'real-site-concurrency',
-    'phase' => 'phase-d1-blocking-application-work-transfer',
+    'suite' => $suite,
+    'phase' => $phase,
     'generatedAt' => gmdate(DATE_ATOM),
     'startedAt' => $startedAt,
     'measurementModel' => [
@@ -841,7 +931,7 @@ $artifact = [
         'serverCpu' => 'cgroup v2 cpu.stat usage_usec for the measured runtime container, with coarse /proc jiffies retained as fallback; includes nginx and PHP-FPM for fpm-pdo; baseline is one millisecond before the synchronized load start',
         'postgresCpu' => 'cgroup v2 cpu.stat usage_usec for the shared PostgreSQL container',
         'memory' => 'cgroup memory.current plus lifetime memory.peak for fresh server containers, and peak observed process-tree RSS from 100 ms samples; PostgreSQL memory is cumulative shared-service evidence, not sample attribution',
-        'topology' => 'server runtime in a Docker container on the host network; load client on host; PostgreSQL 18.7 in a separate container on the same host; mutable writes are truncated and checkpointed outside the measured window before each sample',
+        'topology' => 'server runtime in a Docker container on the host network; load client on host; PostgreSQL 18.7 in a separate container on the same host; mutable writes are truncated, product stock/catalog rows are rebuilt deterministically, statistics are analyzed and a checkpoint is taken outside the measured window before each sample',
         'pdoConnectionReuse' => 'database workloads reuse one PDO object in persistent workers; php-fpm uses PDO persistent connections so connection establishment is outside the measured per-request mechanism; static responses do not open PDO',
     ],
     'environment' => [
@@ -862,13 +952,20 @@ $artifact = [
         'concurrencies' => $concurrencies,
         'durationSeconds' => $durationSeconds,
         'repetitions' => $repetitions,
-        'phpWorkers' => 1,
+        'phpWorkers' => ['fpm-pdo' => $fpmWorkers, 'bootgly-pdo' => $bootglyWorkers, 'amphp-pdo' => 1, 'amphp-kinetis' => 1, 'hibla' => 1],
+        'serverCpus' => $serverCpus === '' ? null : $serverCpus,
         'asyncPoolWidth' => $pool,
         'basePort' => $basePort,
         'waitMs' => $waitMs,
         'productCount' => $productCount,
         'writeStatementsPerRequest' => 2,
         'transactionControlStatementsPerWrite' => 2,
+        'checkoutStatementsPerRequest' => 5,
+        'transactionControlStatementsPerCheckout' => 2,
+        'mixedRequestDistribution' => ['read' => 60, 'catalog' => 20, 'report' => 10, 'checkout' => 10],
+        'catalogRowsPerResponse' => 20,
+        'reportRowsPerResponse' => 20,
+        'checkoutLinesPerOrder' => 2,
         'amphpTcpNoDelay' => true,
         'hiblaStatementCache' => true,
         'cliOpcacheEnabled' => true,

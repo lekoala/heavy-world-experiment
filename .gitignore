@@ -41,6 +41,9 @@ benchmarks/results/ci-parallel-e2e.json
 /benchmarks/results/ci-real-site-concurrency.json
 /benchmarks/results/ci-real-site-concurrency.json.next
 /benchmarks/results/real-site-concurrency-php86.json.next
+/benchmarks/results/ci-real-workload-transfer.json
+/benchmarks/results/ci-real-workload-transfer.json.next
+/benchmarks/results/real-workload-transfer-php86.json.next
 /benchmarks/results/ci-di-transfer-cost.json
 /experiments/di-transfer/sources/
 /experiments/tpl-transfer/sources/

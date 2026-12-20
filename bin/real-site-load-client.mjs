@@ -27,27 +27,72 @@ let transportErrors = 0;
 let invalidResponses = 0;
 let applicationErrors = 0;
 let responseBytes = 0;
+let successfulCheckouts = 0;
+const workloadCounts = {};
 
 function requestIndex(sequenceNumber) {
   return 1 + (sequenceNumber % productCount);
 }
 
-function referenceFor(index) {
-  return `rs-${cellId}-${index}`;
+function endpointFor(index) {
+  if (workload !== 'mixed') return workload;
+  const bucket = index % 100;
+  if (bucket < 60) return 'read';
+  if (bucket < 80) return 'catalog';
+  if (bucket < 90) return 'report';
+  return 'checkout';
+}
+
+function referenceFor(index, endpoint = endpointFor(index)) {
+  return `${endpoint === 'checkout' ? 'checkout' : 'rs'}-${cellId}-${index}`;
+}
+
+function checkoutProductIds(index) {
+  const first = 1 + ((index * 37) % productCount);
+  let second = ((first - 1 + 4999) % productCount) + 1;
+  if (second === first && productCount > 1) second = (first % productCount) + 1;
+  return [first, second];
+}
+
+function expectedCatalogRows(index) {
+  const category = index % 20;
+  const rows = [];
+  const first = category === 0 ? 20 : category;
+  for (let id = first; id <= productCount && rows.length < 20; id += 20) {
+    rows.push({ id, sku: `real-site-product-${id}`, name: `Real site product ${id}`, price_minor: 500 + id * 17 });
+  }
+  return rows;
+}
+
+function expectedReportRows() {
+  const rows = Array.from({ length: 20 }, (_, category) => ({ category, products: 0, valueMinor: 0 }));
+  for (let id = 1; id <= productCount; id++) {
+    const row = rows[id % 20];
+    row.products++;
+    row.valueMinor += 500 + id * 17;
+  }
+  return rows;
 }
 
 function urlFor(index) {
+  const endpoint = endpointFor(index);
   const params = new URLSearchParams({ seq: String(index) });
-  if (workload === 'read' || workload === 'wait') {
+  if (endpoint === 'read' || endpoint === 'wait') {
     params.set('id', String(requestIndex(index)));
   }
-  if (workload === 'wait') {
+  if (endpoint === 'wait') {
     params.set('ms', String(waitMs));
   }
-  if (workload === 'write') {
-    params.set('ref', referenceFor(index));
+  if (endpoint === 'catalog') {
+    params.set('category', String(index % 20));
   }
-  return `http://127.0.0.1:${port}/${workload}?${params}`;
+  if (endpoint === 'write' || endpoint === 'checkout') {
+    params.set('ref', referenceFor(index, endpoint));
+  }
+  if (endpoint === 'checkout') {
+    params.set('count', String(productCount));
+  }
+  return `http://127.0.0.1:${port}/${endpoint}?${params}`;
 }
 
 function numeric(value) {
@@ -65,12 +110,13 @@ function validate(body, index) {
   }
   if (!decoded || typeof decoded !== 'object') return 'non-object-json';
   if ('error' in decoded) return 'application-error';
-  if (decoded.workload !== workload) return 'workload-mismatch';
+  const endpoint = endpointFor(index);
+  if (decoded.workload !== endpoint) return 'workload-mismatch';
   if (numeric(decoded.sequence) !== index) return 'sequence-mismatch';
 
-  if (workload === 'static') return null;
+  if (endpoint === 'static') return null;
 
-  if (workload === 'read' || workload === 'wait') {
+  if (endpoint === 'read' || endpoint === 'wait') {
     const id = requestIndex(index);
     const row = decoded.row;
     if (!row || typeof row !== 'object') return 'missing-row';
@@ -78,13 +124,67 @@ function validate(body, index) {
     if (row.sku !== `real-site-product-${id}`) return 'row-sku-mismatch';
     if (row.name !== `Real site product ${id}`) return 'row-name-mismatch';
     if (numeric(row.price_minor) !== 500 + id * 17) return 'row-price-mismatch';
-    if (workload === 'wait' && numeric(decoded.waitMs) !== waitMs) return 'wait-ms-mismatch';
+    if (endpoint === 'wait' && numeric(decoded.waitMs) !== waitMs) return 'wait-ms-mismatch';
     return null;
   }
 
-  if (workload === 'write') {
-    if (decoded.reference !== referenceFor(index)) return 'reference-mismatch';
+  if (endpoint === 'catalog') {
+    const expected = expectedCatalogRows(index);
+    const rows = decoded.rows;
+    if (!Array.isArray(rows) || rows.length !== expected.length) return 'catalog-rows-mismatch';
+    for (let position = 0; position < expected.length; position++) {
+      const row = rows[position];
+      const want = expected[position];
+      if (!row || typeof row !== 'object') return 'catalog-row-missing';
+      if (numeric(row.id) !== want.id) return 'catalog-row-id-mismatch';
+      if (row.sku !== want.sku) return 'catalog-row-sku-mismatch';
+      if (row.name !== want.name) return 'catalog-row-name-mismatch';
+      if (numeric(row.price_minor) !== want.price_minor) return 'catalog-row-price-mismatch';
+    }
+    return null;
+  }
+
+  if (endpoint === 'report') {
+    const expected = expectedReportRows();
+    const rows = decoded.rows;
+    if (!Array.isArray(rows) || rows.length !== expected.length) return 'report-rows-mismatch';
+    for (let position = 0; position < expected.length; position++) {
+      const row = rows[position];
+      const want = expected[position];
+      if (!row || typeof row !== 'object') return 'report-row-missing';
+      if (numeric(row.category) !== want.category) return 'report-category-mismatch';
+      if (numeric(row.products) !== want.products) return 'report-products-mismatch';
+      if (numeric(row.valueMinor) !== want.valueMinor) return 'report-value-mismatch';
+    }
+    return null;
+  }
+
+  if (endpoint === 'write') {
+    if (decoded.reference !== referenceFor(index, endpoint)) return 'reference-mismatch';
     if (!(numeric(decoded.orderId) > 0)) return 'order-id-mismatch';
+    return null;
+  }
+
+  if (endpoint === 'checkout') {
+    if (decoded.reference !== referenceFor(index, endpoint)) return 'reference-mismatch';
+    if (!(numeric(decoded.orderId) > 0)) return 'order-id-mismatch';
+    const [first, second] = checkoutProductIds(index);
+    const expectedItems = [
+      { productId: first, quantity: 1, unitPriceMinor: 500 + first * 17 },
+      { productId: second, quantity: 2, unitPriceMinor: 500 + second * 17 },
+    ].sort((left, right) => left.productId - right.productId);
+    const expectedTotal = expectedItems.reduce((total, item) => total + item.quantity * item.unitPriceMinor, 0);
+    if (numeric(decoded.totalMinor) !== expectedTotal) return 'checkout-total-mismatch';
+    const items = decoded.items;
+    if (!Array.isArray(items) || items.length !== expectedItems.length) return 'checkout-items-mismatch';
+    for (let position = 0; position < expectedItems.length; position++) {
+      const item = items[position];
+      const want = expectedItems[position];
+      if (!item || typeof item !== 'object') return 'checkout-item-missing';
+      if (numeric(item.productId) !== want.productId) return 'checkout-product-mismatch';
+      if (numeric(item.quantity) !== want.quantity) return 'checkout-quantity-mismatch';
+      if (numeric(item.unitPriceMinor) !== want.unitPriceMinor) return 'checkout-price-mismatch';
+    }
     return null;
   }
 
@@ -144,6 +244,9 @@ function record(latencyMs, status, body, transportFailed, index) {
     return;
   }
   successful++;
+  const endpoint = endpointFor(index);
+  workloadCounts[endpoint] = (workloadCounts[endpoint] || 0) + 1;
+  if (endpoint === 'checkout') successfulCheckouts++;
 }
 
 if (startAtUnixMs > Date.now()) {
@@ -185,6 +288,8 @@ process.stdout.write(`${JSON.stringify({
   transportErrors,
   invalidResponses,
   applicationErrors,
+  successfulCheckouts,
+  workloadCounts,
   statusHistogram: sortedHistogram,
   responseBytes,
   startedAtUnixMs: startedUnixMs,

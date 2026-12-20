@@ -56,6 +56,65 @@ $handle = static function (string $workload, array $query) use ($db): array {
         }
         return $payload;
     }
+    if ($workload === 'catalog') {
+        $result = await($db->query('SELECT id, sku, name, price_minor FROM real_site.rs_products WHERE active AND category = ? ORDER BY price_minor, id LIMIT 20', [((int) ($query['category'] ?? 0)) % 20]));
+        $rows = [];
+        foreach ($result->fetchAll() as $row) {
+            $rows[] = realSiteNormalizeProductRow($row);
+        }
+        return ['workload' => 'catalog', 'sequence' => $sequence, 'rows' => $rows];
+    }
+    if ($workload === 'report') {
+        $result = await($db->query('SELECT category, count(*) AS products, sum(price_minor) AS value_minor FROM real_site.rs_products WHERE active GROUP BY category ORDER BY category'));
+        $rows = [];
+        foreach ($result->fetchAll() as $row) {
+            $rows[] = ['category' => (int) $row['category'], 'products' => (int) $row['products'], 'valueMinor' => (int) $row['value_minor']];
+        }
+        return ['workload' => 'report', 'sequence' => $sequence, 'rows' => $rows];
+    }
+    if ($workload === 'checkout') {
+        $reference = (string) ($query['ref'] ?? '');
+        if ($reference === '') {
+            throw new InvalidArgumentException('missing checkout reference');
+        }
+        $productCount = max(2, (int) ($query['count'] ?? 10000));
+        [$firstProduct, $secondProduct] = realSiteCheckoutProductIds($sequence, $productCount);
+        $username = ($sequence % 2) === 0 ? 'user-a' : 'user-b';
+        $organization = ($sequence % 2) === 0 ? 'org-a' : 'org-b';
+        $result = await($db->transaction(static function ($transaction) use ($reference, $username, $organization, $firstProduct, $secondProduct) {
+            $selected = await($transaction->query('SELECT id, price_minor FROM real_site.rs_products WHERE id IN (?,?)', [$firstProduct, $secondProduct]));
+            $prices = [];
+            foreach ($selected->fetchAll() as $row) {
+                $prices[(int) $row['id']] = (int) $row['price_minor'];
+            }
+            if (!isset($prices[$firstProduct], $prices[$secondProduct])) {
+                throw new RuntimeException('missing checkout product');
+            }
+            $items = [
+                ['productId' => $firstProduct, 'quantity' => 1, 'unitPriceMinor' => $prices[$firstProduct]],
+                ['productId' => $secondProduct, 'quantity' => 2, 'unitPriceMinor' => $prices[$secondProduct]],
+            ];
+            usort($items, static fn(array $left, array $right): int => $left['productId'] <=> $right['productId']);
+            $total = array_sum(array_map(static fn(array $item): int => $item['quantity'] * $item['unitPriceMinor'], $items));
+            $row = await($transaction->fetchOne(
+                'INSERT INTO real_site.rs_orders (reference, username, organization, status, total_minor, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id',
+                [$reference, $username, $organization, 'pending', $total, '2026-01-01 00:00:00+00'],
+            ));
+            $orderId = (int) ($row['id'] ?? 0);
+            await($transaction->execute(
+                'INSERT INTO real_site.rs_order_lines (order_id, sku, quantity, unit_price_minor) VALUES (?, ?, ?, ?), (?, ?, ?, ?)',
+                [
+                    $orderId, 'real-site-product-' . $items[0]['productId'], $items[0]['quantity'], $items[0]['unitPriceMinor'],
+                    $orderId, 'real-site-product-' . $items[1]['productId'], $items[1]['quantity'], $items[1]['unitPriceMinor'],
+                ],
+            ));
+            foreach ($items as $item) {
+                await($transaction->execute('UPDATE real_site.rs_products SET stock = stock - ? WHERE id = ?', [$item['quantity'], $item['productId']]));
+            }
+            return ['orderId' => $orderId, 'reference' => $reference, 'totalMinor' => $total, 'items' => $items];
+        }));
+        return ['workload' => 'checkout', 'sequence' => $sequence] + $result;
+    }
     if ($workload === 'write') {
         $reference = (string) ($query['ref'] ?? '');
         if ($reference === '') {
