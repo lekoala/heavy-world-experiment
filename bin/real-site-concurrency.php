@@ -51,7 +51,11 @@ $explicitWorkerCount = static function (string $runtime): ?int {
     if (preg_match('/@(\d+)$/', $runtime, $matches) !== 1) {
         return null;
     }
-    return max(1, (int) $matches[1]);
+    $workers = (int) $matches[1];
+    if ($workers < 1) {
+        throw new RuntimeException('runtime worker count override must be positive');
+    }
+    return $workers;
 };
 $allowedRuntimes = ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla'];
 $invalidRuntimes = array_filter($runtimeNames, static function (string $runtime) use ($allowedRuntimes, $baseRuntimeName, $explicitWorkerCount): bool {
@@ -66,6 +70,9 @@ if (array_diff($workloads, $allowedWorkloads) !== [] || $invalidRuntimes !== [])
 }
 if ((in_array('mixed', $workloads, true) || in_array('checkout', $workloads, true)) && $productCount < 2) {
     throw new RuntimeException('checkout and mixed workloads require at least two products');
+}
+if ($serverCpus !== '' && (!is_numeric($serverCpus) || (float) $serverCpus <= 0)) {
+    throw new RuntimeException('--server-cpus must be a positive CPU quota');
 }
 if (!is_dir($experiment . '/vendor')) {
     throw new RuntimeException('missing experiment vendor directory; run composer install in experiments/real-site-concurrency');

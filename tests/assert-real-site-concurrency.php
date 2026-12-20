@@ -59,8 +59,13 @@ if ($suite === 'real-workload-transfer') {
         rsAssert(($configuredWorkers[$runtime] ?? null) === 32, $runtime . ' worker budget is not thirty-two', $failures);
     }
     rsAssert(($config['serverCpus'] ?? null) === '1', 'server CPU budget is not one core', $failures);
+    rsAssert(($config['mixedRequestDistribution'] ?? null) === ['read' => 60, 'catalog' => 20, 'report' => 10, 'checkout' => 10], 'mixed workload distribution mismatch', $failures);
+    rsAssert(($config['checkoutStatementsPerRequest'] ?? null) === 5, 'checkout statement count mismatch', $failures);
+    rsAssert(($config['checkoutLinesPerOrder'] ?? null) === 2, 'checkout line cardinality mismatch', $failures);
+} elseif (is_array($configuredWorkers)) {
+    rsAssert(array_values(array_unique(array_map('intval', $configuredWorkers))) === [1], 'PHP worker count is not exactly one', $failures);
 } else {
-    rsAssert(array_values(array_unique(array_map('intval', is_array($configuredWorkers) ? $configuredWorkers : []))) === [1], 'PHP worker count is not exactly one', $failures);
+    rsAssert($configuredWorkers === 1, 'legacy PHP worker count is not exactly one', $failures);
 }
 rsAssert(($config['writeStatementsPerRequest'] ?? null) === 2, 'write statement count mismatch', $failures);
 rsAssert(($config['amphpTcpNoDelay'] ?? null) === true, 'amphp TCP_NODELAY configuration missing', $failures);
