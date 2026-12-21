@@ -72,13 +72,15 @@ Runtime profiling also revealed additional redundant work, leading to further im
 
 **What changes when the application survives across requests?**
 
-Persistent runtimes remove repeated application composition and repeated PostgreSQL connection establishment, but they do not remove the cost or ownership of the work itself. These lifetime mechanisms are separable: in the small connection-bound application, reusing the connection while still rebuilding the application captures nearly all measured SQL-touching latency reduction. Persistent PDO under PHP-FPM likewise reused one PostgreSQL backend across a measured request sequence, but without persisting the application object graph or removing session-state obligations.
+Persistent runtimes can remove repeated application composition; repeated PostgreSQL connection establishment disappears only when connection lifetime is also made persistent. Neither removes the cost or ownership of the work itself. These lifetime mechanisms are separable: in the small connection-bound application, reusing the connection while still rebuilding the application captures nearly all measured SQL-touching latency reduction. Persistent PDO under PHP-FPM likewise reused one PostgreSQL backend across a measured request sequence, but without persisting the application object graph or removing session-state obligations.
 
 Persistence also changes the correctness contract. User identity, permissions, cache entries, event buffers, callbacks, static state and open SQL transactions verifiably leak across requests when no lifecycle boundary cleans them. A fast persistent implementation without cleanup is therefore invalid, not merely risky. A failed reset must both refuse further presumed-safe reuse and let the real supervisor replace the retired worker.
 
 Compiled dependency injection also changes role: it remains useful for cold starts and reconstructed containers, but a hot persistent container removes the repeated container build/resolution pass from the steady-state hot path for direct, dynamic and compiled variants alike. Continuous-load saturation adds the missing boundary: the benefit nearly disappears for an already-cheap minimal object graph, becomes large when reconstruction repeatedly pays PostgreSQL connection or process startup, and is compressed again when real transaction work dominates the persistent response.
 
-**Lesson:** Reuse only what has a safe lifetime. Make request context, transaction ownership, reset behavior and worker replacement explicit.
+The Kaly deferred-construction probe adds the necessary negative result inside shared-nothing PHP-FPM. After OPcache and authoritative classmaps, the static controller is negligible; boot and composition reconstruction dominate. Closure factories and native lazy proxies reduce boot cost only when conditional capabilities remain unused. When a view is actually rendered, construction moves into `handle()` and total CPU regresses. Deferred work is not eliminated work: immutable composition descriptions may be prepared, but mutable request state cannot be shared.
+
+**Lesson:** Reuse only what has a safe lifetime. Make request context, transaction ownership, reset behavior and worker replacement explicit, and do not confuse deferred construction with eliminated work.
 
 [Runtime shift experiment](runtime-shift.md)
 
@@ -94,7 +96,7 @@ The blocking-work transfer then separates runtime shape from database mechanism.
 
 The real-workload deployment transfer completes the practical comparison: blocking PDO can also obtain database fan-out through multiple workers, but those workers own memory and processes. Fiber-native pools reduce PHP process ownership for the same nominal fan-out; they do not remove the PostgreSQL cost. The deployment decision is therefore how to express a bounded database-backend budget — conventional workers/replicas or a capped Fiber pool — not whether “async” is universally faster. Shared-nothing PHP is not merely obsolete overhead either: its recurring reconstruction is also the price of temporal isolation, which persistent runtimes must replace explicitly.
 
-The Kaly portability experiment removes the remaining “but a real framework” objection inside its small measured perimeter. Identical controller/repository code ran in PHP-FPM/PDO, Hibla/PDO and Hibla/Hibla PostgreSQL without making controllers asynchronous or modifying Kaly. Fiber-native PostgreSQL still multiplied mixed-workload throughput inside the framework, while a static control exposed the honest cost: persistent Kaly dispatch used about twice the direct-server PHP CPU per request, and repeated PHP-FPM application reconstruction cost far more than either. The framework does not need to become asynchronous; the execution-model knowledge must remain in narrow runtime/database adapters.
+The Kaly portability experiment removes the remaining “but a real framework” objection inside its small measured perimeter. Identical controller/repository code ran in PHP-FPM/PDO, Hibla/PDO and Hibla/Hibla PostgreSQL without making controllers asynchronous or modifying Kaly. Fiber-native PostgreSQL still multiplied mixed-workload throughput inside the framework, while a static control exposed the honest cost: persistent Kaly dispatch used about twice the direct-server PHP CPU per request in the measured Hibla/PSR-7 bridge, and repeated PHP-FPM application reconstruction cost far more than either. The framework does not need to become asynchronous; the execution-model knowledge must remain in narrow runtime/database adapters.
 
 A follow-up prototype shows that PHP 8.6's native `Io\Poll` is sufficient for a small internal HTTP/1.1 adapter around the same Kaly application — 408 experiment-local lines passing correctness smokes — while deliberately leaving robust production protocol hardening, timeout policy, streaming, TLS and Fiber/database concurrency outside the result. The controlled same-application comparison then makes the economics precise through three conclusions:
 
@@ -173,25 +175,6 @@ The probe also demonstrates the fidelity trap: workload rankings survived instru
 
 [Observation tax public report](observation-tax.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md)
 
-## From cost dimensions to boundary alignment
-
-The early experiments grouped execution cost into four dimensions: lifecycle, volume, repetition and transfer. Later phases showed that these dimensions are useful but insufficient. Coordination, representation, guarantees and observation cross them rather than fitting neatly inside them.
-
-The more robust reading is **boundary alignment**: align the boundary at which work happens with the lifetime of its inputs, the granularity of demand, the consumer's actual contract, the owner of the guarantee and the coordination it imposes on others.
-
-| Boundary | Practical question | Heavy World example |
-| --- | --- | --- |
-| Lifetime | How long may this object, connection, cache entry or fixture live? | rebuilding 57 fixture worlds versus one correctly isolated reference world; socket watchers amortized only across sufficiently long-lived connection generations |
-| Volume and granularity | How much work is demanded, and at what granularity? | 302 versus 4 SQL queries; item-level versus list-level template partials |
-| Placement | Where does work naturally belong? | initialization moved out of the persistent-request hot path; validation moved to the trust boundary |
-| Consumer contract | What shape and precision does the consumer actually need? | detailed entity graphs versus view-specific summary projections |
-| Guarantee ownership | Who establishes the invariant, where, and for how long? | mutable-array guarantees lost after post-boundary mutation versus readonly validated DTOs |
-| Coordination | Whom does the operation make wait? | lock-held application work reducing contended business goodput |
-| Observation | What evidence is collected, retained and exported? | counters, fingerprints and retained events with different cost/fidelity trade-offs |
-| Evidence scope | What does this validation actually authorize? | editing-loop probes batched at constant revision versus integration proof; advisory prioritization that never selects |
-
-These boundaries overlap. The table is not a new classification system to memorize; it is a checklist for finding where apparently separate taxes come from.
-
 ## Phase VIII — Validation Economics
 
 **What does it cost to obtain sufficient validation evidence in the editing loop?**
@@ -207,6 +190,26 @@ Persistence cannot span code revisions of the classes it has loaded — between 
 **Lesson:** In the editing loop, batch validation work inside one prepared process at constant revision; treat targeted selection as a prioritization instrument whose misses are invisible until integration; and let static analysis explain why validation is relevant — never decide that it is unnecessary.
 
 [Validation economics public report](validation-economics.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md)
+
+## From cost dimensions to boundary alignment
+
+The early experiments grouped execution cost into four dimensions: lifecycle, volume, repetition and transfer. Later phases showed that these dimensions are useful but insufficient. Coordination, representation, guarantees and observation cross them rather than fitting neatly inside them.
+
+The more robust reading is **boundary alignment**: align the boundary at which work happens with the lifetime of its inputs, the granularity of demand, the consumer's actual contract, the owner of the guarantee and the coordination it imposes on others.
+
+| Boundary | Practical question | Heavy World example |
+| --- | --- | --- |
+| Lifetime | How long may this object, connection, cache entry or fixture live? | rebuilding 57 fixture worlds versus one correctly isolated reference world; socket watchers amortized only across sufficiently long-lived connection generations |
+| Volume and granularity | How much work is demanded, and at what granularity? | 302 versus 4 SQL queries; item-level versus list-level template partials |
+| Placement | Where does work naturally belong? | initialization moved out of the persistent-request hot path; validation moved to the trust boundary |
+| Consumer contract | What shape and precision does the consumer actually need? | detailed entity graphs versus view-specific summary projections |
+| Guarantee ownership | Who establishes the invariant, where, and for how long? | mutable-array guarantees lost after post-boundary mutation versus readonly validated DTOs |
+| Coordination | Whom does the operation make wait? | lock-held application work reducing contended business goodput |
+| Concurrency ownership | Which worker, process, database backend or suspension mechanism pays for overlap? | one blocking executor stays near 19 rps in the controlled PDO wait; four workers overlap it by owning four backends |
+| Observation | What evidence is collected, retained and exported? | counters, fingerprints and retained events with different cost/fidelity trade-offs |
+| Evidence scope | What does this validation actually authorize? | editing-loop probes batched at constant revision versus integration proof; advisory prioritization that never selects |
+
+These boundaries overlap. The table is not a new classification system to memorize; it is a checklist for finding where apparently separate taxes come from.
 
 ## A practical optimization methodology
 
@@ -247,4 +250,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Concurrency tax](concurrency-tax.md) · [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) · [Rigor tax prototype](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) · [Phase VII representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) · [Observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md) · [Validation economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md) · [Raw evidence](https://github.com/lekoala/heavy-world-experiment/tree/main/benchmarks/results)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Concurrency tax](concurrency-tax.md) · [Real-workload deployment](real-workload-deployment.md) · [Application portability](application-portability.md) · [Native runtime economics](native-runtime-economics.md) · [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) · [Rigor tax prototype](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) · [Phase VII representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) · [Observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md) · [Validation economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md) · [Raw evidence](https://github.com/lekoala/heavy-world-experiment/tree/main/benchmarks/results)
