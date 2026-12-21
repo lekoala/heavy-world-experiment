@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-$options = getopt('', ['port::', 'workers::']);
+$options = getopt('', ['port::', 'workers::', 'script::']);
 $port = (int) ($options['port'] ?? 0);
 $workers = max(1, (int) ($options['workers'] ?? 1));
 if ($port <= 0 || $port > 65535) {
@@ -44,7 +44,12 @@ php_admin_value[opcache.jit] = disable
 php_admin_value[error_log] = {$runDir}/php-error.log
 CONF;
 
-$script = $root . '/servers/fpm.php';
+$scriptOption = trim((string) ($options['script'] ?? ''));
+$script = $scriptOption === '' ? $root . '/servers/fpm.php' : (str_starts_with($scriptOption, '/') ? $scriptOption : $root . '/' . $scriptOption);
+if (!is_file($script)) {
+    fwrite(STDERR, 'front controller not found: ' . $script . PHP_EOL);
+    exit(2);
+}
 $nginxConfig = <<<CONF
 user www-data;
 worker_processes 1;

@@ -1,0 +1,1196 @@
+{
+    "_readme": [
+        "This file locks the dependencies of your project to a known state",
+        "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
+        "This file is @generated automatically"
+    ],
+    "content-hash": "d5ee5f3dc78513e27e307516fa555c2a",
+    "packages": [
+        {
+            "name": "hiblaphp/async",
+            "version": "1.0.0-beta.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hiblaphp/async.git",
+                "reference": "3bf18fe7620c0cdb45dcf3c3fbb7d87db2095a47"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/hiblaphp/async/zipball/3bf18fe7620c0cdb45dcf3c3fbb7d87db2095a47",
+                "reference": "3bf18fe7620c0cdb45dcf3c3fbb7d87db2095a47",
+                "shasum": ""
+            },
+            "require": {
+                "hiblaphp/cancellation": "^1.0",
+                "hiblaphp/event-loop": "^1.0",
+                "hiblaphp/promise": "^1.0",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.25",
+                "pestphp/pest": "^4.0",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.0"
+            },
+            "type": "library",
+            "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
+                "psr-4": {
+                    "Hibla\\Async\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Reymart A. Calicdan"
+                }
+            ],
+            "description": "async/await implementation with structured concurrency.",
+            "support": {
+                "issues": "https://github.com/hiblaphp/async/issues",
+                "source": "https://github.com/hiblaphp/async/tree/1.0.0-beta.2"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/hiblaphp",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/rcalicdan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-07-11T13:12:52+00:00",
+            "published-time": "2026-07-11T13:21:05+00:00"
+        },
+        {
+            "name": "hiblaphp/cache",
+            "version": "1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hiblaphp/cache.git",
+                "reference": "11eaa61bfef178b2a87125d46c2dfff6062b8d1c"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/hiblaphp/cache/zipball/11eaa61bfef178b2a87125d46c2dfff6062b8d1c",
+                "reference": "11eaa61bfef178b2a87125d46c2dfff6062b8d1c",
+                "shasum": ""
+            },
+            "require": {
+                "hiblaphp/event-loop": "^1.0",
+                "hiblaphp/promise": "^1.0",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.25",
+                "pestphp/pest": "^4.0",
+                "phpstan/phpstan": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hibla\\Cache\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Reymart A. Calicdan",
+                    "email": "reymart.calicdan06@gmail.com"
+                }
+            ],
+            "description": "Promise based cache implementation based on PSR16 cache interface",
+            "support": {
+                "issues": "https://github.com/hiblaphp/cache/issues",
+                "source": "https://github.com/hiblaphp/cache/tree/1.1.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/rcalicdan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-04-19T17:34:09+00:00",
+            "published-time": "2026-04-19T17:35:15+00:00"
+        },
+        {
+            "name": "hiblaphp/cancellation",
+            "version": "1.0.0-beta.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hiblaphp/cancellation.git",
+                "reference": "861788a6938ee8682aa3deb62605c9bb1cc57439"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/hiblaphp/cancellation/zipball/861788a6938ee8682aa3deb62605c9bb1cc57439",
+                "reference": "861788a6938ee8682aa3deb62605c9bb1cc57439",
+                "shasum": ""
+            },
+            "require": {
+                "hiblaphp/event-loop": "^1.0",
+                "hiblaphp/promise": "^1.0",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.25",
+                "mockery/mockery": "^1.6",
+                "pestphp/pest": "^4.0",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hibla\\Cancellation\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Reymart A. Calicdan",
+                    "email": "reymart.calicdan06@gmail.com"
+                }
+            ],
+            "description": "Abstraction for C# inspired Cancellation Token Source Implementation for PHP",
+            "support": {
+                "issues": "https://github.com/hiblaphp/cancellation/issues",
+                "source": "https://github.com/hiblaphp/cancellation/tree/1.0.0-beta.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/rcalicdan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-04-19T16:21:17+00:00",
+            "published-time": "2026-04-19T15:47:46+00:00"
+        },
+        {
+            "name": "hiblaphp/event-loop",
+            "version": "1.0.0-beta.4",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hiblaphp/event-loop.git",
+                "reference": "d6ed1d133b2066dc9d831891769ffdc7e8cd1988"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/hiblaphp/event-loop/zipball/d6ed1d133b2066dc9d831891769ffdc7e8cd1988",
+                "reference": "d6ed1d133b2066dc9d831891769ffdc7e8cd1988",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.25",
+                "mockery/mockery": "^1.6",
+                "pestphp/pest": "^4.0",
+                "phpstan/phpstan": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0"
+            },
+            "suggest": {
+                "ext-curl": "Required for using Curl HTTP requests",
+                "ext-pcntl": "Used for signal handling for stream select driver",
+                "ext-uv": "Used for extreme performance"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hibla\\EventLoop\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Reymart A. Calicdan",
+                    "email": "reymart.calicdan06@gmail.com"
+                }
+            ],
+            "description": "Fiber native eventloop for building block for heart of hiblaphp libraries",
+            "support": {
+                "issues": "https://github.com/hiblaphp/event-loop/issues",
+                "source": "https://github.com/hiblaphp/event-loop/tree/1.0.0-beta.4"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/hiblaphp",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/rcalicdan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-07-02T03:51:44+00:00",
+            "published-time": "2026-07-02T03:56:23+00:00"
+        },
+        {
+            "name": "hiblaphp/postgres",
+            "version": "1.0.0-beta.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hiblaphp/postgres.git",
+                "reference": "b350a21881d71f37b4c16f8905779f839db3e97a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/hiblaphp/postgres/zipball/b350a21881d71f37b4c16f8905779f839db3e97a",
+                "reference": "b350a21881d71f37b4c16f8905779f839db3e97a",
+                "shasum": ""
+            },
+            "require": {
+                "hiblaphp/async": "^1.0",
+                "hiblaphp/cache": "^1.0",
+                "hiblaphp/event-loop": "^1.0",
+                "hiblaphp/promise": "^1.0",
+                "hiblaphp/sql": "^1.0"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.10",
+                "mockery/mockery": "^1.6",
+                "pestphp/pest": "^3.0",
+                "phpstan/extension-installer": "^1.4",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hibla\\Postgres\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "High Performance Enterprise Grade Pure Non Blocking Postgre Driver",
+            "support": {
+                "issues": "https://github.com/hiblaphp/postgres/issues",
+                "source": "https://github.com/hiblaphp/postgres/tree/1.0.0-beta.5"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/hiblaphp",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/rcalicdan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-06-22T14:46:05+00:00",
+            "published-time": "2026-06-22T14:50:44+00:00"
+        },
+        {
+            "name": "hiblaphp/promise",
+            "version": "1.0.0-beta.5",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hiblaphp/promise.git",
+                "reference": "36d6b70500b5f941bdd5001a7691c8d6c133c0f8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/hiblaphp/promise/zipball/36d6b70500b5f941bdd5001a7691c8d6c133c0f8",
+                "reference": "36d6b70500b5f941bdd5001a7691c8d6c133c0f8",
+                "shasum": ""
+            },
+            "require": {
+                "hiblaphp/event-loop": "^1.0",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.25",
+                "mockery/mockery": "^1.6",
+                "pestphp/pest": "^3.0",
+                "phpstan/phpstan": "^2.1",
+                "phpstan/phpstan-strict-rules": "^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "phpstan": {
+                    "includes": [
+                        "extension.neon"
+                    ]
+                }
+            },
+            "autoload": {
+                "files": [
+                    "src/functions.php"
+                ],
+                "psr-4": {
+                    "Hibla\\Promise\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Reymart A. Calicdan",
+                    "email": "reymart.calicdan06@gmail.com"
+                }
+            ],
+            "description": "Promise A+ implementation with cancellation support",
+            "support": {
+                "issues": "https://github.com/hiblaphp/promise/issues",
+                "source": "https://github.com/hiblaphp/promise/tree/1.0.0-beta.5"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/hiblaphp",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/rcalicdan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-05-10T14:16:25+00:00",
+            "published-time": "2026-05-10T14:15:34+00:00"
+        },
+        {
+            "name": "hiblaphp/sql",
+            "version": "1.2.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/hiblaphp/sql.git",
+                "reference": "6b1fa7f83492a4cedc292d7d4658e0ffad5a37e3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/hiblaphp/sql/zipball/6b1fa7f83492a4cedc292d7d4658e0ffad5a37e3",
+                "reference": "6b1fa7f83492a4cedc292d7d4658e0ffad5a37e3",
+                "shasum": ""
+            },
+            "require": {
+                "hiblaphp/promise": "^1.0",
+                "php": "^8.4"
+            },
+            "require-dev": {
+                "laravel/pint": "^1.0",
+                "pestphp/pest": "^4.4",
+                "phpstan/phpstan": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Hibla\\Sql\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "SQL client contracts for Hibla sql database libraries",
+            "support": {
+                "issues": "https://github.com/hiblaphp/sql/issues",
+                "source": "https://github.com/hiblaphp/sql/tree/1.2.1"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/hiblaphp",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/rcalicdan",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-06-22T14:21:17+00:00",
+            "published-time": "2026-06-22T14:22:14+00:00"
+        },
+        {
+            "name": "lekoala/kaly",
+            "version": "0.21.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly.git",
+                "reference": "3f641d54b3f3a78b9ff3b6b627cdcf0643de1642"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly/zipball/3f641d54b3f3a78b9ff3b6b627cdcf0643de1642",
+                "reference": "3f641d54b3f3a78b9ff3b6b627cdcf0643de1642",
+                "shasum": ""
+            },
+            "require": {
+                "ext-fileinfo": "*",
+                "ext-mbstring": "*",
+                "lekoala/kaly-contracts": "^1.2",
+                "lekoala/kaly-di": "^0.8",
+                "php": "^8.3",
+                "psr/clock": "^1.0",
+                "psr/container": "^1.1.2|^2.0.2",
+                "psr/http-factory": "^1.1",
+                "psr/http-message": "^2.0",
+                "psr/http-server-handler": "^1.0",
+                "psr/http-server-middleware": "^1.0",
+                "psr/log": "^1.0 || ^2.0 || ^3.0",
+                "symfony/polyfill-php84": "^1.30"
+            },
+            "conflict": {
+                "latte/latte": "<3.1",
+                "lekoala/kaly-tpl": "<0.4"
+            },
+            "require-dev": {
+                "carthage-software/mago": "^1.66.3",
+                "composer/ca-bundle": "^1.5",
+                "infection/infection": "^0.35.8",
+                "latte/latte": "^3.1",
+                "lekoala/kaly-mago": "^0.4",
+                "lekoala/kaly-tpl": "^0.8",
+                "nyholm/psr7": "^1.8",
+                "nyholm/psr7-server": "^1.1",
+                "phpstan/phpstan": "^2.3",
+                "phpunit/phpunit": "^12",
+                "symfony/translation": "^7.1",
+                "symfony/var-dumper": "^7.1",
+                "twig/twig": "^3.0"
+            },
+            "suggest": {
+                "bakame/tokei": "Local times, durations and circular time intervals",
+                "ext-intl": "Better slug transliteration in Kaly\\Util\\Str::slug",
+                "kriswallsmith/buzz": "Small PSR-18 HTTP client, through the http-client recipe",
+                "latte/latte": "Template language with automatic contextual escaping, through Kaly\\View\\Adapter\\LatteRenderer (requires ^3.1)",
+                "lekoala/kaly-forms": "Server-rendered HTML forms with progressive enhancement, through the kaly-forms recipe",
+                "lekoala/kaly-tpl": "Default zero-configuration template engine once installed: lightweight native PHP templates through Kaly\\View\\Adapter\\KalyTplRenderer (^0.6 for civil date and money formatting)",
+                "nesbot/carbon": "Rich DateTime-compatible date and time manipulation",
+                "nyholm/psr7": "Recommended PSR-7 implementation for your application",
+                "phpunit/phpunit": "Required only for the fluent Kaly\\Test\\TestResponse assertions",
+                "spomky-labs/otphp": "TOTP/HOTP second-factor authentication",
+                "symfony/http-client": "Full featured HTTP client, PSR-18 through Psr18Client, through the http-client recipe",
+                "symfony/mailer": "Email delivery through SMTP, sendmail or supported providers",
+                "symfony/rate-limiter": "Shared rate limits in a PSR-15 middleware, through the rate-limiting recipe",
+                "symfony/translation": "Full featured translations (ICU, loaders), through Kaly\\I18n\\Adapter\\SymfonyTranslator",
+                "twig/twig": "Supported template engine, through Kaly\\View\\Adapter\\TwigRenderer",
+                "web-auth/webauthn-lib": "WebAuthn/FIDO2 strong authentication and passkeys"
+            },
+            "bin": [
+                "bin/kaly"
+            ],
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "A small modular PSR HTTP framework with convention-based routing and first-class dependency injection",
+            "keywords": [
+                "PSR-11",
+                "framework",
+                "http",
+                "middleware",
+                "psr-15",
+                "psr-7",
+                "router"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly/issues",
+                "source": "https://github.com/lekoala/kaly/tree/0.21.0"
+            },
+            "time": "2026-12-17T17:53:49+00:00",
+            "published-time": "2026-12-17T17:54:15+00:00"
+        },
+        {
+            "name": "lekoala/kaly-contracts",
+            "version": "1.2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly-contracts.git",
+                "reference": "2ae81bc563a667806b238629fa09788deea926e8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-contracts/zipball/2ae81bc563a667806b238629fa09788deea926e8",
+                "reference": "2ae81bc563a667806b238629fa09788deea926e8",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^8.3"
+            },
+            "conflict": {
+                "lekoala/kaly": "<0.9"
+            },
+            "require-dev": {
+                "phpstan/phpstan": "^2.3"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Task\\": "src/Task/",
+                    "Kaly\\Time\\": "src/Time/",
+                    "Kaly\\View\\": "src/View/",
+                    "Kaly\\Money\\": "src/Money/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "Small, framework-independent PHP contracts for common concepts not covered by native types or existing PSR standards",
+            "keywords": [
+                "Tasks",
+                "contracts",
+                "interoperability",
+                "kaly",
+                "money",
+                "time",
+                "view"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly-contracts/issues",
+                "source": "https://github.com/lekoala/kaly-contracts/tree/1.2.0"
+            },
+            "time": "2026-11-29T08:03:01+00:00",
+            "published-time": "2026-11-29T08:03:09+00:00"
+        },
+        {
+            "name": "lekoala/kaly-di",
+            "version": "0.8.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/lekoala/kaly-di.git",
+                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/lekoala/kaly-di/zipball/53926442ce2d468afa27bc89d4c33d27419043b8",
+                "reference": "53926442ce2d468afa27bc89d4c33d27419043b8",
+                "shasum": ""
+            },
+            "require": {
+                "ext-filter": "*",
+                "php": "^8.3",
+                "psr/container": "^1.1.2|^2.0.2"
+            },
+            "provide": {
+                "psr/container-implementation": "1.0.0"
+            },
+            "require-dev": {
+                "carthage-software/mago": "^1.63",
+                "infection/infection": "^0.35.8",
+                "phpstan/phpstan": "^2.2",
+                "phpunit/phpunit": "^12.5"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Kaly\\Di\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Thomas",
+                    "email": "thomas@lekoala.be"
+                }
+            ],
+            "description": "Small PSR-11 autowiring container for PHP 8.3+",
+            "keywords": [
+                "Autowiring",
+                "PSR-11",
+                "container",
+                "dependency-injection",
+                "di"
+            ],
+            "support": {
+                "issues": "https://github.com/lekoala/kaly-di/issues",
+                "source": "https://github.com/lekoala/kaly-di/tree/0.8.1"
+            },
+            "time": "2026-12-18T08:19:24+00:00",
+            "published-time": "2026-12-18T08:21:56+00:00"
+        },
+        {
+            "name": "nyholm/psr7",
+            "version": "1.8.3",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/Nyholm/psr7.git",
+                "reference": "26c1581611614447a5ff753a450390a23f3e323e"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/Nyholm/psr7/zipball/26c1581611614447a5ff753a450390a23f3e323e",
+                "reference": "26c1581611614447a5ff753a450390a23f3e323e",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2",
+                "psr/http-factory": "^1.0",
+                "psr/http-message": "^1.1 || ^2.0"
+            },
+            "provide": {
+                "php-http/message-factory-implementation": "1.0",
+                "psr/http-factory-implementation": "1.0",
+                "psr/http-message-implementation": "1.0"
+            },
+            "require-dev": {
+                "http-interop/http-factory-tests": "^0.9",
+                "php-http/message-factory": "^1.0",
+                "php-http/psr7-integration-tests": "^1.0",
+                "phpunit/phpunit": "^7.5 || ^8.5 || ^9.4",
+                "symfony/error-handler": "^4.4"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.8-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Nyholm\\Psr7\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Tobias Nyholm",
+                    "email": "tobias.nyholm@gmail.com"
+                },
+                {
+                    "name": "Martijn van der Ven",
+                    "email": "martijn@vanderven.se"
+                }
+            ],
+            "description": "A fast PHP7 implementation of PSR-7",
+            "homepage": "https://tnyholm.se",
+            "keywords": [
+                "psr-17",
+                "psr-7"
+            ],
+            "support": {
+                "issues": "https://github.com/Nyholm/psr7/issues",
+                "source": "https://github.com/Nyholm/psr7/tree/1.8.3"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/Zegnat",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nyholm",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-11-26T08:19:16+00:00",
+            "published-time": "2026-11-26T08:20:50+00:00"
+        },
+        {
+            "name": "psr/clock",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/clock.git",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/clock/zipball/e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "reference": "e41a24703d4560fd0acb709162f73b8adfc3aa0d",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.0 || ^8.0"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Clock\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for reading the clock.",
+            "homepage": "https://github.com/php-fig/clock",
+            "keywords": [
+                "clock",
+                "now",
+                "psr",
+                "psr-20",
+                "time"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/clock/issues",
+                "source": "https://github.com/php-fig/clock/tree/1.0.0"
+            },
+            "time": "2022-11-25T14:36:26+00:00",
+            "published-time": "2022-11-25T14:59:22+00:00"
+        },
+        {
+            "name": "psr/container",
+            "version": "2.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/container.git",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/container/zipball/c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "reference": "c71ecc56dfe541dbd90c5360474fbc405f8d5963",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.4.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Container\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common Container Interface (PHP FIG PSR-11)",
+            "homepage": "https://github.com/php-fig/container",
+            "keywords": [
+                "PSR-11",
+                "container",
+                "container-interface",
+                "container-interop",
+                "psr"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/container/issues",
+                "source": "https://github.com/php-fig/container/tree/2.0.2"
+            },
+            "time": "2021-11-05T16:47:00+00:00",
+            "published-time": "2021-11-05T16:53:27+00:00"
+        },
+        {
+            "name": "psr/http-factory",
+            "version": "1.1.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-factory.git",
+                "reference": "2b4765fddfe3b508ac62f829e852b1501d3f6e8a"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-factory/zipball/2b4765fddfe3b508ac62f829e852b1501d3f6e8a",
+                "reference": "2b4765fddfe3b508ac62f829e852b1501d3f6e8a",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.1",
+                "psr/http-message": "^1.0 || ^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Message\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "PSR-17: Common interfaces for PSR-7 HTTP message factories",
+            "keywords": [
+                "factory",
+                "http",
+                "message",
+                "psr",
+                "psr-17",
+                "psr-7",
+                "request",
+                "response"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-factory"
+            },
+            "time": "2024-04-15T12:06:14+00:00",
+            "published-time": "2024-05-10T07:32:19+00:00"
+        },
+        {
+            "name": "psr/http-message",
+            "version": "2.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-message.git",
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-message/zipball/402d35bcb92c70c026d1a6a9883f06b2ead23d71",
+                "reference": "402d35bcb92c70c026d1a6a9883f06b2ead23d71",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.2 || ^8.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "2.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Message\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP messages",
+            "homepage": "https://github.com/php-fig/http-message",
+            "keywords": [
+                "http",
+                "http-message",
+                "psr",
+                "psr-7",
+                "request",
+                "response"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-message/tree/2.0"
+            },
+            "time": "2023-04-04T09:54:51+00:00",
+            "published-time": "2023-04-04T09:55:35+00:00"
+        },
+        {
+            "name": "psr/http-server-handler",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-server-handler.git",
+                "reference": "84c4fb66179be4caaf8e97bd239203245302e7d4"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-server-handler/zipball/84c4fb66179be4caaf8e97bd239203245302e7d4",
+                "reference": "84c4fb66179be4caaf8e97bd239203245302e7d4",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.0",
+                "psr/http-message": "^1.0 || ^2.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Server\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP server-side request handler",
+            "keywords": [
+                "handler",
+                "http",
+                "http-interop",
+                "psr",
+                "psr-15",
+                "psr-7",
+                "request",
+                "response",
+                "server"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/http-server-handler/tree/1.0.2"
+            },
+            "time": "2023-04-10T20:06:20+00:00",
+            "published-time": "2023-04-10T20:07:30+00:00"
+        },
+        {
+            "name": "psr/http-server-middleware",
+            "version": "1.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/http-server-middleware.git",
+                "reference": "c1481f747daaa6a0782775cd6a8c26a1bf4a3829"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/http-server-middleware/zipball/c1481f747daaa6a0782775cd6a8c26a1bf4a3829",
+                "reference": "c1481f747daaa6a0782775cd6a8c26a1bf4a3829",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.0",
+                "psr/http-message": "^1.0 || ^2.0",
+                "psr/http-server-handler": "^1.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "1.0.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Http\\Server\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for HTTP server-side middleware",
+            "keywords": [
+                "http",
+                "http-interop",
+                "middleware",
+                "psr",
+                "psr-15",
+                "psr-7",
+                "request",
+                "response"
+            ],
+            "support": {
+                "issues": "https://github.com/php-fig/http-server-middleware/issues",
+                "source": "https://github.com/php-fig/http-server-middleware/tree/1.0.2"
+            },
+            "time": "2023-04-11T06:14:47+00:00",
+            "published-time": "2023-04-11T06:15:22+00:00"
+        },
+        {
+            "name": "psr/log",
+            "version": "3.0.2",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/php-fig/log.git",
+                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/php-fig/log/zipball/f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
+                "reference": "f16e1d5863e37f8d8c2a01719f5b34baa2b714d3",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.0.0"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-master": "3.x-dev"
+                }
+            },
+            "autoload": {
+                "psr-4": {
+                    "Psr\\Log\\": "src"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "PHP-FIG",
+                    "homepage": "https://www.php-fig.org/"
+                }
+            ],
+            "description": "Common interface for logging libraries",
+            "homepage": "https://github.com/php-fig/log",
+            "keywords": [
+                "log",
+                "psr",
+                "psr-3"
+            ],
+            "support": {
+                "source": "https://github.com/php-fig/log/tree/3.0.2"
+            },
+            "time": "2024-09-11T13:17:53+00:00",
+            "published-time": "2024-09-11T13:21:14+00:00"
+        },
+        {
+            "name": "symfony/polyfill-php84",
+            "version": "v1.43.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/symfony/polyfill-php84.git",
+                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/symfony/polyfill-php84/zipball/22c6548499cbe5c5bb072fc0c42312dff062a015",
+                "reference": "22c6548499cbe5c5bb072fc0c42312dff062a015",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=7.2"
+            },
+            "type": "library",
+            "extra": {
+                "thanks": {
+                    "url": "https://github.com/symfony/polyfill",
+                    "name": "symfony/polyfill"
+                }
+            },
+            "autoload": {
+                "files": [
+                    "bootstrap.php"
+                ],
+                "psr-4": {
+                    "Symfony\\Polyfill\\Php84\\": ""
+                },
+                "classmap": [
+                    "Resources/stubs"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Nicolas Grekas",
+                    "email": "p@tchwork.com"
+                },
+                {
+                    "name": "Symfony Community",
+                    "homepage": "https://symfony.com/contributors"
+                }
+            ],
+            "description": "Symfony polyfill backporting some PHP 8.4+ features to lower PHP versions",
+            "homepage": "https://symfony.com",
+            "keywords": [
+                "compatibility",
+                "polyfill",
+                "portable",
+                "shim"
+            ],
+            "support": {
+                "source": "https://github.com/symfony/polyfill-php84/tree/v1.43.0"
+            },
+            "funding": [
+                {
+                    "url": "https://symfony.com/sponsor",
+                    "type": "custom"
+                },
+                {
+                    "url": "https://github.com/fabpot",
+                    "type": "github"
+                },
+                {
+                    "url": "https://github.com/nicolas-grekas",
+                    "type": "github"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/symfony/symfony",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-09-23T22:01:09+00:00",
+            "published-time": "2026-09-30T10:23:33+00:00"
+        }
+    ],
+    "packages-dev": [],
+    "aliases": [],
+    "minimum-stability": "beta",
+    "stability-flags": {
+        "hiblaphp/postgres": 10
+    },
+    "prefer-stable": true,
+    "prefer-lowest": false,
+    "platform": {
+        "php": "^8.5"
+    },
+    "platform-dev": {},
+    "plugin-api-version": "2.11.0"
+}

@@ -1,0 +1,61 @@
+{
+    "suite": "kaly-portability-isolation",
+    "generatedAt": "2026-12-20T23:07:15+00:00",
+    "driver": "hibla",
+    "correct": true,
+    "checks": {
+        "responsesPresent": true,
+        "deliberateSuspensionsExact": true,
+        "tokensIsolated": true,
+        "httpContextsDistinct": true,
+        "authenticationIsolated": true,
+        "templateSharedAuthIsolated": true,
+        "localesIsolated": true,
+        "routerParamsIsolated": true,
+        "sessionsIsolated": true,
+        "transactionHandlesPinned": true,
+        "concurrentTransactionsUseDistinctBackends": true
+    },
+    "responses": {
+        "a": {
+            "template": "isolate",
+            "page": {
+                "token": "alpha",
+                "routeAction": "isolate",
+                "routeModule": "Benchmark",
+                "locale": "fr",
+                "authenticated": true,
+                "principalName": "principal-alpha",
+                "permissionAllowed": true,
+                "sessionOwner": "alpha",
+                "requestId": "76bcd2d09fedae665da746e948a5ae11",
+                "transactionProbe": {
+                    "firstBackendPid": 161428,
+                    "secondBackendPid": 161428
+                }
+            },
+            "sharedAuthAuthenticated": true,
+            "sharedAuthPrincipalName": "principal-alpha"
+        },
+        "b": {
+            "template": "isolate",
+            "page": {
+                "token": "beta",
+                "routeAction": "isolate",
+                "routeModule": "Benchmark",
+                "locale": "en",
+                "authenticated": true,
+                "principalName": "principal-beta",
+                "permissionAllowed": true,
+                "sessionOwner": "beta",
+                "requestId": "f6c257ab102de1ffe98bbb622830d0ec",
+                "transactionProbe": {
+                    "firstBackendPid": 161429,
+                    "secondBackendPid": 161429
+                }
+            },
+            "sharedAuthAuthenticated": true,
+            "sharedAuthPrincipalName": "principal-beta"
+        }
+    }
+}

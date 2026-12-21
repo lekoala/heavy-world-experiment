@@ -1,0 +1,15 @@
+{
+    "minimum-stability": "beta",
+    "prefer-stable": true,
+    "require": {
+        "php": "^8.5",
+        "hiblaphp/postgres": "1.0.0-beta.5",
+        "lekoala/kaly": "0.21.0",
+        "nyholm/psr7": "1.8.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "KalyBenchmark\\": "modules/Benchmark/src/"
+        }
+    }
+}

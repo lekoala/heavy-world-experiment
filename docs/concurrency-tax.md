@@ -15,6 +15,7 @@ Heavy World tested that claim through successive narrowing steps rather than ben
 | C — server transfer | a minimal Bootgly HTTP server with external clients | does the mechanism result survive a real server shape? |
 | D1 — blocking-work transfer | static/read/write/wait PostgreSQL workloads in five minimal runtimes | does an event loop alone create real application concurrency, or must database I/O itself suspend? |
 | D2 — real-workload deployment | mixed read/catalog/report/checkout traffic across worker/pool topologies | how should developers express a bounded PostgreSQL backend budget in deployment? |
+| E — application portability | the same mixed workload inside a small real Kaly application, plus static/isolation/code-surface controls | must a generalist framework become asynchronous to benefit from Fiber-native database I/O? |
 
 The answer is more useful than a winner. **Efficient waiting moves cost: away from repeated descriptor-set scans, toward watcher registration, watcher memory and connection-generation ownership.** Whether that transfer helps depends on how often connections do useful work and how long they live.
 
@@ -173,7 +174,7 @@ A server carrying long-lived mostly idle SSE or WebSocket-like connections is a 
 
 - behavior of remote clients, nonzero latency, packet loss or realistic Internet burst arrival;
 - TLS termination cost, HTTP/2, WebSocket or SSE semantics;
-- PHP-FPM, FrankenPHP, RoadRunner, TrueAsync or multi-worker scaling;
+- general production sizing for PHP-FPM, FrankenPHP, RoadRunner, TrueAsync or multi-core/multi-replica deployments (the measured worker topologies are controlled evidence, not sizing recipes);
 - behavior near or above Select's descriptor-set limit in a server topology;
 - a universal break-even lifetime in seconds or requests;
 - a Bootgly performance ranking.
@@ -190,8 +191,11 @@ Detailed reports and raw artifacts:
 - [real-site concurrency transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md) — blocking PDO versus Fiber-native PostgreSQL evidence;
 - [raw Bootgly artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/bootgly-concurrency-php86.json) — all 54 server-shaped samples;
 - [raw real-site artifact](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/real-site-concurrency-php86.json) — all 180 phase-D1 samples;
-- [real-workload deployment report](real-workload-deployment.md) — phase-D2 practical worker/pool fan-out economics.
+- [real-workload deployment report](real-workload-deployment.md) — phase-D2 practical worker/pool fan-out economics;
+- [application portability report](application-portability.md) — phase-E Kaly framework-boundary, static-control, isolation and code-surface evidence.
 
 The architectural conclusion is deliberately negative as well as positive: efficient waiting is real, but it is only one term in connection economics. **A better way to wait does not remove the cost of owning the connections that are waiting — and it does not unblock a worker whose database call never suspends.**
 
 Across the full series, the deployment lesson is equally narrow: asynchronous PHP does not make PostgreSQL work faster. It allows more independent database work to proceed without multiplying PHP processes, within the real capacity of PostgreSQL. Shared-nothing PHP is not merely obsolete overhead in that comparison: its recurring reconstruction is partly the price of temporal isolation, and persistent or concurrent runtimes must explicitly replace the isolation guarantee they remove. The detailed deployment trade-off, including worker memory/process ownership and backend fan-out, is consolidated in the [real-workload deployment report](real-workload-deployment.md).
+
+Phase E completes the framework-boundary question inside a deliberately small perimeter: Kaly did not need to expose promises or runtime-specific types in controllers/repositories for the Fiber-native database mechanism to survive. The honest cost separation is that persistent framework dispatch is real (about 2× direct-server PHP CPU per static request in the probe), while rebuilding the framework application on every PHP-FPM request is much more expensive. The portability evidence is consolidated in the [application portability report](application-portability.md).

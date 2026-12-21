@@ -1,12 +1,11 @@
-# Real-Site Concurrency — phases D1/D2
+# Real-Site Concurrency — phases D1/D2/E
 
-Status: **measured experiment**. This is not a framework ranking, not a
-production sizing benchmark and not evidence about multi-worker deployment. It
-tests whether Fiber-native nonblocking PostgreSQL access changes the economics
-of one PHP executor when HTTP requests perform small but realistic database
-operations.
+Status: **measured experiment**. This is not a framework ranking and not a
+production sizing benchmark. It tests how blocking PDO, Fiber-native
+PostgreSQL, worker fan-out and application/framework lifetime redistribute
+cost when HTTP requests perform small but realistic database operations.
 
-Raw artifacts: `benchmarks/results/real-site-concurrency-php86.json` and `benchmarks/results/real-workload-transfer-php86.json`
+Raw artifacts: `benchmarks/results/real-site-concurrency-php86.json`, `benchmarks/results/real-workload-transfer-php86.json`, `benchmarks/results/kaly-portability-php86.json`, `benchmarks/results/kaly-portability-static-php86.json`, `benchmarks/results/kaly-portability-isolation-php86.json` and `benchmarks/results/kaly-portability-surface.json`
 
 Structural assertions: `tests/assert-real-site-concurrency.php`
 
@@ -14,7 +13,8 @@ Structural assertions: `tests/assert-real-site-concurrency.php`
 
 Does an event-loop PHP runtime provide real gains on site-shaped PostgreSQL
 work, or does synchronous PDO serialize the worker regardless of the socket
-poller?
+poller? Phases D2/E then ask whether the answer survives realistic worker
+fan-out and a real generalist framework boundary.
 
 The mechanism contrast is deliberately narrower than “async versus sync”:
 
@@ -43,9 +43,9 @@ contract:
 | `wait` | indexed product lookup plus `pg_sleep(0.05)` | controlled server-side wait |
 
 The product fixture contains 10,000 rows and is built through PostgreSQL, not a
-dump. Mutable order tables are truncated and checkpointed before each warmup
-and again before the measured window, reducing checkpoint spillover between
-server cells. External row state is verified after each write sample:
+dump. Before each measured window, product rows are truncated and reinserted
+deterministically, mutable order tables are truncated, and the fixture is
+analyzed/checkpointed, reducing checkpoint spillover between server cells. External row state is verified after each write sample:
 successful HTTP responses, rows in `rs_orders` and rows in `rs_order_lines`
 must be exactly equal, every order must match its deterministic
 reference/user/organization, status, total and timestamp, and every order must
@@ -54,6 +54,7 @@ have exactly one line with the expected sku, quantity and unit price.
 `HEAVY_WORLD_DSN` accepts PostgreSQL semicolon- or whitespace-separated key/value
 syntax for `host`/`hostaddr`, `port`, `dbname`, `user` and `password`; other
 connection options such as TLS mode are outside this phase and fail explicitly.
+Runtime containers and the Kaly isolation probe use the same parsed endpoint.
 Runtime containers require one TCP host or hostaddr; Unix sockets and multi-host
 failover lists are outside this phase. If the endpoint is not the default local
 `127.0.0.1:55432` service, pass `--postgres-container=<id-or-name>` naming the
@@ -340,3 +341,75 @@ raises c32/c64 throughput only about 7–10% while raising memory from 23–25 t
 two distinct product rows per successful checkout), so these numbers are not
 hot-row lock-contention evidence. The implementations remain distinct evidence,
 not a driver maturity ranking.
+
+## Phase E — application portability inside Kaly
+
+Phase E tests whether a generalist framework must become asynchronous to
+benefit from Fiber-native I/O. It reuses the D2 mixed workload but replaces
+the hand-written endpoint closures with a small real Kaly application whose
+controller, repository and local database contract are identical across
+runtimes.
+
+Raw artifacts: `benchmarks/results/kaly-portability-php86.json`,
+`benchmarks/results/kaly-portability-static-php86.json`,
+`benchmarks/results/kaly-portability-isolation-php86.json` and
+`benchmarks/results/kaly-portability-surface.json`
+
+Public interpretation: [`docs/application-portability.md`](../../docs/application-portability.md)
+
+### Matrix
+
+| label | shape |
+| --- | --- |
+| E0 | direct Hibla HTTP + Hibla PostgreSQL, no framework |
+| E1 | Kaly + PHP-FPM 4 workers + PDO |
+| E2 | Kaly + PHP-FPM 32 workers + PDO |
+| E3 | Kaly + Hibla HTTP + PDO |
+| E4 | Kaly + Hibla HTTP + Hibla PostgreSQL |
+
+The nested `kaly-app` Composer project consumes pinned `lekoala/kaly 0.21.0`
+as a package. No upstream Kaly, kaly-di or kaly-db file is modified. The
+business contract is the local `BenchmarkDatabase` interface (`fetchOne`,
+`fetchAll`, `execute`, `transactional`); PDO and Hibla adapters live in the
+experiment. Controllers and repositories contain no `async()`, promise,
+Fiber, runtime-server or driver-specific type. The static control verifies
+that the PDO adapter is lazy: static Kaly responses retain zero database
+backends in every runtime.
+
+### Results
+
+Both full matrices contain **45/45 correct samples**. In the mixed workload at
+concurrency 64, Kaly+Hibla+PDO reaches 1,269.7 rps with one database backend,
+while the same Kaly code using Hibla PostgreSQL reaches 3,544.8 rps with 32
+backends: the nonblocking-driver mechanism survives the framework boundary.
+The direct no-framework Hibla control has a higher median (4,777.1 rps,
+1.35× Kaly+Hibla PostgreSQL), but endpoint mix and database saturation keep
+phase E from claiming a universal Kaly overhead ratio for database-backed work.
+
+The static control separates the costs more cleanly. At c64 persistent Kaly
+serves 8,893.4 rps versus 19,967.6 rps for direct Hibla, using 0.107 versus
+0.048 PHP CPU ms/request: hosted-framework dispatch after boot is real; the measurement includes the experiment Hibla↔PSR-7 bridge. PHP-FPM
+serves only about 633–679 rps and uses about 1.5 PHP CPU ms/request whether 4 or
+32 workers are present in the one-CPU topology: repeated application
+reconstruction dominates and extra workers mostly buy memory/process
+ownership, not throughput. A same-budget no-framework PHP-FPM static control
+(`benchmarks/results/kaly-portability-fpm-static-control-php86.json`, 12/12
+correct samples) reaches 9,384.1 rps with four workers and 8,125.9 rps with 32
+workers at c64: nginx/FPM overhead alone therefore does not explain the Kaly
+PHP-FPM gap.
+
+The qualitative surface artifact records 3 shared business files / 223 lines
+with zero runtime-driver tokens, 5 runtime/database adapter files / 246 lines,
+and 4 isolation-probe support files / 222 lines. Kaly is a pinned Composer
+package with no local path repository or patch plugin.
+
+The isolation artifact passes deliberate interleaving checks for distinct
+`HttpContext` instances, authentication principals/permissions, locales,
+router parameters, array-session values, renderer-visible data and pinned
+transaction backend handles. Concurrent Hibla transactions use distinct
+PostgreSQL backends. This is evidence for the measured request lifecycle, not
+a blanket proof that arbitrary application singletons or native PHP sessions
+are Fiber-safe.
+
+Reproduce the full evidence with `make bench-kaly-portability`; use
+`make bench-kaly-portability-ci` for the CI-sized gate.
