@@ -65,7 +65,8 @@ Published artifacts:
 - [`runtime-shift-amortization.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-amortization.json) — direct PHP, dynamic Kaly DI and compiled Symfony DI in persistent HTTP workers;
 - [`runtime-shift-longevity-100.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-longevity-100.json), [`runtime-shift-longevity-1000.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-longevity-1000.json), [`runtime-shift-longevity-10000.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-longevity-10000.json) — persistent-worker behavior;
 - [`runtime-shift-concurrency.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-concurrency.json) — separate worker-count/client-concurrency probe;
-- [`runtime-shift-saturation.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-saturation.json) — continuous closed-loop saturation matrix with repetitions, exact lane windows, machine CPU, client-saturation evidence, external fixture-row verification and raw latency samples.
+- [`runtime-shift-saturation.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-saturation.json) — continuous closed-loop saturation matrix with repetitions, exact lane windows, machine CPU, client-saturation evidence, external fixture-row verification and raw latency samples;
+- [`runtime-shift-deferred-construction-string.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-deferred-construction-string.json), [`runtime-shift-deferred-construction-view.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-deferred-construction-view.json), [`runtime-shift-deferred-construction-php84-string.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-deferred-construction-php84-string.json) and [`runtime-shift-deferred-construction-php84-view.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/runtime-shift-deferred-construction-php84-view.json) — Kaly eager/closure/native-lazy-proxy construction probes in shared-nothing PHP-FPM.
 
 Structural counters are primary evidence. Timings are single-machine measurements and include local HTTP, PostgreSQL and process noise.
 
@@ -165,6 +166,51 @@ The measured consequence is not “all containers become equal”. It is narrowe
 The important architectural transfer is stronger than a library ranking: in the common steady-state hot path, the persistent worker does not merely make container compilation faster — it removes the need to repeat the container build/resolution pass at all. A dynamic container can therefore remain architecturally acceptable where a request-scoped lifecycle would have pushed the design toward a compiled container. This does not make compilation universally useless: it remains valuable at cold-start and rebuild boundaries, and the compiled artifact itself carries generation, deployment and cache-invalidation obligations.
 
 The generated DI services are stateless and expose no reset contract, so there is no meaningful container-reset work to compare in this probe. Their measured cleanup is explicit container/root release plus request GC: the rebuilt variant no longer accidentally retains the first root graph, so cleanup and memory measurements represent reconstruction followed by destruction rather than hidden retention. Reset cost is therefore measured where resettable state actually exists: the main runtime matrix and the S1–S6 strategy harness below.
+
+### The Deferred Construction Tax
+
+A separate Kaly probe extends the lifecycle question inside shared-nothing PHP-FPM. It does not make the application persistent and does not cache mutable request state. It compares three ways of composing the same conditional capabilities: the current eager typed constructor, closure factories, and a native PHP lazy proxy for the typed `ViewResponder` dependency. The probe exists because a static Kaly PHP-FPM request paid roughly 1.5 ms CPU in the phase-E serving topology while persistent Kaly paid about 0.1 ms; the static controller itself is almost negligible, so the question is which reconstruction work is necessary.
+
+The laboratory, exact patches and ad hoc harness are preserved in [`experiments/runtime-shift/deferred-construction`](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/runtime-shift/deferred-construction/README.md). Each cell uses PHP 8.6.1, OPcache, authoritative Composer classmaps, `zend.assertions=-1`, one php-fpm worker per variant, and three batches of 100 randomized alternating rounds. Structural counts are exact in a run; CPU timings are local paired measurements, so batch medians are stronger evidence than individual percentiles.
+
+String-action result on Kaly master `2453515`:
+
+| Variant | boot CPU median | total CPU median | classes/interfaces after boot |
+| --- | ---: | ---: | ---: |
+| eager typed constructor | 0.3245 ms | 0.573 ms | 370 |
+| closure factories | 0.2950 ms | 0.542 ms | 363 |
+| native lazy proxy | 0.2970 ms | 0.539 ms | 366 |
+
+The native proxy therefore preserves the typed constructor while reaching essentially the same boot saving as closures. It avoids four classes rather than seven because it does not make input mapping lazy: `InputMapper` has no instance properties, and PHP correctly returns a normal non-lazy instance for such a class.
+
+The view action reverses the economics. The construction still happens; it merely moves from boot into request handling and pays the lazy-dispatch overhead:
+
+| Variant | boot CPU median | handle median | total CPU median | classes/interfaces after boot |
+| --- | ---: | ---: | ---: | ---: |
+| eager typed constructor | 0.3000 ms | 0.1068 ms | 0.553 ms | 371 |
+| closure factories | 0.2835 ms | 0.1456 ms | 0.581 ms | 365 |
+| native lazy proxy | 0.2820 ms | 0.1421 ms | 0.571 ms | 368 |
+
+Every batch median moved in the same direction: less boot CPU, more handle CPU, and higher total CPU when the capability is actually used. The PHP 8.4 branch `experiment/php84-http-context` (`322a9a0`) reproduces the same shape for the native proxy. On the string action, boot CPU moves from 0.3150 to 0.2910 ms and total CPU from 0.557 to 0.528 ms. On the view action, boot CPU improves from 0.3000 to 0.2775 ms, but handle rises from 0.1067 to 0.1440 ms and total CPU from 0.555 to 0.562 ms; all three batch medians regress by 5.5–16 µs.
+
+This is the central negative result:
+
+> **Deferred work is not eliminated work. Laziness pays only when the work can remain undone.**
+
+The profitability of composition mechanisms is therefore conditional:
+
+| Optimization | Profitability condition |
+| --- | --- |
+| lazy loading | the capability remains unused in this execution context |
+| persistent runtime | the constructed capability is reused often enough to amortize construction |
+| precompilation | the preparatory work is stable and repeated |
+| eager construction | the capability is almost always used, or must exist to provide a guarantee |
+
+Two constraints dominate any transfer to Kaly. First, installing an `ErrorViewInterface` forces `ViewResponder` construction at boot in every tested variant because the exception/recovery path is boot-critical; production error rendering can erase the intended benefit. Second, critical capabilities cannot be selected only by CPU frequency. The exception handler deliberately remains eager because constructing it lazily could lose the response-side acknowledgement after session or cookie state has already changed.
+
+The native lazy-object mechanism is real but not a free composition primitive. A successful proxy initialized exactly once and preserved the declared type in the probe; however, proxy and real-instance identity can diverge, initialization failure rolls the object back to its lazy state, and a factory that suspends inside Fibers is unsafe because another Fiber can observe uninitialized state. Service resolution in Kaly/kaly-di is synchronous today, so that Fiber hazard is not a new regression, but it is a boundary condition for any future async runtime adapter.
+
+No Kaly optimization is justified by this spike. In a persistent worker, construction of shared capabilities is already amortized; in shared-nothing PHP-FPM, the saving exists only for executions that never use the capability, while HTML-rendering executions pay a surcharge. The measured outcome supports the existing eager typed composition plus ordinary production preparation (authoritative classmap and OPcache), not a generic lazy-object feature in kaly-di.
 
 ## 6. Isolation must become explicit
 

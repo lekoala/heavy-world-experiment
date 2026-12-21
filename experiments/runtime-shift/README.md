@@ -95,7 +95,8 @@ Published raw artifacts live in `benchmarks/results/`:
 - `runtime-shift-worker-supervision.json` — automatic worker replacement after controlled reset failure in FrankenPHP and RoadRunner;
 - `runtime-shift-persistent-pdo.json` — PHP-FPM persistent-PDO backend reuse and session-state hazard control;
 - `runtime-shift-concurrency.json` — separate worker-count/client-concurrency probe for the correct persistent strategy;
-- `runtime-shift-saturation.json` — continuous closed-loop saturation matrix for W0/W2/W3 at client concurrency 1/4/16, three repetitions per cell, exact lane windows and external fixture-row verification.
+- `runtime-shift-saturation.json` — continuous closed-loop saturation matrix for W0/W2/W3 at client concurrency 1/4/16, three repetitions per cell, exact lane windows and external fixture-row verification;
+- `runtime-shift-deferred-construction-*.json` — Kaly eager/closure/native-lazy-proxy construction probes; their harness, patches, semantic probes and reproduction notes live in [`deferred-construction/`](deferred-construction/README.md).
 
 The matrix assertions validate lifecycle shape rather than speed: reconstruction counts, worker identity, application identity, reset counts, SQL-shape equality and exercise of the exception workload. They deliberately do not impose arbitrary millisecond thresholds.
 
