@@ -159,13 +159,13 @@ The experiments support a taxonomy of architectural responses that is more actio
 | Substitute mechanism | same guarantee through another mechanism | fixture restoration instead of reconstruction; savepoint isolation | prove equivalent initial state and failure behavior |
 | Reuse within validity | same result used again while valid | stable definitions, template locator cache, prepared statements | define invalidation and ownership |
 | Amortize stable initialization | repeated initialization spread over many executions | persistent application graph, reused connection | explicit reset and retirement when unsafe |
-| Displace work | work moves to another boundary | compiled containers and eager-validation policy | measure total lifecycle cost, not only request time |
+| Displace work | work moves to another boundary | compiled containers, eager-validation policy, lazy construction of used capabilities | measure total lifecycle cost, not only request/boot time |
 | Reduce interference | shorter or narrower coordination scope | moving independent work outside row locks | preserve invariant coverage exactly |
 | Release ownership | state becomes unreachable or reset | entity-manager reset, rollback, explicit request context | know who owns cleanup and what failure means |
 | Relax a guarantee deliberately | work disappears because diagnosis/consistency is no longer required | disabling eager DI diagnostics | state the lost guarantee explicitly; never hide it |
 | Conceal demand | repeated demand remains but origin execution is bypassed | memoization or cache hit on redundant calls | count logical demand as well as origin execution |
 
-This table is a practical checklist. When an optimization appears successful, classify what happened. If the answer is “conceal” or “displace”, the work may still exist elsewhere.
+This table is a practical checklist. When an optimization appears successful, classify what happened. If the answer is “conceal” or “displace”, the work may still exist elsewhere. The Kaly deferred-construction probe supplies the compact form: **deferred work is not eliminated work; laziness pays only when the work can remain undone.** A lazy capability that is actually used can cost more than eager construction because the original work remains and the indirection is added.
 
 ## 6. Practical playbooks
 
@@ -350,6 +350,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - backend identity, not only connection objects in PHP;
 - reset completeness and reset-failure replacement;
 - throughput under continuous load, not only sequential warm requests;
+- how often a supposedly conditional capability is actually used, separating boot cost from request-handling cost;
 - memory/RSS after release and after reset.
 
 **Likely responses**
@@ -359,6 +360,7 @@ These playbooks are transfer guides, not universal prescriptions. Use them to de
 - use explicit per-request context where practical rather than relying on broad reset;
 - make failed reset non-reusable and verify real supervisor replacement;
 - compare persistence under workloads with actual SQL or transaction cost, not only minimal requests;
+- reserve lazy construction for capabilities that often remain unused; keep boot-critical recovery capabilities eager even when rarely exercised;
 - express database fan-out either as workers/replicas or as a bounded asynchronous pool, then count memory/process ownership and PostgreSQL backends in the same budget.
 
 **Separate three runtime decisions**

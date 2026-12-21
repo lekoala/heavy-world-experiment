@@ -1,0 +1,47 @@
+--- a/src/Core/App.php
++++ b/src/Core/App.php
+@@ -61,6 +61,7 @@
+ use Psr\Http\Server\RequestHandlerInterface;
+ use Psr\Log\LoggerInterface;
+ use Psr\Log\NullLogger;
++use ReflectionClass;
+ use Throwable;
+ 
+ /**
+@@ -780,6 +781,8 @@
+         // while instance(), factory(), bind() and alias() declare something new.
+         $this->hooks->configure($definitions);
+ 
++        $this->configureLazyDispatcherViewResponder($definitions);
++
+         // Diagnostics reach the default router through its concrete class: the
+         // same shared instance as the interface. Registered after the configure
+         // hooks, and only when the id is entirely free: an application-owned
+@@ -819,6 +822,27 @@
+     }
+ 
+     /**
++     * Spike: keep the dispatcher constructor typed while delegating lazy
++     * construction of the conditional view capability to the composition.
++     */
++    private function configureLazyDispatcherViewResponder(Definitions $definitions): void
++    {
++        if ($definitions->has(RequestDispatcher::class)) {
++            return;
++        }
++
++        $definitions->defaults(
++            RequestDispatcher::class,
++            views: static function (Container $container): ViewResponder {
++                $reflection = new ReflectionClass(ViewResponder::class);
++                return $reflection->newLazyProxy(
++                    static fn(object $object): ViewResponder => $container->get(ViewResponder::class),
++                );
++            },
++        );
++    }
++
++    /**
+      * kaly-tpl template namespaces are ASCII. A module id outside that alphabet
+      * cannot be registered at all: keep the historical no-renderer behavior
+      * instead of letting the optional default make the whole application fail
