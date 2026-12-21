@@ -455,6 +455,20 @@ bench-runtime-saturation:
 	php bin/runtime-shift-saturation.php --duration=2 --concurrencies=1,4,16 --workloads=w0,w2,w3 --repetitions=3 --out=benchmarks/results/runtime-shift-saturation.json
 	php tests/assert-runtime-shift-saturation.php benchmarks/results/runtime-shift-saturation.json
 
+probe-native-poll-kaly: real-site-php86-image
+	cd experiments/real-site-concurrency/kaly-app && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	php bin/real-site-setup.php
+	rm -f benchmarks/results/native-poll-kaly-prototype.json.next
+	@set -e; \
+	docker rm -f heavy-world-native-poll-prototype >/dev/null 2>&1 || true; \
+	docker run -d --name heavy-world-native-poll-prototype --network host -v "$$(pwd):/app" -w /app/experiments/real-site-concurrency heavy-world-php86-real-site:1 php -d opcache.enable_cli=1 -d opcache.jit=disable -d zend.assertions=-1 servers/native-poll-kaly.php --port=18301 >/dev/null; \
+	sleep 1; \
+	status=0; \
+	python3 experiments/real-site-concurrency/probe-native-poll.py --port=18301 --out=benchmarks/results/native-poll-kaly-prototype.json.next >/dev/null || status=$$?; \
+	docker rm -f heavy-world-native-poll-prototype >/dev/null 2>&1 || true; \
+	exit $$status
+	mv benchmarks/results/native-poll-kaly-prototype.json.next benchmarks/results/native-poll-kaly-prototype.json
+
 lint:
 	find src fixtures tests bin static experiments -path '*/vendor' -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
 

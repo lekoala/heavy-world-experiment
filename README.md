@@ -84,6 +84,7 @@ make bench-bootgly-concurrency   # external-client Bootgly Select versus Poll/ep
 make bench-real-site-concurrency # blocking PDO versus Fiber-native PostgreSQL transfer matrix
 make bench-real-workload-transfer # mixed-workload deployment shapes, worker fan-out and cost-per-request matrix
 make bench-kaly-portability # Kaly framework portability, static control, isolation and code-surface matrix
+make probe-native-poll-kaly # native Io\Poll Kaly prototype correctness smoke
 make bench-representation-tax   # canonical read representation, projection and retention matrix
 make bench-guarantee-propagation # guarantee propagation, contract evolution and diagnostic-value matrix
 
@@ -128,7 +129,7 @@ Measured phases and major experiments:
 - [docs/runtime-shift.md](docs/runtime-shift.md) — persistent PHP runtimes, explicit isolation, reset contracts and dependency-injection amortization;
 - [docs/concurrency-tax.md](docs/concurrency-tax.md) — public concurrency synthesis: efficient waiting as cost transfer across primitive, economics and server-shaped evidence;
 - [docs/real-workload-deployment.md](docs/real-workload-deployment.md) — practical deployment guidance for PHP-FPM/PDO, persistent blocking workers and Fiber-native PostgreSQL pools;
-- [docs/application-portability.md](docs/application-portability.md) — measured Kaly application portability: identical business code across blocking/Fiber database adapters, static framework-cost control, deliberate interleaving isolation and qualitative code-surface evidence;
+- [docs/application-portability.md](docs/application-portability.md) — measured Kaly application portability: identical business code across blocking/Fiber database adapters, static framework-cost control, deliberate interleaving isolation, qualitative code-surface evidence and the native `Io\Poll` adapter prototype;
 - [experiments/concurrency-tax/README.md](experiments/concurrency-tax/README.md) — socket-watcher retention, wakeup, churn, memory and descriptor-overflow feasibility evidence for `stream_select()` and PHP 8.6 `Io\Poll`;
 - [experiments/concurrency-economics/README.md](experiments/concurrency-economics/README.md) — measured cardinality/activity/lifetime break-even regimes and additive cost accounting for socket watchers;
 - [experiments/bootgly-concurrency/README.md](experiments/bootgly-concurrency/README.md) — server-shaped Bootgly evidence with external clients: cardinality-dependent Select scan cost, no dense winner and high-churn reversal;

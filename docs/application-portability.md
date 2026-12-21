@@ -134,6 +134,37 @@ All checks pass. The two concurrent transactions use distinct PostgreSQL backend
 
 This is meaningful isolation evidence for the measured Kaly request lifecycle. It is not a proof that every application service is Fiber-safe. Services must still avoid mutable request state in singletons, and native PHP sessions remain unsafe for concurrent Fibers; the probe deliberately uses Kaly's concurrency-safe but non-persistent `ArraySession` provider.
 
+## Native `Io\Poll` server prototype
+
+Source: [`benchmarks/results/native-poll-kaly-prototype.json`](https://github.com/lekoala/heavy-world-experiment/blob/main/benchmarks/results/native-poll-kaly-prototype.json) and [`servers/native-poll-kaly.php`](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/servers/native-poll-kaly.php).
+
+A small follow-up prototype asks how much infrastructure is required to run the same Kaly application on PHP's native primitives rather than on Hibla. The answer is intentionally limited to a level-1/level-2 server shape: `Io\Poll` plus evented HTTP/1.1 sockets, one persistent Kaly application boot, PSR-7 conversion, keep-alive and output buffering, but synchronous request handling and ordinary blocking PDO. There is no Fiber scheduler and no nonblocking database driver.
+
+The prototype is **400 lines** (367 non-empty lines) in one experiment-local file, including probe statistics instrumentation and deliberately constrained socket-buffer setup. That size is itself the evidence: accepting connections and polling them is small, while most of the file is the minimum HTTP/request lifecycle around it — incremental input buffering, header parsing, content-length handling, PSR-7 construction, response serialization, keep-alive state, partial-write continuation and idle connection cleanup. Approximate structural split:
+
+| responsibility | prototype status |
+| --- | --- |
+| listener, accept loop and `Io\Poll` dispatch | implemented, small |
+| incremental reads and fragmented request heads | implemented and probe-verified |
+| HTTP/1.1 request-line/header/content-length parsing | implemented for simple internal requests |
+| keep-alive and simple pipelining | implemented and probe-verified |
+| partial-write continuation and output backpressure | implemented; constrained-buffer burst probe observed blocked/partial writes and exact ordered draining |
+| header/body size limits and idle cleanup | basic prototype limits only |
+| chunked transfer, streaming bodies, trailers | absent |
+| robust slow-client/read/write timeout policy | absent |
+| TLS, HTTP/2, HTTP/3 and public-edge behavior | absent; reverse-proxy deployment assumed |
+| Fiber scheduler and asynchronous application/database I/O | absent by design |
+
+The smoke artifact passes all checks against the unchanged phase-E Kaly application: exact static JSON, one PDO indexed read, no premature response to a fragmented request, two keep-alive requests on one connection, two pipelined responses in order, 1,000 ordered responses in a pipelined burst with deliberately constrained socket buffers (recording two blocked and two partial writes), 64 static requests across 16 concurrent clients, 32 correct concurrent-client PDO reads, exact response content length, and 100 sequential keep-alive requests. The artifact pins PHP 8.6.1, Kaly 0.21.0, CLI OPcache enabled, JIT disabled and assertions disabled. Its exact timings are a feasibility signal only, not a throughput benchmark: there is no repetition matrix, no controlled CPU budget and no comparison cell.
+
+The measured conclusion is narrow. Native PHP now provides enough socket multiplexing to make a small internal persistent HTTP adapter plausible without a Composer HTTP-server runtime package. It does not make PDO asynchronous, and because the application handler is synchronous the prototype does not overlap application or database work. The difficult part of a production server is also not the first accept/poll loop; it is the hardening matrix above, especially backpressure, timeouts, streaming, protocol correctness and failure behavior. This is evidence for a possible future `kaly-server`-shaped experiment behind a reverse proxy, not a production server and not a Kaly change.
+
+Reproduce with:
+
+```bash
+make probe-native-poll-kaly
+```
+
 ## What this changes for deployment decisions
 
 1. **Do not make the framework asynchronous as a first response.** The measured portability path keeps controllers and repositories synchronous-looking. The runtime adapter executes the request inside the appropriate Fiber context; the database adapter hides suspension behind the small local contract.
@@ -165,6 +196,7 @@ php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-s
 php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-fpm-static-control-php86.json
 php tests/assert-kaly-portability-isolation.php benchmarks/results/kaly-portability-isolation-php86.json
 php tests/assert-kaly-portability-surface.php benchmarks/results/kaly-portability-surface.json
+make probe-native-poll-kaly
 ```
 
-The CI-sized gate is `make bench-kaly-portability-ci`. Raw evidence is pinned in the five artifacts linked above, including PHP/PostgreSQL versions, dependency revisions, worker counts, pool width, CPU quota and workload shape.
+The CI-sized gate is `make bench-kaly-portability-ci`. Raw evidence is pinned in the five phase-E artifacts linked above, including PHP/PostgreSQL versions, dependency revisions, worker counts, pool width, CPU quota and workload shape. The native-poll prototype has its own smaller smoke artifact and is not part of the benchmark matrix.
