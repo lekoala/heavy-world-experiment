@@ -4,6 +4,12 @@
 
 Short answer: **yes as a measured cost floor for a minimal internal adapter, no as a database-concurrency mechanism.** With the same Kaly application and blocking PDO everywhere, the native prototype has the lowest measured PHP CPU and memory cost on static and fast-read traffic. That advantage is real but narrow: the prototype does much less protocol and production hardening than Bootgly or Hibla. Under a 50 ms PostgreSQL wait it provides no economic advantage at all — one blocking executor remains capped at about 19 requests/s, exactly like one Bootgly worker or one Hibla process. Database waiting must be overlapped by workers/processes or by a Fiber-native database driver; an evented HTTP socket loop alone does not do it.
 
+## Three durable conclusions
+
+1. **Native I/O reduces serving overhead, not blocking application time.** The native loop lowers HTTP serving cost, but a synchronous PDO call still occupies the application executor until PostgreSQL answers.
+2. **Concurrency is paid for somewhere: workers, processes, database connections or suspension machinery.** In this matrix the payment is explicit as extra Bootgly/PHP-FPM workers, their memory and process ownership, and one PostgreSQL backend per blocking worker; Fiber suspension is a different payment measured in phases D/E, not a free alternative.
+3. **The cheapest HTTP adapter is not necessarily the cheapest production server.** The native file omits hardening that Bootgly, Hibla, nginx or a reverse proxy may already provide; adding that missing contract honestly can erase part or all of the measured serving overhead advantage.
+
 ## Experimental design
 
 The comparison is deliberately small:
