@@ -5,7 +5,7 @@ production sizing benchmark. It tests how blocking PDO, Fiber-native
 PostgreSQL, worker fan-out and application/framework lifetime redistribute
 cost when HTTP requests perform small but realistic database operations.
 
-Raw artifacts: `benchmarks/results/real-site-concurrency-php86.json`, `benchmarks/results/real-workload-transfer-php86.json`, `benchmarks/results/kaly-portability-php86.json`, `benchmarks/results/kaly-portability-static-php86.json`, `benchmarks/results/kaly-portability-isolation-php86.json` and `benchmarks/results/kaly-portability-surface.json`
+Raw artifacts: `benchmarks/results/real-site-concurrency-php86.json`, `benchmarks/results/real-workload-transfer-php86.json`, `benchmarks/results/kaly-portability-php86.json`, `benchmarks/results/kaly-portability-static-php86.json`, `benchmarks/results/kaly-portability-isolation-php86.json`, `benchmarks/results/kaly-portability-surface.json` and the smaller native-runtime smoke `benchmarks/results/native-poll-kaly-prototype.json`
 
 Structural assertions: `tests/assert-real-site-concurrency.php`
 
@@ -101,6 +101,31 @@ PostgreSQL `backend_start` belongs to the current server container lifetime,
 which prevents force-removed predecessors' idle TCP backends from masquerading
 as current runtime fan-out. Dependency revisions, the PHP 8.6 image
 digest, nginx, Node.js and PostgreSQL versions are part of the artifact.
+
+## Native `Io\Poll` prototype
+
+`servers/native-poll-kaly.php` is a deliberately small follow-up prototype,
+not a benchmark runtime. It boots the unchanged Kaly application once and
+serves it through a native `Io\Poll` HTTP/1.1 adapter with nonblocking
+sockets, incremental request parsing, keep-alive, simple pipelining, output
+buffering and synchronous blocking PDO execution. It has no Fiber scheduler,
+chunked transfer, streaming body support, TLS, HTTP/2/3 or production timeout
+policy.
+
+Run its correctness smoke with:
+
+```bash
+make probe-native-poll-kaly
+```
+
+The probe writes `benchmarks/results/native-poll-kaly-prototype.json`. It
+verifies exact static and PDO-read responses, fragmented request handling,
+keep-alive, simple pipelining, ordered draining of a 1,000-request pipelined
+burst under constrained socket buffers, concurrent-client correctness, content
+length and a small sequential keep-alive smoke. The artifact's request rate is a
+single-run loopback feasibility signal only; it is not a controlled benchmark
+cell. See [the application-portability report](../../docs/application-portability.md#native-iopoll-server-prototype)
+for the interpretation and hardening boundaries.
 
 ## Interpretation boundaries
 
