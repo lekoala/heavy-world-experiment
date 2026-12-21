@@ -120,10 +120,14 @@ while (true) {
 /** @param resource $listener @param array<int,NativePollClient> $clients */
 function acceptNativePollClients(mixed $listener, \Io\Poll\Context $context, array &$clients, int $maxClients): void
 {
-    while (count($clients) < $maxClients) {
+    while (true) {
         $stream = @stream_socket_accept($listener, 0);
         if ($stream === false) {
             return;
+        }
+        if (count($clients) >= $maxClients) {
+            fclose($stream);
+            continue;
         }
         stream_set_blocking($stream, false);
         $socket = socket_import_stream($stream);
