@@ -461,7 +461,7 @@ probe-native-poll-kaly: real-site-php86-image
 	rm -f benchmarks/results/native-poll-kaly-prototype.json.next
 	@set -e; \
 	docker rm -f heavy-world-native-poll-prototype >/dev/null 2>&1 || true; \
-	docker run -d --name heavy-world-native-poll-prototype --network host -v "$$(pwd):/app" -w /app/experiments/real-site-concurrency heavy-world-php86-real-site:1 php -d opcache.enable_cli=1 -d opcache.jit=disable -d zend.assertions=-1 servers/native-poll-kaly.php --port=18301 >/dev/null; \
+	docker run -d --name heavy-world-native-poll-prototype --network host -e HEAVY_WORLD_DSN -e HEAVY_WORLD_USER -e HEAVY_WORLD_PASSWORD -v "$$(pwd):/app" -w /app/experiments/real-site-concurrency heavy-world-php86-real-site:1 php -d opcache.enable_cli=1 -d opcache.jit=disable -d zend.assertions=-1 servers/native-poll-kaly.php --port=18301 >/dev/null; \
 	sleep 1; \
 	status=0; \
 	python3 experiments/real-site-concurrency/probe-native-poll.py --port=18301 --out=benchmarks/results/native-poll-kaly-prototype.json.next >/dev/null || status=$$?; \
