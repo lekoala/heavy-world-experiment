@@ -140,7 +140,7 @@ Source: [`benchmarks/results/native-poll-kaly-prototype.json`](https://github.co
 
 A small follow-up prototype asks how much infrastructure is required to run the same Kaly application on PHP's native primitives rather than on Hibla. The answer is intentionally limited to a level-1/level-2 server shape: `Io\Poll` plus evented HTTP/1.1 sockets, one persistent Kaly application boot, PSR-7 conversion, keep-alive and output buffering, but synchronous request handling and ordinary blocking PDO. There is no Fiber scheduler and no nonblocking database driver.
 
-The prototype is **400 lines** (367 non-empty lines) in one experiment-local file, including probe statistics instrumentation and deliberately constrained socket-buffer setup. That size is itself the evidence: accepting connections and polling them is small, while most of the file is the minimum HTTP/request lifecycle around it — incremental input buffering, header parsing, content-length handling, PSR-7 construction, response serialization, keep-alive state, partial-write continuation and idle connection cleanup. Approximate structural split:
+The prototype is **404 lines** (371 non-empty lines) in one experiment-local file, including probe statistics instrumentation and deliberately constrained socket-buffer setup. That size is itself the evidence: accepting connections and polling them is small, while most of the file is the minimum HTTP/request lifecycle around it — incremental input buffering, header parsing, content-length handling, PSR-7 construction, response serialization, keep-alive state, partial-write continuation and idle connection cleanup. Approximate structural split:
 
 | responsibility | prototype status |
 | --- | --- |
@@ -149,7 +149,7 @@ The prototype is **400 lines** (367 non-empty lines) in one experiment-local fil
 | HTTP/1.1 request-line/header/content-length parsing | implemented for simple internal requests |
 | keep-alive and simple pipelining | implemented and probe-verified |
 | partial-write continuation and output backpressure | implemented; constrained-buffer burst probe observed blocked/partial writes and exact ordered draining |
-| header/body size limits and idle cleanup | basic prototype limits only |
+| header/body size limits, idle cleanup and max-client bound | basic prototype limits only; excess accepted sockets are closed |
 | chunked transfer, streaming bodies, trailers | absent |
 | robust slow-client/read/write timeout policy | absent |
 | TLS, HTTP/2, HTTP/3 and public-edge behavior | absent; reverse-proxy deployment assumed |

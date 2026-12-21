@@ -2,21 +2,21 @@
   "meta": {
     "kind": "native-poll-prototype-smoke",
     "server": "experiments/real-site-concurrency/servers/native-poll-kaly.php",
-    "serverLines": 400,
-    "serverNonEmptyLines": 367,
+    "serverLines": 404,
+    "serverNonEmptyLines": 371,
     "php": "8.6.1",
     "kaly": "0.21.0",
     "opcacheCli": true,
     "opcacheJit": "disable",
     "zendAssertions": "-1",
-    "date": "2026-12-21 12:43:50 UTC",
+    "date": "2026-12-21 12:50:22 UTC",
     "scope": "prototype correctness smoke, not a production readiness or performance benchmark"
   },
   "checks": [
     {
       "name": "static-json",
       "ok": true,
-      "elapsedMs": 8.164,
+      "elapsedMs": 7.381,
       "detail": {
         "workload": "static",
         "sequence": 101
@@ -25,7 +25,7 @@
     {
       "name": "pdo-read",
       "ok": true,
-      "elapsedMs": 12.452,
+      "elapsedMs": 14.258,
       "detail": {
         "id": 42,
         "sku": "real-site-product-42"
@@ -34,7 +34,7 @@
     {
       "name": "fragmented-request",
       "ok": true,
-      "elapsedMs": 202.14,
+      "elapsedMs": 202.175,
       "detail": {
         "splitAt": 36,
         "prematureResponse": false
@@ -43,7 +43,7 @@
     {
       "name": "keep-alive-two-requests",
       "ok": true,
-      "elapsedMs": 0.985,
+      "elapsedMs": 0.83,
       "detail": {
         "requestsOnConnection": 2
       }
@@ -51,7 +51,7 @@
     {
       "name": "pipelined-two-requests",
       "ok": true,
-      "elapsedMs": 2.166,
+      "elapsedMs": 0.434,
       "detail": {
         "pipelinedResponses": 2
       }
@@ -59,7 +59,7 @@
     {
       "name": "concurrent-static-clients",
       "ok": true,
-      "elapsedMs": 31.782,
+      "elapsedMs": 17.9,
       "detail": {
         "clients": 16,
         "requests": 64
@@ -68,21 +68,21 @@
     {
       "name": "concurrent-pdo-reads",
       "ok": true,
-      "elapsedMs": 30.264,
+      "elapsedMs": 18.019,
       "detail": {
         "clients": 8,
         "requests": 32,
-        "wallMs": 30.2,
+        "wallMs": 17.969,
         "execution": "correct under serialized blocking PDO"
       }
     },
     {
       "name": "pipelined-burst-backpressure",
       "ok": true,
-      "elapsedMs": 325.903,
+      "elapsedMs": 326.668,
       "detail": {
         "pipelinedRequests": 1000,
-        "wallMs": 325.104,
+        "wallMs": 324.886,
         "receiveBuffer": 4096,
         "serverSendBuffer": 4096,
         "ordering": "exact",
@@ -97,7 +97,7 @@
     {
       "name": "report-content-length",
       "ok": true,
-      "elapsedMs": 3.547,
+      "elapsedMs": 4.373,
       "detail": {
         "bytes": 1095,
         "rows": 20
@@ -106,11 +106,11 @@
     {
       "name": "sequential-keepalive-smoke",
       "ok": true,
-      "elapsedMs": 8.085,
+      "elapsedMs": 8.832,
       "detail": {
         "requests": 100,
-        "wallMs": 8.067,
-        "requestsPerSecond": 12395.8
+        "wallMs": 8.813,
+        "requestsPerSecond": 11347.0
       }
     }
   ]
