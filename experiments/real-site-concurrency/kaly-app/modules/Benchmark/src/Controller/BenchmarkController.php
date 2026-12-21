@@ -35,6 +35,19 @@ final class BenchmarkController extends AbstractController
     }
 
     /** @return array<string,mixed> */
+    public function wait(): array
+    {
+        $id = max(1, $this->intQuery('id', 1));
+        $waitMs = max(0, $this->intQuery('ms', 50));
+        return [
+            'workload' => 'wait',
+            'sequence' => $this->sequence(),
+            'waitMs' => $waitMs,
+            'row' => $this->products->waitProduct($id, $waitMs / 1000),
+        ];
+    }
+
+    /** @return array<string,mixed> */
     public function catalog(): array
     {
         return [

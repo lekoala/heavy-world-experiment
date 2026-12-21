@@ -91,8 +91,14 @@
 <div class="card">
 <h3><a href="application-portability.html">Concurrency — application portability</a></h3>
 <p>Can a generalist framework benefit from Fiber-native I/O without becoming asynchronous? Identical Kaly business code runs across PHP-FPM/PDO, Hibla/PDO and Hibla/Hibla PostgreSQL; execution-model knowledge stays in narrow adapters.</p>
-<p class="foot">At c64, Kaly+Hibla PostgreSQL reaches 2.79× the throughput of Kaly+Hibla+PDO; a 404-line native Io\Poll prototype then shows how small an internal persistent adapter can be — and which production hardening it still does not solve.</p>
+<p class="foot">At c64, Kaly+Hibla PostgreSQL reaches 2.79× the throughput of Kaly+Hibla+PDO; a 408-line native Io\Poll prototype then shows how small an internal persistent adapter can be — and which production hardening it still does not solve.</p>
 <p class="source"><a href="application-portability.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md">experiment evidence ↗</a></p>
+</div>
+<div class="card">
+<h3><a href="native-runtime-economics.html">Concurrency — native runtime economics</a></h3>
+<p>Is the minimal native Io\Poll server economically interesting once repetitions and CPU budget are controlled? It is a useful low-cost floor for simple internal serving, not a database-concurrency mechanism or a production server replacement.</p>
+<p class="foot">At c8 the native adapter measures 0.050 PHP CPU ms/request and 17.2 MiB on static traffic, but blocking PDO still caps every one-executor runtime at about 19 rps under a 50 ms PostgreSQL wait.</p>
+<p class="source"><a href="native-runtime-economics.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md">experiment evidence ↗</a></p>
 </div>
 <div class="card">
 <h3><a href="coordination-tax.html">Phase VI — The Coordination Tax</a></h3>

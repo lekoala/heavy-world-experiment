@@ -1,11 +1,11 @@
-# Real-Site Concurrency — phases D1/D2/E
+# Real-Site Concurrency — phases D1/D2/E/F
 
 Status: **measured experiment**. This is not a framework ranking and not a
 production sizing benchmark. It tests how blocking PDO, Fiber-native
 PostgreSQL, worker fan-out and application/framework lifetime redistribute
 cost when HTTP requests perform small but realistic database operations.
 
-Raw artifacts: `benchmarks/results/real-site-concurrency-php86.json`, `benchmarks/results/real-workload-transfer-php86.json`, `benchmarks/results/kaly-portability-php86.json`, `benchmarks/results/kaly-portability-static-php86.json`, `benchmarks/results/kaly-portability-isolation-php86.json`, `benchmarks/results/kaly-portability-surface.json` and the smaller native-runtime smoke `benchmarks/results/native-poll-kaly-prototype.json`
+Raw artifacts: `benchmarks/results/real-site-concurrency-php86.json`, `benchmarks/results/real-workload-transfer-php86.json`, `benchmarks/results/kaly-portability-php86.json`, `benchmarks/results/kaly-portability-static-php86.json`, `benchmarks/results/kaly-portability-isolation-php86.json`, `benchmarks/results/kaly-portability-surface.json`, the smaller native-runtime smoke `benchmarks/results/native-poll-kaly-prototype.json` and the phase-F comparison `benchmarks/results/native-runtime-economics-php86.json`
 
 Structural assertions: `tests/assert-real-site-concurrency.php`
 
@@ -92,7 +92,8 @@ Runtime details that materially affect small-response transport or execution
 are pinned in the artifact: persistent CLI servers run with OPcache enabled,
 JIT disabled and `zend.assertions=-1`, matching the repository runtime-shift
 convention; PHP-FPM uses the same assertion/JIT settings with OPcache enabled;
-amphp uses `TCP_NODELAY`; Hibla uses its default prepared-statement cache;
+amphp and the native `Io\Poll` adapter use `TCP_NODELAY`; Hibla uses its
+default prepared-statement cache;
 asynchronous pool width is 32. Blocking runtimes do not declare an
 asynchronous pool. PostgreSQL client-backend counts are recorded at the end of
 each sample; because pool connections remain open, they expose the database
@@ -104,11 +105,13 @@ digest, nginx, Node.js and PostgreSQL versions are part of the artifact.
 
 ## Native `Io\Poll` prototype
 
-`servers/native-poll-kaly.php` is a deliberately small follow-up prototype,
-not a benchmark runtime. It boots the unchanged Kaly application once and
+`servers/native-poll-kaly.php` is a deliberately small follow-up prototype
+and a phase-F comparison runtime. It boots the same Kaly application once and
 serves it through a native `Io\Poll` HTTP/1.1 adapter with nonblocking
 sockets, incremental request parsing, keep-alive, simple pipelining, output
-buffering and synchronous blocking PDO execution. It has no Fiber scheduler,
+buffering and synchronous blocking PDO execution. `TCP_NODELAY` is always
+enabled; the small send buffer used by the backpressure smoke is optional and
+is not used in the economic matrix. It has no Fiber scheduler,
 chunked transfer, streaming body support, TLS, HTTP/2/3 or production timeout
 policy.
 
@@ -125,7 +128,8 @@ burst under constrained socket buffers, concurrent-client correctness, content
 length and a small sequential keep-alive smoke. The artifact's request rate is a
 single-run loopback feasibility signal only; it is not a controlled benchmark
 cell. See [the application-portability report](../../docs/application-portability.md#native-iopoll-server-prototype)
-for the interpretation and hardening boundaries.
+for the prototype boundary and [the native-runtime economics report](../../docs/native-runtime-economics.md)
+for the controlled same-application comparison.
 
 ## Interpretation boundaries
 
@@ -423,9 +427,12 @@ correct samples) reaches 9,384.1 rps with four workers and 8,125.9 rps with 32
 workers at c64: nginx/FPM overhead alone therefore does not explain the Kaly
 PHP-FPM gap.
 
-The qualitative surface artifact records 3 shared business files / 223 lines
-with zero runtime-driver tokens, 5 runtime/database adapter files / 246 lines,
-and 4 isolation-probe support files / 222 lines. Kaly is a pinned Composer
+The qualitative surface artifact records 3 shared business files / 247 lines
+(including the small phase-F wait endpoint) with zero runtime-driver tokens,
+5 runtime/database adapter files / 246 lines, and 4 isolation-probe support
+files / 222 lines; the later phase-F Bootgly/native server adapters are
+separate runtime shapes and are not folded into this phase-E portability
+surface. Kaly is a pinned Composer
 package with no local path repository or patch plugin.
 
 The isolation artifact passes deliberate interleaving checks for distinct
@@ -438,3 +445,24 @@ are Fiber-safe.
 
 Reproduce the full evidence with `make bench-kaly-portability`; use
 `make bench-kaly-portability-ci` for the CI-sized gate.
+
+## Phase F — native runtime economics
+
+Phase F asks whether the native `Io\Poll` prototype is economically interesting
+when compared at equal CPU budget with the same Kaly application. It uses only
+blocking PDO and a deliberately small matrix: native one process, Bootgly one
+worker, Bootgly four workers, Hibla one process with PDO and PHP-FPM four
+workers; static/read/wait workloads at concurrency 8, three repetitions.
+
+Raw artifact: `benchmarks/results/native-runtime-economics-php86.json`
+
+Public interpretation: [`docs/native-runtime-economics.md`](../../docs/native-runtime-economics.md)
+
+The matrix contains **45/45 correct samples**. The measured answer is bounded:
+the native adapter has the lowest static/fast-read PHP CPU and memory cost in
+these simple loopback cells, but it is not a production-feature-equivalent
+server and does not create database concurrency. All one-executor blocking
+runtimes cap at about 19 rps in the 50 ms wait, while four-worker blocking
+pools reach 55.0–74.1 rps medians by allowing four PDO calls to wait
+simultaneously. Reproduce with `make bench-native-runtime-economics`; use
+`make bench-native-runtime-economics-ci` for the CI-sized gate.

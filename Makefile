@@ -1,9 +1,10 @@
-.PHONY: test-phpunit setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-coordination-tax bench-coordination-tax-ci bench-representation-tax bench-representation-tax-ci bench-rigor-tax bench-rigor-tax-ci bench-guarantee-propagation bench-guarantee-propagation-ci bench-observation-tax bench-observation-tax-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci bench-concurrency-tax bench-concurrency-tax-ci bench-concurrency-economics bench-concurrency-economics-ci bench-bootgly-concurrency bench-bootgly-concurrency-ci bootgly-php86-image real-site-php86-image bench-real-site-concurrency bench-real-site-concurrency-ci bench-real-workload-transfer bench-real-workload-transfer-ci bench-kaly-portability bench-kaly-portability-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy test-runtime-shift test-runtime-shift-ci bench-runtime-shift bench-runtime-amortization probe-runtime-isolation probe-runtime-persistent-pdo bench-runtime-longevity bench-runtime-concurrency bench-runtime-saturation lint analyze check check-cross
+.PHONY: test-phpunit setup setup-js up down test test-a test-b test-c test-committed test-failure-matrix test-cross-dirty test-transaction-cost test-restoration-variants test-restoration-concurrency probe-cross-concurrency test-cross-browser test-cross-browser-strategies test-cross-browser-shuffle test-cross-negative test-cross-retry test-cross-ordering bench bench-check bench-matrix bench-heavy bench-scale bench-parallel bench-cross-http bench-cross-browser bench-cross-dirty bench-cross-check bench-cross-ci bench-transaction-cost bench-transaction-cost-ci bench-coordination-tax bench-coordination-tax-ci bench-representation-tax bench-representation-tax-ci bench-rigor-tax bench-rigor-tax-ci bench-guarantee-propagation bench-guarantee-propagation-ci bench-observation-tax bench-observation-tax-ci bench-doctrine-uow bench-doctrine-uow-ci bench-query-cost bench-query-cost-ci bench-memoization-cost bench-memoization-cost-ci bench-scoped-cache bench-scoped-cache-ci bench-di-cost bench-di-cost-ci bench-di-transfer bench-di-transfer-ci bench-tpl-transfer bench-tpl-transfer-ci bench-di-semantic bench-query-lifecycle bench-query-lifecycle-ci bench-result-cache bench-result-cache-ci bench-template-cost bench-template-cost-ci bench-query-plans bench-query-plans-ci bench-infra-sensitivity bench-infra-sensitivity-ci bench-e2e-preparation bench-e2e-preparation-ci bench-parallel-e2e bench-parallel-e2e-ci bench-concurrency-tax bench-concurrency-tax-ci bench-concurrency-economics bench-concurrency-economics-ci bench-bootgly-concurrency bench-bootgly-concurrency-ci bootgly-php86-image real-site-php86-image bench-real-site-concurrency bench-real-site-concurrency-ci bench-real-workload-transfer bench-real-workload-transfer-ci bench-kaly-portability bench-kaly-portability-ci bench-native-runtime-economics bench-native-runtime-economics-ci probe-transaction-cost bench-cross-restoration bench-cross-restoration-heavy test-runtime-shift test-runtime-shift-ci bench-runtime-shift bench-runtime-amortization probe-runtime-isolation probe-runtime-persistent-pdo bench-runtime-longevity bench-runtime-concurrency bench-runtime-saturation lint analyze check check-cross
 
 REAL_SITE_BASE_PORT ?= 18120
 REAL_SITE_POSTGRES_CONTAINER ?=
 REAL_WORKLOAD_BASE_PORT ?= 19120
 KALY_PORTABILITY_BASE_PORT ?= 20120
+NATIVE_RUNTIME_BASE_PORT ?= 21120
 
 setup:
 	composer install
@@ -390,6 +391,24 @@ bench-kaly-portability: real-site-php86-image
 	php tests/assert-real-site-concurrency.php benchmarks/results/kaly-portability-fpm-static-control-php86.json.next
 	mv benchmarks/results/kaly-portability-fpm-static-control-php86.json.next benchmarks/results/kaly-portability-fpm-static-control-php86.json
 
+bench-native-runtime-economics-ci: real-site-php86-image
+	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	cd experiments/real-site-concurrency/kaly-app && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	php bin/real-site-setup.php
+	rm -f benchmarks/results/ci-native-runtime-economics.json.next
+	php bin/real-site-concurrency.php --suite=native-runtime-economics --phase=phase-f-native-runtime-economics --duration=0.5 --concurrencies=8 --workloads=static,read,wait --runtimes=kaly-native-pdo,kaly-bootgly-pdo,kaly-bootgly-pdo@4,kaly-hibla-pdo,kaly-fpm-pdo@4 --repetitions=1 --fpm-workers=4 --server-cpus=1 --base-port=$(NATIVE_RUNTIME_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/ci-native-runtime-economics.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/ci-native-runtime-economics.json.next
+	mv benchmarks/results/ci-native-runtime-economics.json.next benchmarks/results/ci-native-runtime-economics.json
+
+bench-native-runtime-economics: real-site-php86-image
+	cd experiments/real-site-concurrency && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	cd experiments/real-site-concurrency/kaly-app && COMPOSER_IGNORE_PLATFORM_REQ=php composer install --no-interaction --prefer-dist
+	php bin/real-site-setup.php
+	rm -f benchmarks/results/native-runtime-economics-php86.json.next
+	php bin/real-site-concurrency.php --suite=native-runtime-economics --phase=phase-f-native-runtime-economics --duration=2 --concurrencies=8 --workloads=static,read,wait --runtimes=kaly-native-pdo,kaly-bootgly-pdo,kaly-bootgly-pdo@4,kaly-hibla-pdo,kaly-fpm-pdo@4 --repetitions=3 --fpm-workers=4 --server-cpus=1 --base-port=$(NATIVE_RUNTIME_BASE_PORT) --postgres-container=$(REAL_SITE_POSTGRES_CONTAINER) --out=benchmarks/results/native-runtime-economics-php86.json.next
+	php tests/assert-real-site-concurrency.php benchmarks/results/native-runtime-economics-php86.json.next
+	mv benchmarks/results/native-runtime-economics-php86.json.next benchmarks/results/native-runtime-economics-php86.json
+
 bench-cross-restoration:
 	php bin/restoration-variants.php --out=benchmarks/results/cross-process-restoration-variants.json
 	php tests/assert-restoration-variant-benchmark.php benchmarks/results/cross-process-restoration-variants.json
@@ -461,7 +480,7 @@ probe-native-poll-kaly: real-site-php86-image
 	rm -f benchmarks/results/native-poll-kaly-prototype.json.next
 	@set -e; \
 	docker rm -f heavy-world-native-poll-prototype >/dev/null 2>&1 || true; \
-	docker run -d --name heavy-world-native-poll-prototype --network host -e HEAVY_WORLD_DSN -e HEAVY_WORLD_USER -e HEAVY_WORLD_PASSWORD -v "$$(pwd):/app" -w /app/experiments/real-site-concurrency heavy-world-php86-real-site:1 php -d opcache.enable_cli=1 -d opcache.jit=disable -d zend.assertions=-1 servers/native-poll-kaly.php --port=18301 >/dev/null; \
+	docker run -d --name heavy-world-native-poll-prototype --network host -e HEAVY_WORLD_DSN -e HEAVY_WORLD_USER -e HEAVY_WORLD_PASSWORD -v "$$(pwd):/app" -w /app/experiments/real-site-concurrency heavy-world-php86-real-site:1 php -d opcache.enable_cli=1 -d opcache.jit=disable -d zend.assertions=-1 servers/native-poll-kaly.php --port=18301 --send-buffer=4096 >/dev/null; \
 	sleep 1; \
 	status=0; \
 	python3 experiments/real-site-concurrency/probe-native-poll.py --port=18301 --out=benchmarks/results/native-poll-kaly-prototype.json.next >/dev/null || status=$$?; \

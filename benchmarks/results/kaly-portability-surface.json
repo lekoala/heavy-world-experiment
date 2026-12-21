@@ -1,6 +1,6 @@
 {
     "suite": "kaly-portability-surface",
-    "generatedAt": "2026-12-20T23:07:15+00:00",
+    "generatedAt": "2026-12-21T14:16:25+00:00",
     "correct": true,
     "measurement": {
         "runtimeTokens": [
@@ -23,19 +23,19 @@
     "groups": {
         "sharedBusinessCode": {
             "files": 3,
-            "lines": 223,
-            "bytes": 8311,
+            "lines": 247,
+            "bytes": 9164,
             "entries": [
                 {
                     "file": "kaly-app/modules/Benchmark/src/Controller/BenchmarkController.php",
-                    "lines": 88,
-                    "bytes": 2524,
+                    "lines": 101,
+                    "bytes": 2923,
                     "runtimeOrDriverTokens": []
                 },
                 {
                     "file": "kaly-app/modules/Benchmark/src/Repository/ProductRepository.php",
-                    "lines": 110,
-                    "bytes": 5111,
+                    "lines": 121,
+                    "bytes": 5565,
                     "runtimeOrDriverTokens": []
                 },
                 {

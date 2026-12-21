@@ -8,12 +8,13 @@ use Nyholm\Psr7\Response;
 use Nyholm\Psr7\ServerRequest;
 use Psr\Http\Message\ResponseInterface;
 
-$options = getopt('', ['port::', 'max-clients::', 'idle-timeout::']);
+$options = getopt('', ['port::', 'max-clients::', 'idle-timeout::', 'send-buffer::']);
 $port = (int) ($options['port'] ?? 0);
 $maxClients = max(1, (int) ($options['max-clients'] ?? 256));
 $idleTimeout = (float) ($options['idle-timeout'] ?? 30.0);
+$sendBuffer = max(0, (int) ($options['send-buffer'] ?? 0));
 if ($port <= 0 || $port > 65535) {
-    fwrite(STDERR, "usage: php servers/native-poll-kaly.php --port=<port> [--max-clients=256] [--idle-timeout=30]\n");
+    fwrite(STDERR, "usage: php servers/native-poll-kaly.php --port=<port> [--max-clients=256] [--idle-timeout=30] [--send-buffer=0]\n");
     exit(2);
 }
 if (!class_exists('Io\\Poll\\Context')) {
@@ -72,7 +73,7 @@ while (true) {
     $events = $context->wait(\Time\Duration::fromMilliseconds(100));
     foreach ($events as $watcher) {
         if ($watcher === $listenerWatcher) {
-            acceptNativePollClients($listener, $context, $clients, $maxClients);
+            acceptNativePollClients($listener, $context, $clients, $maxClients, $sendBuffer);
             continue;
         }
 
@@ -118,7 +119,7 @@ while (true) {
 }
 
 /** @param resource $listener @param array<int,NativePollClient> $clients */
-function acceptNativePollClients(mixed $listener, \Io\Poll\Context $context, array &$clients, int $maxClients): void
+function acceptNativePollClients(mixed $listener, \Io\Poll\Context $context, array &$clients, int $maxClients, int $sendBuffer): void
 {
     while (true) {
         $stream = @stream_socket_accept($listener, 0);
@@ -132,7 +133,10 @@ function acceptNativePollClients(mixed $listener, \Io\Poll\Context $context, arr
         stream_set_blocking($stream, false);
         $socket = socket_import_stream($stream);
         if ($socket instanceof Socket) {
-            socket_set_option($socket, SOL_SOCKET, SO_SNDBUF, 4096);
+            socket_set_option($socket, SOL_TCP, TCP_NODELAY, 1);
+            if ($sendBuffer > 0) {
+                socket_set_option($socket, SOL_SOCKET, SO_SNDBUF, $sendBuffer);
+            }
         }
         $client = new NativePollClient($stream);
         $client->watcher = $context->add(new StreamPollHandle($stream), [PollEvent::Read], $client);
