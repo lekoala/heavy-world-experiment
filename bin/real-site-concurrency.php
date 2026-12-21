@@ -68,6 +68,12 @@ $invalidRuntimes = array_filter($runtimeNames, static function (string $runtime)
 if (array_diff($workloads, $allowedWorkloads) !== [] || $invalidRuntimes !== []) {
     throw new RuntimeException('unknown workload or runtime in matrix');
 }
+$kalyWriteRuntimes = array_filter($runtimeNames, static function (string $runtime) use ($baseRuntimeName): bool {
+    return str_starts_with($baseRuntimeName($runtime), 'kaly-');
+});
+if (in_array('write', $workloads, true) && $kalyWriteRuntimes !== []) {
+    throw new RuntimeException('the Kaly application does not implement the phase-D1 write workload; pass --workloads without write or select non-Kaly runtimes');
+}
 if ((in_array('mixed', $workloads, true) || in_array('checkout', $workloads, true)) && $productCount < 2) {
     throw new RuntimeException('checkout and mixed workloads require at least two products');
 }
