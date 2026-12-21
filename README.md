@@ -35,7 +35,7 @@ The experimental map is now broader than the original fixture-lifecycle axis:
 | Query cost | How can SQL work amplification be detected? | Measured experiment |
 | Query plans | How can data-access strategies be protected? | Measured experiment |
 | Runtime shift | Which costs and obligations move when the application survives across requests? | Measured experiment |
-| Concurrency tax | What does it cost to retain, wake and re-register concurrent socket watchers — when does database I/O itself block application concurrency, and can a generalist framework use Fiber-native I/O without becoming asynchronous? | Economics, server-shaped Bootgly probe, blocking-work, real-workload deployment and Kaly application-portability transfer measured |
+| Concurrency tax | What does it cost to retain, wake and re-register concurrent socket watchers — when does database I/O itself block application concurrency, and can a generalist framework use Fiber-native I/O without becoming asynchronous? | Economics, server-shaped Bootgly probe, blocking-work, real-workload deployment, Kaly portability and native-runtime cost-floor transfer measured |
 | Coordination tax | What happens when efficient operations contend for shared state? | Measured experiment |
 | Representation tax | What does the shape of the same correct read result cost? | Measured experiment |
 | Rigor and guarantee propagation | What does it cost to establish, preserve and evolve correctness guarantees? | Feasibility prototype plus measured propagation experiment |
@@ -85,6 +85,7 @@ make bench-real-site-concurrency # blocking PDO versus Fiber-native PostgreSQL t
 make bench-real-workload-transfer # mixed-workload deployment shapes, worker fan-out and cost-per-request matrix
 make bench-kaly-portability # Kaly framework portability, static control, isolation and code-surface matrix
 make probe-native-poll-kaly # native Io\Poll Kaly prototype correctness smoke
+make bench-native-runtime-economics # same-application native/Bootgly/Hibla/PHP-FPM blocking-PDO economics matrix
 make bench-representation-tax   # canonical read representation, projection and retention matrix
 make bench-guarantee-propagation # guarantee propagation, contract evolution and diagnostic-value matrix
 
@@ -130,10 +131,11 @@ Measured phases and major experiments:
 - [docs/concurrency-tax.md](docs/concurrency-tax.md) — public concurrency synthesis: efficient waiting as cost transfer across primitive, economics and server-shaped evidence;
 - [docs/real-workload-deployment.md](docs/real-workload-deployment.md) — practical deployment guidance for PHP-FPM/PDO, persistent blocking workers and Fiber-native PostgreSQL pools;
 - [docs/application-portability.md](docs/application-portability.md) — measured Kaly application portability: identical business code across blocking/Fiber database adapters, static framework-cost control, deliberate interleaving isolation, qualitative code-surface evidence and the native `Io\Poll` adapter prototype;
+- [docs/native-runtime-economics.md](docs/native-runtime-economics.md) — same-application native `Io\Poll`/Bootgly/Hibla/PHP-FPM blocking-PDO economics: CPU, memory, wait serialization and worker fan-out;
 - [experiments/concurrency-tax/README.md](experiments/concurrency-tax/README.md) — socket-watcher retention, wakeup, churn, memory and descriptor-overflow feasibility evidence for `stream_select()` and PHP 8.6 `Io\Poll`;
 - [experiments/concurrency-economics/README.md](experiments/concurrency-economics/README.md) — measured cardinality/activity/lifetime break-even regimes and additive cost accounting for socket watchers;
 - [experiments/bootgly-concurrency/README.md](experiments/bootgly-concurrency/README.md) — server-shaped Bootgly evidence with external clients: cardinality-dependent Select scan cost, no dense winner and high-churn reversal;
-- [experiments/real-site-concurrency/README.md](experiments/real-site-concurrency/README.md) — blocking PDO versus Fiber-native PostgreSQL transfer evidence, real-workload worker/pool economics and Kaly application portability: serialized waits, database fan-out, CPU/pool bounds, exact write accounting, static framework cost and interleaving isolation;
+- [experiments/real-site-concurrency/README.md](experiments/real-site-concurrency/README.md) — blocking PDO versus Fiber-native PostgreSQL transfer evidence, real-workload worker/pool economics and Kaly application portability: serialized waits, database fan-out, CPU/pool bounds, exact write accounting, static framework cost, interleaving isolation and native-runtime economics;
 - [experiments/coordination-tax/README.md](experiments/coordination-tax/README.md) — concurrent business-operation goodput, lock scope, transaction shape and deadlock retry economics;
 - [experiments/representation-tax/README.md](experiments/representation-tax/README.md) — relational, transfer, materialization, transformation and memory-retention costs of canonical read representations.
 

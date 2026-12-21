@@ -23,6 +23,17 @@ final readonly class ProductRepository
         return $this->normalizeProductRow($row);
     }
 
+    /** @return array<string,mixed> */
+    public function waitProduct(int $id, float $waitSeconds): array
+    {
+        $row = $this->db->fetchOne('SELECT id, sku, name, price_minor, pg_sleep(?) FROM real_site.rs_products WHERE id = ?', [$waitSeconds, $id]);
+        if ($row === null) {
+            throw new RuntimeException('missing product ' . $id);
+        }
+        unset($row['pg_sleep']);
+        return $this->normalizeProductRow($row);
+    }
+
     /** @return list<array<string,mixed>> */
     public function catalogRows(int $category): array
     {

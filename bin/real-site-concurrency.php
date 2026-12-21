@@ -57,16 +57,22 @@ $explicitWorkerCount = static function (string $runtime): ?int {
     }
     return $workers;
 };
-$allowedRuntimes = ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla', 'kaly-fpm-pdo', 'kaly-hibla-pdo', 'kaly-hibla-pg'];
+$allowedRuntimes = ['fpm-pdo', 'bootgly-pdo', 'amphp-pdo', 'amphp-kinetis', 'hibla', 'kaly-fpm-pdo', 'kaly-bootgly-pdo', 'kaly-hibla-pdo', 'kaly-hibla-pg', 'kaly-native-pdo'];
 $invalidRuntimes = array_filter($runtimeNames, static function (string $runtime) use ($allowedRuntimes, $baseRuntimeName, $explicitWorkerCount): bool {
     $base = $baseRuntimeName($runtime);
     if (!in_array($base, $allowedRuntimes, true)) {
         return true;
     }
-    return $explicitWorkerCount($runtime) !== null && !in_array($base, ['fpm-pdo', 'bootgly-pdo', 'kaly-fpm-pdo'], true);
+    return $explicitWorkerCount($runtime) !== null && !in_array($base, ['fpm-pdo', 'bootgly-pdo', 'kaly-fpm-pdo', 'kaly-bootgly-pdo'], true);
 });
 if (array_diff($workloads, $allowedWorkloads) !== [] || $invalidRuntimes !== []) {
     throw new RuntimeException('unknown workload or runtime in matrix');
+}
+$kalyWriteRuntimes = array_filter($runtimeNames, static function (string $runtime) use ($baseRuntimeName): bool {
+    return str_starts_with($baseRuntimeName($runtime), 'kaly-');
+});
+if (in_array('write', $workloads, true) && $kalyWriteRuntimes !== []) {
+    throw new RuntimeException('the Kaly application does not implement the phase-D1 write workload; pass --workloads without write or select non-Kaly runtimes');
 }
 if ((in_array('mixed', $workloads, true) || in_array('checkout', $workloads, true)) && $productCount < 2) {
     throw new RuntimeException('checkout and mixed workloads require at least two products');
@@ -465,6 +471,8 @@ $startRuntime = static function (string $runtime, int $port, int $workers, int $
     $runtimeCommand = match ($baseRuntimeName($runtime)) {
         'fpm-pdo' => ['php', 'servers/fpm-runtime.php', '--port=' . $port, '--workers=' . $workers],
         'kaly-fpm-pdo' => ['php', 'servers/fpm-runtime.php', '--port=' . $port, '--workers=' . $workers, '--script=kaly-app/public/index.php'],
+        'kaly-bootgly-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/bootgly-kaly.php', '--port=' . $port, '--workers=' . $workers],
+        'kaly-native-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/native-poll-kaly.php', '--port=' . $port],
         'kaly-hibla-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/hibla-kaly.php', '--port=' . $port, '--driver=pdo'],
         'kaly-hibla-pg' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/hibla-kaly.php', '--port=' . $port, '--driver=hibla', '--pool=' . $pool],
         'bootgly-pdo' => ['php', '-d', 'opcache.enable_cli=1', '-d', 'opcache.jit=disable', '-d', 'zend.assertions=-1', 'servers/bootgly.php', '--port=' . $port, '--workers=' . $workers],
@@ -741,6 +749,14 @@ $architectureChecks = static function (string $runtime, array $details, int $wor
             'singlePhpProcess' => count($details) === 1,
             'hiblaCommandPresent' => $contains('servers/hibla.php'),
         ],
+        'kaly-bootgly-pdo' => [
+            'workerProcessCountExact' => count($details) === $workers + 1,
+            'bootglyKalyCommandPresent' => $contains('servers/bootgly-kaly.php') || $contains('Bootgly_HTTP_Server: master process'),
+        ],
+        'kaly-native-pdo' => [
+            'singlePhpProcess' => count($details) === 1,
+            'nativeKalyCommandPresent' => $contains('servers/native-poll-kaly.php'),
+        ],
         'kaly-hibla-pdo', 'kaly-hibla-pg' => [
             'singlePhpProcess' => count($details) === 1,
             'hiblaKalyCommandPresent' => $contains('servers/hibla-kaly.php'),
@@ -771,7 +787,7 @@ $runtimeWorkerCounts = [];
 foreach ($runtimeNames as $runtimeName) {
     $runtimeWorkerCounts[$runtimeName] = $explicitWorkerCount($runtimeName) ?? match ($baseRuntimeName($runtimeName)) {
         'fpm-pdo', 'kaly-fpm-pdo' => $fpmWorkers,
-        'bootgly-pdo' => $bootglyWorkers,
+        'bootgly-pdo', 'kaly-bootgly-pdo' => $bootglyWorkers,
         default => 1,
     };
 }
@@ -808,7 +824,7 @@ foreach (range(1, $repetitions) as $repetition) {
                 try {
                     $workerCount = $explicitWorkerCount($runtime) ?? match ($baseRuntimeName($runtime)) {
                         'fpm-pdo', 'kaly-fpm-pdo' => $fpmWorkers,
-                        'bootgly-pdo' => $bootglyWorkers,
+                        'bootgly-pdo', 'kaly-bootgly-pdo' => $bootglyWorkers,
                         default => 1,
                     };
                     $started = $startRuntime($runtime, $port, $workerCount, $pool);
