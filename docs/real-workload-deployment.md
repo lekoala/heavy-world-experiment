@@ -169,9 +169,11 @@ The 32-worker PDO arms isolate the traditional scaling answer. They can supply t
 7. **Treat hot-row write contention as a separate ceiling.** This artifact deliberately disperses stock updates; when a popular row serializes transactions, no client-side database driver can remove that database constraint. Use the coordination-tax evidence for that axis.
 8. **Do not generalize Hibla beta evidence into production readiness.** The mechanism is independently confirmed, but maturity, failure behavior and maintainability are separate axes.
 
-## The next boundary: a real framework
+## The next boundary: a real framework and a native adapter
 
 Phase D2 deliberately removed framework overhead so the database concurrency mechanism stayed attributable. Phase E then put the same workload shape behind a small real Kaly application. The result is consolidated in the [application portability report](application-portability.md): identical framework business code can benefit from Fiber-native PostgreSQL without becoming asynchronous, while static and PHP-FPM controls separate framework dispatch cost from repeated application reconstruction.
+
+Phase F completes the deployment guidance with a minimal native `Io\Poll` adapter in the [native runtime economics report](native-runtime-economics.md). Its conclusions sharpen the rules above: **native I/O reduces serving overhead, not blocking application time; concurrency is paid for somewhere — workers, processes, database connections or suspension machinery; and the cheapest HTTP adapter is not necessarily the cheapest production server.**
 
 ## Reproduce
 

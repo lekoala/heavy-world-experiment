@@ -96,7 +96,7 @@
 </div>
 <div class="card">
 <h3><a href="native-runtime-economics.html">Concurrency — native runtime economics</a></h3>
-<p>Is the minimal native Io\Poll server economically interesting once repetitions and CPU budget are controlled? It is a useful low-cost floor for simple internal serving, not a database-concurrency mechanism or a production server replacement.</p>
+<p>Is the minimal native Io\Poll server economically interesting once repetitions and CPU budget are controlled? Native I/O reduces serving overhead, not blocking application time; concurrency is paid for somewhere; and the cheapest HTTP adapter is not necessarily the cheapest production server.</p>
 <p class="foot">At c8 the native adapter measures 0.050 PHP CPU ms/request and 17.2 MiB on static traffic, but blocking PDO still caps every one-executor runtime at about 19 rps under a 50 ms PostgreSQL wait.</p>
 <p class="source"><a href="native-runtime-economics.html">Public report</a> · <a href="https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/real-site-concurrency/README.md">experiment evidence ↗</a></p>
 </div>
