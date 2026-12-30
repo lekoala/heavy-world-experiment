@@ -129,24 +129,24 @@ Source: `benchmarks/results/moving-world.json`, small profile, PHP 8.4.15, Postg
 
 | Strategy | Constructions | Restorations | Valid hits | Necessary invalidations | Unnecessary invalidations | Stale reuse | Bytes inspected | Workflow time |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| A — ephemeral | 20 | 0 | 0 | 4 | 15 | 0 | 0 | 12,492 ms |
-| B — revision-bound | 10 | 10 | 10 | 4 | 5 | 0 | 0 | 6,745 ms |
-| C — broad fingerprint | 9 | 11 | 11 | 4 | 4 | 0 | 28,248,136 | 6,257 ms |
-| D — scoped fingerprint | 8 | 12 | 12 | 4 | 3 | 0 | 4,859,800 | 5,681 ms |
-| Dx — incomplete scope | 7 | 13 | 11 | 3 | 3 | 2 | 4,693,060 | 5,123 ms |
-| E — unconditional reuse | 1 | 19 | 7 | 0 | 0 | 12 | 0 | 1,646 ms |
+| A — ephemeral | 20 | 0 | 0 | 4 | 15 | 0 | 0 | 11,936 ms |
+| B — revision-bound | 10 | 10 | 10 | 4 | 5 | 0 | 0 | 6,570 ms |
+| C — broad fingerprint | 9 | 11 | 11 | 4 | 4 | 0 | 28,248,136 | 6,016 ms |
+| D — scoped fingerprint | 8 | 12 | 12 | 4 | 3 | 0 | 4,859,800 | 5,365 ms |
+| Dx — incomplete scope | 7 | 13 | 11 | 3 | 3 | 2 | 4,693,060 | 5,030 ms |
+| E — unconditional reuse | 1 | 19 | 7 | 0 | 0 | 12 | 0 | 1,688 ms |
 
 Measured interpretations, bounded to this corpus:
 
-1. **Correct reuse is economically material.** A executes 33,640 seed SQL statements and 23,280 transaction-control statements against D's 13,456 and 9,336. D correctly avoids 12 of A's 20 constructions and reduces median measured workflow time from 12.5 s to 5.7 s.
+1. **Correct reuse is economically material.** A executes 33,640 seed SQL statements and 23,280 transaction-control statements against D's 13,456 and 9,336. D correctly avoids 12 of A's 20 constructions and reduces median measured workflow time from 11.9 s to 5.4 s.
 2. **Revision identity is a crude validity boundary.** B is correct but reconstructs at five revisions whose canonical truth did not change. It performs no source inspection, yet pays 10 constructions.
-3. **Scoped validity tracking reduces both invalidation and inspection cost.** D inspects 5.8× fewer bytes than C (4.86 MB versus 28.25 MB across 20 sessions) and avoids the presentation-only invalidation that C pays. In the median artifact its validity-checking cost is 18 ms against 131 ms for C — small next to one small-profile construction, but structurally visible.
+3. **Scoped validity tracking reduces both invalidation and inspection cost.** D inspects 5.8× fewer bytes than C (4.86 MB versus 28.25 MB across 20 sessions) and avoids the presentation-only invalidation that C pays. In the median artifact its validity-checking cost is 17 ms against 128 ms for C — small next to one small-profile construction, but structurally visible.
 4. **File granularity is still conservative.** D unnecessarily reconstructs at the independent-domain, behavior-preserving-infrastructure and metadata-only revisions. A finer dependency boundary may save more, but this experiment does not claim that analysis is cheap or correct.
-5. **The incomplete perimeter is the important counterexample.** Dx looks faster than D (5.1 s versus 5.7 s) only because it omits `Inventory.php`; at r09 it reuses a stale reference world in both sessions. The apparent saving is missing correctness evidence, not valid reuse.
-6. **Unconditional reuse is dramatically fast and wrong.** E finishes in 1.6 s, but 12 of its 19 restorations are stale after the first data-affecting revision. Its seven valid early hits also demonstrate why a negative control cannot be detected by speed or by a few successful reuses.
+5. **The incomplete perimeter is the important counterexample.** Dx looks faster than D (5.0 s versus 5.4 s) only because it omits `Inventory.php`; at r09 it reuses a stale reference world in both sessions. The apparent saving is missing correctness evidence, not valid reuse.
+6. **Unconditional reuse is dramatically fast and wrong.** E finishes in 1.7 s, but 12 of its 19 restorations are stale after the first data-affecting revision. Its seven valid early hits also demonstrate why a negative control cannot be detected by speed or by a few successful reuses.
 7. **A passing business scenario is not artifact freshness evidence.** The same order placement/cancellation scenario executes in every session, including stale E and Dx sessions. Canonical comparison against independently constructed ground truth is what exposes revision staleness.
 
-PHP CPU does not scale one-to-one with workflow wall time: median cumulative PHP user+system time is 2.25 s for A against 12.49 s wall, and 0.97 s for D against 5.68 s wall. This is not attributed PostgreSQL CPU; database work remains represented by the SQL counters in the raw artifact.
+PHP CPU does not scale one-to-one with workflow wall time: median cumulative PHP user+system time is 2.13 s for A against 11.94 s wall, and 1.01 s for D against 5.36 s wall. This is not attributed PostgreSQL CPU; database work remains represented by the SQL counters in the raw artifact.
 
 ## Break-even reading
 
@@ -166,12 +166,12 @@ p × (construction cost - restoration cost) > per-session validity-checking cost
 
 where `p` is the proportion of sessions in which the artifact is validly reusable. `constructionMs` is cold construction from application inputs, including schema installation and snapshot capture; `restorationMs` is warm restoration of the existing artifact; the cache-temperature effects of the laboratory database are not separately controlled. Using these small-profile medians as arithmetic rather than a portable performance claim:
 
-- cold construction is about 626 ms in D;
-- restoration is about 41 ms;
+- cold construction is about 571 ms in D;
+- restoration is about 49 ms;
 - scoped fingerprinting is about 0.9 ms per session;
-- broad fingerprinting is about 6.6 ms per session.
+- broad fingerprinting is about 6.4 ms per session.
 
-The measured laboratory break-even reuse fraction is therefore roughly **0.2% for D** and **1.1% for C**, before accounting for the human or tooling cost of maintaining the dependency declaration. Those percentages are tiny because artifact construction is expensive in this corpus. They are not a universal claim: cheaper artifacts, broader change coupling, expensive fingerprint traversal or incomplete dependency knowledge can move the threshold sharply upward. The large-application motivation is precisely the inverse case: expensive construction plus a broad fingerprint traversing thousands of files.
+The measured laboratory break-even reuse fraction is therefore roughly **0.2% for D** and **1.2% for C**, before accounting for the human or tooling cost of maintaining the dependency declaration. Those percentages are tiny because artifact construction is expensive in this corpus. They are not a universal claim: cheaper artifacts, broader change coupling, expensive fingerprint traversal or incomplete dependency knowledge can move the threshold sharply upward. The large-application motivation is precisely the inverse case: expensive construction plus a broad fingerprint traversing thousands of files.
 
 That inequality must be evaluated with stale reuse excluded. A stale artifact is not savings; it is missing correctness evidence.
 

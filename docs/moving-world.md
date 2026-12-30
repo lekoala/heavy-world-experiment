@@ -35,6 +35,8 @@ The experiment separates four operations:
 
 Ground truth is not the artifact's own fingerprint. For every revision, the harness builds a fresh world through the current code in a temporary schema, canonicalizes table shape, constraints, indexes, rows and logical sequence positions, then compares that state byte-for-byte with the world prepared by each policy.
 
+Construction and restoration timers both include PostgreSQL connection establishment. Canonicalization and PHP process startup/autoload are outside the operation timers; canonical comparison is verification evidence, not workflow cost.
+
 Every strategy also executes the same business scenario: check order-total and stock invariants, place an order through `OrderService`, cancel it and verify that available stock returns to its previous value. That scenario intentionally mutates the world, so later sessions exercise real restoration. Its passing is **not** accepted as evidence that the artifact is fresh.
 
 ## Measured result
@@ -43,22 +45,22 @@ Small profile, PHP 8.4.15, PostgreSQL 18.7, one machine, protocol `moving-world-
 
 | Strategy | Constructions | Restorations | Valid hits | Unnecessary invalidations | Stale reuse | Bytes inspected | Workflow time |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| Ephemeral | 20 | 0 | 0 | 15 | 0 | 0 | 12,492 ms |
-| Revision-bound | 10 | 10 | 10 | 5 | 0 | 0 | 6,745 ms |
-| Broad fingerprint | 9 | 11 | 11 | 4 | 0 | 28,248,136 | 6,257 ms |
-| Scoped fingerprint | 8 | 12 | 12 | 3 | 0 | 4,859,800 | 5,681 ms |
-| Incomplete scope | 7 | 13 | 11 | 3 | 2 | 4,693,060 | 5,123 ms |
-| Unconditional reuse | 1 | 19 | 7 | 0 | 12 | 0 | 1,646 ms |
+| Ephemeral | 20 | 0 | 0 | 15 | 0 | 0 | 11,936 ms |
+| Revision-bound | 10 | 10 | 10 | 5 | 0 | 0 | 6,570 ms |
+| Broad fingerprint | 9 | 11 | 11 | 4 | 0 | 28,248,136 | 6,016 ms |
+| Scoped fingerprint | 8 | 12 | 12 | 3 | 0 | 4,859,800 | 5,365 ms |
+| Incomplete scope | 7 | 13 | 11 | 3 | 2 | 4,693,060 | 5,030 ms |
+| Unconditional reuse | 1 | 19 | 7 | 0 | 12 | 0 | 1,688 ms |
 
 ## What the artifact shows
 
 ### 1. Correct reuse is the large saving
 
-The ephemeral policy executes 33,640 seed SQL statements and 23,280 transaction-control statements. The correct scoped policy executes 13,456 and 9,336, and avoids 12 of 20 constructions. Using the median timings, cumulative workflow time falls from 12.5 seconds to 5.7 seconds.
+The ephemeral policy executes 33,640 seed SQL statements and 23,280 transaction-control statements. The correct scoped policy executes 13,456 and 9,336, and avoids 12 of 20 constructions. Using the median timings, cumulative workflow time falls from 11.9 seconds to 5.4 seconds.
 
 The precise milliseconds do not transfer. The structural shape does: reconstruction demand is multiplied by session count, while valid reuse pays restoration and validity checking instead.
 
-PHP CPU tells a related but non-identical story: median cumulative PHP user+system time is 2.25 seconds for the ephemeral policy against 12.49 seconds of workflow wall time, and 0.97 seconds for scoped reuse against 5.68 seconds wall. PostgreSQL CPU is not attributed; SQL statement counters remain the structural database-work evidence.
+PHP CPU tells a related but non-identical story: median cumulative PHP user+system time is 2.13 seconds for the ephemeral policy against 11.94 seconds of workflow wall time, and 1.01 seconds for scoped reuse against 5.36 seconds wall. PostgreSQL CPU is not attributed; SQL statement counters remain the structural database-work evidence.
 
 ### 2. Revision identity is correct but crude
 
@@ -72,11 +74,11 @@ This is not yet a case for a sophisticated dependency analyzer. The scoped polic
 
 ### 4. The fastest correct-looking policy can be wrong
 
-The incomplete scoped variant appears faster than the correct scoped variant: 5.1 seconds versus 5.7 seconds. It is cheaper only because it omits `Inventory.php` from the declared perimeter. When the fixed timestamp implementation changes at r09, it reuses a stale world in both sessions.
+The incomplete scoped variant appears faster than the correct scoped variant: 5.0 seconds versus 5.4 seconds. It is cheaper only because it omits `Inventory.php` from the declared perimeter. When the fixed timestamp implementation changes at r09, it reuses a stale world in both sessions.
 
 That is the central measurement problem in artifact reuse: **missing invalidation often looks like performance**.
 
-Unconditional reuse makes the same point more violently. It finishes in 1.6 seconds, but 12 of its 19 restorations are stale after the first data-affecting revision. Its seven early valid hits are also important: a few successful reuses do not validate the policy.
+Unconditional reuse makes the same point more violently. It finishes in 1.7 seconds, but 12 of its 19 restorations are stale after the first data-affecting revision. Its seven early valid hits are also important: a few successful reuses do not validate the policy.
 
 ### 5. A passing test is not artifact freshness evidence
 
@@ -88,10 +90,10 @@ This distinction transfers directly to development workflows: a reused database 
 
 For these small-profile medians:
 
-- one scoped cold construction costs about 626 ms;
-- one restoration costs about 41 ms;
+- one scoped cold construction costs about 571 ms;
+- one restoration costs about 49 ms;
 - scoped fingerprinting costs about 0.9 ms per session;
-- broad fingerprinting costs about 6.6 ms per session.
+- broad fingerprinting costs about 6.4 ms per session.
 
 If `p` is the proportion of sessions in which the artifact can be validly reused, the laboratory inequality is:
 
@@ -99,7 +101,7 @@ If `p` is the proportion of sessions in which the artifact can be validly reused
 p × (construction - restoration) > validity-checking cost
 ```
 
-That gives a break-even valid-reuse fraction around 0.2% for the scoped policy and 1.1% for the broad policy in this corpus, before the cost of maintaining the dependency declaration. These tiny thresholds follow from expensive service-built construction. They are not universal: they rise when artifacts are cheap, coupling is broad, fingerprints traverse large trees, or dependency knowledge is incomplete.
+That gives a break-even valid-reuse fraction around 0.2% for the scoped policy and 1.2% for the broad policy in this corpus, before the cost of maintaining the dependency declaration. These tiny thresholds follow from expensive service-built construction. They are not universal: they rise when artifacts are cheap, coupling is broad, fingerprints traverse large trees, or dependency knowledge is incomplete.
 
 ## Transfer boundaries
 
