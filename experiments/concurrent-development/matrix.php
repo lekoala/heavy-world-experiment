@@ -26,7 +26,7 @@ $repetitions = isset($options['repetitions']) && is_numeric($options['repetition
 $workflowOption =
     isset($options['workflows']) && is_string($options['workflows']) && $options['workflows'] !== ''
         ? (string) $options['workflows']
-        : 'A,B,C,D';
+        : 'A,B,C,D,Dx';
 $selectedWorkflows = array_values(array_filter(array_map('trim', explode(',', $workflowOption))));
 $runtime = $root . '/runtime/concurrent-development-matrix/' . $run;
 $tree = $runtime . '/repo';
