@@ -8,6 +8,20 @@ final class CdException extends RuntimeException
 {
 }
 
+function cdChildCpuMs(): float
+{
+    if (!function_exists('getrusage')) {
+        throw new CdException('child-process CPU measurement requires getrusage or /usr/bin/time');
+    }
+    $usage = getrusage(1);
+    if (!is_array($usage)) {
+        throw new CdException('child-process CPU measurement is unavailable');
+    }
+    $userSeconds = (float) ($usage['ru_utime.tv_sec'] ?? 0) + ((float) ($usage['ru_utime.tv_usec'] ?? 0) / 1000000);
+    $systemSeconds = (float) ($usage['ru_stime.tv_sec'] ?? 0) + ((float) ($usage['ru_stime.tv_usec'] ?? 0) / 1000000);
+    return ($userSeconds + $systemSeconds) * 1000;
+}
+
 /** @param list<string> $command @return array{exitCode:int,stdout:string,stderr:string,wallMs:float,cpuMs:float} */
 function cdRun(array $command, string $cwd, array $env = [], bool $measureCpu = false): array
 {
@@ -15,10 +29,20 @@ function cdRun(array $command, string $cwd, array $env = [], bool $measureCpu = 
     $pipes = [];
     $inheritedEnv = getenv();
     $processEnv = array_merge(is_array($inheritedEnv) ? $inheritedEnv : [], $env);
-    $cpuFile = $measureCpu ? tempnam(sys_get_temp_dir(), 'cd-cpu-') : false;
-    $timedCommand = !$measureCpu || $cpuFile === false || !is_file('/usr/bin/time')
-        ? $command
-        : array_merge(['/usr/bin/time', '-f', '%U %S', '-o', $cpuFile], $command);
+    $cpuFile = null;
+    $childCpuStartMs = null;
+    $timedCommand = $command;
+    if ($measureCpu) {
+        if (is_file('/usr/bin/time')) {
+            $cpuFile = tempnam(sys_get_temp_dir(), 'cd-cpu-');
+            if ($cpuFile === false) {
+                throw new CdException('cannot allocate child-process CPU measurement output');
+            }
+            $timedCommand = array_merge(['/usr/bin/time', '-f', '%U %S', '-o', $cpuFile], $command);
+        } else {
+            $childCpuStartMs = cdChildCpuMs();
+        }
+    }
     $process = proc_open($timedCommand, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, $processEnv);
     if (!is_resource($process)) {
         throw new CdException('Cannot start process: ' . implode(' ', $command));
@@ -29,15 +53,20 @@ function cdRun(array $command, string $cwd, array $env = [], bool $measureCpu = 
     fclose($pipes[2]);
     $exitCode = proc_close($process);
     $cpuMs = 0.0;
-    if (is_string($cpuFile) && is_file($cpuFile)) {
-        $cpuOutput = trim((string) file_get_contents($cpuFile));
-        unlink($cpuFile);
+    if ($measureCpu && is_string($cpuFile)) {
+        $cpuOutput = is_file($cpuFile) ? trim((string) file_get_contents($cpuFile)) : '';
+        if (is_file($cpuFile)) {
+            unlink($cpuFile);
+        }
         $lines = array_values(array_filter(array_map('trim', explode("\n", $cpuOutput))));
         $measurement = $lines === [] ? '' : (string) end($lines);
         $parts = preg_split('/\s+/', $measurement);
-        if (is_array($parts) && count($parts) >= 2 && is_numeric($parts[0]) && is_numeric($parts[1])) {
-            $cpuMs = ((float) $parts[0] + (float) $parts[1]) * 1000;
+        if (!is_array($parts) || count($parts) < 2 || !is_numeric($parts[0]) || !is_numeric($parts[1])) {
+            throw new CdException('child-process CPU measurement is missing or malformed');
         }
+        $cpuMs = ((float) $parts[0] + (float) $parts[1]) * 1000;
+    } elseif ($measureCpu && $childCpuStartMs !== null) {
+        $cpuMs = cdChildCpuMs() - $childCpuStartMs;
     }
     return [
         'exitCode' => $exitCode,

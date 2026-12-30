@@ -193,6 +193,7 @@ $dxDelayed = false;
 $acceptanceHeadMismatch = false;
 $artifactDemandMismatch = false;
 $missingMeasuredCpu = false;
+$nonPositiveMeasuredCpu = false;
 $missingConstructionBoundary = false;
 $missingCanonicalTruthDigest = false;
 $missingRepetition = false;
@@ -208,8 +209,12 @@ foreach ($matrixEvents as $event) {
     if (in_array($event['workflow'] ?? null, ['A', 'B', 'C', 'D', 'Dx'], true) && !is_int($event['repetition'] ?? null)) {
         $missingRepetition = true;
     }
-    if (in_array($event['type'] ?? null, ['validation-plan', 'validation'], true) && !is_numeric($event['cpuMs'] ?? null)) {
-        $missingMeasuredCpu = true;
+    if (in_array($event['type'] ?? null, ['validation-plan', 'validation'], true)) {
+        if (!is_numeric($event['cpuMs'] ?? null)) {
+            $missingMeasuredCpu = true;
+        } elseif ((float) $event['cpuMs'] <= 0.0) {
+            $nonPositiveMeasuredCpu = true;
+        }
     }
     $rawCpuMs = $event['cpuMs'] ?? null;
     $eventCpuMs = is_int($rawCpuMs) || is_float($rawCpuMs) ? (float) $rawCpuMs : 0.0;
@@ -251,6 +256,7 @@ $check($dxDelayed, 'Dx does not delay the T2 semantic adaptation relative to D')
 $check(!$acceptanceHeadMismatch, 'an integration acceptance does not match its exact validated tree');
 $check(!$artifactDemandMismatch, 'a validation without world-artifact demand still prepared or restored an artifact');
 $check(!$missingMeasuredCpu, 'a validation plan or execution lacks child-process CPU measurement');
+$check(!$nonPositiveMeasuredCpu, 'a validation plan or execution has non-positive child-process CPU measurement');
 $check(!$missingConstructionBoundary, 'an artifact construction lacks operation/process timing boundaries');
 $check(!$missingCanonicalTruthDigest, 'a verified artifact reuse lacks its exact-revision canonical-truth digest');
 $check(!$missingRepetition, 'a workflow event lacks repetition provenance');
