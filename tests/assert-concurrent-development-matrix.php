@@ -196,6 +196,8 @@ $missingMeasuredCpu = false;
 $missingConstructionBoundary = false;
 $missingCanonicalTruthDigest = false;
 $missingRepetition = false;
+$failedValidationWithoutCpu = false;
+$passingSharedBaselines = 0;
 $lastSuccessfulFinalValidation = [];
 $matrixEvents = is_array($matrix['events'] ?? null) ? $matrix['events'] : [];
 foreach ($matrixEvents as $event) {
@@ -208,6 +210,12 @@ foreach ($matrixEvents as $event) {
     }
     if (in_array($event['type'] ?? null, ['validation-plan', 'validation'], true) && !is_numeric($event['cpuMs'] ?? null)) {
         $missingMeasuredCpu = true;
+    }
+    if (($event['type'] ?? null) === 'validation' && (int) ($event['exitCode'] ?? 1) !== 0 && (float) ($event['cpuMs'] ?? 0.0) <= 0.0) {
+        $failedValidationWithoutCpu = true;
+    }
+    if (($event['type'] ?? null) === 'validation' && ($event['evidenceCategory'] ?? null) === 'shared-baseline' && (int) ($event['exitCode'] ?? 1) === 0) {
+        $passingSharedBaselines++;
     }
     if (($event['type'] ?? null) === 'artifact-construction' && (!is_numeric($event['wallMs'] ?? null) || !is_numeric($event['processWallMs'] ?? null))) {
         $missingConstructionBoundary = true;
@@ -244,6 +252,8 @@ $check(!$missingMeasuredCpu, 'a validation plan or execution lacks child-process
 $check(!$missingConstructionBoundary, 'an artifact construction lacks operation/process timing boundaries');
 $check(!$missingCanonicalTruthDigest, 'a verified artifact reuse lacks its exact-revision canonical-truth digest');
 $check(!$missingRepetition, 'a workflow event lacks repetition provenance');
+$check(!$failedValidationWithoutCpu, 'a failed validation has no measured CPU cost');
+$check($passingSharedBaselines === $expectedRepetitions, 'passing shared baseline count differs from matrix repetitions');
 
 if ($failures !== []) {
     fwrite(STDERR, "FAIL concurrent-development matrix artifact\n - " . implode("\n - ", $failures) . "\n");
