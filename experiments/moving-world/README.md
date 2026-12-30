@@ -95,7 +95,7 @@ Each revision is visited once and each revision receives two identical developme
 1. compute the strategy's validity evidence, if any;
 2. choose construction or restoration solely according to the frozen policy;
 3. prepare the artifact-owned schema in a fresh PHP process;
-4. canonicalize the prepared world outside the measured workflow (construction/restoration timers stop before this step; PHP process startup/autoload is also outside operation timers and visible only as process overhead);
+4. canonicalize the prepared world outside the measured workflow (construction/restoration timers stop before this step; both operation timers include PostgreSQL connection establishment; PHP process startup/autoload is outside operation timers and visible only as process overhead);
 5. execute the same business validation scenario;
 6. compare the canonical state byte-for-byte with the independent ground truth for that revision.
 

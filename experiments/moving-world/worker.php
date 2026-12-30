@@ -458,9 +458,9 @@ try {
             $connection['metrics']->phase = 'setup';
         }
     } else {
-        $connection = connectSchema($schema);
         $restoreStart = microtime(true);
         $restoreCpuStart = cpuTimeMicros();
+        $connection = connectSchema($schema);
         $connection['metrics']->phase = 'test';
         $restoreSqlBefore = $connection['metrics']->testSqlCount;
         restoreReferenceRows($connection['db'], $connection['transactions']);
