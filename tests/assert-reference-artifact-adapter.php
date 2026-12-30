@@ -91,6 +91,9 @@ try {
     $context = new WorkerContext(new RunContext($run, 'reference-artifact-adapter', 1), 1, (int) getmypid());
     $workerSchema = WorldSchema::prepare($context);
     $workerSchemaName = $workerSchema->schema;
+    // Simulate additive schema evolution in the validation tree: restoration
+    // must use the explicit column intersection instead of SELECT *.
+    $workerSchema->db->execute('ALTER TABLE products ADD COLUMN description TEXT');
     $shared = SharedWorld::prepare($workerSchema, $context);
 
     $tables = [
@@ -105,16 +108,41 @@ try {
         'payments',
     ];
     foreach ($tables as $table) {
+        $targetColumns = array_map(
+            static fn (array $row): string => (string) $row['column_name'],
+            $workerSchema->db->fetchAll(
+                'SELECT column_name FROM information_schema.columns WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position',
+                [$workerSchemaName, $table],
+            ),
+        );
+        $sourceColumns = array_map(
+            static fn (array $row): string => (string) $row['column_name'],
+            $workerSchema->db->fetchAll(
+                'SELECT column_name FROM information_schema.columns WHERE table_schema = ? AND table_name = ? ORDER BY ordinal_position',
+                [$artifactSchema, 'mwref_' . $table],
+            ),
+        );
+        $sourceByName = array_fill_keys($sourceColumns, true);
+        $common = array_values(array_filter($targetColumns, static fn (string $column): bool => isset($sourceByName[$column])));
+        $columnSql = implode(', ', array_map(adapterQuote(...), $common));
+        $targetSelect = 'SELECT ' . $columnSql . ' FROM ' . adapterQuote($workerSchemaName) . '.' . adapterQuote($table);
+        $sourceSelect = 'SELECT ' . $columnSql . ' FROM ' . adapterQuote($artifactSchema) . '.' . adapterQuote('mwref_' . $table);
         $difference = (int) $workerSchema->db->fetchValue(
             'SELECT COUNT(*) FROM (
-                (SELECT * FROM ' . adapterQuote($workerSchemaName) . '.' . adapterQuote($table) . ' EXCEPT SELECT * FROM ' . adapterQuote($artifactSchema) . '.' . adapterQuote('mwref_' . $table) . ')
+                (' . $targetSelect . ' EXCEPT ' . $sourceSelect . ')
                 UNION ALL
-                (SELECT * FROM ' . adapterQuote($artifactSchema) . '.' . adapterQuote('mwref_' . $table) . ' EXCEPT SELECT * FROM ' . adapterQuote($workerSchemaName) . '.' . adapterQuote($table) . ')
+                (' . $sourceSelect . ' EXCEPT ' . $targetSelect . ')
             ) AS adapter_difference',
         );
         if ($difference !== 0) {
             $failures[] = 'restored rows differ for ' . $table . ': ' . $difference;
         }
+    }
+    $nonNullDescriptions = (int) $workerSchema->db->fetchValue(
+        'SELECT COUNT(*) FROM ' . adapterQuote($workerSchemaName) . '.products WHERE description IS NOT NULL',
+    );
+    if ($nonNullDescriptions !== 0) {
+        $failures[] = 'additive worker column was populated by artifact restoration';
     }
 
     $artifactSequences = $workerSchema->db->fetchAll(

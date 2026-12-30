@@ -87,6 +87,16 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
 - Prefer conservative reconstruction when validity cannot be established. Do
   not let reuse of a database snapshot imply reuse of a test verdict, review
   or prior agent investigation.
+- When a reference artifact feeds integration validation, keep the artifact
+  read-only and copy its rows plus logical next sequence positions into each
+  isolated worker schema under that worker's rollback contract. Additive schema
+  evolution can remain operationally restorable through explicit column
+  intersections, but insertion success is not freshness evidence.
+- Separate evidence-maintenance cost (validation, synchronization and artifact
+  preparation repeated to keep proofs current) from development-rework cost
+  (work redone because implementation assumptions became obsolete). Mechanical
+  Git corpora can measure the first; they do not measure the second or agent
+  cognitive cost.
 
 ## Decide who owns atomicity
 
