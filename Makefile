@@ -412,7 +412,10 @@ bench-native-runtime-economics: real-site-php86-image
 test-moving-world-cleanup:
 	php tests/assert-moving-world-cleanup.php
 
-bench-moving-world-ci: test-moving-world-cleanup
+test-reference-artifact-adapter:
+	php tests/assert-reference-artifact-adapter.php
+
+bench-moving-world-ci: test-moving-world-cleanup test-reference-artifact-adapter
 	php experiments/moving-world/measure.php --profile=probe --iterations=1 --sessions=2 --out=benchmarks/results/ci-moving-world.json
 	php tests/assert-moving-world.php benchmarks/results/ci-moving-world.json
 
