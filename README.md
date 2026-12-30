@@ -41,6 +41,7 @@ The experimental map is now broader than the original fixture-lifecycle axis:
 | Rigor and guarantee propagation | What does it cost to establish, preserve and evolve correctness guarantees? | Feasibility prototype plus measured propagation experiment |
 | Observation tax | What does measurement cost, distort and reveal? | Feasibility probe measured; focused follow-up not yet run |
 | Validation economics | How can developers and agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? | Measured experiment ([public report](docs/validation-economics.md), [evidence](experiments/validation-economics/README.md)) |
+| Moving World | Which development artifacts remain valid when the application revision changes? | P1/P2 measured experiment ([public report](docs/moving-world.md), [evidence](experiments/moving-world/README.md)) |
 
 No conclusion is published for an axis without measured artifacts. Results must distinguish measurements from extrapolations, preserve counterexamples and keep business invariants constant across compared strategies.
 
@@ -144,7 +145,8 @@ Cross-cutting and active work:
 - [experiments/rigor-tax/README.md](experiments/rigor-tax/README.md) — validation, coercion, fallback, analyzer confidence and filesystem guarantee feasibility evidence;
 - [experiments/guarantee-propagation/README.md](experiments/guarantee-propagation/README.md) — end-to-end guarantee propagation, contract-evolution ripple and diagnostic relevance;
 - [experiments/observation-tax/README.md](experiments/observation-tax/README.md) — observation cost, fidelity, evidence availability and instrumentation distortion feasibility evidence;
-- [experiments/validation-economics/README.md](experiments/validation-economics/README.md) — editing-loop validation economics: preparation amortization as a batching property, selection evidence structure and advisory boundaries (measured; [public report](docs/validation-economics.md)).
+- [experiments/validation-economics/README.md](experiments/validation-economics/README.md) — editing-loop validation economics: preparation amortization as a batching property, selection evidence structure and advisory boundaries (measured; [public report](docs/validation-economics.md));
+- [experiments/moving-world/README.md](experiments/moving-world/README.md) — reference-artifact validity across application revisions, invalidation strategies, break-even arithmetic and incomplete-perimeter negative controls (P1/P2 measured; [public report](docs/moving-world.md)).
 
 Repository mechanics and raw evidence:
 
