@@ -19,7 +19,7 @@ if (!is_array($decoded) || !isset($decoded['summaries'], $decoded['groundTruth']
     fwrite(STDERR, "artifact malformed\n");
     exit(1);
 }
-/** @var array{experiment?:mixed,protocolVersion?:mixed,sessionsPerRevision?:mixed,summaries:array<string,array<string,mixed>>,groundTruth:list<array<string,mixed>>,cells:list<array<string,mixed>>} $artifact */
+/** @var array{experiment?:mixed,protocolVersion?:mixed,sessionsPerRevision?:mixed,summaries:array<string,array<string,mixed>>,groundTruth:list<array<string,mixed>>,cells:list<array<string,mixed>>,repetitions?:list<array<string,mixed>>} $artifact */
 $artifact = $decoded;
 
 $failures = [];
@@ -88,6 +88,33 @@ foreach (['r01', 'r02', 'r03', 'r07', 'r08'] as $revision) {
 }
 foreach (['r04', 'r05', 'r06', 'r09'] as $revision) {
     mwCheck("{$revision} changes canonical truth", ($canonicalChange[$revision] ?? false) === true, $failures);
+}
+
+$cellGroups = [];
+if (isset($artifact['repetitions'])) {
+    foreach ($artifact['repetitions'] as $index => $repetition) {
+        if (isset($repetition['cells']) && is_array($repetition['cells'])) {
+            $cellGroups['repetition ' . ($index + 1)] = $repetition['cells'];
+        }
+    }
+}
+if ($cellGroups === []) {
+    $cellGroups['primary artifact'] = $artifact['cells'];
+}
+foreach ($cellGroups as $groupLabel => $groupCells) {
+    foreach ($groupCells as $cell) {
+        if (($cell['decision'] ?? null) !== 'construct') {
+            continue;
+        }
+        $label = sprintf(
+            '%s %s/%s session %s fresh construction matches canonical truth',
+            $groupLabel,
+            (string) ($cell['strategy'] ?? '?'),
+            (string) ($cell['revision'] ?? '?'),
+            (string) ($cell['session'] ?? '?'),
+        );
+        mwCheck($label, ($cell['canonicalEqual'] ?? false) === true, $failures);
+    }
 }
 
 $cells = $artifact['cells'];
