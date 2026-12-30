@@ -124,7 +124,7 @@ The experiment supports these practical rules:
 5. Keep independent ground truth for the laboratory; in production workflows, use conservative reconstruction whenever validity cannot be established.
 6. Never let reuse of a database artifact imply reuse of a test verdict, review or agent investigation.
 
-The results do **not** prove that a generic dependency-analysis engine is worthwhile, that modular worlds are superior, or that agent reasoning can be cached. Those are separate contracts. Architectural granularity remains a later phase; the concurrent-branch feasibility protocol is documented in [the P4 concurrent development report](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrent-development/README.md).
+The results do **not** prove that a generic dependency-analysis engine is worthwhile, that modular worlds are superior, or that agent reasoning can be cached. Those are separate contracts. Architectural granularity remains a later phase; the concurrent-development follow-up is documented in [the concurrent development public status report](concurrent-development.md): P4a evidence maintenance is qualified and probed, while the workflow matrix and P4b development-rework measurement remain open.
 
 ## Evidence
 

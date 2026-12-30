@@ -191,6 +191,32 @@ Persistence cannot span code revisions of the classes it has loaded — between 
 
 [Validation economics public report](validation-economics.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md)
 
+## Measured annex — Moving World
+
+**How much development work remains valid when the application revision changes?**
+
+A repository revision is a convenient cache key, not a correctness contract. The Moving World experiment compares invalidation policies for a committed PostgreSQL reference world across ten cumulative revisions, using independently rebuilt canonical ground truth rather than the artifact's own fingerprint.
+
+The large measured saving is already correct reuse: reconstruction at every session performs 20 builds, revision-bound reuse performs 10, and correct scoped reuse performs 8 without stale reuse. Revision-bound reuse therefore captures most of the reconstruction saving while remaining simple and correct; the scoped perimeter adds a smaller saving and depends on trustworthy construction-input knowledge.
+
+The negative controls define the perimeter. Unconditional reuse is fastest but stale in 12 of 19 restorations; an incomplete scoped fingerprint appears slightly faster than the correct one only because it omits a data-affecting implementation input. A stale artifact can remain operationally usable and pass the selected order/cancellation scenario while no longer representing the current construction inputs.
+
+**Lesson:** Separate operational usability, selected invariant compliance and construction-input freshness. Report correct reuse separately from stale reuse, and never let reuse of a database artifact imply reuse of a test verdict, review or agent investigation.
+
+[Moving World public report](moving-world.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/moving-world/README.md)
+
+## Active investigation — Concurrent development
+
+**What does it cost to keep correctness evidence current while the integration target changes?**
+
+The next boundary is concurrent work: upstream changes while task branches are still being edited. P4a now has a working artifact-backed validation adapter, a frozen mechanical corpus and independent qualification. The corpus discriminates unrelated presentation changes, artifact-invalidating input changes, textual conflicts, clean-but-semantically-incompatible merges and post-validation candidate invalidation.
+
+Only the small harness-mechanics probe has run. In its reduced T3/U01/U04/U09 slice, continuous synchronization performed 3 syncs, 6 validation executions, 221 executed tests and 3 artifact constructions; the pinned baseline performed 1, 4, 143 and 2, with the same final 52/52 integration guarantee. This is not a recommendation: there is no conflict in T3, no median, no dependent continuation rework and no full A/B/C/D matrix.
+
+The important documentation distinction is P4a versus P4b. P4a measures repeated validation, synchronization and artifact preparation needed to keep evidence current. P4b would measure development rework caused by obsolete assumptions; mechanical Git operations cannot measure that cognitive or agent cost.
+
+[Concurrent development public report](concurrent-development.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrent-development/README.md)
+
 ## From cost dimensions to boundary alignment
 
 The early experiments grouped execution cost into four dimensions: lifecycle, volume, repetition and transfer. Later phases showed that these dimensions are useful but insufficient. Coordination, representation, guarantees and observation cross them rather than fitting neatly inside them.
@@ -199,7 +225,7 @@ The more robust reading is **boundary alignment**: align the boundary at which w
 
 | Boundary | Practical question | Heavy World example |
 | --- | --- | --- |
-| Lifetime | How long may this object, connection, cache entry or fixture live? | rebuilding 57 fixture worlds versus one correctly isolated reference world; socket watchers amortized only across sufficiently long-lived connection generations |
+| Lifetime | How long may this object, connection, cache entry, fixture or development artifact live? | rebuilding 57 fixture worlds versus one correctly isolated reference world; revision identity versus scoped artifact-input freshness |
 | Volume and granularity | How much work is demanded, and at what granularity? | 302 versus 4 SQL queries; item-level versus list-level template partials |
 | Placement | Where does work naturally belong? | initialization moved out of the persistent-request hot path; validation moved to the trust boundary |
 | Consumer contract | What shape and precision does the consumer actually need? | detailed entity graphs versus view-specific summary projections |
@@ -207,7 +233,7 @@ The more robust reading is **boundary alignment**: align the boundary at which w
 | Coordination | Whom does the operation make wait? | lock-held application work reducing contended business goodput |
 | Concurrency ownership | Which worker, process, database backend or suspension mechanism pays for overlap? | one blocking executor stays near 19 rps in the controlled PDO wait; four workers overlap it by owning four backends |
 | Observation | What evidence is collected, retained and exported? | counters, fingerprints and retained events with different cost/fidelity trade-offs |
-| Evidence scope | What does this validation actually authorize? | editing-loop probes batched at constant revision versus integration proof; advisory prioritization that never selects |
+| Evidence scope | What does this validation actually authorize? | editing-loop probes batched at constant revision versus integration proof; exact-tree final verdicts that cannot transfer after upstream change |
 
 These boundaries overlap. The table is not a new classification system to memorize; it is a checklist for finding where apparently separate taxes come from.
 
@@ -250,4 +276,4 @@ Often, it is simply a better understanding of what needs to happen, when it need
 
 Heavy World preserves its experimental protocols, raw measurements, correctness contracts and limitations so that these conclusions can be examined, reproduced and reused.
 
-[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Concurrency tax](concurrency-tax.md) · [Real-workload deployment](real-workload-deployment.md) · [Application portability](application-portability.md) · [Native runtime economics](native-runtime-economics.md) · [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) · [Rigor tax prototype](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) · [Phase VII representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) · [Observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md) · [Validation economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md) · [Raw evidence](https://github.com/lekoala/heavy-world-experiment/tree/main/benchmarks/results)
+[Cross-phase synthesis](synthesis.md) · [Findings index](findings.md) · [Concurrency tax](concurrency-tax.md) · [Real-workload deployment](real-workload-deployment.md) · [Application portability](application-portability.md) · [Native runtime economics](native-runtime-economics.md) · [Guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) · [Rigor tax prototype](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/rigor-tax/README.md) · [Phase IV synthesis](optimization-transfer.md) · [Phase V runtime shift](runtime-shift.md) · [Phase VI coordination tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/coordination-tax/README.md) · [Phase VII representation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/representation-tax/README.md) · [Observation tax](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/observation-tax/README.md) · [Validation economics](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md) · [Moving World](moving-world.md) · [Concurrent development](concurrent-development.md) · [Raw evidence](https://github.com/lekoala/heavy-world-experiment/tree/main/benchmarks/results)
