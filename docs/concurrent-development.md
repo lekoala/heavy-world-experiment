@@ -63,7 +63,7 @@ The frozen corpus applies exact, drift-sensitive operations in a disposable Git 
 | U09 after first candidate validation | candidate head and artifact fingerprint change; the earlier verdict is not reusable |
 | U01-U09 plus adapted T1/T2/T3 | final integrated candidate passes full artifact-backed validation |
 
-Qualification artifact `qfinal09` passed with zero failures. The qualification itself is not a workflow measurement; the regenerated mechanics-probe artifact is `pcorrect02`.
+Qualification artifact `qfinal10` passed with zero failures. The qualification itself is not a workflow measurement; the regenerated mechanics-probe artifact is `pcorrect03`.
 
 ## Small mechanics probe
 
@@ -116,7 +116,7 @@ Integration is serialized as T1, then T2, then T3; accepted candidates fast-forw
 
 Presentation-only validations that require no world resource do not prepare or restore the artifact; they explain the difference between validation executions and validation-worker restorations.
 
-Median local timing was directionally consistent but remains secondary environment-dependent evidence: serialized makespans were 37.0, 13.5, 17.9 and 31.1 seconds for A, B, C and D respectively. These are laboratory workflow makespans, not parallel human waiting time.
+Median local timing was directionally consistent but remains secondary environment-dependent evidence: serialized makespans were 38.7, 13.8, 21.3 and 31.9 seconds for A, B, C and D respectively. These are laboratory workflow makespans, not parallel human waiting time.
 
 The validation executions/tests separate the three forms of evidence work. “Necessary” is evidence-contract necessity under the frozen impact/selection perimeter, not proof that every upstream edit changed runtime behavior:
 

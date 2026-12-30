@@ -2,7 +2,7 @@
     "experiment": "concurrent-development",
     "phase": "P4a corpus qualification \u2014 no workflow economics measured",
     "protocolVersion": "concurrent-development-p4a-probe-1",
-    "run": "qfinal09",
+    "run": "qfinal10",
     "probe": true,
     "meta": {
         "php": "8.4.15",
@@ -17,9 +17,9 @@
         "profile": "small",
         "testSuite": "tests/Integration"
     },
-    "generatedAt": "2026-12-30T22:36:34+00:00",
+    "generatedAt": "2026-12-30T22:55:43+00:00",
     "base": {
-        "ref": "01a148bb0ac47ee8f8735000e3166cd5d1eee55e",
+        "ref": "eeccba9011d1a225b2d39068db04d0c00b876cd8",
         "fingerprint": {
             "hash": "d8b29a2d71022b3e9f867f60d0ad6db0b5aa92540cc1fd136fc84f124cd053ae",
             "files": 11,
@@ -27,29 +27,29 @@
         },
         "validation": {
             "exitCode": 0,
-            "wallMs": 368.7410354614258,
+            "wallMs": 340.20280838012695,
             "tests": 51,
             "passed": 51,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "D  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  118.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 116.9 ms, test 1.0 ms, cleanup 0.1 ms)\nResource costs:\n  126.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 120.0 ms, cleanup 6.5 ms)\n  116.9 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 116.2 ms, cleanup 0.7 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 230.7 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 230.9 ms (acquisition 120.3 ms, test 88.8 ms, cleanup 6.6 ms)\n"
+            "outputTail": "d twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  103.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 98.6 ms, cleanup 5.3 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 200.6 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 200.8 ms (acquisition 98.7 ms, test 87.4 ms, cleanup 5.4 ms)\n"
         }
     },
     "upstream": [
         {
             "id": "U01",
             "class": "unrelated-documentation",
-            "head": "c6213b5a713da86b27ddfc2c25e6c519aee4aacf",
+            "head": "62808facfe43ab46b7e2af8ef9472c2078e97195",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 318.51816177368164,
+                "wallMs": 332.3678970336914,
                 "tests": 51,
                 "passed": 51,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "ent confirmation changes a pending order to paid\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 181.9 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 182.2 ms (acquisition 88.4 ms, test 80.1 ms, cleanup 4.7 ms)\n"
+                "outputTail": "d twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  100.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 95.4 ms, cleanup 5.5 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 198.1 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 198.3 ms (acquisition 95.5 ms, test 88.2 ms, cleanup 5.6 ms)\n"
             },
             "artifactFingerprintChanged": false,
             "artifactCanonicalChanged": false
@@ -57,16 +57,16 @@
         {
             "id": "U02",
             "class": "unrelated-presentation",
-            "head": "0602e3a8036771829102321b1f88e7b936f082d0",
+            "head": "bae3d91794d55d108de900b51ec1a78f27a918b4",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 332.7810764312744,
+                "wallMs": 335.53099632263184,
                 "tests": 51,
                 "passed": 51,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  104.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 100.2 ms, cleanup 4.6 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 196.8 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 197.0 ms (acquisition 100.4 ms, test 82.2 ms, cleanup 4.7 ms)\n"
+                "outputTail": "d twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  101.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 95.7 ms, cleanup 5.4 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 200.3 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 200.6 ms (acquisition 95.9 ms, test 89.3 ms, cleanup 5.5 ms)\n"
             },
             "artifactFingerprintChanged": false,
             "artifactCanonicalChanged": false
@@ -74,16 +74,16 @@
         {
             "id": "U03",
             "class": "independent-domain-change",
-            "head": "ff0261d36fa2ffa19450132fdaa95c7c13d83488",
+            "head": "cbe1f4ed06ee8f3f689e1d541e04fee2232f5a44",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 346.13990783691406,
+                "wallMs": 307.64007568359375,
                 "tests": 52,
                 "passed": 52,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "t.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 208.3 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 208.6 ms (acquisition 87.5 ms, test 101.8 ms, cleanup 8.8 ms)\n"
+                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 173.2 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 173.4 ms (acquisition 81.7 ms, test 77.9 ms, cleanup 4.8 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": false
@@ -91,16 +91,16 @@
         {
             "id": "U04",
             "class": "artifact-data-input",
-            "head": "e61f760f6f60436e155248c10a6ae685a62387ec",
+            "head": "2e594d8d2058451f41f42d05c264defe0e2039d8",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 335.6809616088867,
+                "wallMs": 314.3270015716553,
                 "tests": 52,
                 "passed": 52,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "main unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  101.0 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 99.7 ms, test 1.0 ms, cleanup 0.1 ms)\nResource costs:\n  107.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 101.9 ms, cleanup 5.2 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 196.5 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 196.8 ms (acquisition 102.1 ms, test 79.8 ms, cleanup 5.3 ms)\n"
+                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 181.5 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 181.8 ms (acquisition 85.0 ms, test 82.7 ms, cleanup 5.1 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -108,16 +108,16 @@
         {
             "id": "U05",
             "class": "textual-conflict",
-            "head": "8377d3d9606135d0d8f12ddb51d61e2a6291456e",
+            "head": "c9ffda4aefe7aba64153d4c6518e897792057b91",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 337.2538089752197,
+                "wallMs": 314.3470287322998,
                 "tests": 52,
                 "passed": 52,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 195.4 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 195.7 ms (acquisition 95.1 ms, test 86.1 ms, cleanup 5.1 ms)\n"
+                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 178.6 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.9 ms, execution 178.9 ms (acquisition 87.0 ms, test 76.9 ms, cleanup 5.6 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": false
@@ -125,16 +125,16 @@
         {
             "id": "U06",
             "class": "semantic-conflict-no-textual-overlap",
-            "head": "74d464e192ee29a63ed6c30920ca744c14a990b9",
+            "head": "65b62d00bad915a12022becc425f3bda09f85550",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 330.6429386138916,
+                "wallMs": 317.0919418334961,
                 "tests": 53,
                 "passed": 53,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 193.7 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 193.9 ms (acquisition 92.6 ms, test 84.3 ms, cleanup 6.9 ms)\n"
+                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 181.6 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 181.9 ms (acquisition 86.4 ms, test 80.7 ms, cleanup 5.0 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -142,16 +142,16 @@
         {
             "id": "U07",
             "class": "shared-infrastructure",
-            "head": "130dae5320aa8d7db50e4e04cf9e45646679f11e",
+            "head": "6defb1da9ebf4d280e30e7915abb8fef3564f76b",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 339.123010635376,
+                "wallMs": 312.15596199035645,
                 "tests": 53,
                 "passed": 53,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  103.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 101.9 ms, test 0.9 ms, cleanup 0.1 ms)\nResource costs:\n  110.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 45 acquisitions, acquisition 104.4 ms, cleanup 5.8 ms)\n  102.0 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 101.1 ms, cleanup 0.9 ms)\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 201.2 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 201.5 ms (acquisition 104.6 ms, test 80.9 ms, cleanup 5.9 ms)\n"
+                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 179.4 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 179.7 ms (acquisition 85.7 ms, test 80.2 ms, cleanup 4.9 ms)\n"
             },
             "artifactFingerprintChanged": false,
             "artifactCanonicalChanged": false
@@ -159,16 +159,16 @@
         {
             "id": "U08",
             "class": "artifact-schema-shape",
-            "head": "bd91e1a33258eba6b6a39287da95c919684cc28c",
+            "head": "d3afa503217e1cefde94b5a5aea49535302d2458",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 319.83017921447754,
+                "wallMs": 318.9530372619629,
                 "tests": 54,
                 "passed": 54,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 184.2 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 184.5 ms (acquisition 89.5 ms, test 79.8 ms, cleanup 5.1 ms)\n"
+                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 185.6 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 185.9 ms (acquisition 90.6 ms, test 80.9 ms, cleanup 5.1 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -176,16 +176,16 @@
         {
             "id": "U09",
             "class": "post-validation-candidate-invalidation",
-            "head": "61caeba04ef76aad3136e10e5acfa8a6e50f9a4c",
+            "head": "2b5ef7aeae84c5bd355d5ee816b77dc524ff0017",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 321.8660354614258,
+                "wallMs": 322.861909866333,
                 "tests": 54,
                 "passed": 54,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 184.4 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 184.7 ms (acquisition 90.5 ms, test 80.3 ms, cleanup 4.7 ms)\n"
+                "outputTail": "rtial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  102.4 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 97.4 ms, cleanup 5.1 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 188.4 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 188.7 ms (acquisition 97.5 ms, test 77.0 ms, cleanup 5.1 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -198,7 +198,7 @@
         ],
         "plannedTests": 1,
         "fullRun": false,
-        "wallMs": 144.40202713012695
+        "wallMs": 138.15903663635254
     },
     "tasks": {
         "T1": {
@@ -206,144 +206,144 @@
             "checkpoints": [
                 {
                     "id": "T1.1",
-                    "head": "0dbfe7e6760ae4f77b2113cf66ff4352d369df04",
+                    "head": "c075eedb9666941214b6f3722613abd036bc1d93",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 328.98616790771484,
+                        "wallMs": 330.38997650146484,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "ent confirmation changes a pending order to paid\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 191.3 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 191.5 ms (acquisition 88.7 ms, test 87.6 ms, cleanup 5.2 ms)\n"
+                        "outputTail": "d twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  100.7 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 96.3 ms, cleanup 4.4 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 195.8 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 196.0 ms (acquisition 96.4 ms, test 86.1 ms, cleanup 4.5 ms)\n"
                     }
                 },
                 {
                     "id": "T1.2",
-                    "head": "7796840057c57ee2ed872f00d3cd040cc6de069c",
+                    "head": "7f488bc03846184006e8f12489edf67723a84c82",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 319.9338912963867,
+                        "wallMs": 344.06304359436035,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "ent confirmation changes a pending order to paid\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 182.8 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 183.0 ms (acquisition 85.8 ms, test 82.7 ms, cleanup 5.3 ms)\n"
+                        "outputTail": "re persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  101.5 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 99.6 ms, test 1.4 ms, cleanup 0.3 ms)\nResource costs:\n  107.0 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 101.9 ms, cleanup 5.1 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 200.8 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 201.1 ms (acquisition 102.1 ms, test 84.6 ms, cleanup 5.3 ms)\n"
                     }
                 },
                 {
                     "id": "T1.3",
-                    "head": "10f8a66c61898b7a9b7ae05ce51013428b465c16",
+                    "head": "b102b0542157f8cd7c521c4250d401c7566f106a",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 329.8161029815674,
+                        "wallMs": 325.8061408996582,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "ent confirmation changes a pending order to paid\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 194.6 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 194.8 ms (acquisition 92.8 ms, test 86.0 ms, cleanup 6.8 ms)\n"
+                        "outputTail": "ent confirmation changes a pending order to paid\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 189.4 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 189.7 ms (acquisition 93.0 ms, test 82.3 ms, cleanup 5.4 ms)\n"
                     }
                 }
             ],
-            "finalHead": "10f8a66c61898b7a9b7ae05ce51013428b465c16"
+            "finalHead": "b102b0542157f8cd7c521c4250d401c7566f106a"
         },
         "T2": {
             "label": "stock-movement reason report",
             "checkpoints": [
                 {
                     "id": "T2.1",
-                    "head": "1ac5e4db54686d697ddcf8fbf80ab97f05d94061",
+                    "head": "26fc07be91e1bcd0af8db3b5772e392d59c33f79",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 327.70609855651855,
+                        "wallMs": 325.2990245819092,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 190.8 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 191.1 ms (acquisition 90.2 ms, test 85.2 ms, cleanup 5.4 ms)\n"
+                        "outputTail": "paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 191.8 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 192.0 ms (acquisition 91.1 ms, test 85.9 ms, cleanup 5.7 ms)\n"
                     }
                 },
                 {
                     "id": "T2.2",
-                    "head": "ec440c72d6bfc2928cf3b5d5fd75cdafec0c5025",
+                    "head": "c4cfeb1c96f61c8a721cda6fd9605d47fb3943a7",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 337.1748924255371,
+                        "wallMs": 315.5250549316406,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "tegration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  101.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 100.0 ms, test 0.8 ms, cleanup 0.1 ms)\nResource costs:\n  106.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 102.1 ms, cleanup 4.4 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 198.4 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 198.6 ms (acquisition 102.3 ms, test 82.7 ms, cleanup 4.5 ms)\n"
+                        "outputTail": "paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 181.8 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.7 ms, execution 182.1 ms (acquisition 89.1 ms, test 78.6 ms, cleanup 5.3 ms)\n"
                     }
                 },
                 {
                     "id": "T2.3",
-                    "head": "86f30aa919cd5c08955e38bbcf74d76104ed7ad2",
+                    "head": "24628dd7d04c5f1d718765ef141873e7a0090f2c",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 354.3732166290283,
+                        "wallMs": 320.53184509277344,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  109.8 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 108.0 ms, test 1.5 ms, cleanup 0.2 ms)\nResource costs:\n  115.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 110.2 ms, cleanup 5.0 ms)\n  107.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 107.2 ms, cleanup 0.7 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 212.8 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 213.1 ms (acquisition 110.3 ms, test 87.3 ms, cleanup 5.1 ms)\n"
+                        "outputTail": "paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 186.8 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 187.1 ms (acquisition 92.4 ms, test 80.1 ms, cleanup 5.8 ms)\n"
                     }
                 }
             ],
-            "finalHead": "86f30aa919cd5c08955e38bbcf74d76104ed7ad2"
+            "finalHead": "24628dd7d04c5f1d718765ef141873e7a0090f2c"
         },
         "T3": {
             "label": "active catalog count projection",
             "checkpoints": [
                 {
                     "id": "T3.1",
-                    "head": "fb7d3f4b636c6f2ef3a8e988f7f5dc70fb46c743",
+                    "head": "044c33c9d70e264b0cd858e8602ea6c933a4609e",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 384.598970413208,
+                        "wallMs": 327.1160125732422,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "D  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  105.6 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 104.3 ms, test 0.9 ms, cleanup 0.1 ms)\nResource costs:\n  112.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 106.6 ms, cleanup 5.6 ms)\n  104.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 103.6 ms, cleanup 1.2 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 211.8 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 212.1 ms (acquisition 106.8 ms, test 87.7 ms, cleanup 5.7 ms)\n"
+                        "outputTail": "d twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  102.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 96.1 ms, cleanup 6.8 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 193.7 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 194.0 ms (acquisition 96.3 ms, test 82.1 ms, cleanup 6.9 ms)\n"
                     }
                 },
                 {
                     "id": "T3.2",
-                    "head": "be888191429bbf1389aacb7109038ece03b20e30",
+                    "head": "6bcb7f28f930d0d7e5a144287e13442ad5e0b328",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 396.37207984924316,
+                        "wallMs": 314.62907791137695,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "ent confirmation changes a pending order to paid\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 193.3 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 193.6 ms (acquisition 91.1 ms, test 86.8 ms, cleanup 5.1 ms)\n"
+                        "outputTail": "ent confirmation changes a pending order to paid\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 178.7 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 179.0 ms (acquisition 86.0 ms, test 78.9 ms, cleanup 4.6 ms)\n"
                     }
                 },
                 {
                     "id": "T3.3",
-                    "head": "1a927ef2f6191e15f32268b3946a4c627e6008d4",
+                    "head": "0bda0b9703617cbe85999adef10d3f84a12c7e83",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 364.30907249450684,
+                        "wallMs": 329.67591285705566,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "D  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  121.6 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 120.0 ms, test 1.3 ms, cleanup 0.1 ms)\nResource costs:\n  127.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 122.3 ms, cleanup 4.8 ms)\n  119.9 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 119.1 ms, cleanup 0.8 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 217.6 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 217.9 ms (acquisition 122.5 ms, test 80.3 ms, cleanup 4.9 ms)\n"
+                        "outputTail": "d twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nResource costs:\n  101.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 96.5 ms, cleanup 4.6 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 191.3 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 191.6 ms (acquisition 96.7 ms, test 80.4 ms, cleanup 4.6 ms)\n"
                     }
                 }
             ],
-            "finalHead": "1a927ef2f6191e15f32268b3946a4c627e6008d4"
+            "finalHead": "0bda0b9703617cbe85999adef10d3f84a12c7e83"
         }
     },
     "textualConflict": {
@@ -352,30 +352,30 @@
             "conflictedFiles": [
                 "src/Domain/OrderService.php"
             ],
-            "head": "f8ea1c488d7ad05a01e95f41f91edcdf390d67d8",
+            "head": "45dece2ce30acbfa938a2ccf8927ad6f9118e357",
             "output": "Auto-merging src/Domain/OrderService.php\nCONFLICT (content): Merge conflict in src/Domain/OrderService.php\nAutomatic merge failed; fix conflicts and then commit the result.\n"
         },
         "validation": {
             "exitCode": 0,
-            "wallMs": 357.84077644348145,
+            "wallMs": 321.4070796966553,
             "tests": 52,
             "passed": 52,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "ts/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  101.8 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 100.4 ms, test 1.0 ms, cleanup 0.1 ms)\nResource costs:\n  110.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 103.6 ms, cleanup 6.5 ms)\n  100.6 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 99.5 ms, cleanup 1.1 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 213.1 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.9 ms, execution 213.4 ms (acquisition 103.8 ms, test 91.4 ms, cleanup 6.6 ms)\n"
+            "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 184.5 ms\nPhases: selection 0.0 ms, discovery 1.2 ms, planning 0.8 ms, execution 184.8 ms (acquisition 94.5 ms, test 76.5 ms, cleanup 4.9 ms)\n"
         }
     },
     "semanticConflict": {
         "merge": {
             "clean": true,
             "conflictedFiles": [],
-            "head": "68ff4e7a75e5ecf561807ea2f081230be75ffeb2",
+            "head": "f11f9365f8c93921303b2352911113225eb9d6ac",
             "output": "Automatic merge went well; stopped before committing as requested\n"
         },
         "beforeAdaptation": {
             "exitCode": 1,
-            "wallMs": 538.5911464691162,
+            "wallMs": 318.61209869384766,
             "tests": 54,
             "passed": 53,
             "failed": 1,
@@ -383,59 +383,59 @@
             "failedTests": [
                 "tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons"
             ],
-            "outputTail": "ulti-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2717 FAILED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n        Expected 1, got 0.\n        at tests/Integration/stock_movement_report.test.php:19\n\nSlowest cases:\n  115.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 113.8 ms, test 0.9 ms, cleanup 0.1 ms)\nResource costs:\n  123.7 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 117.3 ms, cleanup 6.4 ms)\n  113.7 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 112.9 ms, cleanup 0.8 ms)\n\nTests: 54, passed: 53, failed: 1, errors: 0, skipped: 0, risky: 0, assertions: 81, time: 232.3 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 10.9 ms, execution 232.6 ms (acquisition 117.5 ms, test 98.0 ms, cleanup 6.4 ms)\n"
+            "outputTail": "efore persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2717 FAILED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n        Expected 1, got 0.\n        at tests/Integration/stock_movement_report.test.php:19\n\nTests: 54, passed: 53, failed: 1, errors: 0, skipped: 0, risky: 0, assertions: 81, time: 184.8 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 185.1 ms (acquisition 90.7 ms, test 79.5 ms, cleanup 5.3 ms)\n"
         },
-        "adaptationHead": "b81815a866cb455a7027058e0c9449cc40a384ec",
+        "adaptationHead": "f2401d0d87d6b6f6e730e7fd8cb43b30614c7f42",
         "afterAdaptation": {
             "exitCode": 0,
-            "wallMs": 353.1310558319092,
+            "wallMs": 329.34117317199707,
             "tests": 54,
             "passed": 54,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "ts/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nResource costs:\n  100.0 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 94.9 ms, cleanup 5.2 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 212.1 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 0.8 ms, execution 212.4 ms (acquisition 95.0 ms, test 101.3 ms, cleanup 5.3 ms)\n"
+            "outputTail": " partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 193.5 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 193.8 ms (acquisition 84.0 ms, test 94.7 ms, cleanup 5.8 ms)\n"
         }
     },
     "postValidationInvalidation": {
         "firstMerge": {
             "clean": true,
             "conflictedFiles": [],
-            "head": "c37dcc9c84ec50aefc6fadd626a554106d06185d",
+            "head": "67dc98b6f7ebe09e8d2b5092dada439be7dc7823",
             "output": "Automatic merge went well; stopped before committing as requested\n"
         },
         "firstValidation": {
             "exitCode": 0,
-            "wallMs": 342.0538902282715,
+            "wallMs": 330.1200866699219,
             "tests": 55,
             "passed": 55,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  105.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 103.8 ms, test 1.1 ms, cleanup 0.1 ms)\nResource costs:\n  111.4 ms HeavyWorld\\Infra\\WorldCase (test scope, 47 acquisitions, acquisition 106.3 ms, cleanup 5.1 ms)\n  103.5 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 102.8 ms, cleanup 0.8 ms)\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 200.4 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.9 ms, execution 200.7 ms (acquisition 106.4 ms, test 79.2 ms, cleanup 5.2 ms)\n"
+            "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 195.0 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.9 ms, execution 195.3 ms (acquisition 91.5 ms, test 89.0 ms, cleanup 5.6 ms)\n"
         },
         "postValidationMerge": {
             "clean": true,
             "conflictedFiles": [],
-            "head": "0a54f4cde3ef59c5b75c86bf76f0cec796baa2a1",
+            "head": "da0d93b55d21497aee6bd7fb488fc0e49bc13999",
             "output": "Automatic merge went well; stopped before committing as requested\n"
         },
         "invalidation": {
-            "firstCandidateHead": "c37dcc9c84ec50aefc6fadd626a554106d06185d",
-            "newCandidateHead": "0a54f4cde3ef59c5b75c86bf76f0cec796baa2a1",
+            "firstCandidateHead": "67dc98b6f7ebe09e8d2b5092dada439be7dc7823",
+            "newCandidateHead": "da0d93b55d21497aee6bd7fb488fc0e49bc13999",
             "headChanged": true,
             "artifactFingerprintChanged": true,
             "priorVerdictReusable": false
         },
         "secondValidation": {
             "exitCode": 0,
-            "wallMs": 354.30383682250977,
+            "wallMs": 333.7697982788086,
             "tests": 55,
             "passed": 55,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  104.3 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 103.2 ms, test 0.9 ms, cleanup 0.1 ms)\nResource costs:\n  113.0 ms HeavyWorld\\Infra\\WorldCase (test scope, 47 acquisitions, acquisition 106.4 ms, cleanup 6.6 ms)\n  103.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 102.4 ms, cleanup 0.7 ms)\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 215.2 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 215.4 ms (acquisition 106.7 ms, test 92.3 ms, cleanup 6.7 ms)\n"
+            "outputTail": "st.php::a paid order cannot be paid twice\n\u2713 PASSED  tests/Integration/orders.test.php::a failed order does not expose partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 193.6 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.8 ms, execution 193.9 ms (acquisition 87.3 ms, test 90.7 ms, cleanup 6.2 ms)\n"
         }
     },
     "finalIntegratedCandidate": {
@@ -445,32 +445,32 @@
                 "conflictedFiles": [
                     "src/Domain/OrderService.php"
                 ],
-                "head": "ed1b6a1f345d53d30af8517c54883e4c2e4d9460",
+                "head": "2f7fa6134a6b98ad1571f2d44f13008dfa3184c4",
                 "output": "Auto-merging src/Domain/OrderService.php\nCONFLICT (content): Merge conflict in src/Domain/OrderService.php\nAutomatic merge failed; fix conflicts and then commit the result.\n"
             },
             "T2": {
                 "clean": true,
                 "conflictedFiles": [],
-                "head": "1b3912e5b5e90e55ed2989aabfb3bc832d7e3754",
+                "head": "e9f158aaae05a23db9bccafc5501c349134fe793",
                 "output": "Automatic merge went well; stopped before committing as requested\n"
             },
             "T3": {
                 "clean": true,
                 "conflictedFiles": [],
-                "head": "8268c5062bddcdd5a092c7b6b2d2f008c4da34b8",
+                "head": "5398d8429754c36bfafebeba0740326e8af31d7d",
                 "output": "Auto-merging tests/selection.php\nAutomatic merge went well; stopped before committing as requested\n"
             }
         },
-        "head": "8268c5062bddcdd5a092c7b6b2d2f008c4da34b8",
+        "head": "5398d8429754c36bfafebeba0740326e8af31d7d",
         "validation": {
             "exitCode": 0,
-            "wallMs": 354.28500175476074,
+            "wallMs": 320.8639621734619,
             "tests": 56,
             "passed": 56,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "rmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  101.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 100.0 ms, test 1.4 ms, cleanup 0.1 ms)\nResource costs:\n  108.6 ms HeavyWorld\\Infra\\WorldCase (test scope, 48 acquisitions, acquisition 102.8 ms, cleanup 5.7 ms)\n  100.0 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 99.2 ms, cleanup 0.8 ms)\n\nTests: 56, passed: 56, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 85, time: 213.8 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 0.9 ms, execution 214.1 ms (acquisition 103.0 ms, test 94.8 ms, cleanup 5.8 ms)\n"
+            "outputTail": " partial lines\n\u2713 PASSED  tests/Integration/orders.test.php::an empty order is rejected before persistence\n\u2713 PASSED  tests/Integration/orders.test.php::an order reference must remain unique\n\u2713 PASSED  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nTests: 56, passed: 56, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 85, time: 179.4 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 0.8 ms, execution 179.6 ms (acquisition 85.1 ms, test 79.0 ms, cleanup 5.7 ms)\n"
         }
     },
     "failures": [],

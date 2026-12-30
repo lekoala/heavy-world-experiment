@@ -313,7 +313,7 @@ The probe first runs a full baseline validation so selective checkpoint evidence
 
 ## Measured synchronization matrix
 
-`matrix.php` implements the frozen three-task interleaving and the four valid workflows. It also runs the `Dx` incomplete-impact negative variant once. The valid workflows were measured in three independent serialized repetitions; structural counts were stable across repetitions and the values below are medians. The raw artifact is `benchmarks/results/concurrent-development-matrix.json` (`mfinal03`). `Dx` is a control, not a candidate workflow.
+`matrix.php` implements the frozen three-task interleaving and the four valid workflows. It also runs the `Dx` incomplete-impact negative variant once. The valid workflows were measured in three independent serialized repetitions; structural counts were stable across repetitions and the values below are medians. The raw artifact is `benchmarks/results/concurrent-development-matrix.json` (`mfinal04`). `Dx` is a control, not a candidate workflow.
 
 The matrix strengthens the probe boundary in two ways:
 
@@ -347,17 +347,17 @@ Median local timing/CPU evidence is consistent with the structural ordering but 
 
 | Median timing metric (seconds) | A continuous | B pinned | C checkpoint | D impact-informed |
 |---|---:|---:|---:|---:|
-| Validation selection wall | 5.5 | 1.3 | 2.2 | 4.3 |
-| Validation execution wall | 11.4 | 4.6 | 5.9 | 9.9 |
-| Validation+selection PHP CPU | 10.7 | 3.3 | 4.9 | 8.9 |
-| Artifact construction wall, operation boundary | 14.1 | 5.2 | 6.8 | 11.8 |
-| Artifact restoration wall inside validation workers | 3.3 | 1.3 | 1.6 | 2.8 |
-| Git synchronization wall, excluding validation | 0.5 | 0.1 | 0.2 | 0.4 |
-| Serialized workflow makespan, including laboratory branch setup | 37.0 | 13.5 | 17.9 | 31.1 |
+| Validation selection wall | 5.8 | 1.3 | 2.8 | 4.6 |
+| Validation execution wall | 12.0 | 4.7 | 6.9 | 10.2 |
+| Validation+selection PHP CPU | 11.5 | 3.5 | 6.3 | 9.4 |
+| Artifact construction wall, operation boundary | 14.3 | 5.3 | 7.9 | 12.0 |
+| Artifact restoration wall inside validation workers | 3.3 | 1.4 | 1.8 | 2.9 |
+| Git synchronization wall, excluding validation | 0.6 | 0.1 | 0.2 | 0.4 |
+| Serialized workflow makespan, including laboratory branch setup | 38.7 | 13.8 | 21.3 | 31.9 |
 
-Artifact construction wall uses the same worker-reported operation boundary as Moving World, excluding canonical/business verification; full process wall remains in the raw events and in the serialized makespan. Per-operation local medians were approximately 0.57-0.59 seconds per artifact construction and 0.094-0.097 seconds per validation-worker restoration. Reuse therefore avoids the larger construction cost but never makes world-consuming validation free.
+Artifact construction wall uses the same worker-reported operation boundary as Moving World, excluding canonical/business verification; full process wall remains in the raw events and in the serialized makespan. Aggregate median-workflow timing implies approximately 0.59-0.66 seconds per artifact construction and 0.098-0.108 seconds per validation-worker restoration. Reuse therefore avoids the larger construction cost but never makes world-consuming validation free.
 
-Repetition-level makespans were A 38.0/36.7/37.0, B 14.0/13.4/13.5, C 17.9/18.0/17.9 and D 31.5/30.7/31.1 seconds. These are not parallel human calendar times and must not be read as developer waiting time; workflow execution order is fixed, so database/filesystem cache ordering effects remain possible. They are supporting local evidence behind the structural counts.
+Repetition-level makespans were A 37.8/39.0/38.7, B 14.4/13.8/13.6, C 21.3/18.3/26.4 and D 31.9/33.5/31.9 seconds. These are not parallel human calendar times and must not be read as developer waiting time; workflow execution order is fixed, so database/filesystem cache ordering effects remain possible. They are supporting local evidence behind the structural counts.
 
 Validation work is separated into the three economic forms plus the explicit semantic-adaptation case. Here “necessary” means necessary to maintain coverage under the frozen impact/selection perimeter, not proof that every upstream edit changed runtime behavior; conservative shared-infrastructure amplification remains visible in the coupling-class breakdown. These are execution/test-count pairs; a full execution is classified as a whole, so tests inside a conservatively widened execution are not subdivided:
 
