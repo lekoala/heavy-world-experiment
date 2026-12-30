@@ -205,15 +205,15 @@ The negative controls define the perimeter. Unconditional reuse is fastest but s
 
 [Moving World public report](moving-world.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/moving-world/README.md)
 
-## Active investigation — Concurrent development
+## Measured annex — Concurrent development
 
 **What does it cost to keep correctness evidence current while the integration target changes?**
 
-The next boundary is concurrent work: upstream changes while task branches are still being edited. P4a now has a working artifact-backed validation adapter, a frozen mechanical corpus and independent qualification. The corpus discriminates unrelated presentation changes, artifact-invalidating input changes, textual conflicts, clean-but-semantically-incompatible merges and post-validation candidate invalidation.
+The next boundary is concurrent work: upstream changes while task branches are still being edited. P4a now has a measured three-task A/B/C/D evidence-maintenance matrix over three repetitions, with independently verified artifact freshness and exact-tree final integration validation.
 
-Only the small harness-mechanics probe has run. In its reduced T3/U01/U04/U09 slice, continuous synchronization performed 3 syncs, 6 validation executions, 221 executed tests and 3 artifact constructions; the pinned baseline performed 1, 4, 143 and 2, with the same final 52/52 integration guarantee. This is not a recommendation: there is no conflict in T3, no median, no dependent continuation rework and no full A/B/C/D matrix.
+The median matrix does not crown a workflow. Pinned development minimized repeated evidence-maintenance work (14 validation executions, 596 executed tests, 9 artifact constructions) but discovered the clean semantic incompatibility only at integration and reapplied the frozen textual resolution twice after post-validation invalidation. Continuous synchronization was the most expensive (37 validations, 1,323 tests, 24 constructions). Impact-informed synchronization preserved continuous-flow U06 semantic detection while avoiding part of continuous synchronization's unrelated work, but the incomplete-manifest negative variant delayed adaptation. Checkpoint synchronization reduced repetition without moving semantic detection earlier in this schedule.
 
-The important documentation distinction is P4a versus P4b. P4a measures repeated validation, synchronization and artifact preparation needed to keep evidence current. P4b would measure development rework caused by obsolete assumptions; mechanical Git operations cannot measure that cognitive or agent cost.
+The important documentation distinction remains P4a versus P4b. P4a measures repeated validation, synchronization and artifact preparation needed to keep evidence current. P4b would measure development rework caused by obsolete assumptions; mechanical Git operations cannot measure that cognitive or agent cost, so the matrix is not a general workflow recommendation.
 
 [Concurrent development public report](concurrent-development.md) · [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrent-development/README.md)
 
