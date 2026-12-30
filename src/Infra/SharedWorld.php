@@ -26,7 +26,19 @@ final class SharedWorld
         $profile = WorldProfile::fromEnvironment();
         $world = new self($schema, $profile, $strategy, $context);
 
-        if ($strategy === 'b') {
+        $referenceArtifact = getenv('HEAVY_WORLD_REFERENCE_ARTIFACT_SCHEMA');
+        if (is_string($referenceArtifact) && $referenceArtifact !== '') {
+            if ($strategy !== 'c') {
+                throw new \RuntimeException('Reference artifact restoration requires HEAVY_WORLD_STRATEGY=c');
+            }
+            $schema->transactions->begin();
+            try {
+                ReferenceArtifactRestore::restore($schema, $referenceArtifact);
+            } catch (\Throwable $error) {
+                $schema->transactions->rollBack();
+                throw $error;
+            }
+        } elseif ($strategy === 'b') {
             $world->seed();
         } elseif ($strategy === 'c') {
             $schema->transactions->begin();
