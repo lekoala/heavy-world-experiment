@@ -65,6 +65,8 @@ function qualifiedFullValidation(string $tree, string $schema, string $runtime, 
     ];
 }
 
+$exitCode = 0;
+
 try {
     cdRemoveTree($runtime);
     if (!mkdir($runtime, 0777, true) && !is_dir($runtime)) {
@@ -252,18 +254,21 @@ try {
     cdWriteJson($out, $report);
     if ($failures !== []) {
         fwrite(STDERR, "FAIL concurrent-development corpus qualification\n");
-        exit(1);
+        $exitCode = 1;
+    } else {
+        echo "PASS concurrent-development corpus qualification\n";
     }
-    echo "PASS concurrent-development corpus qualification\n";
 } catch (Throwable $error) {
     $report['failures'] = array_merge($failures, [$error::class . ': ' . $error->getMessage()]);
     $report['qualified'] = false;
     cdWriteJson($out, $report);
     fwrite(STDERR, "FAIL concurrent-development corpus qualification: " . $error->getMessage() . "\n");
-    exit(1);
+    $exitCode = 1;
 } finally {
-    cdDropSchemasLike('cdq_' . $run . '%');
+    cdDropSchemasForRun('cdq', $run);
     if (!isset($options['keep'])) {
         cdRemoveTree($runtime);
     }
 }
+
+exit($exitCode);

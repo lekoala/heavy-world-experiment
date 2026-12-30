@@ -213,6 +213,13 @@ function cdDropSchemasLike(string $pattern): int
     return count($schemas);
 }
 
+/** Drop only schemas carrying this exact run prefix plus the harness separator. */
+function cdDropSchemasForRun(string $prefix, string $run): int
+{
+    $escaped = strtr($prefix . '_' . $run, ['\\' => '\\\\', '%' => '\\%', '_' => '\\_']);
+    return cdDropSchemasLike($escaped . '\\_%');
+}
+
 /** @return array{schema:string,wallMs:float,result:array<string,mixed>} */
 function cdBuildArtifact(string $tree, string $schema, string $runtime, string $profile = 'small'): array
 {
