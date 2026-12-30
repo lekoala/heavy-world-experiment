@@ -211,7 +211,9 @@ foreach ($matrixEvents as $event) {
     if (in_array($event['type'] ?? null, ['validation-plan', 'validation'], true) && !is_numeric($event['cpuMs'] ?? null)) {
         $missingMeasuredCpu = true;
     }
-    if (($event['type'] ?? null) === 'validation' && (int) ($event['exitCode'] ?? 1) !== 0 && (float) ($event['cpuMs'] ?? 0.0) <= 0.0) {
+    $rawCpuMs = $event['cpuMs'] ?? null;
+    $eventCpuMs = is_int($rawCpuMs) || is_float($rawCpuMs) ? (float) $rawCpuMs : 0.0;
+    if (($event['type'] ?? null) === 'validation' && (int) ($event['exitCode'] ?? 1) !== 0 && $eventCpuMs <= 0.0) {
         $failedValidationWithoutCpu = true;
     }
     if (($event['type'] ?? null) === 'validation' && ($event['evidenceCategory'] ?? null) === 'shared-baseline' && (int) ($event['exitCode'] ?? 1) === 0) {
