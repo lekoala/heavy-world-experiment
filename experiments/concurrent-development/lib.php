@@ -32,7 +32,9 @@ function cdRun(array $command, string $cwd, array $env = [], bool $measureCpu = 
     if (is_string($cpuFile) && is_file($cpuFile)) {
         $cpuOutput = trim((string) file_get_contents($cpuFile));
         unlink($cpuFile);
-        $parts = preg_split('/\s+/', $cpuOutput);
+        $lines = array_values(array_filter(array_map('trim', explode("\n", $cpuOutput))));
+        $measurement = $lines === [] ? '' : (string) end($lines);
+        $parts = preg_split('/\s+/', $measurement);
         if (is_array($parts) && count($parts) >= 2 && is_numeric($parts[0]) && is_numeric($parts[1])) {
             $cpuMs = ((float) $parts[0] + (float) $parts[1]) * 1000;
         }
