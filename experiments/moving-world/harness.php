@@ -73,12 +73,25 @@ function cpuTimeMicros(): int
         + (int) $usage['ru_stime.tv_usec'];
 }
 
+function adminPdo(): PDO
+{
+    return new PDO(
+        getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test',
+        getenv('HEAVY_WORLD_USER') ?: 'heavy',
+        getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy',
+        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
+    );
+}
+
 function removeTree(string $path): void
 {
     if (!is_dir($path)) {
         return;
     }
-    runProcess(['rm', '-rf', '--', $path]);
+    $result = runProcess(['rm', '-rf', '--', $path]);
+    if ($result['exitCode'] !== 0) {
+        throw new RuntimeException('Cannot remove disposable tree ' . $path . ': ' . $result['stderr']);
+    }
 }
 
 function prepareWorkspace(string $root, string $workspace): void
@@ -259,19 +272,27 @@ function dependencyRevisions(string $root): array
 
 function postgresVersion(): string
 {
-    $pdo = new PDO(
-        getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test',
-        getenv('HEAVY_WORLD_USER') ?: 'heavy',
-        getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy',
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
-    );
-    return (string) $pdo->query('SHOW server_version')->fetchColumn();
+    return (string) adminPdo()->query('SHOW server_version')->fetchColumn();
 }
+
+if (str_starts_with($out, $runtimeRoot . '/')) {
+    fwrite(STDERR, "The output artifact cannot live inside the disposable run directory\n");
+    exit(2);
+}
+
+$schemas = [];
+register_shutdown_function(static function () use (&$schemas, $runtimeRoot): void {
+    $admin = adminPdo();
+    foreach ($schemas as $schema) {
+        $admin->exec('DROP SCHEMA IF EXISTS ' . $schema . ' CASCADE');
+    }
+    removeTree($runtimeRoot);
+});
 
 prepareWorkspace($root, $workspace);
 
 $states = [];
-$schemas = [];
+$admin = adminPdo();
 foreach ($strategyNames as $strategy) {
     $schemas[$strategy] = schemaName($run, $strategy);
     $states[$strategy] = [
@@ -280,12 +301,6 @@ foreach ($strategyNames as $strategy) {
         'artifactFingerprint' => null,
         'referenceCanonical' => null,
     ];
-    $admin = new PDO(
-        getenv('HEAVY_WORLD_DSN') ?: 'pgsql:host=127.0.0.1;port=55432;dbname=heavy_world_test',
-        getenv('HEAVY_WORLD_USER') ?: 'heavy',
-        getenv('HEAVY_WORLD_PASSWORD') ?: 'heavy',
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION],
-    );
     $admin->exec('DROP SCHEMA IF EXISTS ' . $schemas[$strategy] . ' CASCADE');
 }
 

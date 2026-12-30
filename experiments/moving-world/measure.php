@@ -72,6 +72,7 @@ for ($iteration = 1; $iteration <= $iterations; $iteration++) {
     }
     $decoded['repetition'] = $iteration;
     $repetitions[] = $decoded;
+    unlink($iterationOut);
 }
 
 $first = $repetitions[0];
