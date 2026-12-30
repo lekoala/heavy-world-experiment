@@ -231,7 +231,7 @@ This design avoids attributing savings to synchronization frequency when they ac
 - synchronization cost, measured from merge start to a clean resolved worktree and excluding validation;
 - time to first executable verdict and time to first defect-relevant verdict, reusing validation-economics event semantics;
 - time to successful integration per task;
-- total completion time across the three tasks.
+- total completion time across the three tasks, defined as serialized laboratory makespan from the first task checkpoint to final accepted integration rather than parallel human calendar time.
 
 Structural counts are primary. Wall and CPU timings are local supporting evidence. PostgreSQL CPU is not attributed; database work remains represented by SQL and transaction counters. Medians require at least three independent repetitions; single-run probes are labelled as probes.
 
