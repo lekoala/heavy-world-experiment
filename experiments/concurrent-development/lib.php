@@ -409,5 +409,5 @@ function cdWriteJson(string $path, array $data): void
     if (!is_dir($directory) && !mkdir($directory, 0777, true)) {
         throw new CdException('Cannot create output directory: ' . $directory);
     }
-    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
+    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE | JSON_THROW_ON_ERROR) . "\n");
 }
