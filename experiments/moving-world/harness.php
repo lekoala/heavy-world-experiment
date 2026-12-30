@@ -298,9 +298,10 @@ if ($normalizedOut === $runtimeRoot || str_starts_with($normalizedOut, $runtimeR
 }
 
 $schemas = [];
-register_shutdown_function(static function () use (&$schemas, $runtimeRoot): void {
+$groundSchemas = [];
+register_shutdown_function(static function () use (&$schemas, &$groundSchemas, $runtimeRoot): void {
     $admin = adminPdo();
-    foreach ($schemas as $schema) {
+    foreach (array_merge(array_values($schemas), $groundSchemas) as $schema) {
         $admin->exec('DROP SCHEMA IF EXISTS ' . $schema . ' CASCADE');
     }
     removeTree($runtimeRoot);
@@ -333,11 +334,13 @@ foreach ($corpus as $revisionIndex => $revision) {
     $revisionId = (string) $revision['revision'];
     $groundCanonicalPath = $runtimeRoot . '/canonical/ground-' . $revisionId . '.json';
     $groundResultPath = $runtimeRoot . '/results/ground-' . $revisionId . '.json';
+    $groundSchema = groundSchemaName($run, $revisionIndex);
+    $groundSchemas[] = $groundSchema;
     $ground = runWorker(
         $root,
         $workspace,
         'ground',
-        groundSchemaName($run, $revisionIndex),
+        $groundSchema,
         $profile,
         $groundCanonicalPath,
         $groundResultPath,
