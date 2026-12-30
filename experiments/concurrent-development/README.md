@@ -37,7 +37,14 @@ P4 is feasible as a small controlled increment because most instruments already 
 - disposable PostgreSQL schemas and structural SQL/transaction counters;
 - deterministic business invariants and service-built fixture data.
 
-The hard part is not only corpus design. The existing integration suite does **not** consume the Moving World artifact: `tests/resources.php` currently creates a worker schema and seeds it through `SharedWorld`. A thin experiment-local adapter is therefore required before measurement. It must create the validation worker schema as usual, restore rows and logical sequence positions from the workflow/task artifact into that worker schema, and preserve the existing per-test isolation contract. Artifact construction happens when the scoped fingerprint changes; restoration into each validation worker is measured as validation preparation. Without this adapter, artifact reuse would be an unused side measurement and the economics would be artificial.
+The hard part is not only corpus design. The existing integration suite does **not** consume the Moving World artifact: `tests/resources.php` currently creates a worker schema and seeds it through `SharedWorld`. A thin experiment-local adapter is therefore required before measurement. Its frozen contract is:
+
+1. prepare the workflow/task artifact schema through the Moving World construction/snapshot mechanism before validation;
+2. create each validation worker schema as usual and begin the same outer transaction used by strategy C;
+3. instead of seeding, copy mutable rows and logical next sequence positions from the artifact's committed reference tables into that worker schema;
+4. run the unchanged per-test savepoint isolation contract and roll the worker transaction back at release.
+
+The artifact schema itself is read-only for validation workers. Artifact construction happens when the scoped fingerprint changes; restoration into each validation worker is measured as validation preparation. The adapter must canonicalize at least one restored worker schema against the artifact ground truth during qualification. Without this adapter, artifact reuse would be an unused side measurement and the economics would be artificial.
 
 The other hard part is discriminating synchronization frequency from validation policy, artifact reuse, coupling and conflict-resolution cost. A small qualification probe is therefore mandatory before measurement. If the matrix below cannot be qualified as written, or if the artifact-validation adapter cannot preserve isolation, the full implementation should not proceed with a non-discriminating corpus.
 
