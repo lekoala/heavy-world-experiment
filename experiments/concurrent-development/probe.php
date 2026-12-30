@@ -228,6 +228,8 @@ function probeSummarize(string $workflow, array $events, float $wallMs, array $f
     ];
 }
 
+$exitCode = 0;
+
 try {
     cdRemoveTree($runtime);
     if (!mkdir($runtime, 0777, true) && !is_dir($runtime)) {
@@ -236,7 +238,16 @@ try {
     $baseRef = trim(cdGit($root, ['rev-parse', 'HEAD'])['stdout']);
     cdCloneFixture($root, $tree, $baseRef);
 
+    // The selective evidence-base contract starts from verified base evidence.
+    // This precondition is shared workflow input, so it is deliberately outside
+    // the per-workflow cost summaries.
     $events = [];
+    $baseArtifactState = [];
+    $baseValidation = probeValidate($tree, 'full', null, $baseArtifactState, $run, 'shared', 'base-full-validation', $runtime, $events);
+    if ($baseValidation['exitCode'] !== 0) {
+        throw new CdException('base validation failed; selective probe evidence has no verified baseline');
+    }
+
     $upstreamEvents = [];
     foreach ($corpus['upstream'] as $event) {
         if (in_array($event['id'], ['U01', 'U04', 'U09'], true)) {
@@ -320,6 +331,11 @@ try {
         'meta' => cdMeta($root, __DIR__ . '/corpus.php'),
         'generatedAt' => gmdate('c'),
         'baseRef' => $baseRef,
+        'baselineEvidence' => [
+            'exitCode' => $baseValidation['exitCode'],
+            'tests' => $baseValidation['tests'],
+            'passed' => $baseValidation['passed'],
+        ],
         'task' => 'T3',
         'upstreamSubset' => ['U01', 'U04', 'U09'],
         'measurementBoundary' => 'structural counts are primary; validation wall times are local process wall times, artifact construction wall uses the Moving World worker construction boundary, and fingerprint wall is recorded separately',
@@ -331,9 +347,10 @@ try {
     cdWriteJson($out, $report);
     if ($failures !== []) {
         fwrite(STDERR, "FAIL concurrent-development probe\n - " . implode("\n - ", $failures) . "\n");
-        exit(1);
+        $exitCode = 1;
+    } else {
+        echo "PASS concurrent-development probe\n";
     }
-    echo "PASS concurrent-development probe\n";
 } catch (Throwable $error) {
     $report = [
         'experiment' => 'concurrent-development',
@@ -346,10 +363,12 @@ try {
     ];
     cdWriteJson($out, $report);
     fwrite(STDERR, "FAIL concurrent-development probe: " . $error->getMessage() . "\n");
-    exit(1);
+    $exitCode = 1;
 } finally {
-    cdDropSchemasLike('cdp_' . $run . '%');
+    cdDropSchemasForRun('cdp', $run);
     if (!isset($options['keep'])) {
         cdRemoveTree($runtime);
     }
 }
+
+exit($exitCode);

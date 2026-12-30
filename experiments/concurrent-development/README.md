@@ -277,7 +277,7 @@ The implementation is experiment-local and intentionally not a generic validatio
 
 - `corpus.php` freezes the exact upstream/task operations, checkpoint positions, textual-resolution policy and semantic adaptation;
 - `qualify.php` independently applies the corpus in a disposable Git clone, runs full artifact-backed integration validation, verifies the U05 textual conflict, the clean-but-failing U06+T2 semantic negative control, the post-validation U09 candidate invalidation and the final integrated candidate;
-- `probe.php` runs one task (T3) through two synchronization workflows (`continuous` and `pinned`) with the evidence-base validation contract and correct Moving World scoped artifact reuse;
+- `probe.php` first establishes full baseline evidence at the base revision (outside per-workflow cost summaries), then runs one task (T3) through two synchronization workflows (`continuous` and `pinned`) with the evidence-base validation contract and correct Moving World scoped artifact reuse;
 - raw outputs are `benchmarks/results/concurrent-development-qualification.json` and `benchmarks/results/concurrent-development-probe.json`.
 
 Qualification passed with zero failures. Its discriminating cells are:
@@ -308,7 +308,7 @@ The single mechanics probe used the reduced upstream subset U01/U04/U09 and T3 o
 | Artifact reuses | 3 | 2 |
 | Stale artifact reuses | 0 | 0 |
 
-The probe computes a plan first; a non-empty plan is executed through an exact file-scope filter rather than recomputing changed-file selection inside the runner, while an empty plan is an explicit reuse decision with no runner execution. These counts show only that the harness discriminates evidence-maintenance work in the intended direction for this reduced slice. They are not a conclusion that pinned development is economically better: the probe has no conflicts in T3, no dependent continuation rework, no repetitions and no median. Wall timings are in the raw JSON as local supporting evidence only.
+The probe first runs a full baseline validation so selective checkpoint evidence extends a verified base rather than an assumed one; this baseline is shared workflow input and is excluded from the comparative counts. It then computes a plan first; a non-empty plan is executed through an exact file-scope filter rather than recomputing changed-file selection inside the runner, while an empty plan is an explicit reuse decision with no runner execution. These counts show only that the harness discriminates evidence-maintenance work in the intended direction for this reduced slice. They are not a conclusion that pinned development is economically better: the probe has no conflicts in T3, no dependent continuation rework, no repetitions and no median. Wall timings are in the raw JSON as local supporting evidence only.
 
 ## Proposed implementation sequence
 

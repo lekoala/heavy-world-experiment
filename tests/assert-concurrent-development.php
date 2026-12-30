@@ -50,6 +50,8 @@ $check(($qualification['meta']['corpusSha256'] ?? null) === ($probe['meta']['cor
 $check(($probe['probe'] ?? false) === true, 'probe artifact is not labelled as a probe');
 $check(($probe['singleRun'] ?? false) === true, 'probe artifact is not labelled as a single run');
 $check(($probe['successful'] ?? false) === true, 'probe did not pass');
+$check(($probe['baselineEvidence']['exitCode'] ?? 1) === 0, 'probe lacks a passing full baseline validation');
+$check(($probe['baselineEvidence']['tests'] ?? 0) > 0, 'probe baseline validation has no tests');
 $continuous = $probe['workflows']['continuous'] ?? [];
 $pinned = $probe['workflows']['pinned'] ?? [];
 foreach (['continuous' => $continuous, 'pinned' => $pinned] as $name => $workflow) {
