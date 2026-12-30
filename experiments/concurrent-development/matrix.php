@@ -1273,7 +1273,7 @@ try {
         // deliberately excluded from comparative workflow cost summaries.
         $baselineArtifact = [];
         cdCheckoutNewBranch($tree, 'mx-shared-baseline', $baseRef);
-        mxValidate(
+        $baselineValidation = mxValidate(
             $tree,
             'full',
             $baselineArtifact,
@@ -1291,6 +1291,10 @@ try {
                 'repetition' => $repetition,
             ],
         );
+        if (($baselineValidation['exitCode'] ?? 1) !== 0) {
+            $failures[] = 'shared baseline validation failed for repetition ' . $repetition;
+            continue;
+        }
         foreach ($selectedWorkflows as $workflow) {
             if ($repetition > $workflowRepetitions[$workflow]) {
                 continue;
