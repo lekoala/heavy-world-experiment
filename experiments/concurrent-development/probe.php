@@ -69,7 +69,7 @@ function probePrepareArtifact(string $tree, array &$artifactState, string $run, 
     ]);
 }
 
-function probeValidate(string $tree, string $mode, ?string $changedRef, array &$artifactState, string $run, string $workflow, string $label, string $runtime, array &$events, array $filterFiles = []): array
+function probeValidate(string $tree, string $mode, ?string $changedRef, array &$artifactState, string $run, string $workflow, string $label, string $runtime, array &$events, array $filterFiles = [], ?bool $plannedFullRun = null): array
 {
     probePrepareArtifact($tree, $artifactState, $run, $workflow, $label, $runtime, $events);
     $validation = cdValidate(
@@ -83,6 +83,7 @@ function probeValidate(string $tree, string $mode, ?string $changedRef, array &$
     probeEvent($events, 'validation', $label, [
         'workflow' => $workflow,
         'mode' => $mode,
+        'plannedFullRun' => $plannedFullRun,
         'artifactSchema' => $artifactState['schema'] ?? null,
         'artifactFingerprintHash' => $artifactState['fingerprintHash'] ?? null,
         'artifactCanonicalSha256' => $artifactState['canonicalSha256'] ?? null,
@@ -140,7 +141,7 @@ function probeIntermediateValidation(string $tree, array &$artifactState, string
         ];
     }
     $selectedFiles = $plan['report']['selection']['files'] ?? [];
-    $validation = probeValidate($tree, 'filter', null, $artifactState, $run, $workflow, $label, $runtime, $events, is_array($selectedFiles) ? $selectedFiles : []);
+    $validation = probeValidate($tree, 'filter', null, $artifactState, $run, $workflow, $label, $runtime, $events, is_array($selectedFiles) ? $selectedFiles : [], $plan['fullRun']);
     if ($validation['exitCode'] === 0) {
         $previousEvidenceBase = $evidenceBaseRef;
         $evidenceBaseRef = cdHead($tree);
@@ -197,6 +198,15 @@ function probeSummarize(string $workflow, array $events, float $wallMs, array $f
             $tests += (int) $event['tests'];
         }
     }
+    $fullSuiteTests = (int) $finalValidation['tests'];
+    $isFullSuiteScope = static function (array $event) use ($fullSuiteTests): bool {
+        return $event['type'] === 'validation'
+            && (
+                $event['mode'] === 'full'
+                || ($event['plannedFullRun'] ?? false) === true
+                || (int) $event['tests'] === $fullSuiteTests
+            );
+    };
     return [
         'workflow' => $workflow,
         'synchronizations' => $count('synchronization'),
@@ -206,12 +216,18 @@ function probeSummarize(string $workflow, array $events, float $wallMs, array $f
         'validationExecutions' => $count('validation'),
         'selectionComputations' => $count('validation-plan'),
         'emptyPlanReuseDecisions' => $count('validation-reuse'),
-        'selectiveValidationExecutions' => count(array_filter($events, static fn (array $event): bool => $event['workflow'] === $workflow && $event['type'] === 'validation' && in_array($event['mode'], ['changed', 'filter'], true))),
-        'fullValidationExecutions' => count(array_filter($events, static fn (array $event): bool => $event['workflow'] === $workflow && $event['type'] === 'validation' && $event['mode'] === 'full')),
+        'selectiveRunnerInvocations' => count(array_filter($events, static fn (array $event): bool => $event['workflow'] === $workflow && $event['type'] === 'validation' && in_array($event['mode'], ['changed', 'filter'], true))),
+        'fullRunnerInvocations' => count(array_filter($events, static fn (array $event): bool => $event['workflow'] === $workflow && $event['type'] === 'validation' && $event['mode'] === 'full')),
+        'subsetValidationExecutions' => count(array_filter($events, static fn (array $event): bool => $event['workflow'] === $workflow && $event['type'] === 'validation' && !$isFullSuiteScope($event))),
+        'fullSuiteValidationExecutions' => count(array_filter($events, static fn (array $event): bool => $event['workflow'] === $workflow && $isFullSuiteScope($event))),
         'executedTests' => $tests,
         'artifactConstructions' => $count('artifact-construction'),
         'artifactReuses' => $count('artifact-reuse'),
-        'staleArtifactReuses' => 0,
+        'artifactFreshnessVerification' => [
+            'performed' => false,
+            'staleReuses' => null,
+            'boundary' => 'artifact reuse is accepted by the correct scoped fingerprint; this probe does not build an independent fresh canonical ground truth for reused artifacts',
+        ],
         'selectionWallMs' => $sumWall('validation-plan'),
         'validationWallMs' => $sumWall('validation'),
         'artifactConstructionWallMs' => $sumWall('artifact-construction'),

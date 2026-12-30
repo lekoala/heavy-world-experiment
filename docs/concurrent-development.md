@@ -63,7 +63,7 @@ The frozen corpus applies exact, drift-sensitive operations in a disposable Git 
 | U09 after first candidate validation | candidate head and artifact fingerprint change; the earlier verdict is not reusable |
 | U01-U09 plus adapted T1/T2/T3 | final integrated candidate passes full artifact-backed validation |
 
-Qualification artifact `qfinal08` passed with zero failures. The qualification itself is not a workflow measurement.
+Qualification artifact `qfinal08` passed with zero failures. The qualification itself is not a workflow measurement; the regenerated mechanics-probe artifact is `pcorrect01`.
 
 ## Small mechanics probe
 
@@ -81,12 +81,15 @@ The measured subject is the small service-built Heavy World PHP/PostgreSQL appli
 | Synchronizations | 3 | 1 |
 | Selection computations | 6 | 3 |
 | Validation runner executions | 6 | 4 |
-| Selective / full runner validations | 5 / 1 | 3 / 1 |
+| Selective / full **runner invocations** | 5 / 1 | 3 / 1 |
+| Subset / full-suite **executed validation scope, including final** | 3 / 3 | 2 / 2 |
 | Empty-plan reuse decisions | 1 | 0 |
 | Executed tests | 221 | 143 |
 | Artifact constructions | 3 | 2 |
 | Artifact reuses | 3 | 2 |
-| Stale artifact reuses | 0 | 0 |
+| Independent artifact-freshness verification | not performed | not performed |
+
+Runner-invocation mode is not the same as executed validation scope: two continuous and one pinned selective runner invocations selected all 52 tests; after adding the final full validation, effective full-suite scopes were 3 versus 2. The validation perimeter was therefore broader than the “selective” invocation label suggests. Artifact freshness is likewise not claimed: reused artifacts are accepted by the correct Moving World scoped fingerprint, but the probe does not independently compare them with a freshly built canonical ground truth, so a zero numeric stale-reuse count would be a placeholder, not evidence.
 
 These counts demonstrate that the harness can discriminate repeated evidence-maintenance work in the intended direction for this reduced slice. They do **not** show that pinned development is economically better: T3 has no conflict, the probe has one run rather than a median, dependent continuation rework is absent, and the full A/B/C/D matrix has not been executed.
 

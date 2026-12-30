@@ -58,12 +58,23 @@ foreach (['continuous' => $continuous, 'pinned' => $pinned] as $name => $workflo
     $final = $workflow['finalValidation'] ?? [];
     $check(($final['exitCode'] ?? 1) === 0, $name . ' final validation failed');
     $check(($final['tests'] ?? 0) === ($final['passed'] ?? -1), $name . ' final validation has non-passing tests');
-    $check(($workflow['staleArtifactReuses'] ?? 1) === 0, $name . ' has stale artifact reuse');
+    $freshness = $workflow['artifactFreshnessVerification'] ?? [];
+    $check(($freshness['performed'] ?? true) === false, $name . ' claims independent artifact freshness verification');
+    $check(array_key_exists('staleReuses', $freshness) && $freshness['staleReuses'] === null, $name . ' reports an unmeasured stale artifact reuse count');
+    $check(!array_key_exists('staleArtifactReuses', $workflow), $name . ' uses the obsolete hard-coded stale artifact reuse field');
 }
 $check(($continuous['finalValidation']['tests'] ?? 0) === ($pinned['finalValidation']['tests'] ?? -1), 'workflow final validation scopes differ');
 $check(($continuous['validationExecutions'] ?? 0) > ($pinned['validationExecutions'] ?? PHP_INT_MAX), 'probe does not discriminate validation repetition');
 $check(($continuous['artifactConstructions'] ?? 0) > ($pinned['artifactConstructions'] ?? PHP_INT_MAX), 'probe does not discriminate artifact reconstruction');
 $check(($continuous['emptyPlanReuseDecisions'] ?? 0) >= 1, 'probe lacks an empty-plan reuse control');
+$check(($continuous['selectiveRunnerInvocations'] ?? 0) === 5, 'continuous selective runner invocation count changed');
+$check(($continuous['fullRunnerInvocations'] ?? 0) === 1, 'continuous full runner invocation count changed');
+$check(($continuous['subsetValidationExecutions'] ?? 0) === 3, 'continuous subset-scope validation count changed');
+$check(($continuous['fullSuiteValidationExecutions'] ?? 0) === 3, 'continuous full-suite-scope validation count changed');
+$check(($pinned['selectiveRunnerInvocations'] ?? 0) === 3, 'pinned selective runner invocation count changed');
+$check(($pinned['fullRunnerInvocations'] ?? 0) === 1, 'pinned full runner invocation count changed');
+$check(($pinned['subsetValidationExecutions'] ?? 0) === 2, 'pinned subset-scope validation count changed');
+$check(($pinned['fullSuiteValidationExecutions'] ?? 0) === 2, 'pinned full-suite-scope validation count changed');
 
 if ($failures !== []) {
     fwrite(STDERR, "FAIL concurrent-development artifact\n - " . implode("\n - ", $failures) . "\n");
