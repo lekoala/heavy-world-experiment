@@ -301,14 +301,15 @@ The single mechanics probe used the reduced upstream subset U01/U04/U09 and T3 o
 | Synchronizations | 3 | 1 |
 | Selection computations | 6 | 3 |
 | Validation runner executions | 6 | 4 |
-| Selective / full runner validations | 5 / 1 | 3 / 1 |
+| Selective / full **runner invocations** | 5 / 1 | 3 / 1 |
+| Subset / full-suite **executed validation scope, including final** | 3 / 3 | 2 / 2 |
 | Empty-plan reuse decisions | 1 | 0 |
 | Executed tests | 221 | 143 |
 | Artifact constructions | 3 | 2 |
 | Artifact reuses | 3 | 2 |
-| Stale artifact reuses | 0 | 0 |
+| Independent artifact-freshness verification | not performed | not performed |
 
-The probe first runs a full baseline validation so selective checkpoint evidence extends a verified base rather than an assumed one; this baseline is shared workflow input and is excluded from the comparative counts. It then computes a plan first; a non-empty plan is executed through an exact file-scope filter rather than recomputing changed-file selection inside the runner, while an empty plan is an explicit reuse decision with no runner execution. These counts show only that the harness discriminates evidence-maintenance work in the intended direction for this reduced slice. They are not a conclusion that pinned development is economically better: the probe has no conflicts in T3, no dependent continuation rework, no repetitions and no median. Wall timings are in the raw JSON as local supporting evidence only.
+The probe first runs a full baseline validation so selective checkpoint evidence extends a verified base rather than an assumed one; this baseline is shared workflow input and is excluded from the comparative counts. It then computes a plan first; a non-empty plan is executed through an exact file-scope filter rather than recomputing changed-file selection inside the runner, while an empty plan is an explicit reuse decision with no runner execution. Runner-invocation mode is reported separately from executed validation scope because selective invocations can select the full 52-test suite: that happened twice in continuous and once in pinned before the final full validation. Artifact freshness is not independently verified in this probe: reuse is accepted by the correct Moving World scoped fingerprint, but no fresh canonical ground truth is built for reused artifacts, so a zero numeric stale-reuse count would be a placeholder, not evidence. These counts show only that the harness discriminates evidence-maintenance work in the intended direction for this reduced slice. They are not a conclusion that pinned development is economically better: the probe has no conflicts in T3, no dependent continuation rework, no repetitions and no median. Wall timings are in the raw JSON as local supporting evidence only.
 
 ## Proposed implementation sequence
 

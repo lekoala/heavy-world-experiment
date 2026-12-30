@@ -34,6 +34,8 @@ Heavy World repeatedly compared implementations that produced equivalent results
 - for summary-shaped reads, the largest win came from not materializing detail that the consumer did not need, not merely from loading that detail more efficiently;
 - analyzer-clean consumption is not proof that a semantic guarantee was established or preserved: precise PHPDoc can document an assumption while runtime defects propagate;
 - observation itself is a boundary decision: detailed instrumentation can preserve workload ranking while materially changing measured cost ratios.
+- a repository revision is not an artifact-validity contract: correct scoped reference-world reuse performed 8 constructions instead of 20 without stale reuse, while incomplete scoping looked faster only by accepting stale state;
+- artifact usability, selected invariant compliance and construction-input freshness are distinct: a stale artifact can pass its business smoke scenario while failing canonical freshness.
 
 These results do not establish universal timing ratios. They establish mechanisms. Timings are local measurements; the structural counters, correctness proofs and validity conditions are the portable evidence.
 
@@ -453,14 +455,6 @@ The real-workload evidence also preserves the reverse trade-off. Bootgly 4w+PDO 
 
 **Evidence:** [optimization transfer](optimization-transfer.md), [DI transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/di-transfer/README.md), [template transfer](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/tpl-transfer/README.md), [template cost](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/template-cost/README.md).
 
-## 7. A compact decision framework
-
-The detailed framework reduces to three questions:
-
-1. **Is the work necessary?**
-2. **Does it happen at the right boundary?**
-3. **Does it preserve the required guarantees?**
-
 ### 6.9 Validation workflows in the editing loop
 
 **Symptoms**
@@ -494,6 +488,47 @@ The detailed framework reduces to three questions:
 - counterexamples and negative results preserved as perimeter knowledge.
 
 **Evidence:** [validation economics](validation-economics.md), [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/validation-economics/README.md).
+
+### 6.10 Reusable development artifacts
+
+**Symptoms**
+
+- every editing session rebuilds a reference database, compiled artifact or prepared environment because the commit changed;
+- a broad fingerprint invalidates work after documentation or presentation edits;
+- a reuse policy looks faster because it never checks whether the artifact is stale;
+- a passing smoke scenario is treated as proof that the reused artifact represents the current revision.
+
+**Measure first**
+
+- constructions, restorations, valid reuse, unnecessary invalidations and stale reuse separately;
+- fingerprint scope, inspected bytes and checking cost;
+- canonical state against independently rebuilt ground truth: shape, constraints, rows and logical sequence positions where applicable;
+- artifact usability, selected invariant compliance and construction-input freshness as distinct outcomes.
+
+**Likely responses**
+
+- start with revision-bound reuse as the simple correct fallback;
+- scope invalidation to explicit construction inputs only when that dependency contract is trustworthy;
+- reconstruct conservatively whenever validity cannot be established;
+- keep artifact reuse separate from validation-verdict, review or agent-investigation reuse;
+- for database artifacts feeding validation, keep the artifact read-only and copy rows plus logical sequence positions into isolated workers.
+
+**Guarantees to preserve**
+
+- correct reuse reported separately from stale reuse;
+- smoke tests never treated as freshness evidence;
+- exact construction-input perimeter documented, including schema, data inputs, implementation inputs, configuration and dependency revisions;
+- negative controls that omit an input or never invalidate remain visible.
+
+**Evidence:** [Moving World](moving-world.md), [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/moving-world/README.md).
+
+## 7. A compact decision framework
+
+The detailed framework reduces to three questions:
+
+1. **Is the work necessary?**
+2. **Does it happen at the right boundary?**
+3. **Does it preserve the required guarantees?**
 
 Those are enough for an initial design review. The fourteen questions below are not additional terminology to memorize; they are prompts for answering the three questions rigorously.
 
@@ -551,6 +586,9 @@ Classification meanings:
 | Guarantee propagation depends on representation ownership and mutation perimeter | Demonstrated within the small pipeline | trusted-array reuse propagated post-establishment breaches silently, repeated defensive narrowing caught them locally, and validated readonly DTO construction prevented the tested post-construction mutation in [guarantee propagation](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/guarantee-propagation/README.md) | Small pipeline and harness-controlled defects; does not prove batch invariants or all object designs |
 | Contract-evolution ripple follows guarantee ownership | Demonstrated within focused migration copies | strict sku: one or two boundary/DTO source locations versus four defensive consumer locations; decimal representation: one or two boundary/DTO locations versus five defensive locations in the same experiment | One plausible minimal migration per implementation; textual diff locations, not total complexity |
 | Eliminate/reuse/displace/conceal is a useful response taxonomy | Supported interpretation | examples in optimization transfer, memoization, runtime, restoration and representation phases | Categories overlap and do not replace measurement |
+| Repository revision identity is a correct but crude artifact-invalidation fallback | Demonstrated in the Moving World corpus | revision-bound reuse performed 10 constructions instead of 20 with zero stale reuse; correct scoped reuse performed 8 and avoided 12 constructions in [Moving World](moving-world.md) | Deterministic service-built artifact, frozen ten-revision corpus, file-granular manifest and canonical ground truth; does not justify a generic dependency analyzer |
+| Faster artifact reuse can merely be missing invalidation | Demonstrated with negative controls | unconditional reuse was fastest but stale in 12/19 restorations; incomplete scoped reuse beat correct scoped reuse only because it omitted a data-affecting implementation input | Correct and stale reuse must be counted independently; usability and smoke success are not freshness proof |
+| Artifact freshness does not imply validation-verdict freshness | Demonstrated as a protocol discrimination in P4a qualification, not an economic conclusion | U02 changed presentation behavior while leaving the artifact fingerprint and canonical state unchanged, yet still selected the narrow presentation validation evidence; see [concurrent development](concurrent-development.md) | Corpus qualification and one mechanics probe only; no synchronization matrix or workflow recommendation |
 | Preparation amortization in the editing loop is a batching property, not a framework property | Demonstrated at constant code revision | independent 51.5 s vs grouped PHPUnit 6.0 s vs runtime 5.1 s at ten probes, zero isolation violations including after failure injection, in [validation economics](validation-economics.md) | Constant revision per arm, small application, medians of 2-3 repetitions; transfer to a real application unmeasured |
 | Non-widening targeted selection saves cost precisely by not validating | Demonstrated in the qualified corpus | Bfocus missed exactly the two documented deferred-evidence defects; its missing world builds were the commits where nothing ran, same report | Frozen heuristics, single-iteration corpus probe, small SQL-coupled application |
 | Static impact analysis may prioritize validation but never select exhaustively | Demonstrated with a preserved counterexample | direct-coupling hits at small fan-out, correct infrastructure widening in isolation, unresolved corpus-replay anomaly in the same report | Advisory probe, single iteration; cold-index cost unmeasured |
@@ -611,13 +649,25 @@ The existing evidence does not answer every important question. The following di
 
 ### Validation economics
 
-**Status:** active measured experiment; not yet consolidated into this synthesis.
+**Status:** measured in the laboratory editing loop; consolidated here inside its small-application validity perimeter.
 
 **Distinct mechanism:** validation itself has a lifecycle and boundary. Editing-loop feedback, integration authorization, dependency discovery, test selection and diagnostic explanation are different kinds of validation work with different guarantees.
 
 **Why not redundant:** fixture lifecycle measures application state preparation; execution-boundary verification asks which checks are necessary. Validation economics asks how much validation evidence a change-driven workflow needs, when that evidence becomes trustworthy, and what partial validation may never claim.
 
 **Useful question:** how can developers and coding agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? The laboratory phase is now measured — see the [validation economics report](validation-economics.md): preparation dominates validation cost, amortization is a batching property available to grouped PHPUnit without migration, and advisory static analysis may prioritize but never select. What remains open is transfer: a real PHPUnit application where suite size, preparation shape and change distribution differ by construction.
+
+### Concurrent development economics
+
+**Status:** P4a evidence-maintenance corpus qualified and one small mechanics probe executed; full workflow matrix and P4b development-rework experiment not run.
+
+**Distinct mechanism:** validation evidence, artifact freshness and implementation assumptions age while upstream changes. Repository freshness, textual merge compatibility, semantic compatibility, artifact freshness and verdict validity are separate properties.
+
+**What is now established mechanically:** the artifact-validation adapter preserves worker isolation while restoring Moving World rows and logical sequence positions; the qualified corpus discriminates textual conflicts, clean semantic conflicts, artifact-input changes and post-validation verdict invalidation. In the reduced T3 probe, continuous synchronization repeated more validation and artifact preparation than pinned development while both reached the same final 52/52 guarantee. These are harness-mechanics counts, not a workflow recommendation.
+
+**Remaining uncertainty:** the full A/B/C/D synchronization matrix, repetitions, sensitivity probes and conflict/coupling-class economics. P4b is separate: it asks when continuing on obsolete assumptions creates redevelopment work, especially for agent workflows, and cannot be measured by mechanical Git operations alone.
+
+**Useful question:** how much validation, preparation and synchronization must be repeated to preserve an unchanged final integration guarantee — and when does earlier synchronization reduce later development rework rather than merely adding evidence-maintenance cost?
 
 ### Abstraction boundaries
 
@@ -661,7 +711,7 @@ The repository documents should keep distinct editorial roles:
 
 | Document or output | Role |
 | --- | --- |
-| [`index.html`](index.html), [`pages/`](pages/) and curated public reports such as [`coordination-tax.md`](coordination-tax.md) and [`observation-tax.md`](observation-tax.md) | public presentation, polished experiment reviews and GitHub Pages entry points |
+| [`index.html`](index.html), [`pages/`](pages/) and curated public reports such as [`coordination-tax.md`](coordination-tax.md), [`moving-world.md`](moving-world.md), [`validation-economics.md`](validation-economics.md) and [`concurrent-development.md`](concurrent-development.md) | public presentation, polished experiment reviews and GitHub Pages entry points |
 | [`overview.md`](overview.md) | quick discovery and narrative entry point |
 | [`findings.md`](findings.md) | verified conclusions, validity conditions and evidence lookup |
 | `synthesis.md` | architectural interpretation, practical reference and evidence map |

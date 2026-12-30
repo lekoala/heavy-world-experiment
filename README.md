@@ -42,7 +42,7 @@ The experimental map is now broader than the original fixture-lifecycle axis:
 | Observation tax | What does measurement cost, distort and reveal? | Feasibility probe measured; focused follow-up not yet run |
 | Validation economics | How can developers and agents obtain sufficient validation evidence without unnecessary work or weakened guarantees? | Measured experiment ([public report](docs/validation-economics.md), [evidence](experiments/validation-economics/README.md)) |
 | Moving World | Which development artifacts remain valid when the application revision changes? | P1/P2 measured experiment ([public report](docs/moving-world.md), [evidence](experiments/moving-world/README.md)) |
-| Concurrent development | What does it cost to keep correctness evidence current while the integration target changes? | P4a adapter, corpus qualification and one small mechanics probe implemented; no workflow matrix or economic recommendation yet; P4b deferred ([protocol](experiments/concurrent-development/README.md)) |
+| Concurrent development | What does it cost to keep correctness evidence current while the integration target changes? | P4a adapter, corpus qualification and one small mechanics probe implemented; no workflow matrix or economic recommendation yet; P4b deferred ([public status report](docs/concurrent-development.md), [protocol](experiments/concurrent-development/README.md)) |
 
 No conclusion is published for an axis without measured artifacts. Results must distinguish measurements from extrapolations, preserve counterexamples and keep business invariants constant across compared strategies.
 
