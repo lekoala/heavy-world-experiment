@@ -53,6 +53,7 @@ Artifacts that remain process or workspace-bound:
 - PostgreSQL sequence catalog state cannot be compared literally after `ALTER SEQUENCE ... RESTART`: restoration intentionally produces `is_called=false` at the next value, while original seeding usually produces `is_called=true` at the last allocated value. Canonical comparison therefore uses the established Heavy World contract: the **next allocatable value**, not internal catalog representation.
 - PostgreSQL object definitions embed the instantiated schema name. Canonical comparison normalizes that namespace before comparing shape; without normalization, logically identical schemas in different namespaces falsely appear unequal.
 - Canonical equality is external evidence, not proof that a test verdict or review survives reuse.
+- `tests/assert-moving-world-cleanup.php` injects a ground-truth construction failure in a copied workspace and verifies that both PostgreSQL schemas and the harness runtime directory are still removed.
 
 ## Frozen measurement protocol
 
@@ -139,7 +140,7 @@ Source: `benchmarks/results/moving-world.json`, small profile, PHP 8.4.15, Postg
 Measured interpretations, bounded to this corpus:
 
 1. **Correct reuse is economically material.** A executes 33,640 seed SQL statements and 23,280 transaction-control statements against D's 13,456 and 9,336. D correctly avoids 12 of A's 20 constructions and reduces median measured workflow time from 11.9 s to 5.4 s.
-2. **Revision identity is a crude validity boundary.** B is correct but reconstructs at five revisions whose canonical truth did not change. It performs no source inspection, yet pays 10 constructions.
+2. **Revision identity is a crude validity boundary.** B is correct but reconstructs at five revisions whose canonical truth did not change. It performs no source inspection, yet pays 10 constructions. This simple policy already captures most of the measured saving: median workflow time falls from 11.9 s for A to 6.6 s for B, while D's correct scoped reuse adds two avoided constructions and reaches 5.4 s. The scoped increment requires trustworthy dependency knowledge; the result is not automatic justification for a sophisticated dependency-analysis engine.
 3. **Scoped validity tracking reduces both invalidation and inspection cost.** D inspects 5.8× fewer bytes than C (4.86 MB versus 28.25 MB across 20 sessions) and avoids the presentation-only invalidation that C pays. In the median artifact its validity-checking cost is 17 ms against 128 ms for C — small next to one small-profile construction, but structurally visible.
 4. **File granularity is still conservative.** D unnecessarily reconstructs at the independent-domain, behavior-preserving-infrastructure and metadata-only revisions. A finer dependency boundary may save more, but this experiment does not claim that analysis is cheap or correct.
 5. **The incomplete perimeter is the important counterexample.** Dx looks faster than D (5.0 s versus 5.4 s) only because it omits `Inventory.php`; at r09 it reuses a stale reference world in both sessions. The apparent saving is missing correctness evidence, not valid reuse.
@@ -177,7 +178,7 @@ That inequality must be evaluated with stale reuse excluded. A stale artifact is
 
 ## Limitations
 
-- P1/P2 only: architectural granularity and concurrent branch synchronization are not measured yet. Synchronizations, final integration failures and time-to-successful-integration are therefore absent rather than falsely reported as zero.
+- P1/P2 only: architectural granularity and concurrent branch synchronization are not measured yet. Synchronizations, final integration failures and time-to-successful-integration are therefore absent rather than falsely reported as zero. The proposed P4 feasibility protocol is in `experiments/concurrent-development/README.md`.
 - The corpus is one deterministic small application and one PostgreSQL topology.
 - Revision application itself is outside workflow cost; application evolution is exogenous input, not a measured productivity model.
 - The schema migration is represented by fresh schema creation because the laboratory has no migration system. This is sufficient to test compatibility invalidation, not to measure migration execution cost.

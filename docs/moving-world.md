@@ -33,7 +33,15 @@ The experiment separates four operations:
 | Invalidation | Decide that a revision may have invalidated the artifact |
 | Revalidation | Compare the prepared world with independently established ground truth |
 
-Ground truth is not the artifact's own fingerprint. For every revision, the harness builds a fresh world through the current code in a temporary schema, canonicalizes table shape, constraints, indexes, rows and logical sequence positions, then compares that state byte-for-byte with the world prepared by each policy.
+Reuse therefore involves three properties that are not equivalent:
+
+| Property | Question |
+|---|---|
+| Operational usability | Can the artifact be loaded and used without structural failure? |
+| Selected invariant compliance | Does it satisfy the business invariants chosen for the scenario? |
+| Construction-input freshness | Does it represent the artifact that the current code and inputs would construct? |
+
+The negative controls separate those properties deliberately: a stale artifact can be usable and pass the selected scenario while failing freshness. Ground truth is not the artifact's own fingerprint. For every revision, the harness builds a fresh world through the current code in a temporary schema, canonicalizes table shape, constraints, indexes, rows and logical sequence positions, then compares that state byte-for-byte with the world prepared by each policy.
 
 Construction and restoration timers both include PostgreSQL connection establishment. Canonicalization and PHP process startup/autoload are outside the operation timers; canonical comparison is verification evidence, not workflow cost.
 
@@ -66,9 +74,11 @@ PHP CPU tells a related but non-identical story: median cumulative PHP user+syst
 
 The revision-bound policy never produces stale state, but it reconstructs at five revisions whose canonical world did not change. Treating every commit as invalidating everything is simple, safe and visibly wasteful.
 
+It is also where most of the measured saving already comes from. Revision-bound reuse performs 10 constructions instead of the ephemeral policy's 20 and reduces median workflow time from 11.9 seconds to 6.6 seconds. Correct scoped reuse avoids only two additional constructions and reaches 5.4 seconds, but it depends on a trustworthy declaration of construction inputs. The incremental scoped benefit is real in this corpus; it is not automatic justification for a sophisticated dependency-analysis engine.
+
 ### 3. Scoped fingerprints reduce both work and inspection
 
-The broad fingerprint inspects 28.25 MB across the twenty sessions; the scoped fingerprint inspects 4.86 MB — 5.8× less — and avoids the presentation-only invalidation. Scoped checking costs about 0.9 ms per session in this laboratory, versus 6.6 ms for the broad scan.
+The broad fingerprint inspects 28.25 MB across the twenty sessions; the scoped fingerprint inspects 4.86 MB — 5.8× less — and avoids the presentation-only invalidation. Scoped checking costs about 0.9 ms per session in this laboratory, versus 6.4 ms for the broad scan.
 
 This is not yet a case for a sophisticated dependency analyzer. The scoped policy is a file-granular manifest. It still reconstructs unnecessarily when an unused method changes inside a seeding service file, when behavior-preserving infrastructure changes, and when dependency metadata changes without changing construction.
 
@@ -114,7 +124,7 @@ The experiment supports these practical rules:
 5. Keep independent ground truth for the laboratory; in production workflows, use conservative reconstruction whenever validity cannot be established.
 6. Never let reuse of a database artifact imply reuse of a test verdict, review or agent investigation.
 
-The results do **not** prove that a generic dependency-analysis engine is worthwhile, that modular worlds are superior, or that agent reasoning can be cached. Those are separate contracts. Architectural granularity and concurrent branch synchronization remain the next experimental phases.
+The results do **not** prove that a generic dependency-analysis engine is worthwhile, that modular worlds are superior, or that agent reasoning can be cached. Those are separate contracts. Architectural granularity remains a later phase; the concurrent-branch feasibility protocol is documented in [the P4 concurrent development report](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrent-development/README.md).
 
 ## Evidence
 

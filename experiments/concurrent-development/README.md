@@ -1,0 +1,274 @@
+# Concurrent development economics — P4 feasibility report
+
+Status: **feasibility report and proposed frozen protocol — no measured artifacts yet**. Nothing in this file is a measured conclusion. P3 architectural granularity is deliberately deferred.
+
+## Research question
+
+**What is the economic cost of maintaining correctness evidence while the integration target changes concurrently with ongoing development?**
+
+Operational form:
+
+> When upstream changes occur during scripted development tasks, how much synchronization, validation, artifact preparation and incompatibility-resolution work must be repeated before the same final integration guarantee is established, and which previously established evidence can remain useful without being silently overextended?
+
+The experiment must establish something more than counting Git commands or test executions. Its useful output is the cost structure of keeping evidence current: which work is new, which work is repeated unchanged, and which apparent savings are only missing correctness evidence.
+
+## Required distinctions
+
+These properties are measured separately:
+
+| Property | Operational meaning in this protocol |
+|---|---|
+| Repository freshness | Whether a task branch contains the current upstream head |
+| Textual merge compatibility | Whether `git merge` can combine upstream and task edits without a conflict |
+| Semantic compatibility | Whether the combined tree preserves the independently qualified integration behavior |
+| Artifact freshness | Whether the reference-world artifact still represents the current construction inputs, using Moving World canonical comparison |
+| Validity of local test evidence | Whether a prior verdict's recorded evidence perimeter covers the tree and inputs for which it is being reused; final candidates require exact-tree evidence |
+| Final integration correctness | The full validation verdict for the actual combined candidate at the actual upstream head |
+
+A branch behind its target is not automatically semantically incompatible. A clean textual merge is not semantic evidence. A passing test on an earlier candidate is not evidence for a newer candidate.
+
+## Feasibility assessment
+
+P4 is feasible as a small controlled increment because most instruments already exist:
+
+- validation-economics exact-edit corpora, isolated Git worktrees, hardlink-copied `vendor`, verdict classification and structured runner events;
+- the conservative `tests/selection.php` dependency map for competent intermediate validation;
+- Moving World reference-artifact construction/restoration, scoped input fingerprints, logical sequence restoration and canonical ground truth;
+- disposable PostgreSQL schemas and structural SQL/transaction counters;
+- deterministic business invariants and service-built fixture data.
+
+The hard part is not only corpus design. The existing integration suite does **not** consume the Moving World artifact: `tests/resources.php` currently creates a worker schema and seeds it through `SharedWorld`. A thin experiment-local adapter is therefore required before measurement. Its frozen contract is:
+
+1. prepare the workflow/task artifact schema through the Moving World construction/snapshot mechanism before validation;
+2. create each validation worker schema as usual and begin the same outer transaction used by strategy C;
+3. instead of seeding, copy mutable rows and logical next sequence positions from the artifact's committed reference tables into that worker schema;
+4. run the unchanged per-test savepoint isolation contract and roll the worker transaction back at release.
+
+The artifact schema itself is read-only for validation workers. Artifact construction happens when the scoped fingerprint changes; restoration into each validation worker is measured as validation preparation. The adapter must canonicalize at least one restored worker schema against the artifact ground truth during qualification. Without this adapter, artifact reuse would be an unused side measurement and the economics would be artificial.
+
+The other hard part is discriminating synchronization frequency from validation policy, artifact reuse, coupling and conflict-resolution cost. A small qualification probe is therefore mandatory before measurement. If the matrix below cannot be qualified as written, or if the artifact-validation adapter cannot preserve isolation, the full implementation should not proceed with a non-discriminating corpus.
+
+## Simulation model
+
+The laboratory simulates concurrent development without autonomous agents:
+
+1. an upstream branch evolves through a frozen sequence of exact-edit commits;
+2. three task branches evolve through frozen checkpointed edit sequences;
+3. task and upstream worktrees are isolated copies of the same base revision, with `vendor` hardlink-copied rather than symlinked;
+4. a synchronization is a merge of the current upstream head into a task worktree;
+5. a textual conflict is resolved by the frozen resolution edits belonging to that corpus cell, never by an improvised agent decision;
+6. an integration candidate is a separate merge of the task branch into the current upstream head;
+7. final integration validation always runs against the actual combined candidate. A passing candidate is accepted as the new upstream head only if that head is unchanged at acceptance; no workflow may reuse a candidate verdict after the upstream head changes.
+
+Artifact schemas are keyed by workflow, task and repetition. Tasks never share a mutable reference-artifact schema, so cross-task contamination cannot masquerade as reuse evidence. Artifact freshness is evaluated against the tree in which validation runs: an upstream change that has not been synchronized does not invalidate the pinned tree's local artifact. The same logical artifact may later serve the integration candidate only when its scoped construction-input fingerprint still matches that combined tree; branch or revision identity alone is neither reuse evidence nor automatic invalidation.
+
+The event schedule is deterministic rather than a realistic distribution of human timing. Mechanical edit application is treated as zero-cost implementation work: the experiment measures synchronization, evidence acquisition and artifact preparation, not cognitive cost.
+
+## Validation evidence contract
+
+The canonical final integration validation is the repository's kaly integration suite at the small profile in the candidate worktree, using the frozen P4 resource adapter described above:
+
+```sh
+HEAVY_WORLD_PROFILE=small HEAVY_WORLD_STRATEGY=c \
+  php vendor/bin/kaly-tests --bootstrap=vendor/autoload.php --tests=tests/Integration
+```
+
+Task acceptance coverage is committed into `tests/Integration` by the task branches, so final validation needs no separate framework-specific probe. PHPUnit is not a second final gate in this experiment: runner choice is not the variable being measured.
+
+Intermediate validation may be selective, but its evidence baseline must be explicit. The evidence-base tree is the newest tree for which the workflow holds complete intermediate coverage under the declared perimeter. It advances after a successful selective execution, or after an explicit empty-plan reuse decision; a failed verdict is defect evidence but never advances correctness coverage. The next intermediate selection uses:
+
+```sh
+php vendor/bin/kaly-tests plan --tests=tests/Integration \
+  --changed=<evidence-base-tree>
+```
+
+Using the Git merge-base instead of the evidence-base tree is a protocol violation: after an upstream merge, the merge-base advances even though the task has not yet established evidence against that newly merged upstream state. Workflows use merges rather than rebases so the evidence-base tree remains an ancestor available as the `--changed` reference. Selection widens to the full suite when the prepared `tests/selection.php` rules touch schema, fixtures, shared infrastructure or unmapped inputs.
+
+If the plan selects tests, the workflow executes exactly that plan with `php vendor/bin/kaly-tests`; a successful run advances the evidence base because the new selection plus previously unaffected evidence covers the current tree under the declared perimeter. If it selects nothing because the delta is inert documentation or outside every declared input perimeter, no runner execution is counted, the previous intermediate evidence remains useful only for its recorded perimeter, and the evidence base can advance on that explicit reuse decision. This experiment-local evidence contract is not a generic validation cache: the evidence-base tree is recorded for provenance, while the validity key contains the selection result, mapped input fingerprint, fixture/artifact fingerprint and runner revision — not raw revision identity. Final integration validation is always exact-tree and full-scope; no intermediate selective verdict is an integration proof.
+
+## Proposed frozen corpus
+
+### Task branches
+
+Each task has three checkpoints. Checkpoint edits are cumulative and fixed before measurement.
+
+| Task | Shape | Intended coupling |
+|---|---|---|
+| T1 — order-total internals | Behavior-preserving refactor of the accumulator and line-total block in `src/Domain/OrderService.php` | Textual overlap with upstream U05 on the same initial lines |
+| T2 — movement-reason report | Additive `src/Domain/StockMovementReport.php` plus acceptance coverage summarizing stock movements by the existing `reserve`/`release` reason keys | Semantic coupling with upstream U06, which renames those reason keys in `src/Domain/Inventory.php`; no textual overlap because T2 adds a separate file |
+| T3 — catalog count projection | Additive active-product count projection in `src/Domain/ProductCatalog.php` plus acceptance coverage | Independent control: no upstream edit intentionally overlaps its implementation |
+
+Task acceptance probes are part of integration validation. A behavior-preserving task must not change existing business invariants; an additive task must add explicit acceptance evidence rather than being accepted merely because old tests pass. The prepared base revision also contains a narrow presentation acceptance probe and an explicit `tests/selection.php` mapping for the presentation seam. Because `bin/server.php` currently couples rendering to its entrypoint, base preparation must first extract the heading rendering into a testable behavior-preserving seam such as `src/Ui/ServerView.php`; otherwise U02 cannot be qualified without a heavyweight server probe and the corpus stops for redesign. That base preparation is what prevents the presentation-only upstream edit from becoming an unclassified full-run strawman.
+
+T1 checkpoint one is the only checkpoint that touches the initial accumulator lines targeted by U05. Its later checkpoints touch only newly introduced or non-overlapping regions. This constraint keeps exact-edit application possible after the frozen U05 resolution instead of letting harness mechanics decide the outcome.
+
+### Frozen event schedule
+
+The schedule is a deterministic interleaving, not a simulation of human time:
+
+1. create the three task branches from the same base revision;
+2. apply checkpoint one of T1, T2 and T3;
+3. apply U01 and U02 upstream;
+4. apply checkpoint two of T1, T2 and T3;
+5. apply U03, U04 and U05 upstream;
+6. apply checkpoint three, the completion checkpoint, of T1, T2 and T3;
+7. apply U06, U07 and U08 upstream;
+8. integrate tasks in the fixed order T1, T2, T3;
+9. commit U09 immediately after the workflow's first successful full validation of an integration candidate, before that candidate can be accepted and before any further integration step.
+
+C's two synchronization points are after step 4 and before step 6. A synchronizes every active task branch after every upstream commit, including U06-U08 before integration. B synchronizes only during integration. D synchronizes at the same points as C plus immediately after an upstream event whose declared impact intersects a task manifest; that decision is per task branch, so an impact relevant only to T1 does not synchronize T2 or T3.
+
+The integration order is fixed only to make U09 reproducible; it is not a claim that real tasks complete serially. A task branch becomes inactive only after its candidate is accepted into upstream, so no workflow is charged for synchronizing completed work. If the first candidate fails, U09 is inserted after the first later successful candidate verdict in the same workflow run.
+
+### Upstream sequence
+
+The classes below are qualification hypotheses, not ground truth. Independent qualification must verify them.
+
+| Event | Change class | Proposed subject | Intended discrimination |
+|---|---|---|---|
+| U01 | documentation only | append a non-behavioral architecture note | repository freshness changes; no semantic, artifact or validation impact |
+| U02 | presentation-only code | change the extracted `src/Ui/ServerView.php` heading and its narrow presentation acceptance expectation | artifact remains fresh; narrow validation evidence changes without forcing a full-suite strawman |
+| U03 | independent domain behavior | change `CustomerRegistry::all()` ordering and its upstream acceptance expectation | artifact remains canonically fresh while revision-local validation evidence must not be silently reused |
+| U04 | reference-world input | change the deterministic product-price formula in `fixtures/WorldSeeder.php` | artifact becomes stale; semantic application behavior otherwise remains valid |
+| U05 | textual conflict | refactor the same initial `OrderService` accumulator lines differently from T1 | textual incompatibility without intended semantic incompatibility after the frozen resolution |
+| U06 | semantic conflict | rename stock-movement reason keys in `Inventory` and update upstream expectations | clean textual merge with T2 but incompatible combined behavior |
+| U07 | shared infrastructure | behavior-preserving change in `NestedTransactionBoundary` | conservative widening and synchronization cost without intended semantic change |
+| U08 | schema evolution | add nullable `products.catalog_note` | artifact compatibility invalidation |
+| U09 | indirect artifact input after a candidate verdict | change `Inventory::FIXED_TIME` after the first validated integration candidate | candidate-verdict invalidation plus artifact invalidation immediately before final integration |
+
+### Event ordering constraint
+
+The first checkpoint of T1 and T2 is applied before U05/U06 respectively. This keeps conflict exposure independent of synchronization timing: continuous synchronization cannot avoid the controlled conflicts merely by merging before the task exists, and pinned synchronization cannot be assigned a different conflict shape.
+
+U09 is a scripted protocol beat injected after each workflow's first validated integration candidate. This is not a claim about realistic upstream timing; it is the controlled negative case required to prove that candidate verdicts are revision-bound.
+
+### Required qualification matrix
+
+Before measurement, an independent qualifier must establish at least these outcomes:
+
+| Combination | Textual merge | Semantic/full validation | Artifact canonical state |
+|---|---|---|---|
+| U01 upstream alone | not applicable | passes full integration validation | canonical artifact unchanged |
+| U02 upstream alone | not applicable | passes full integration validation | canonical artifact unchanged |
+| U03 upstream alone | not applicable | passes full integration validation with its updated expectation | canonical artifact unchanged |
+| U04 upstream alone | not applicable | passes full integration validation | canonical artifact changed |
+| U05 upstream alone | not applicable | passes | unchanged unless artifact inputs otherwise changed |
+| T1 alone at baseline | not applicable | passes | task-defined input state |
+| U05 + T1 after frozen resolution | conflict before resolution | passes | qualified independently |
+| U06 upstream alone | not applicable | passes with upstream expectations | qualified independently |
+| U07 upstream alone | not applicable | passes full integration validation | canonical artifact unchanged |
+| U08 upstream alone | not applicable | passes full integration validation | canonical artifact shape changed |
+| T2 alone at baseline | not applicable | passes with task acceptance probe | qualified independently |
+| U06 + T2 without semantic adaptation | clean textual merge | fails the T2 acceptance evidence | qualified independently |
+| U06 + T2 after frozen semantic adaptation | clean textual merge | passes | qualified independently |
+| U09 after first candidate validation | clean or previously resolved merge | prior candidate verdict is not accepted; full validation reruns | artifact is stale under the Moving World perimeter |
+| U01-U09 plus all adapted tasks | sequential clean or frozen-resolution merges | passes full integration validation | final canonical artifact qualified independently |
+
+The independent qualifier uses full integration validation for correctness outcomes. A separate structural selection probe must also verify that U02 selects the narrow presentation evidence rather than widening to the full suite; that probe is selection mechanics, not independent correctness proof.
+
+If U05 does not conflict, U06 textually conflicts, or the semantic-negative cell passes for an accidental reason, the corpus is non-discriminating and measurement stops for redesign.
+
+## Comparison workflows
+
+All valid workflows use the same task edits, upstream sequence, intermediate validation machinery, artifact-reuse policy and final integration guarantee. They differ only in synchronization policy.
+
+| Workflow | Synchronization policy |
+|---|---|
+| A — Continuous synchronization | merge every upstream event into every active task branch, then run the common competent intermediate validation policy |
+| B — Pinned baseline | develop against the initial upstream head; synchronize only when the completed task is integrated |
+| C — Checkpoint synchronization | synchronize at frozen task checkpoints, after checkpoint two and before the completion checkpoint |
+| D — Impact-informed synchronization | synchronize early when the frozen declared impact policy intersects the upstream change; otherwise synchronize at checkpoints |
+
+D is advisory, not an oracle. Its initial manifest is file/dependency based:
+
+- T1 depends on `OrderService`, `Inventory`, transaction-boundary infrastructure, schema and fixture inputs;
+- T2 depends on `Inventory` movement semantics, schema and fixture inputs;
+- T3 depends on `ProductCatalog`, schema and fixture inputs;
+- shared infrastructure and schema changes are conservatively relevant to every task.
+
+A separate negative variant, `Dx`, omits the T2→`Inventory` semantic dependency. It exists to demonstrate what happens when impact knowledge is incomplete; it is not a valid competing workflow.
+
+## Fairness controls
+
+1. **Same final guarantee.** Every workflow runs full integration validation and task acceptance probes against the actual combined candidate.
+2. **No strawman continuous synchronization.** Intermediate validation uses the best available common policy: conservative selection through the prepared validation-economics map against the evidence-base tree, widening to the full suite when schema, fixture or shared infrastructure inputs change. Full-suite repetition is not imposed merely to make continuous synchronization lose.
+3. **No weakened pinned baseline.** B uses the same intermediate validation competence on its pinned tree; only synchronization timing changes.
+4. **Artifact policy held constant.** The reference artifact uses the correct Moving World scoped fingerprint, never unconditional reuse, in valid workflows.
+5. **Conflict resolution is deterministic.** Frozen resolution and semantic-adaptation edits are counted as resolution work. No workflow invents a better resolution.
+6. **Coupling reported by class.** Results are reported for unrelated, artifact-invalidating, textual-conflict, semantic-conflict and post-validation-upstream events before being aggregated.
+7. **No hidden verdict reuse.** Intermediate evidence records its upstream head, task tree state, selection perimeter, mapped input fingerprint and artifact fingerprint. It may be reused only inside that declared perimeter; final candidate verdicts remain exact-tree evidence.
+
+## Separating the variables
+
+The primary A/B/C/D matrix holds validation and artifact policies constant so synchronization frequency is the changing variable. Bounded sensitivity probes isolate other variables instead of folding them into the main comparison:
+
+- validation sensitivity: repeat a reduced matrix with full-suite intermediate validation versus conservative selection for A and C;
+- artifact sensitivity: repeat a reduced matrix with ephemeral reconstruction, revision-bound reuse and correct scoped reuse for C;
+- impact sensitivity: compare D with the incomplete `Dx` negative variant;
+- coupling sensitivity: report the corpus slices separately rather than averaging away the difference between independent and conflicting changes.
+
+This design avoids attributing savings to synchronization frequency when they actually come from weaker validation or stale artifact reuse.
+
+## Metrics
+
+### Structural metrics
+
+- upstream events;
+- synchronization attempts, clean merges and textual conflicts;
+- semantic incompatibilities detected before or at integration;
+- validation selection computations, runner executions and executed test counts;
+- repeated validations: executions whose tree/input/evidence perimeter is unchanged;
+- intermediate verdicts validly reused because an upstream or task delta stays outside their declared evidence perimeter;
+- reference-world constructions, restorations and stale-reuse negative-control hits;
+- failed integration candidates;
+- frozen conflict-resolution and semantic-adaptation edit applications;
+- discarded or repeated mechanical edit applications, when objectively attributable to synchronization.
+
+### Economic metrics
+
+- cumulative validation selection and execution time, with PHP user+system CPU separated from wall time;
+- artifact construction/restoration time and PHP user+system CPU;
+- synchronization cost, measured from merge start to a clean resolved worktree and excluding validation;
+- time to first executable verdict and time to first defect-relevant verdict, reusing validation-economics event semantics;
+- time to successful integration per task;
+- total completion time across the three tasks, defined as serialized laboratory makespan from the first task checkpoint to final accepted integration rather than parallel human calendar time.
+
+Structural counts are primary. Wall and CPU timings are local supporting evidence. PostgreSQL CPU is not attributed; database work remains represented by SQL and transaction counters. Medians require at least three independent repetitions; single-run probes are labelled as probes.
+
+### Evidence-cost separation
+
+Every validation and artifact operation records whether it is:
+
+- **new evidence**: the candidate, input perimeter or verdict-relevant selection changed;
+- **repeated unchanged evidence**: the same operation is re-executed although its declared inputs are unchanged;
+- **invalid evidence reuse**: a prior result is used outside its recorded perimeter (a protocol violation in valid workflows and a measured outcome only in negative controls).
+
+## Negative controls
+
+The measured artifact must preserve these controls:
+
+1. unconditional artifact reuse becomes stale after U04/U08/U09 even when business smoke scenarios still pass;
+2. a clean U06+T2 merge still fails semantic acceptance before adaptation;
+3. reusing the first candidate verdict after U09 is rejected as revision-invalid evidence;
+4. `Dx` misses or delays the T2 semantic impact because its dependency manifest is incomplete;
+5. a workflow that skips final integration validation is invalid by construction and is not included in workflow comparisons.
+
+## Measurement boundaries and limitations
+
+- Mechanical edit application is not developer work. The experiment cannot measure cognitive reconstruction, reasoning quality, token consumption or agent context loss. Because task continuations are frozen, it also cannot measure how earlier discovery would have changed later implementation decisions.
+- The upstream event schedule is deterministic and intentionally adversarial enough to discriminate policies; it is not a frequency distribution of real projects. Events are interleaved at operation boundaries, so mid-validation upstream invalidation is represented only by the controlled U09 candidate case, not measured as asynchronous timing.
+- Git merge cost in this small repository is a structural synchronization counter, not evidence about large-repository merge performance.
+- File/dependency impact manifests are incomplete by nature. D is only as trustworthy as its declared perimeter, exactly like Moving World scoped fingerprints.
+- Textual conflict resolution is scripted. The cost of deciding a resolution is outside scope; only reapplying/revalidating the deterministic resolution is measured.
+- The first implementation should reuse the existing integration suite and task acceptance probes rather than create a generic validation-cache or orchestration platform.
+
+## Proposed implementation sequence
+
+1. Implement the corpus and independent qualifier first. Run no workflow measurements.
+2. Verify the discrimination matrix above, including textual/semantic separation, exact-edit applicability on every workflow path and the post-validation U09 case.
+3. Freeze exact edits, checkpoint positions, impact manifests, validation commands, artifact-validation adapter behavior, resolution edits and metric definitions in the committed corpus.
+4. Run a small probe of one task and two workflows, labelled as a probe, only to validate harness mechanics.
+5. Implement the four valid workflows and negative controls.
+6. Measure at least three independent repetitions, publish raw artifacts and report results by coupling class before aggregate economics.
+
+The go/no-go criterion is explicit: proceed to measurement only if the corpus discriminates synchronization timing, textual compatibility, semantic compatibility, artifact freshness and verdict validity independently, and only if the artifact-validation adapter preserves the existing isolation contract. Otherwise redesign the corpus rather than produce an expensive but obvious result.

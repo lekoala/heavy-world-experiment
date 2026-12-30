@@ -70,12 +70,16 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
 ## Reuse development artifacts across revisions
 
 - Treat the commit hash as a conservative fallback, not as proof that every
-  artifact is invalid. Write down the artifact's construction inputs: schema,
-  seed data, services used during construction, configuration and dependency
-  revisions.
-- Revalidate correctness independently of reuse. In Heavy World, a passing
-  order/cancellation scenario still ran on stale snapshots; canonical
-  comparison with a fresh service-built world was the freshness evidence.
+  artifact is invalid. In the measured corpus simple revision-bound reuse
+  already captured most reconstruction savings; scoped invalidation added a
+  smaller saving and depends on trustworthy dependency knowledge. Write down
+  the artifact's construction inputs: schema, seed data, services used during
+  construction, configuration and dependency revisions.
+- Separate operational usability, selected business-invariant compliance
+  and construction-input freshness. Revalidate correctness independently of
+  reuse. In Heavy World, a passing order/cancellation scenario still ran on
+  stale snapshots; canonical comparison with a fresh service-built world was
+  the freshness evidence.
 - Report correct reuse separately from stale reuse. Unconditional reuse was
   the fastest policy and stale in 12 of 19 restorations; an incomplete scoped
   fingerprint looked faster than the correct one only because it omitted a
