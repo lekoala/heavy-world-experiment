@@ -2,7 +2,7 @@
     "experiment": "concurrent-development",
     "phase": "P4a corpus qualification \u2014 no workflow economics measured",
     "protocolVersion": "concurrent-development-p4a-probe-1",
-    "run": "qfinal07",
+    "run": "qfinal08",
     "probe": true,
     "meta": {
         "php": "8.4.15",
@@ -14,9 +14,9 @@
         },
         "corpusSha256": "55980eb92c5b50b2424ce0653634c3ba48e324fb51d1c944456af2213206178b"
     },
-    "generatedAt": "2026-12-30T18:03:43+00:00",
+    "generatedAt": "2026-12-30T18:13:58+00:00",
     "base": {
-        "ref": "0a471edd3c65513d6e7fc7c6408942be18fa3d0b",
+        "ref": "73fa24bf1894bf0118943cf7d38f97a948529d52",
         "fingerprint": {
             "hash": "d8b29a2d71022b3e9f867f60d0ad6db0b5aa92540cc1fd136fc84f124cd053ae",
             "files": 11,
@@ -24,29 +24,29 @@
         },
         "validation": {
             "exitCode": 0,
-            "wallMs": 414.06989097595215,
+            "wallMs": 446.67506217956543,
             "tests": 51,
             "passed": 51,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  114.8 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 113.0 ms, test 1.2 ms, cleanup 0.4 ms)\nResource costs:\n  129.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 116.1 ms, cleanup 13.1 ms)\n  113.1 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 111.8 ms, cleanup 1.3 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 249.9 ms\nPhases: selection 0.0 ms, discovery 3.0 ms, planning 0.9 ms, execution 250.3 ms (acquisition 116.3 ms, test 107.7 ms, cleanup 13.2 ms)\n"
+            "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  127.0 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 124.7 ms, test 1.9 ms, cleanup 0.2 ms)\nResource costs:\n  132.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 127.4 ms, cleanup 5.4 ms)\n  125.0 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 123.8 ms, cleanup 1.3 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 272.8 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 273.3 ms (acquisition 127.6 ms, test 128.7 ms, cleanup 5.6 ms)\n"
         }
     },
     "upstream": [
         {
             "id": "U01",
             "class": "unrelated-documentation",
-            "head": "22eb7100d23e182bdb91a1b76ee195867b16ee16",
+            "head": "ab8b600800d8a3aa8f1051c06d923bfc1d6908ed",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 394.4251537322998,
+                "wallMs": 415.66920280456543,
                 "tests": 51,
                 "passed": 51,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "D  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  101.8 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 100.2 ms, test 1.1 ms, cleanup 0.2 ms)\nResource costs:\n  107.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 102.6 ms, cleanup 5.2 ms)\n  100.4 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 99.3 ms, cleanup 1.1 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 234.1 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 0.9 ms, execution 234.5 ms (acquisition 102.8 ms, test 114.8 ms, cleanup 5.3 ms)\n"
+                "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  122.9 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 120.7 ms, test 1.7 ms, cleanup 0.2 ms)\nResource costs:\n  130.7 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 123.7 ms, cleanup 7.0 ms)\n  120.5 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 119.6 ms, cleanup 0.9 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 253.3 ms\nPhases: selection 0.0 ms, discovery 1.3 ms, planning 0.9 ms, execution 253.8 ms (acquisition 124.0 ms, test 110.4 ms, cleanup 7.1 ms)\n"
             },
             "artifactFingerprintChanged": false,
             "artifactCanonicalChanged": false
@@ -54,16 +54,16 @@
         {
             "id": "U02",
             "class": "unrelated-presentation",
-            "head": "79323378870479c23bed22d8a3a2f6ca9a126a79",
+            "head": "2ee36be849265390ff2054831e2113b893becf01",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 456.1619758605957,
+                "wallMs": 437.99304962158203,
                 "tests": 51,
                 "passed": 51,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  143.4 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 141.7 ms, test 1.3 ms, cleanup 0.2 ms)\nResource costs:\n  149.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 144.2 ms, cleanup 5.7 ms)\n  141.6 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 140.7 ms, cleanup 0.9 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 278.1 ms\nPhases: selection 0.0 ms, discovery 2.1 ms, planning 1.0 ms, execution 278.5 ms (acquisition 144.4 ms, test 117.0 ms, cleanup 5.8 ms)\n"
+                "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  130.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 129.1 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  139.3 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 132.4 ms, cleanup 6.9 ms)\n  129.6 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 128.1 ms, cleanup 1.4 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 264.3 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 3.2 ms, execution 264.7 ms (acquisition 132.7 ms, test 112.8 ms, cleanup 7.1 ms)\n"
             },
             "artifactFingerprintChanged": false,
             "artifactCanonicalChanged": false
@@ -71,16 +71,16 @@
         {
             "id": "U03",
             "class": "independent-domain-change",
-            "head": "f41ab4fa39223e95c605de900166ea8f8f78a669",
+            "head": "efe1552b6229fbd567ca721ea173f7bb9c7f59ae",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 466.48478507995605,
+                "wallMs": 421.2980270385742,
                 "tests": 52,
                 "passed": 52,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  139.4 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 138.0 ms, test 1.1 ms, cleanup 0.2 ms)\nResource costs:\n  146.3 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 140.7 ms, cleanup 5.6 ms)\n  138.5 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 137.0 ms, cleanup 1.5 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 293.0 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 0.9 ms, execution 293.4 ms (acquisition 140.9 ms, test 133.7 ms, cleanup 5.7 ms)\n"
+                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  114.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 112.5 ms, test 1.8 ms, cleanup 0.2 ms)\nResource costs:\n  122.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 116.2 ms, cleanup 6.7 ms)\n  113.5 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 111.4 ms, cleanup 2.1 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 246.7 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 0.8 ms, execution 247.1 ms (acquisition 116.5 ms, test 110.2 ms, cleanup 6.8 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": false
@@ -88,16 +88,16 @@
         {
             "id": "U04",
             "class": "artifact-data-input",
-            "head": "185b98eb76a2bac101f1049cdd51037715460091",
+            "head": "6b0661ac9445033ffb3aa221ffbcf949315be0f4",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 405.8210849761963,
+                "wallMs": 398.78201484680176,
                 "tests": 52,
                 "passed": 52,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  108.5 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 106.9 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  115.3 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 109.5 ms, cleanup 5.8 ms)\n  106.5 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 105.6 ms, cleanup 0.9 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 221.0 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 221.4 ms (acquisition 109.8 ms, test 94.2 ms, cleanup 5.9 ms)\n"
+                "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  115.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 113.2 ms, test 1.6 ms, cleanup 0.2 ms)\nResource costs:\n  122.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 116.2 ms, cleanup 6.0 ms)\n  113.3 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 112.0 ms, cleanup 1.3 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 232.6 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 233.0 ms (acquisition 116.4 ms, test 99.2 ms, cleanup 6.1 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -105,16 +105,16 @@
         {
             "id": "U05",
             "class": "textual-conflict",
-            "head": "4b39dbe71fc3d6460c5658a884b79d90585cdeeb",
+            "head": "ea3df6fdd45f78a15ab516bf450bf3ad94edae8a",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 416.0580635070801,
+                "wallMs": 448.6501216888428,
                 "tests": 52,
                 "passed": 52,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  110.4 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 108.9 ms, test 1.1 ms, cleanup 0.2 ms)\nResource costs:\n  118.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 111.9 ms, cleanup 6.3 ms)\n  109.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 107.9 ms, cleanup 1.3 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 232.3 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 232.7 ms (acquisition 112.1 ms, test 102.1 ms, cleanup 6.4 ms)\n"
+                "outputTail": "ntegration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  123.6 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 121.7 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  146.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 126.9 ms, cleanup 19.6 ms)\n  121.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 120.7 ms, cleanup 1.1 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 269.5 ms\nPhases: selection 0.0 ms, discovery 2.2 ms, planning 1.4 ms, execution 270.0 ms (acquisition 127.2 ms, test 104.4 ms, cleanup 19.7 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": false
@@ -122,16 +122,16 @@
         {
             "id": "U06",
             "class": "semantic-conflict-no-textual-overlap",
-            "head": "894231e7a135cfd63f7d9463bfc460b2742af313",
+            "head": "e364e7cd6014117a17b36ac1b20c122b8aa699fb",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 425.8601665496826,
+                "wallMs": 391.0510540008545,
                 "tests": 53,
                 "passed": 53,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  112.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 110.9 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  120.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 45 acquisitions, acquisition 113.7 ms, cleanup 6.4 ms)\n  110.7 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 109.8 ms, cleanup 0.9 ms)\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 237.8 ms\nPhases: selection 0.0 ms, discovery 1.9 ms, planning 1.1 ms, execution 238.2 ms (acquisition 114.0 ms, test 104.1 ms, cleanup 6.5 ms)\n"
+                "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  108.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 106.5 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  115.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 45 acquisitions, acquisition 109.6 ms, cleanup 5.9 ms)\n  106.4 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 105.5 ms, cleanup 0.9 ms)\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 226.2 ms\nPhases: selection 0.0 ms, discovery 1.7 ms, planning 0.9 ms, execution 226.5 ms (acquisition 109.8 ms, test 99.9 ms, cleanup 6.0 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -139,16 +139,16 @@
         {
             "id": "U07",
             "class": "shared-infrastructure",
-            "head": "d00196b211677dfef67f3d9823eb5b44d96e592c",
+            "head": "fbbc5fe6ee3c166d4861a935ec48ff52c0c76a0d",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 451.01284980773926,
+                "wallMs": 415.36498069763184,
                 "tests": 53,
                 "passed": 53,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  127.0 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 125.4 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  136.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 45 acquisitions, acquisition 129.1 ms, cleanup 7.4 ms)\n  125.3 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 124.4 ms, cleanup 0.9 ms)\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 283.7 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 284.2 ms (acquisition 129.4 ms, test 125.5 ms, cleanup 7.6 ms)\n"
+                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  110.4 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 108.7 ms, test 1.3 ms, cleanup 0.2 ms)\nResource costs:\n  120.6 ms HeavyWorld\\Infra\\WorldCase (test scope, 45 acquisitions, acquisition 112.1 ms, cleanup 8.5 ms)\n  109.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 107.6 ms, cleanup 1.6 ms)\n\nTests: 53, passed: 53, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 242.7 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.3 ms, execution 243.1 ms (acquisition 112.4 ms, test 108.2 ms, cleanup 8.6 ms)\n"
             },
             "artifactFingerprintChanged": false,
             "artifactCanonicalChanged": false
@@ -156,16 +156,16 @@
         {
             "id": "U08",
             "class": "artifact-schema-shape",
-            "head": "ba873d702a1a23f0a965e9356cab6df55afb9b55",
+            "head": "f7287f52cb4db3cbff9f9eda8506c0a970114ba0",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 439.32604789733887,
+                "wallMs": 407.55701065063477,
                 "tests": 54,
                 "passed": 54,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  126.3 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 124.3 ms, test 1.6 ms, cleanup 0.2 ms)\nResource costs:\n  134.7 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 127.6 ms, cleanup 7.1 ms)\n  124.5 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 123.3 ms, cleanup 1.3 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 264.8 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 265.2 ms (acquisition 127.9 ms, test 116.0 ms, cleanup 7.3 ms)\n"
+                "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  109.5 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 107.7 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  119.3 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 112.0 ms, cleanup 7.3 ms)\n  107.6 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 106.7 ms, cleanup 0.9 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 230.8 ms\nPhases: selection 0.0 ms, discovery 1.8 ms, planning 1.0 ms, execution 231.3 ms (acquisition 112.2 ms, test 98.7 ms, cleanup 7.4 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -173,16 +173,16 @@
         {
             "id": "U09",
             "class": "post-validation-candidate-invalidation",
-            "head": "3901e0a58b6397e681801606c23b30bdca53af00",
+            "head": "0293eab310206df30a09f794cd3cf09408f4b969",
             "validation": {
                 "exitCode": 0,
-                "wallMs": 430.97686767578125,
+                "wallMs": 437.85595893859863,
                 "tests": 54,
                 "passed": 54,
                 "failed": 0,
                 "errors": 0,
                 "failedTests": [],
-                "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  112.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 110.4 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  120.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 114.1 ms, cleanup 6.1 ms)\n  110.1 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 109.2 ms, cleanup 0.9 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 244.1 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.1 ms, execution 244.6 ms (acquisition 114.4 ms, test 111.8 ms, cleanup 6.3 ms)\n"
+                "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  114.8 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 112.9 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  122.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 115.8 ms, cleanup 6.4 ms)\n  112.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 111.9 ms, cleanup 0.9 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 245.8 ms\nPhases: selection 0.0 ms, discovery 7.5 ms, planning 7.9 ms, execution 248.6 ms (acquisition 116.0 ms, test 95.8 ms, cleanup 6.6 ms)\n"
             },
             "artifactFingerprintChanged": true,
             "artifactCanonicalChanged": true
@@ -195,7 +195,7 @@
         ],
         "plannedTests": 1,
         "fullRun": false,
-        "wallMs": 219.96021270751953
+        "wallMs": 181.56099319458008
     },
     "tasks": {
         "T1": {
@@ -203,144 +203,144 @@
             "checkpoints": [
                 {
                     "id": "T1.1",
-                    "head": "a70ffba8aeb001ae04a7994c5a1253b48f75c5d7",
+                    "head": "53ae34b484afcf8d91c3bdbad3393019555af165",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 505.2211284637451,
+                        "wallMs": 436.30385398864746,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "D  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  146.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 144.9 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  152.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 147.5 ms, cleanup 5.3 ms)\n  144.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 143.9 ms, cleanup 0.9 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 254.7 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 255.1 ms (acquisition 147.7 ms, test 90.2 ms, cleanup 5.4 ms)\n"
+                        "outputTail": "tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  116.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 114.5 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  130.7 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 117.6 ms, cleanup 13.1 ms)\n  114.4 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 113.5 ms, cleanup 0.9 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 266.9 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 0.9 ms, execution 267.3 ms (acquisition 117.8 ms, test 108.7 ms, cleanup 13.3 ms)\n"
                     }
                 },
                 {
                     "id": "T1.2",
-                    "head": "7fd8fbee7b1d67e3b1afe32f0e0e4228c6549344",
+                    "head": "59989be8936f5fbf921c7f0c154c44e471a3a8f0",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 480.46112060546875,
+                        "wallMs": 396.12293243408203,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  135.8 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 131.7 ms, test 3.7 ms, cleanup 0.2 ms)\nResource costs:\n  141.6 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 135.0 ms, cleanup 6.7 ms)\n  131.4 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 130.4 ms, cleanup 1.0 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 271.1 ms\nPhases: selection 0.0 ms, discovery 1.7 ms, planning 1.0 ms, execution 271.5 ms (acquisition 135.3 ms, test 117.3 ms, cleanup 6.8 ms)\n"
+                        "outputTail": "D  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  124.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 121.5 ms, test 1.9 ms, cleanup 0.5 ms)\nResource costs:\n  130.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 124.3 ms, cleanup 6.0 ms)\n  121.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 120.3 ms, cleanup 0.9 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 233.9 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 0.9 ms, execution 234.3 ms (acquisition 124.5 ms, test 92.2 ms, cleanup 6.1 ms)\n"
                     }
                 },
                 {
                     "id": "T1.3",
-                    "head": "d96cae808259da1e7a34144cbbcb438ee0260aaf",
+                    "head": "6cb1fcaa71452a5c6eda182c0f2561dab9172466",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 414.25299644470215,
+                        "wallMs": 432.73305892944336,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  113.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 111.4 ms, test 1.3 ms, cleanup 0.2 ms)\nResource costs:\n  122.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 117.5 ms, cleanup 5.4 ms)\n  111.3 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 110.3 ms, cleanup 1.0 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 243.8 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 244.3 ms (acquisition 117.7 ms, test 108.9 ms, cleanup 5.5 ms)\n"
+                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  121.3 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 119.1 ms, test 1.8 ms, cleanup 0.2 ms)\nResource costs:\n  128.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 121.8 ms, cleanup 6.3 ms)\n  118.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 117.8 ms, cleanup 0.9 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 260.7 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 261.2 ms (acquisition 122.0 ms, test 119.9 ms, cleanup 6.5 ms)\n"
                     }
                 }
             ],
-            "finalHead": "d96cae808259da1e7a34144cbbcb438ee0260aaf"
+            "finalHead": "6cb1fcaa71452a5c6eda182c0f2561dab9172466"
         },
         "T2": {
             "label": "stock-movement reason report",
             "checkpoints": [
                 {
                     "id": "T2.1",
-                    "head": "698b350929cd5be2c31fd3b63c9fd7c7429394ef",
+                    "head": "a6e05abf3229eb5592d737df33ee96dc90a3d834",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 428.4400939941406,
+                        "wallMs": 416.9940948486328,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": " paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  115.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 113.7 ms, test 1.6 ms, cleanup 0.2 ms)\nResource costs:\n  124.4 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 117.4 ms, cleanup 6.9 ms)\n  111.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 110.9 ms, cleanup 0.9 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 246.5 ms\nPhases: selection 0.0 ms, discovery 2.0 ms, planning 0.9 ms, execution 246.9 ms (acquisition 117.7 ms, test 110.0 ms, cleanup 7.1 ms)\n"
+                        "outputTail": " paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  119.4 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 117.9 ms, test 1.1 ms, cleanup 0.2 ms)\nResource costs:\n  127.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 120.8 ms, cleanup 7.0 ms)\n  117.9 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 116.9 ms, cleanup 1.0 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 252.5 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 0.9 ms, execution 252.9 ms (acquisition 121.0 ms, test 113.3 ms, cleanup 7.1 ms)\n"
                     }
                 },
                 {
                     "id": "T2.2",
-                    "head": "f44d997e538fb3018ec38c50472362be14acefbc",
+                    "head": "f66cbf7b2e43cd856b9a403aac0e5c5db12d7ff4",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 448.34303855895996,
+                        "wallMs": 432.6908588409424,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": " paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  121.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 119.1 ms, test 1.6 ms, cleanup 0.2 ms)\nResource costs:\n  128.4 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 122.3 ms, cleanup 6.1 ms)\n  118.9 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 118.0 ms, cleanup 0.9 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 248.8 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 249.2 ms (acquisition 122.6 ms, test 108.3 ms, cleanup 6.2 ms)\n"
+                        "outputTail": "a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  129.6 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 127.9 ms, test 1.3 ms, cleanup 0.2 ms)\nResource costs:\n  139.6 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 130.6 ms, cleanup 9.0 ms)\n  127.9 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 126.8 ms, cleanup 1.1 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 255.7 ms\nPhases: selection 0.0 ms, discovery 1.7 ms, planning 1.0 ms, execution 256.1 ms (acquisition 130.8 ms, test 98.5 ms, cleanup 9.1 ms)\n"
                     }
                 },
                 {
                     "id": "T2.3",
-                    "head": "739741bb092dab1ec35f804c37a3828cd605eab7",
+                    "head": "740b4463288ad410e7873eff5afddb4cc07b0f54",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 449.59282875061035,
+                        "wallMs": 499.03297424316406,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": " paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  133.6 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 131.9 ms, test 1.3 ms, cleanup 0.2 ms)\nResource costs:\n  142.0 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 135.3 ms, cleanup 6.7 ms)\n  133.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 130.9 ms, cleanup 2.3 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 272.5 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 0.9 ms, execution 273.0 ms (acquisition 135.6 ms, test 117.2 ms, cleanup 6.8 ms)\n"
+                        "outputTail": " paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  171.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 169.1 ms, test 1.8 ms, cleanup 0.2 ms)\nResource costs:\n  177.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 171.8 ms, cleanup 6.0 ms)\n  169.3 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 168.0 ms, cleanup 1.3 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 80, time: 295.3 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 295.7 ms (acquisition 172.0 ms, test 106.0 ms, cleanup 6.1 ms)\n"
                     }
                 }
             ],
-            "finalHead": "739741bb092dab1ec35f804c37a3828cd605eab7"
+            "finalHead": "740b4463288ad410e7873eff5afddb4cc07b0f54"
         },
         "T3": {
             "label": "active catalog count projection",
             "checkpoints": [
                 {
                     "id": "T3.1",
-                    "head": "679d8037678f7e510f66e76829222e4bee437137",
+                    "head": "8cd247a49fba48d73018aab55ec49feb26e3ba6b",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 447.174072265625,
+                        "wallMs": 412.5049114227295,
                         "tests": 51,
                         "passed": 51,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  115.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 113.2 ms, test 1.6 ms, cleanup 0.2 ms)\nResource costs:\n  124.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 117.5 ms, cleanup 7.4 ms)\n  112.5 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 111.6 ms, cleanup 0.9 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 267.6 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 0.9 ms, execution 268.0 ms (acquisition 117.8 ms, test 112.4 ms, cleanup 7.5 ms)\n"
+                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  116.5 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 114.6 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  122.7 ms HeavyWorld\\Infra\\WorldCase (test scope, 43 acquisitions, acquisition 117.2 ms, cleanup 5.4 ms)\n  114.6 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 113.5 ms, cleanup 1.0 ms)\n\nTests: 51, passed: 51, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 78, time: 244.8 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.3 ms, execution 245.2 ms (acquisition 117.4 ms, test 108.6 ms, cleanup 5.6 ms)\n"
                     }
                 },
                 {
                     "id": "T3.2",
-                    "head": "8d53d5311b3fe0b39be261d84c3a681ad4724e5b",
+                    "head": "3e94d29e3ebbc14c6ec32ab31b45a987952abb55",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 449.37801361083984,
+                        "wallMs": 445.0981616973877,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  130.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 128.9 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  138.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 131.7 ms, cleanup 6.8 ms)\n  128.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 127.8 ms, cleanup 1.0 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 270.1 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 270.6 ms (acquisition 132.0 ms, test 107.2 ms, cleanup 6.9 ms)\n"
+                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  145.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 143.2 ms, test 1.5 ms, cleanup 0.2 ms)\nResource costs:\n  153.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 146.5 ms, cleanup 6.8 ms)\n  143.3 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 142.2 ms, cleanup 1.1 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 273.9 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 274.3 ms (acquisition 146.8 ms, test 108.2 ms, cleanup 6.9 ms)\n"
                     }
                 },
                 {
                     "id": "T3.3",
-                    "head": "c8af46a324d700ebff923a414cb1f28e7b06fafa",
+                    "head": "b469856a8816d14f4515ccacdba9e9e1030ac73d",
                     "validation": {
                         "exitCode": 0,
-                        "wallMs": 409.44600105285645,
+                        "wallMs": 421.0350513458252,
                         "tests": 52,
                         "passed": 52,
                         "failed": 0,
                         "errors": 0,
                         "failedTests": [],
-                        "outputTail": "  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  116.2 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 114.4 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  123.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 117.0 ms, cleanup 6.1 ms)\n  114.6 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 113.3 ms, cleanup 1.3 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 244.3 ms\nPhases: selection 0.0 ms, discovery 2.0 ms, planning 0.9 ms, execution 244.8 ms (acquisition 117.2 ms, test 106.2 ms, cleanup 6.2 ms)\n"
+                        "outputTail": "D  tests/Integration/orders.test.php::cancelling an unknown order fails\n\u2713 PASSED  tests/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  135.3 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 133.8 ms, test 1.1 ms, cleanup 0.2 ms)\nResource costs:\n  145.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 136.5 ms, cleanup 8.5 ms)\n  133.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 132.9 ms, cleanup 0.9 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 254.8 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 255.2 ms (acquisition 136.7 ms, test 97.8 ms, cleanup 8.6 ms)\n"
                     }
                 }
             ],
-            "finalHead": "c8af46a324d700ebff923a414cb1f28e7b06fafa"
+            "finalHead": "b469856a8816d14f4515ccacdba9e9e1030ac73d"
         }
     },
     "textualConflict": {
@@ -349,30 +349,30 @@
             "conflictedFiles": [
                 "src/Domain/OrderService.php"
             ],
-            "head": "88726e31b68be47706b898df4325d24545942632",
+            "head": "831e7e5a894836c0bbe5252b106eff6c04a5b222",
             "output": "Auto-merging src/Domain/OrderService.php\nCONFLICT (content): Merge conflict in src/Domain/OrderService.php\nAutomatic merge failed; fix conflicts and then commit the result.\n"
         },
         "validation": {
             "exitCode": 0,
-            "wallMs": 411.16905212402344,
+            "wallMs": 441.6041374206543,
             "tests": 52,
             "passed": 52,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  113.3 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 111.6 ms, test 1.3 ms, cleanup 0.2 ms)\nResource costs:\n  119.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 114.2 ms, cleanup 5.3 ms)\n  111.7 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 110.5 ms, cleanup 1.1 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 232.1 ms\nPhases: selection 0.0 ms, discovery 1.4 ms, planning 0.9 ms, execution 232.6 ms (acquisition 114.4 ms, test 100.2 ms, cleanup 5.4 ms)\n"
+            "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  112.0 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 110.2 ms, test 1.4 ms, cleanup 0.2 ms)\nResource costs:\n  118.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 44 acquisitions, acquisition 113.3 ms, cleanup 5.6 ms)\n  109.8 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 108.9 ms, cleanup 0.9 ms)\n\nTests: 52, passed: 52, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 79, time: 241.5 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 0.9 ms, execution 241.9 ms (acquisition 113.6 ms, test 96.8 ms, cleanup 5.7 ms)\n"
         }
     },
     "semanticConflict": {
         "merge": {
             "clean": true,
             "conflictedFiles": [],
-            "head": "ff02dc0c674929a888477df47d0973777ebd3039",
+            "head": "656887b7d38adac5dae7bbcfd738de4fccd19a0d",
             "output": "Automatic merge went well; stopped before committing as requested\n"
         },
         "beforeAdaptation": {
             "exitCode": 1,
-            "wallMs": 542.4840450286865,
+            "wallMs": 412.6400947570801,
             "tests": 54,
             "passed": 53,
             "failed": 1,
@@ -380,59 +380,59 @@
             "failedTests": [
                 "tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons"
             ],
-            "outputTail": "ti-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2717 FAILED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n        Expected 1, got 0.\n        at tests/Integration/stock_movement_report.test.php:19\n\nSlowest cases:\n  111.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 108.8 ms, test 1.7 ms, cleanup 0.3 ms)\nResource costs:\n  147.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 113.9 ms, cleanup 33.2 ms)\n  109.0 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 107.6 ms, cleanup 1.5 ms)\n\nTests: 54, passed: 53, failed: 1, errors: 0, skipped: 0, risky: 0, assertions: 81, time: 355.0 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 355.5 ms (acquisition 114.3 ms, test 190.3 ms, cleanup 33.4 ms)\n"
+            "outputTail": "multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2717 FAILED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n        Expected 1, got 0.\n        at tests/Integration/stock_movement_report.test.php:19\n\nSlowest cases:\n  125.9 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 124.2 ms, test 1.3 ms, cleanup 0.2 ms)\nResource costs:\n  135.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 128.2 ms, cleanup 7.3 ms)\n  124.0 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 123.2 ms, cleanup 0.8 ms)\n\nTests: 54, passed: 53, failed: 1, errors: 0, skipped: 0, risky: 0, assertions: 81, time: 245.2 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 245.6 ms (acquisition 128.4 ms, test 98.2 ms, cleanup 7.4 ms)\n"
         },
-        "adaptationHead": "435d4991eded99235a874ec2d47ed96ce5f17476",
+        "adaptationHead": "eaf6c1cc98c7bd371875de71e73f871a5a849200",
         "afterAdaptation": {
             "exitCode": 0,
-            "wallMs": 482.1031093597412,
+            "wallMs": 435.30893325805664,
             "tests": 54,
             "passed": 54,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "ed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  114.5 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 112.9 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  123.0 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 116.1 ms, cleanup 7.0 ms)\n  112.6 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 111.8 ms, cleanup 0.8 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 272.0 ms\nPhases: selection 0.0 ms, discovery 2.2 ms, planning 1.1 ms, execution 272.3 ms (acquisition 116.4 ms, test 136.6 ms, cleanup 7.1 ms)\n"
+            "outputTail": "ed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  141.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 139.5 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  152.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 46 acquisitions, acquisition 143.4 ms, cleanup 8.8 ms)\n  139.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 138.3 ms, cleanup 0.9 ms)\n\nTests: 54, passed: 54, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 82, time: 271.1 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 0.9 ms, execution 271.5 ms (acquisition 143.7 ms, test 106.9 ms, cleanup 9.0 ms)\n"
         }
     },
     "postValidationInvalidation": {
         "firstMerge": {
             "clean": true,
             "conflictedFiles": [],
-            "head": "314ef935bde701ebadbff4605e491d5f7320bc14",
+            "head": "65b599fd558204687bb9c0c8309daa144c798b14",
             "output": "Automatic merge went well; stopped before committing as requested\n"
         },
         "firstValidation": {
             "exitCode": 0,
-            "wallMs": 454.4658660888672,
+            "wallMs": 436.1751079559326,
             "tests": 55,
             "passed": 55,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  125.5 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 123.8 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  132.9 ms HeavyWorld\\Infra\\WorldCase (test scope, 47 acquisitions, acquisition 126.8 ms, cleanup 6.1 ms)\n  123.7 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 122.8 ms, cleanup 0.9 ms)\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 256.3 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 1.0 ms, execution 256.7 ms (acquisition 127.0 ms, test 109.7 ms, cleanup 6.2 ms)\n"
+            "outputTail": "s/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  120.3 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 116.7 ms, test 2.7 ms, cleanup 0.7 ms)\nResource costs:\n  128.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 47 acquisitions, acquisition 120.7 ms, cleanup 8.1 ms)\n  116.4 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 115.5 ms, cleanup 0.9 ms)\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 240.4 ms\nPhases: selection 0.0 ms, discovery 1.7 ms, planning 1.0 ms, execution 240.7 ms (acquisition 121.0 ms, test 99.4 ms, cleanup 8.2 ms)\n"
         },
         "postValidationMerge": {
             "clean": true,
             "conflictedFiles": [],
-            "head": "44e815c4fbae85a0570f40e686cea0f6f45549d3",
+            "head": "bc09fd4852b74d48b320c2b50656b203bf96ceb4",
             "output": "Automatic merge went well; stopped before committing as requested\n"
         },
         "invalidation": {
-            "firstCandidateHead": "314ef935bde701ebadbff4605e491d5f7320bc14",
-            "newCandidateHead": "44e815c4fbae85a0570f40e686cea0f6f45549d3",
+            "firstCandidateHead": "65b599fd558204687bb9c0c8309daa144c798b14",
+            "newCandidateHead": "bc09fd4852b74d48b320c2b50656b203bf96ceb4",
             "headChanged": true,
             "artifactFingerprintChanged": true,
             "priorVerdictReusable": false
         },
         "secondValidation": {
             "exitCode": 0,
-            "wallMs": 471.2350368499756,
+            "wallMs": 452.15892791748047,
             "tests": 55,
             "passed": 55,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  162.6 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 160.2 ms, test 1.7 ms, cleanup 0.5 ms)\nResource costs:\n  169.8 ms HeavyWorld\\Infra\\WorldCase (test scope, 47 acquisitions, acquisition 163.2 ms, cleanup 6.7 ms)\n  160.1 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 159.1 ms, cleanup 0.9 ms)\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 290.1 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 0.9 ms, execution 290.5 ms (acquisition 163.4 ms, test 106.5 ms, cleanup 6.8 ms)\n"
+            "outputTail": "/Integration/orders.test.php::a paid order cannot be cancelled\n\u2713 PASSED  tests/Integration/orders.test.php::a confirmed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\nSlowest cases:\n  123.1 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 121.6 ms, test 1.1 ms, cleanup 0.2 ms)\nResource costs:\n  132.1 ms HeavyWorld\\Infra\\WorldCase (test scope, 47 acquisitions, acquisition 124.5 ms, cleanup 7.7 ms)\n  121.4 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 120.5 ms, cleanup 0.9 ms)\n\nTests: 55, passed: 55, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 83, time: 260.0 ms\nPhases: selection 0.0 ms, discovery 2.4 ms, planning 1.0 ms, execution 260.5 ms (acquisition 124.7 ms, test 107.5 ms, cleanup 7.8 ms)\n"
         }
     },
     "finalIntegratedCandidate": {
@@ -442,32 +442,32 @@
                 "conflictedFiles": [
                     "src/Domain/OrderService.php"
                 ],
-                "head": "cbc3481d7b206f8ea34185f752f9b8a3660bea32",
+                "head": "eda821fb54f7395643c05ed09358cc7ce5b1ccfe",
                 "output": "Auto-merging src/Domain/OrderService.php\nCONFLICT (content): Merge conflict in src/Domain/OrderService.php\nAutomatic merge failed; fix conflicts and then commit the result.\n"
             },
             "T2": {
                 "clean": true,
                 "conflictedFiles": [],
-                "head": "317bf7cb30c74a1cd32ae015ecacef9adb988c2d",
+                "head": "35ae0d34f0d1209f335faa9cc799c1e9d94b8136",
                 "output": "Automatic merge went well; stopped before committing as requested\n"
             },
             "T3": {
                 "clean": true,
                 "conflictedFiles": [],
-                "head": "f402dbf30d6e21528b37c7bcaaa8c2b9729e1cfe",
+                "head": "9f0f37a9661a5dfd2de8d71c4fed2451ff2843c1",
                 "output": "Auto-merging tests/selection.php\nAutomatic merge went well; stopped before committing as requested\n"
             }
         },
-        "head": "f402dbf30d6e21528b37c7bcaaa8c2b9729e1cfe",
+        "head": "9f0f37a9661a5dfd2de8d71c4fed2451ff2843c1",
         "validation": {
             "exitCode": 0,
-            "wallMs": 423.9990711212158,
+            "wallMs": 422.8827953338623,
             "tests": 56,
             "passed": 56,
             "failed": 0,
             "errors": 0,
             "failedTests": [],
-            "outputTail": "ed payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  127.7 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 126.0 ms, test 1.2 ms, cleanup 0.2 ms)\nResource costs:\n  135.5 ms HeavyWorld\\Infra\\WorldCase (test scope, 48 acquisitions, acquisition 129.2 ms, cleanup 6.3 ms)\n  125.7 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 124.9 ms, cleanup 0.9 ms)\n\nTests: 56, passed: 56, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 85, time: 260.8 ms\nPhases: selection 0.0 ms, discovery 1.6 ms, planning 0.9 ms, execution 261.2 ms (acquisition 129.4 ms, test 107.3 ms, cleanup 6.5 ms)\n"
+            "outputTail": "med payment stores the exact order total\n\u2713 PASSED  tests/Integration/orders.test.php::a multi-line order total is the sum of unit prices times quantities\n\u2713 PASSED  tests/Integration/orders.test.php::orders use the deterministic application time\n\u2713 PASSED  tests/Integration/orders.test.php::customers are returned most recent first\n\u2713 PASSED  tests/Integration/presentation.test.php::catalog rendering uses the customer-facing heading\n\u2713 PASSED  tests/Integration/stock_movement_report.test.php::the movement report counts reservation lifecycle reasons\n\nSlowest cases:\n  137.9 ms tests/Integration/catalog.test.php::the reference catalog has the expected categories and products (acquisition 136.4 ms, test 1.1 ms, cleanup 0.2 ms)\nResource costs:\n  146.2 ms HeavyWorld\\Infra\\WorldCase (test scope, 48 acquisitions, acquisition 140.2 ms, cleanup 5.9 ms)\n  136.2 ms HeavyWorld\\Infra\\SharedWorld (worker scope, 1 acquisition, acquisition 135.4 ms, cleanup 0.8 ms)\n\nTests: 56, passed: 56, failed: 0, errors: 0, skipped: 0, risky: 0, assertions: 85, time: 251.2 ms\nPhases: selection 0.0 ms, discovery 1.5 ms, planning 1.0 ms, execution 251.5 ms (acquisition 140.4 ms, test 93.9 ms, cleanup 6.0 ms)\n"
         }
     },
     "failures": [],

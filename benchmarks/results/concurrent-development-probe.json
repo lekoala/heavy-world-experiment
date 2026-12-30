@@ -2,7 +2,7 @@
     "experiment": "concurrent-development",
     "phase": "P4a evidence-maintenance mechanics probe",
     "protocolVersion": "concurrent-development-p4a-probe-1",
-    "run": "pfinal10",
+    "run": "pfinal11",
     "probe": true,
     "singleRun": true,
     "notAWorkflowRecommendation": true,
@@ -16,8 +16,13 @@
         },
         "corpusSha256": "55980eb92c5b50b2424ce0653634c3ba48e324fb51d1c944456af2213206178b"
     },
-    "generatedAt": "2026-12-30T18:04:36+00:00",
-    "baseRef": "0a471edd3c65513d6e7fc7c6408942be18fa3d0b",
+    "generatedAt": "2026-12-30T18:14:50+00:00",
+    "baseRef": "73fa24bf1894bf0118943cf7d38f97a948529d52",
+    "baselineEvidence": {
+        "exitCode": 0,
+        "tests": 51,
+        "passed": 51
+    },
     "task": "T3",
     "upstreamSubset": [
         "U01",
@@ -41,12 +46,12 @@
             "artifactConstructions": 3,
             "artifactReuses": 3,
             "staleArtifactReuses": 0,
-            "selectionWallMs": 1165.5964851379395,
-            "validationWallMs": 2573.052406311035,
-            "artifactConstructionWallMs": 2316.817,
-            "artifactFingerprintWallMs": 6.212711334228516,
-            "synchronizationWallMs": 64.64791297912598,
-            "serializedMakespanMs": 6949.615001678467,
+            "selectionWallMs": 1087.8307819366455,
+            "validationWallMs": 2663.8081073760986,
+            "artifactConstructionWallMs": 2281.468,
+            "artifactFingerprintWallMs": 6.101846694946289,
+            "synchronizationWallMs": 71.76399230957031,
+            "serializedMakespanMs": 6938.982009887695,
             "finalValidation": {
                 "exitCode": 0,
                 "tests": 52,
@@ -54,7 +59,7 @@
                 "failed": 0,
                 "errors": 0
             },
-            "head": "61ba2316cd2ef65aaefcb27686d9715efe312e52"
+            "head": "ea55672ff44a8490ead10128b7567fdad845c4fe"
         },
         "pinned": {
             "workflow": "pinned",
@@ -71,12 +76,12 @@
             "artifactConstructions": 2,
             "artifactReuses": 2,
             "staleArtifactReuses": 0,
-            "selectionWallMs": 543.6806678771973,
-            "validationWallMs": 1643.552303314209,
-            "artifactConstructionWallMs": 1618.2939999999999,
-            "artifactFingerprintWallMs": 3.9517879486083984,
-            "synchronizationWallMs": 19.8819637298584,
-            "serializedMakespanMs": 4388.251066207886,
+            "selectionWallMs": 684.5443248748779,
+            "validationWallMs": 1724.5631217956543,
+            "artifactConstructionWallMs": 1581.8739999999998,
+            "artifactFingerprintWallMs": 4.322290420532227,
+            "synchronizationWallMs": 23.03004264831543,
+            "serializedMakespanMs": 4629.822015762329,
             "finalValidation": {
                 "exitCode": 0,
                 "tests": 52,
@@ -84,61 +89,92 @@
                 "failed": 0,
                 "errors": 0
             },
-            "head": "5dc6de8810bd23bf863c26bbc53b15ee7d61ad2a"
+            "head": "622808ec406ccb3bfe2fa3cdb0a951bc8de2886e"
         }
     },
     "events": [
         {
+            "type": "artifact-construction",
+            "label": "base-full-validation",
+            "workflow": "shared",
+            "schema": "cdp_pfinal11_shared_1",
+            "wallMs": 859.092,
+            "processWallMs": 1119.1511154174805,
+            "constructionCpuMs": 151.989,
+            "seedSqlCount": 1682,
+            "snapshotSqlCount": 27,
+            "canonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
+            "fingerprintHash": "d8b29a2d71022b3e9f867f60d0ad6db0b5aa92540cc1fd136fc84f124cd053ae",
+            "fingerprintWallMs": 1.2760162353515625,
+            "fingerprintFiles": 11,
+            "fingerprintBytes": 242970
+        },
+        {
+            "type": "validation",
+            "label": "base-full-validation",
+            "workflow": "shared",
+            "mode": "full",
+            "artifactSchema": "cdp_pfinal11_shared_1",
+            "artifactFingerprintHash": "d8b29a2d71022b3e9f867f60d0ad6db0b5aa92540cc1fd136fc84f124cd053ae",
+            "artifactCanonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
+            "exitCode": 0,
+            "tests": 51,
+            "passed": 51,
+            "failed": 0,
+            "errors": 0,
+            "wallMs": 399.8680114746094
+        },
+        {
             "type": "upstream-commit",
             "label": "U01",
             "workflow": "shared",
-            "head": "1fd57ffbffd659de75ae690771598d14faf539a3"
+            "head": "d2be41587e34b8a2117109d512edbd2c373f5834"
         },
         {
             "type": "upstream-commit",
             "label": "U04",
             "workflow": "shared",
-            "head": "1d992db6edd48a696e573b7db61f6fcd614db784"
+            "head": "2f3b40dbb978ff238e5298f5f766720e0e2567f8"
         },
         {
             "type": "upstream-commit",
             "label": "U09",
             "workflow": "shared",
-            "head": "068383b0a822bfeb7a180879277db4ac722bde27"
+            "head": "67f20b569168405cb8019d7fc3f9b7c0bff2951d"
         },
         {
             "type": "edit-application",
             "label": "T3.1",
             "workflow": "continuous",
-            "head": "ccff04edce7afb5123c36ce0673ab864e4768238",
+            "head": "c3d5fd5f826d0b5fb74234b900eae1c9489476a7",
             "operations": 1,
-            "wallMs": 17.331838607788086
+            "wallMs": 15.44499397277832
         },
         {
             "type": "validation-plan",
             "label": "checkpoint-1",
             "workflow": "continuous",
-            "evidenceBaseRef": "0a471edd3c65513d6e7fc7c6408942be18fa3d0b",
+            "evidenceBaseRef": "73fa24bf1894bf0118943cf7d38f97a948529d52",
             "exitCode": 0,
             "selectedFiles": 3,
             "plannedTests": 38,
             "fullRun": false,
             "emptyReason": null,
-            "wallMs": 180.21202087402344
+            "wallMs": 180.52911758422852
         },
         {
             "type": "artifact-construction",
             "label": "checkpoint-1",
             "workflow": "continuous",
-            "schema": "cdp_pfinal10_continuous_1",
-            "wallMs": 795.066,
-            "processWallMs": 1022.1829414367676,
-            "constructionCpuMs": 160.384,
+            "schema": "cdp_pfinal11_continuous_1",
+            "wallMs": 753.976,
+            "processWallMs": 990.001916885376,
+            "constructionCpuMs": 138.607,
             "seedSqlCount": 1682,
             "snapshotSqlCount": 27,
             "canonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
             "fingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
-            "fingerprintWallMs": 1.1777877807617188,
+            "fingerprintWallMs": 1.0380744934082031,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -147,7 +183,7 @@
             "label": "checkpoint-1",
             "workflow": "continuous",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_continuous_1",
+            "artifactSchema": "cdp_pfinal11_continuous_1",
             "artifactFingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
             "artifactCanonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
             "exitCode": 0,
@@ -155,14 +191,14 @@
             "passed": 38,
             "failed": 0,
             "errors": 0,
-            "wallMs": 384.4139575958252
+            "wallMs": 450.46019554138184
         },
         {
             "type": "evidence-base-advance",
             "label": "checkpoint-1",
             "workflow": "continuous",
-            "previousEvidenceBaseRef": "0a471edd3c65513d6e7fc7c6408942be18fa3d0b",
-            "evidenceBaseRef": "ccff04edce7afb5123c36ce0673ab864e4768238"
+            "previousEvidenceBaseRef": "73fa24bf1894bf0118943cf7d38f97a948529d52",
+            "evidenceBaseRef": "c3d5fd5f826d0b5fb74234b900eae1c9489476a7"
         },
         {
             "type": "synchronization",
@@ -170,19 +206,19 @@
             "workflow": "continuous",
             "clean": true,
             "conflictedFiles": [],
-            "wallMs": 20.778894424438477
+            "wallMs": 20.776033401489258
         },
         {
             "type": "validation-plan",
             "label": "after-u01-sync",
             "workflow": "continuous",
-            "evidenceBaseRef": "ccff04edce7afb5123c36ce0673ab864e4768238",
+            "evidenceBaseRef": "c3d5fd5f826d0b5fb74234b900eae1c9489476a7",
             "exitCode": 0,
             "selectedFiles": 0,
             "plannedTests": 0,
             "fullRun": false,
             "emptyReason": "no_relevant_changes",
-            "wallMs": 180.1598072052002
+            "wallMs": 168.3969497680664
         },
         {
             "type": "validation-reuse",
@@ -190,36 +226,36 @@
             "workflow": "continuous",
             "reason": "no_relevant_changes",
             "evidenceBaseAdvanced": true,
-            "previousEvidenceBaseRef": "ccff04edce7afb5123c36ce0673ab864e4768238",
-            "evidenceBaseRef": "3b98b7d346102546ea5db44c2eec5a3ab5768b36"
+            "previousEvidenceBaseRef": "c3d5fd5f826d0b5fb74234b900eae1c9489476a7",
+            "evidenceBaseRef": "47cfd725ebd18789f03066bc265b712dcdb05f25"
         },
         {
             "type": "edit-application",
             "label": "T3.2",
             "workflow": "continuous",
-            "head": "3be9e63441ae7d4c8cc2fbf86810f77057af01b3",
+            "head": "76d9ab37312ef04ff6f72e567bd248bc55b1287f",
             "operations": 1,
-            "wallMs": 22.287845611572266
+            "wallMs": 26.49402618408203
         },
         {
             "type": "validation-plan",
             "label": "checkpoint-2",
             "workflow": "continuous",
-            "evidenceBaseRef": "3b98b7d346102546ea5db44c2eec5a3ab5768b36",
+            "evidenceBaseRef": "47cfd725ebd18789f03066bc265b712dcdb05f25",
             "exitCode": 0,
             "selectedFiles": 1,
             "plannedTests": 1,
             "fullRun": false,
             "emptyReason": null,
-            "wallMs": 177.12903022766113
+            "wallMs": 165.73596000671387
         },
         {
             "type": "artifact-reuse",
             "label": "checkpoint-2",
             "workflow": "continuous",
-            "schema": "cdp_pfinal10_continuous_1",
+            "schema": "cdp_pfinal11_continuous_1",
             "fingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
-            "fingerprintWallMs": 1.007080078125,
+            "fingerprintWallMs": 1.0018348693847656,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -228,7 +264,7 @@
             "label": "checkpoint-2",
             "workflow": "continuous",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_continuous_1",
+            "artifactSchema": "cdp_pfinal11_continuous_1",
             "artifactFingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
             "artifactCanonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
             "exitCode": 0,
@@ -236,14 +272,14 @@
             "passed": 1,
             "failed": 0,
             "errors": 0,
-            "wallMs": 306.1211109161377
+            "wallMs": 336.62891387939453
         },
         {
             "type": "evidence-base-advance",
             "label": "checkpoint-2",
             "workflow": "continuous",
-            "previousEvidenceBaseRef": "3b98b7d346102546ea5db44c2eec5a3ab5768b36",
-            "evidenceBaseRef": "3be9e63441ae7d4c8cc2fbf86810f77057af01b3"
+            "previousEvidenceBaseRef": "47cfd725ebd18789f03066bc265b712dcdb05f25",
+            "evidenceBaseRef": "76d9ab37312ef04ff6f72e567bd248bc55b1287f"
         },
         {
             "type": "synchronization",
@@ -251,33 +287,33 @@
             "workflow": "continuous",
             "clean": true,
             "conflictedFiles": [],
-            "wallMs": 22.607088088989258
+            "wallMs": 22.606849670410156
         },
         {
             "type": "validation-plan",
             "label": "after-u04-sync",
             "workflow": "continuous",
-            "evidenceBaseRef": "3be9e63441ae7d4c8cc2fbf86810f77057af01b3",
+            "evidenceBaseRef": "76d9ab37312ef04ff6f72e567bd248bc55b1287f",
             "exitCode": 0,
             "selectedFiles": 6,
             "plannedTests": 52,
             "fullRun": true,
             "emptyReason": null,
-            "wallMs": 186.492919921875
+            "wallMs": 184.20696258544922
         },
         {
             "type": "artifact-construction",
             "label": "after-u04-sync",
             "workflow": "continuous",
-            "schema": "cdp_pfinal10_continuous_2",
-            "wallMs": 744.146,
-            "processWallMs": 1007.6909065246582,
-            "constructionCpuMs": 136.325,
+            "schema": "cdp_pfinal11_continuous_2",
+            "wallMs": 702.255,
+            "processWallMs": 951.167106628418,
+            "constructionCpuMs": 130.846,
             "seedSqlCount": 1682,
             "snapshotSqlCount": 27,
             "canonicalSha256": "da498ea43499ef44f8e07edc51356b89aacdad45dbd60ce42a9c2c1368601bf6",
             "fingerprintHash": "4b8a22bd97c486a8c70b3f171bd487bdbbe72ba6f74568b0999da130d5eeed44",
-            "fingerprintWallMs": 0.9708404541015625,
+            "fingerprintWallMs": 0.9620189666748047,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -286,7 +322,7 @@
             "label": "after-u04-sync",
             "workflow": "continuous",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_continuous_2",
+            "artifactSchema": "cdp_pfinal11_continuous_2",
             "artifactFingerprintHash": "4b8a22bd97c486a8c70b3f171bd487bdbbe72ba6f74568b0999da130d5eeed44",
             "artifactCanonicalSha256": "da498ea43499ef44f8e07edc51356b89aacdad45dbd60ce42a9c2c1368601bf6",
             "exitCode": 0,
@@ -294,42 +330,42 @@
             "passed": 52,
             "failed": 0,
             "errors": 0,
-            "wallMs": 458.2841396331787
+            "wallMs": 529.0970802307129
         },
         {
             "type": "evidence-base-advance",
             "label": "after-u04-sync",
             "workflow": "continuous",
-            "previousEvidenceBaseRef": "3be9e63441ae7d4c8cc2fbf86810f77057af01b3",
-            "evidenceBaseRef": "421ba7e786af1654dc97902f6e8224cade17a507"
+            "previousEvidenceBaseRef": "76d9ab37312ef04ff6f72e567bd248bc55b1287f",
+            "evidenceBaseRef": "980fbcfbc5c325c29b0053b3350ddc83ae9eda39"
         },
         {
             "type": "edit-application",
             "label": "T3.3",
             "workflow": "continuous",
-            "head": "515a1db8caf6ae69f52d372e6f3afe667473c0ff",
+            "head": "aded550a5507b513459225b9933a5c1da8668de8",
             "operations": 1,
-            "wallMs": 22.036075592041016
+            "wallMs": 28.695106506347656
         },
         {
             "type": "validation-plan",
             "label": "checkpoint-3",
             "workflow": "continuous",
-            "evidenceBaseRef": "421ba7e786af1654dc97902f6e8224cade17a507",
+            "evidenceBaseRef": "980fbcfbc5c325c29b0053b3350ddc83ae9eda39",
             "exitCode": 0,
             "selectedFiles": 6,
             "plannedTests": 52,
             "fullRun": true,
             "emptyReason": null,
-            "wallMs": 241.27483367919922
+            "wallMs": 192.61980056762695
         },
         {
             "type": "artifact-reuse",
             "label": "checkpoint-3",
             "workflow": "continuous",
-            "schema": "cdp_pfinal10_continuous_2",
+            "schema": "cdp_pfinal11_continuous_2",
             "fingerprintHash": "4b8a22bd97c486a8c70b3f171bd487bdbbe72ba6f74568b0999da130d5eeed44",
-            "fingerprintWallMs": 0.9920597076416016,
+            "fingerprintWallMs": 1.0499954223632812,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -338,7 +374,7 @@
             "label": "checkpoint-3",
             "workflow": "continuous",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_continuous_2",
+            "artifactSchema": "cdp_pfinal11_continuous_2",
             "artifactFingerprintHash": "4b8a22bd97c486a8c70b3f171bd487bdbbe72ba6f74568b0999da130d5eeed44",
             "artifactCanonicalSha256": "da498ea43499ef44f8e07edc51356b89aacdad45dbd60ce42a9c2c1368601bf6",
             "exitCode": 0,
@@ -346,14 +382,14 @@
             "passed": 52,
             "failed": 0,
             "errors": 0,
-            "wallMs": 443.1490898132324
+            "wallMs": 428.20000648498535
         },
         {
             "type": "evidence-base-advance",
             "label": "checkpoint-3",
             "workflow": "continuous",
-            "previousEvidenceBaseRef": "421ba7e786af1654dc97902f6e8224cade17a507",
-            "evidenceBaseRef": "515a1db8caf6ae69f52d372e6f3afe667473c0ff"
+            "previousEvidenceBaseRef": "980fbcfbc5c325c29b0053b3350ddc83ae9eda39",
+            "evidenceBaseRef": "aded550a5507b513459225b9933a5c1da8668de8"
         },
         {
             "type": "synchronization",
@@ -361,33 +397,33 @@
             "workflow": "continuous",
             "clean": true,
             "conflictedFiles": [],
-            "wallMs": 21.261930465698242
+            "wallMs": 28.3811092376709
         },
         {
             "type": "validation-plan",
             "label": "after-u09-sync",
             "workflow": "continuous",
-            "evidenceBaseRef": "515a1db8caf6ae69f52d372e6f3afe667473c0ff",
+            "evidenceBaseRef": "aded550a5507b513459225b9933a5c1da8668de8",
             "exitCode": 0,
             "selectedFiles": 2,
             "plannedTests": 26,
             "fullRun": false,
             "emptyReason": null,
-            "wallMs": 200.32787322998047
+            "wallMs": 196.34199142456055
         },
         {
             "type": "artifact-construction",
             "label": "after-u09-sync",
             "workflow": "continuous",
-            "schema": "cdp_pfinal10_continuous_3",
-            "wallMs": 777.605,
-            "processWallMs": 1025.6659984588623,
-            "constructionCpuMs": 148.334,
+            "schema": "cdp_pfinal11_continuous_3",
+            "wallMs": 825.237,
+            "processWallMs": 1076.768159866333,
+            "constructionCpuMs": 158.707,
             "seedSqlCount": 1682,
             "snapshotSqlCount": 27,
             "canonicalSha256": "c4fcb15ce3348a5b4ebd35f62a9d320076ce1af3e5ef28808b1d039c1ca87610",
             "fingerprintHash": "8be1bf975f2585748f361aafa8747f1c9e58cfce904364b932d5f371d6dde9b4",
-            "fingerprintWallMs": 1.15203857421875,
+            "fingerprintWallMs": 0.9999275207519531,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -396,7 +432,7 @@
             "label": "after-u09-sync",
             "workflow": "continuous",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_continuous_3",
+            "artifactSchema": "cdp_pfinal11_continuous_3",
             "artifactFingerprintHash": "8be1bf975f2585748f361aafa8747f1c9e58cfce904364b932d5f371d6dde9b4",
             "artifactCanonicalSha256": "c4fcb15ce3348a5b4ebd35f62a9d320076ce1af3e5ef28808b1d039c1ca87610",
             "exitCode": 0,
@@ -404,22 +440,22 @@
             "passed": 26,
             "failed": 0,
             "errors": 0,
-            "wallMs": 469.4681167602539
+            "wallMs": 444.3960189819336
         },
         {
             "type": "evidence-base-advance",
             "label": "after-u09-sync",
             "workflow": "continuous",
-            "previousEvidenceBaseRef": "515a1db8caf6ae69f52d372e6f3afe667473c0ff",
-            "evidenceBaseRef": "61ba2316cd2ef65aaefcb27686d9715efe312e52"
+            "previousEvidenceBaseRef": "aded550a5507b513459225b9933a5c1da8668de8",
+            "evidenceBaseRef": "ea55672ff44a8490ead10128b7567fdad845c4fe"
         },
         {
             "type": "artifact-reuse",
             "label": "final-full-validation",
             "workflow": "continuous",
-            "schema": "cdp_pfinal10_continuous_3",
+            "schema": "cdp_pfinal11_continuous_3",
             "fingerprintHash": "8be1bf975f2585748f361aafa8747f1c9e58cfce904364b932d5f371d6dde9b4",
-            "fingerprintWallMs": 0.9129047393798828,
+            "fingerprintWallMs": 1.0499954223632812,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -428,7 +464,7 @@
             "label": "final-full-validation",
             "workflow": "continuous",
             "mode": "full",
-            "artifactSchema": "cdp_pfinal10_continuous_3",
+            "artifactSchema": "cdp_pfinal11_continuous_3",
             "artifactFingerprintHash": "8be1bf975f2585748f361aafa8747f1c9e58cfce904364b932d5f371d6dde9b4",
             "artifactCanonicalSha256": "c4fcb15ce3348a5b4ebd35f62a9d320076ce1af3e5ef28808b1d039c1ca87610",
             "exitCode": 0,
@@ -436,41 +472,41 @@
             "passed": 52,
             "failed": 0,
             "errors": 0,
-            "wallMs": 511.6159915924072
+            "wallMs": 475.02589225769043
         },
         {
             "type": "edit-application",
             "label": "T3.1",
             "workflow": "pinned",
-            "head": "b6556436e7b2562655562712345cf39069ad422d",
+            "head": "d33539db8c25e36d653e55ebb6143d15ed0bc39b",
             "operations": 1,
-            "wallMs": 17.454862594604492
+            "wallMs": 16.841888427734375
         },
         {
             "type": "validation-plan",
             "label": "checkpoint-1",
             "workflow": "pinned",
-            "evidenceBaseRef": "0a471edd3c65513d6e7fc7c6408942be18fa3d0b",
+            "evidenceBaseRef": "73fa24bf1894bf0118943cf7d38f97a948529d52",
             "exitCode": 0,
             "selectedFiles": 3,
             "plannedTests": 38,
             "fullRun": false,
             "emptyReason": null,
-            "wallMs": 191.94889068603516
+            "wallMs": 216.4301872253418
         },
         {
             "type": "artifact-construction",
             "label": "checkpoint-1",
             "workflow": "pinned",
-            "schema": "cdp_pfinal10_pinned_1",
-            "wallMs": 901.462,
-            "processWallMs": 1177.4110794067383,
-            "constructionCpuMs": 147.993,
+            "schema": "cdp_pfinal11_pinned_1",
+            "wallMs": 770.42,
+            "processWallMs": 1038.7210845947266,
+            "constructionCpuMs": 146.297,
             "seedSqlCount": 1682,
             "snapshotSqlCount": 27,
             "canonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
             "fingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
-            "fingerprintWallMs": 0.9219646453857422,
+            "fingerprintWallMs": 0.9911060333251953,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -479,7 +515,7 @@
             "label": "checkpoint-1",
             "workflow": "pinned",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_pinned_1",
+            "artifactSchema": "cdp_pfinal11_pinned_1",
             "artifactFingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
             "artifactCanonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
             "exitCode": 0,
@@ -487,42 +523,42 @@
             "passed": 38,
             "failed": 0,
             "errors": 0,
-            "wallMs": 546.7631816864014
+            "wallMs": 441.01810455322266
         },
         {
             "type": "evidence-base-advance",
             "label": "checkpoint-1",
             "workflow": "pinned",
-            "previousEvidenceBaseRef": "0a471edd3c65513d6e7fc7c6408942be18fa3d0b",
-            "evidenceBaseRef": "b6556436e7b2562655562712345cf39069ad422d"
+            "previousEvidenceBaseRef": "73fa24bf1894bf0118943cf7d38f97a948529d52",
+            "evidenceBaseRef": "d33539db8c25e36d653e55ebb6143d15ed0bc39b"
         },
         {
             "type": "edit-application",
             "label": "T3.2",
             "workflow": "pinned",
-            "head": "bbd79649d2f565bdd70ba559304d5cc2ff1af4cd",
+            "head": "0405fdac40362972596f53006b36dd472634222d",
             "operations": 1,
-            "wallMs": 16.815900802612305
+            "wallMs": 26.643991470336914
         },
         {
             "type": "validation-plan",
             "label": "checkpoint-2",
             "workflow": "pinned",
-            "evidenceBaseRef": "b6556436e7b2562655562712345cf39069ad422d",
+            "evidenceBaseRef": "d33539db8c25e36d653e55ebb6143d15ed0bc39b",
             "exitCode": 0,
             "selectedFiles": 1,
             "plannedTests": 1,
             "fullRun": false,
             "emptyReason": null,
-            "wallMs": 176.05090141296387
+            "wallMs": 267.89212226867676
         },
         {
             "type": "artifact-reuse",
             "label": "checkpoint-2",
             "workflow": "pinned",
-            "schema": "cdp_pfinal10_pinned_1",
+            "schema": "cdp_pfinal11_pinned_1",
             "fingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
-            "fingerprintWallMs": 1.02996826171875,
+            "fingerprintWallMs": 1.0771751403808594,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -531,7 +567,7 @@
             "label": "checkpoint-2",
             "workflow": "pinned",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_pinned_1",
+            "artifactSchema": "cdp_pfinal11_pinned_1",
             "artifactFingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
             "artifactCanonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
             "exitCode": 0,
@@ -539,42 +575,42 @@
             "passed": 1,
             "failed": 0,
             "errors": 0,
-            "wallMs": 311.51294708251953
+            "wallMs": 361.1760139465332
         },
         {
             "type": "evidence-base-advance",
             "label": "checkpoint-2",
             "workflow": "pinned",
-            "previousEvidenceBaseRef": "b6556436e7b2562655562712345cf39069ad422d",
-            "evidenceBaseRef": "bbd79649d2f565bdd70ba559304d5cc2ff1af4cd"
+            "previousEvidenceBaseRef": "d33539db8c25e36d653e55ebb6143d15ed0bc39b",
+            "evidenceBaseRef": "0405fdac40362972596f53006b36dd472634222d"
         },
         {
             "type": "edit-application",
             "label": "T3.3",
             "workflow": "pinned",
-            "head": "e2d58ad05fa010a4b34b55ef3030dcebd51cbe3c",
+            "head": "364636195496e729e041cc73558885b75b1172fd",
             "operations": 1,
-            "wallMs": 15.59305191040039
+            "wallMs": 25.49290657043457
         },
         {
             "type": "validation-plan",
             "label": "checkpoint-3",
             "workflow": "pinned",
-            "evidenceBaseRef": "bbd79649d2f565bdd70ba559304d5cc2ff1af4cd",
+            "evidenceBaseRef": "0405fdac40362972596f53006b36dd472634222d",
             "exitCode": 0,
             "selectedFiles": 6,
             "plannedTests": 52,
             "fullRun": true,
             "emptyReason": null,
-            "wallMs": 175.68087577819824
+            "wallMs": 200.22201538085938
         },
         {
             "type": "artifact-reuse",
             "label": "checkpoint-3",
             "workflow": "pinned",
-            "schema": "cdp_pfinal10_pinned_1",
+            "schema": "cdp_pfinal11_pinned_1",
             "fingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
-            "fingerprintWallMs": 0.9977817535400391,
+            "fingerprintWallMs": 0.9980201721191406,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -583,7 +619,7 @@
             "label": "checkpoint-3",
             "workflow": "pinned",
             "mode": "filter",
-            "artifactSchema": "cdp_pfinal10_pinned_1",
+            "artifactSchema": "cdp_pfinal11_pinned_1",
             "artifactFingerprintHash": "09a394822e62e894879f2570f9cc3d10c1ae82c6992e3dda01493bbe9f67745c",
             "artifactCanonicalSha256": "7ed3fb41ed7ab0023e4e0e31b6bdcbf5a238e3739acd91082feffcc4e51fd00f",
             "exitCode": 0,
@@ -591,14 +627,14 @@
             "passed": 52,
             "failed": 0,
             "errors": 0,
-            "wallMs": 380.5720806121826
+            "wallMs": 475.0540256500244
         },
         {
             "type": "evidence-base-advance",
             "label": "checkpoint-3",
             "workflow": "pinned",
-            "previousEvidenceBaseRef": "bbd79649d2f565bdd70ba559304d5cc2ff1af4cd",
-            "evidenceBaseRef": "e2d58ad05fa010a4b34b55ef3030dcebd51cbe3c"
+            "previousEvidenceBaseRef": "0405fdac40362972596f53006b36dd472634222d",
+            "evidenceBaseRef": "364636195496e729e041cc73558885b75b1172fd"
         },
         {
             "type": "synchronization",
@@ -606,21 +642,21 @@
             "workflow": "pinned",
             "clean": true,
             "conflictedFiles": [],
-            "wallMs": 19.8819637298584
+            "wallMs": 23.03004264831543
         },
         {
             "type": "artifact-construction",
             "label": "final-full-validation",
             "workflow": "pinned",
-            "schema": "cdp_pfinal10_pinned_2",
-            "wallMs": 716.832,
-            "processWallMs": 936.1789226531982,
-            "constructionCpuMs": 122.908,
+            "schema": "cdp_pfinal11_pinned_2",
+            "wallMs": 811.454,
+            "processWallMs": 1071.1228847503662,
+            "constructionCpuMs": 148.028,
             "seedSqlCount": 1682,
             "snapshotSqlCount": 27,
             "canonicalSha256": "c4fcb15ce3348a5b4ebd35f62a9d320076ce1af3e5ef28808b1d039c1ca87610",
             "fingerprintHash": "8be1bf975f2585748f361aafa8747f1c9e58cfce904364b932d5f371d6dde9b4",
-            "fingerprintWallMs": 1.0020732879638672,
+            "fingerprintWallMs": 1.2559890747070312,
             "fingerprintFiles": 11,
             "fingerprintBytes": 243126
         },
@@ -629,7 +665,7 @@
             "label": "final-full-validation",
             "workflow": "pinned",
             "mode": "full",
-            "artifactSchema": "cdp_pfinal10_pinned_2",
+            "artifactSchema": "cdp_pfinal11_pinned_2",
             "artifactFingerprintHash": "8be1bf975f2585748f361aafa8747f1c9e58cfce904364b932d5f371d6dde9b4",
             "artifactCanonicalSha256": "c4fcb15ce3348a5b4ebd35f62a9d320076ce1af3e5ef28808b1d039c1ca87610",
             "exitCode": 0,
@@ -637,7 +673,7 @@
             "passed": 52,
             "failed": 0,
             "errors": 0,
-            "wallMs": 404.70409393310547
+            "wallMs": 447.314977645874
         }
     ],
     "failures": [],
