@@ -83,6 +83,22 @@ function adminPdo(): PDO
     );
 }
 
+function normalizeAbsolutePath(string $path): string
+{
+    $parts = [];
+    foreach (explode('/', $path) as $part) {
+        if ($part === '' || $part === '.') {
+            continue;
+        }
+        if ($part === '..') {
+            array_pop($parts);
+            continue;
+        }
+        $parts[] = $part;
+    }
+    return '/' . implode('/', $parts);
+}
+
 function removeTree(string $path): void
 {
     if (!is_dir($path)) {
@@ -275,7 +291,8 @@ function postgresVersion(): string
     return (string) adminPdo()->query('SHOW server_version')->fetchColumn();
 }
 
-if (str_starts_with($out, $runtimeRoot . '/')) {
+$normalizedOut = normalizeAbsolutePath($out);
+if ($normalizedOut === $runtimeRoot || str_starts_with($normalizedOut, $runtimeRoot . '/')) {
     fwrite(STDERR, "The output artifact cannot live inside the disposable run directory\n");
     exit(2);
 }
