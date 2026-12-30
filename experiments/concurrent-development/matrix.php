@@ -948,7 +948,7 @@ function mxRunWorkflow(
             cdCheckoutNewBranch($tree, $taskState[$taskId]['branch'], $taskState[$taskId]['branch']);
             $checkpoint = $corpus['tasks'][$taskId]['checkpoints'][$index];
             mxApplyCheckpoint($tree, $checkpoint, $workflow, $taskId, $events, ['repetition' => $repetition]);
-            mxIntermediateValidation(
+            $validation = mxIntermediateValidation(
                 $tree,
                 $taskState[$taskId]['artifactState'],
                 $taskState[$taskId]['evidenceBaseRef'],
@@ -965,6 +965,11 @@ function mxRunWorkflow(
                     'repetition' => $repetition,
                 ],
             );
+            if (($validation['exitCode'] ?? 1) !== 0) {
+                throw new CdException(
+                    'Unexpected checkpoint validation failure in ' . $workflow . ' ' . $taskId . ' at ' . $checkpoint['id'],
+                );
+            }
         }
     };
 
