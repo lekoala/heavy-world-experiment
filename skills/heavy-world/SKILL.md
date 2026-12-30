@@ -1,6 +1,6 @@
 ---
 name: heavy-world
-description: Applies Heavy World evidence to audits of large PHP applications, PHPUnit feedback loops, Doctrine and SQL reads, PostgreSQL transaction boundaries, cache validity, persistent workers and input guarantees. Use when auditing or reviewing PHP applications in those areas.
+description: Applies Heavy World evidence to audits of large PHP applications, PHPUnit feedback loops, Doctrine and SQL reads, PostgreSQL transaction boundaries, cache and artifact validity, persistent workers and input guarantees. Use when auditing or reviewing PHP applications in those areas.
 ---
 
 # Heavy World for PHP applications
@@ -66,6 +66,23 @@ Build the reference data through real services on disposable PostgreSQL.
 Compare all mutable rows with a fresh build. If generated IDs matter, test
 the next values separately. With `CACHE 1`, Heavy World restored them using
 transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollback.
+
+## Reuse development artifacts across revisions
+
+- Treat the commit hash as a conservative fallback, not as proof that every
+  artifact is invalid. Write down the artifact's construction inputs: schema,
+  seed data, services used during construction, configuration and dependency
+  revisions.
+- Revalidate correctness independently of reuse. In Heavy World, a passing
+  order/cancellation scenario still ran on stale snapshots; canonical
+  comparison with a fresh service-built world was the freshness evidence.
+- Report correct reuse separately from stale reuse. Unconditional reuse was
+  the fastest policy and stale in 12 of 19 restorations; an incomplete scoped
+  fingerprint looked faster than the correct one only because it omitted a
+  data-affecting implementation input.
+- Prefer conservative reconstruction when validity cannot be established. Do
+  not let reuse of a database snapshot imply reuse of a test verdict, review
+  or prior agent investigation.
 
 ## Decide who owns atomicity
 
