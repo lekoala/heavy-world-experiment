@@ -1242,7 +1242,7 @@ function mxRunWorkflow(
             $events[$i]['repetition'] = $repetition;
         }
     }
-    return mxSummarize(
+    $summary = mxSummarize(
         $workflow,
         $repetition,
         array_slice($events, $workflowEventsStart),
@@ -1250,6 +1250,8 @@ function mxRunWorkflow(
         $wallMs,
         $taskState,
     );
+    $summary['finalIntegration']['treeHash'] = trim(cdGit($tree, ['rev-parse', $upstreamBranch . '^{tree}'])['stdout']);
+    return $summary;
 }
 
 $exitCode = 0;
@@ -1346,19 +1348,67 @@ try {
         if (!isset($workflowResults[$workflow])) {
             continue;
         }
-        $median = $workflowResults[$workflow]['median'];
-        if ((float) ($median['finalIntegration']['tasksAccepted'] ?? 0) !== 3.0) {
-            $failures[] = $workflow . ' did not accept all three tasks in median summaries';
+        foreach ($workflowResults[$workflow]['repetitionSummaries'] as $summary) {
+            $label = $workflow . ' repetition ' . (string) ($summary['repetition'] ?? '?');
+            if ((float) ($summary['finalIntegration']['tasksAccepted'] ?? 0) !== 3.0) {
+                $failures[] = $label . ' did not accept all three tasks';
+            }
+            if ((float) ($summary['verifiedFreshArtifactReuses'] ?? -1) !== (float) ($summary['artifactReuses'] ?? -2)) {
+                $failures[] = $label . ' has artifact reuse without completed independent freshness verification';
+            }
+            if ((float) ($summary['verifiedStaleArtifactReuses'] ?? 1) !== 0.0) {
+                $failures[] = $label . ' has verified stale artifact reuse';
+            }
+            if ((float) ($summary['candidateVerdictInvalidations'] ?? 0) < 1.0) {
+                $failures[] = $label . ' lacks the U09 candidate-verdict invalidation control';
+            }
         }
-        if ((float) ($median['verifiedFreshArtifactReuses'] ?? -1) !== (float) ($median['artifactReuses'] ?? -2)) {
-            $failures[] = $workflow . ' has artifact reuse without completed independent freshness verification';
+    }
+
+    $comparisonWorkflows = ['A', 'B', 'C', 'D'];
+    $finalTreeEquality = [
+        'workflows' => $comparisonWorkflows,
+        'repetitions' => [],
+        'complete' => true,
+        'allEqual' => true,
+    ];
+    for ($repetition = 1; $repetition <= $repetitions; $repetition++) {
+        $treeHashes = [];
+        $completeRepetition = true;
+        foreach ($comparisonWorkflows as $workflow) {
+            $treeHash = null;
+            foreach ($workflowResults[$workflow]['repetitionSummaries'] ?? [] as $summary) {
+                if (($summary['repetition'] ?? null) !== $repetition) {
+                    continue;
+                }
+                $candidate = $summary['finalIntegration']['treeHash'] ?? null;
+                if (is_string($candidate) && preg_match('/^[0-9a-f]{40}$/', $candidate) === 1) {
+                    $treeHash = $candidate;
+                }
+                break;
+            }
+            if ($treeHash === null) {
+                $completeRepetition = false;
+                break;
+            }
+            $treeHashes[$workflow] = $treeHash;
         }
-        if (($median['verifiedStaleArtifactReuses'] ?? 1) !== 0.0) {
-            $failures[] = $workflow . ' has verified stale artifact reuse';
+        $repetitionEqual = $completeRepetition && count(array_unique(array_values($treeHashes))) === 1;
+        $finalTreeEquality['repetitions'][] = [
+            'repetition' => $repetition,
+            'treeHashes' => $treeHashes,
+            'complete' => $completeRepetition,
+            'allEqual' => $repetitionEqual,
+        ];
+        if (!$completeRepetition) {
+            $finalTreeEquality['complete'] = false;
         }
-        if (($median['candidateVerdictInvalidations'] ?? 0) < 1.0) {
-            $failures[] = $workflow . ' lacks the U09 candidate-verdict invalidation control';
+        if (!$repetitionEqual) {
+            $finalTreeEquality['allEqual'] = false;
         }
+    }
+    if ($finalTreeEquality['complete'] && !$finalTreeEquality['allEqual']) {
+        $failures[] = 'final integration Git trees differ across valid workflows';
     }
     if (isset($workflowResults['D'], $workflowResults['Dx'])) {
         $dImmediate = false;
@@ -1409,6 +1459,7 @@ try {
             'finalIntegration' => 'exact-tree full validation of integration candidates; this guarantee is never reusable after upstream change',
         ],
         'workflows' => $workflowResults,
+        'finalTreeEquality' => $finalTreeEquality,
         'negativeControls' => [
             'unconditionalArtifactReuse' => $unconditionalArtifactControl,
             'candidateVerdictInvalidation' => 'U09 is injected immediately after the first successful integration-candidate validation and that verdict is rejected rather than reused',

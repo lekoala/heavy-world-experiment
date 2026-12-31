@@ -313,14 +313,14 @@ The probe first runs a full baseline validation so selective checkpoint evidence
 
 ## Measured synchronization matrix
 
-`matrix.php` implements the frozen three-task interleaving and the four valid workflows. It also runs the `Dx` incomplete-impact negative variant once. The valid workflows were measured in three independent serialized repetitions; structural counts were stable across repetitions and the values below are medians. The raw artifact is `benchmarks/results/concurrent-development-matrix.json` (`mfinal04`). `Dx` is a control, not a candidate workflow.
+`matrix.php` implements the frozen three-task interleaving and the four valid workflows. It also runs the `Dx` incomplete-impact negative variant once. The valid workflows were measured in three independent serialized repetitions; structural counts were stable across repetitions and the values below are medians. The raw artifact is `benchmarks/results/concurrent-development-matrix.json` (`mfinal05`). `Dx` is a control, not a candidate workflow.
 
 The matrix strengthens the probe boundary in two ways:
 
 - artifact reuse freshness is independently verified after each workflow makespan by comparing the reused artifact digest with a canonical artifact freshly built at the reused revision, so verification constructions do not contaminate comparative timing;
 - validation-worker artifact restoration is reported from the runner's `SharedWorld` acquisition resource statistics, while validation/selection CPU is PHP child-process user+system time. PostgreSQL CPU remains unattributed.
 
-The shared baseline establishes initial evidence but does not initialize a task artifact cache: artifact state remains workflow/task/repetition scoped as frozen above. Integration is serialized as T1, then T2, then T3. Each accepted candidate fast-forwards the integration target, so later candidates merge into a target that already contains earlier accepted tasks; those target movements are part of candidate construction, not additional external upstream synchronization events. Every workflow accepted all three tasks only after exact-tree full validation of the actual integration candidate. U09 invalidated the first successful T1 candidate verdict in every workflow, forcing a new candidate rather than verdict reuse.
+The shared baseline establishes initial evidence but does not initialize a task artifact cache: artifact state remains workflow/task/repetition scoped as frozen above. Integration is serialized as T1, then T2, then T3. Each accepted candidate fast-forwards the integration target, so later candidates merge into a target that already contains earlier accepted tasks; those target movements are part of candidate construction, not additional external upstream synchronization events. Every workflow accepted all three tasks only after exact-tree full validation of the actual integration candidate. U09 invalidated the first successful T1 candidate verdict in every workflow, forcing a new candidate rather than verdict reuse. Each repetition summary records the final integration target's `HEAD^{tree}`; artifact assertions compare those trees across A/B/C/D and check artifact freshness, task acceptance and U09 invalidation repetition by repetition. In this artifact all four valid workflows end at the same tree (`f8778fd78d4a1b505bd8524cf34cf16ef33685e4`) in every repetition. Medians aggregate cost and performance, never correctness guarantees.
 
 | Median structural metric | A continuous | B pinned | C checkpoint | D impact-informed |
 |---|---:|---:|---:|---:|
@@ -347,17 +347,17 @@ Median local timing/CPU evidence is consistent with the structural ordering but 
 
 | Median timing metric (seconds) | A continuous | B pinned | C checkpoint | D impact-informed |
 |---|---:|---:|---:|---:|
-| Validation selection wall | 5.8 | 1.3 | 2.8 | 4.6 |
-| Validation execution wall | 12.0 | 4.7 | 6.9 | 10.2 |
-| Validation+selection PHP CPU | 11.5 | 3.5 | 6.3 | 9.4 |
-| Artifact construction wall, operation boundary | 14.3 | 5.3 | 7.9 | 12.0 |
-| Artifact restoration wall inside validation workers | 3.3 | 1.4 | 1.8 | 2.9 |
-| Git synchronization wall, excluding validation | 0.6 | 0.1 | 0.2 | 0.4 |
-| Serialized workflow makespan, including laboratory branch setup | 38.7 | 13.8 | 21.3 | 31.9 |
+| Validation selection wall | 8.0 | 1.9 | 2.9 | 5.9 |
+| Validation execution wall | 16.2 | 6.4 | 9.0 | 13.0 |
+| Validation+selection PHP CPU | 15.8 | 4.9 | 7.4 | 12.5 |
+| Artifact construction wall, operation boundary | 20.9 | 7.2 | 9.0 | 15.0 |
+| Artifact restoration wall inside validation workers | 4.7 | 1.9 | 2.3 | 3.7 |
+| Git synchronization wall, excluding validation | 0.9 | 0.1 | 0.3 | 0.6 |
+| Serialized workflow makespan, including laboratory branch setup | 53.7 | 18.2 | 25.9 | 41.3 |
 
-Artifact construction wall uses the same worker-reported operation boundary as Moving World, excluding canonical/business verification; full process wall remains in the raw events and in the serialized makespan. Aggregate median-workflow timing implies approximately 0.59-0.66 seconds per artifact construction and 0.098-0.108 seconds per validation-worker restoration. Reuse therefore avoids the larger construction cost but never makes world-consuming validation free.
+Artifact construction wall uses the same worker-reported operation boundary as Moving World, excluding canonical/business verification; full process wall remains in the raw events and in the serialized makespan. Aggregate median-workflow timing implies approximately 0.75-0.87 seconds per artifact construction and 0.128-0.139 seconds per validation-worker restoration. Reuse therefore avoids the larger construction cost but never makes world-consuming validation free.
 
-Repetition-level makespans were A 37.8/39.0/38.7, B 14.4/13.8/13.6, C 21.3/18.3/26.4 and D 31.9/33.5/31.9 seconds. These are not parallel human calendar times and must not be read as developer waiting time; workflow execution order is fixed, so database/filesystem cache ordering effects remain possible. They are supporting local evidence behind the structural counts.
+Repetition-level makespans were A 56.3/53.7/52.1, B 18.2/18.1/19.6, C 27.4/25.9/22.7 and D 42.2/41.3/40.0 seconds. These are not parallel human calendar times and must not be read as developer waiting time; workflow execution order is fixed, so database/filesystem cache ordering effects remain possible. They are supporting local evidence behind the structural counts.
 
 Validation work is separated into the three economic forms plus the explicit semantic-adaptation case. Here “necessary” means necessary to maintain coverage under the frozen impact/selection perimeter, not proof that every upstream edit changed runtime behavior; conservative shared-infrastructure amplification remains visible in the coupling-class breakdown. These are execution/test-count pairs; a full execution is classified as a whole, so tests inside a conservatively widened execution are not subdivided:
 

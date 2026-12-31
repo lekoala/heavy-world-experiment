@@ -97,7 +97,7 @@ These counts demonstrate that the harness can discriminate repeated evidence-mai
 
 The full matrix applies all three task branches and upstream events U01-U09. Workflows A/B/C/D were repeated three times in a serialized disposable Git/PostgreSQL laboratory; structural counts were stable and the table reports medians. `Dx` is a single-run negative variant with an incomplete impact manifest, not a candidate workflow. Artifact reuse is verified independently after each workflow makespan against canonical truth freshly built at the reused revision, so verification cost does not contaminate comparative timing.
 
-Integration is serialized as T1, then T2, then T3; accepted candidates fast-forward the target for later candidates. Every workflow preserved the same integration rule: a candidate is accepted only after full validation of its exact tree. U09 invalidated the first successful T1 candidate verdict in every workflow and that verdict was not reused.
+Integration is serialized as T1, then T2, then T3; accepted candidates fast-forward the target for later candidates. Every workflow preserved the same integration rule: a candidate is accepted only after full validation of its exact tree. U09 invalidated the first successful T1 candidate verdict in every workflow and that verdict was not reused. The final integration target `HEAD^{tree}` was identical across A/B/C/D in every repetition (`f8778fd78d4a1b505bd8524cf34cf16ef33685e4`), strengthening the evidence that the compared policies accomplish the same final development work; artifact freshness, task acceptance and U09 invalidation are asserted repetition by repetition rather than through medians.
 
 | Median structural metric | A continuous | B pinned | C checkpoint | D impact-informed |
 |---|---:|---:|---:|---:|
@@ -116,7 +116,7 @@ Integration is serialized as T1, then T2, then T3; accepted candidates fast-forw
 
 Presentation-only validations that require no world resource do not prepare or restore the artifact; they explain the difference between validation executions and validation-worker restorations.
 
-Median local timing was directionally consistent but remains secondary environment-dependent evidence: serialized makespans were 38.7, 13.8, 21.3 and 31.9 seconds for A, B, C and D respectively. These are laboratory workflow makespans, not parallel human waiting time.
+Median local timing was directionally consistent but remains secondary environment-dependent evidence: serialized makespans were 53.7, 18.2, 25.9 and 41.3 seconds for A, B, C and D respectively. These are laboratory workflow makespans, not parallel human waiting time.
 
 The validation executions/tests separate the three forms of evidence work. “Necessary” is evidence-contract necessity under the frozen impact/selection perimeter, not proof that every upstream edit changed runtime behavior:
 

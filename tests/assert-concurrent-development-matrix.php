@@ -31,6 +31,9 @@ $number = static function (mixed $value): float {
 $metric = static function (array $workflow, string $key) use ($number): float {
     return $number($workflow['median'][$key] ?? null);
 };
+$summaryMetric = static function (array $summary, string $key) use ($number): float {
+    return $number($summary[$key] ?? null);
+};
 $category = static function (array $workflow, string $key): array {
     return is_array($workflow['median']['validationWorkByCategory'][$key] ?? null)
         ? $workflow['median']['validationWorkByCategory'][$key]
@@ -135,6 +138,57 @@ foreach ($expectedExecutionShape as $workflowName => $values) {
     $checkMetric($workflow, $workflowName, 'failedIntegrationCandidates', (float) $failedCandidates);
 }
 
+foreach (['A', 'B', 'C', 'D', 'Dx'] as $workflowName) {
+    $workflow = $matrix['workflows'][$workflowName] ?? [];
+    if (!is_array($workflow)) {
+        continue;
+    }
+    $summaries = is_array($workflow['repetitionSummaries'] ?? null) ? $workflow['repetitionSummaries'] : [];
+    $expectedSummaryCount = $workflowName === 'Dx' ? 1 : $expectedRepetitions;
+    $check(count($summaries) === $expectedSummaryCount, $workflowName . ' repetition summary count differs');
+    foreach ($summaries as $summary) {
+        if (!is_array($summary)) {
+            $failures[] = $workflowName . ' has a malformed repetition summary';
+            continue;
+        }
+        $label = $workflowName . ' repetition ' . (string) ($summary['repetition'] ?? '?');
+        $check($summaryMetric($summary, 'verifiedStaleArtifactReuses') === 0.0, $label . ' has a verified stale artifact reuse');
+        $check(
+            $summaryMetric($summary, 'verifiedFreshArtifactReuses') === $summaryMetric($summary, 'artifactReuses'),
+            $label . ' does not independently verify every artifact reuse as fresh',
+        );
+        $check($number($summary['finalIntegration']['tasksAccepted'] ?? null) === 3.0, $label . ' does not integrate all three tasks');
+        $check($summaryMetric($summary, 'candidateVerdictInvalidations') === 1.0, $label . ' lacks the U09 verdict invalidation');
+        $check($summaryMetric($summary, 'invalidatedFinalValidationExecutions') === 1.0, $label . ' lacks the invalidated final validation after U09');
+        $treeHash = $summary['finalIntegration']['treeHash'] ?? null;
+        $check(is_string($treeHash) && preg_match('/^[0-9a-f]{40}$/', $treeHash) === 1, $label . ' lacks a final integration tree hash');
+    }
+}
+
+for ($repetition = 1; $repetition <= $expectedRepetitions; $repetition++) {
+    $treeHashes = [];
+    foreach (['A', 'B', 'C', 'D'] as $workflowName) {
+        $workflow = $matrix['workflows'][$workflowName] ?? [];
+        if (!is_array($workflow)) {
+            continue;
+        }
+        foreach ((is_array($workflow['repetitionSummaries'] ?? null) ? $workflow['repetitionSummaries'] : []) as $summary) {
+            if (!is_array($summary) || (int) ($summary['repetition'] ?? 0) !== $repetition) {
+                continue;
+            }
+            $treeHash = $summary['finalIntegration']['treeHash'] ?? null;
+            if (is_string($treeHash)) {
+                $treeHashes[$workflowName] = $treeHash;
+            }
+        }
+    }
+    $check(count($treeHashes) === 4, 'final tree comparison lacks a valid workflow tree hash for repetition ' . $repetition);
+    $check(count(array_unique(array_values($treeHashes))) === 1, 'final integration Git trees differ across valid workflows for repetition ' . $repetition);
+}
+$finalTreeEquality = $matrix['finalTreeEquality'] ?? [];
+$check(($finalTreeEquality['complete'] ?? false) === true, 'matrix final tree comparison is incomplete');
+$check(($finalTreeEquality['allEqual'] ?? false) === true, 'matrix final tree comparison does not report equality');
+
 $workflowA = $matrix['workflows']['A'] ?? [];
 $workflowB = $matrix['workflows']['B'] ?? [];
 $workflowC = $matrix['workflows']['C'] ?? [];
@@ -196,6 +250,7 @@ $missingMeasuredCpu = false;
 $nonPositiveMeasuredCpu = false;
 $missingConstructionBoundary = false;
 $missingCanonicalTruthDigest = false;
+$unverifiedOrStaleArtifactReuse = false;
 $missingRepetition = false;
 $failedValidationWithoutCpu = false;
 $passingSharedBaselines = 0;
@@ -226,6 +281,9 @@ foreach ($matrixEvents as $event) {
     }
     if (($event['type'] ?? null) === 'artifact-construction' && (!is_numeric($event['wallMs'] ?? null) || !is_numeric($event['processWallMs'] ?? null))) {
         $missingConstructionBoundary = true;
+    }
+    if (($event['type'] ?? null) === 'artifact-reuse' && in_array($event['workflow'] ?? null, ['A', 'B', 'C', 'D', 'Dx'], true) && (($event['freshnessVerified'] ?? false) !== true || ($event['fresh'] ?? false) !== true)) {
+        $unverifiedOrStaleArtifactReuse = true;
     }
     if (($event['type'] ?? null) === 'artifact-reuse' && ($event['freshnessVerified'] ?? false) === true && !is_string($event['canonicalTruthSha256'] ?? null)) {
         $missingCanonicalTruthDigest = true;
@@ -258,6 +316,7 @@ $check(!$artifactDemandMismatch, 'a validation without world-artifact demand sti
 $check(!$missingMeasuredCpu, 'a validation plan or execution lacks child-process CPU measurement');
 $check(!$nonPositiveMeasuredCpu, 'a validation plan or execution has non-positive child-process CPU measurement');
 $check(!$missingConstructionBoundary, 'an artifact construction lacks operation/process timing boundaries');
+$check(!$unverifiedOrStaleArtifactReuse, 'an artifact reuse is unverified or stale');
 $check(!$missingCanonicalTruthDigest, 'a verified artifact reuse lacks its exact-revision canonical-truth digest');
 $check(!$missingRepetition, 'a workflow event lacks repetition provenance');
 $check(!$failedValidationWithoutCpu, 'a failed validation has no measured CPU cost');

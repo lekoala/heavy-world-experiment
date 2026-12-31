@@ -552,6 +552,7 @@ The real-workload evidence also preserves the reverse trade-off. Bootgly 4w+PDO 
 - upstream freshness, textual merge compatibility, semantic compatibility, artifact freshness and verdict validity reported separately;
 - a verdict for an earlier candidate rejected after a post-validation upstream change;
 - correct artifact reuse verified against fresh canonical truth rather than smoke success;
+- final integration Git trees compared across workflows, with correctness guarantees enforced per repetition rather than hidden in medians;
 - evidence-maintenance economics never presented as development-rework economics.
 
 **Evidence:** [concurrent development](concurrent-development.md), [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrent-development/README.md).

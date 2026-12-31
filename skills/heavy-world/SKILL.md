@@ -101,11 +101,14 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
   evidence through an explicit evidence base rather than equating it with the
   workspace Git state: advance it only after successful scoped validation or an
   explicit empty-perimeter reuse decision, never after failure, and keep final
-  integration verdicts exact-tree. In Heavy World's P4a matrix pinned development
-  minimized repeated validation/artifact work but detected semantic incompatibility
-  only at integration; impact-informed synchronization preserved early detection
-  with less unrelated work than continuous synchronization. Do not turn this into
-  a workflow or validation-cache recommendation without development-rework evidence.
+  integration verdicts exact-tree. Compare final integration Git trees across
+  compared workflows, or document intentional differences, and enforce correctness
+  guarantees repetition by repetition rather than through medians. In Heavy
+  World's P4a matrix pinned development minimized repeated validation/artifact
+  work but detected semantic incompatibility only at integration; impact-informed
+  synchronization preserved early detection with less unrelated work than
+  continuous synchronization. Do not turn this into a workflow or validation-cache
+  recommendation without development-rework evidence.
 
 ## Decide who owns atomicity
 
