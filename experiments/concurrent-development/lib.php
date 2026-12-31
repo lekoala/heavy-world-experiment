@@ -8,14 +8,42 @@ final class CdException extends RuntimeException
 {
 }
 
-/** @param list<string> $command @return array{exitCode:int,stdout:string,stderr:string,wallMs:float} */
-function cdRun(array $command, string $cwd, array $env = []): array
+function cdChildCpuMs(): float
+{
+    if (!function_exists('getrusage')) {
+        throw new CdException('child-process CPU measurement requires getrusage or /usr/bin/time');
+    }
+    $usage = getrusage(1);
+    if (!is_array($usage)) {
+        throw new CdException('child-process CPU measurement is unavailable');
+    }
+    $userSeconds = (float) ($usage['ru_utime.tv_sec'] ?? 0) + ((float) ($usage['ru_utime.tv_usec'] ?? 0) / 1000000);
+    $systemSeconds = (float) ($usage['ru_stime.tv_sec'] ?? 0) + ((float) ($usage['ru_stime.tv_usec'] ?? 0) / 1000000);
+    return ($userSeconds + $systemSeconds) * 1000;
+}
+
+/** @param list<string> $command @return array{exitCode:int,stdout:string,stderr:string,wallMs:float,cpuMs:float} */
+function cdRun(array $command, string $cwd, array $env = [], bool $measureCpu = false): array
 {
     $started = microtime(true);
     $pipes = [];
     $inheritedEnv = getenv();
     $processEnv = array_merge(is_array($inheritedEnv) ? $inheritedEnv : [], $env);
-    $process = proc_open($command, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, $processEnv);
+    $cpuFile = null;
+    $childCpuStartMs = null;
+    $timedCommand = $command;
+    if ($measureCpu) {
+        if (is_file('/usr/bin/time')) {
+            $cpuFile = tempnam(sys_get_temp_dir(), 'cd-cpu-');
+            if ($cpuFile === false) {
+                throw new CdException('cannot allocate child-process CPU measurement output');
+            }
+            $timedCommand = array_merge(['/usr/bin/time', '-f', '%U %S', '-o', $cpuFile], $command);
+        } else {
+            $childCpuStartMs = cdChildCpuMs();
+        }
+    }
+    $process = proc_open($timedCommand, [1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes, $cwd, $processEnv);
     if (!is_resource($process)) {
         throw new CdException('Cannot start process: ' . implode(' ', $command));
     }
@@ -24,11 +52,28 @@ function cdRun(array $command, string $cwd, array $env = []): array
     fclose($pipes[1]);
     fclose($pipes[2]);
     $exitCode = proc_close($process);
+    $cpuMs = 0.0;
+    if ($measureCpu && is_string($cpuFile)) {
+        $cpuOutput = is_file($cpuFile) ? trim((string) file_get_contents($cpuFile)) : '';
+        if (is_file($cpuFile)) {
+            unlink($cpuFile);
+        }
+        $lines = array_values(array_filter(array_map('trim', explode("\n", $cpuOutput))));
+        $measurement = $lines === [] ? '' : (string) end($lines);
+        $parts = preg_split('/\s+/', $measurement);
+        if (!is_array($parts) || count($parts) < 2 || !is_numeric($parts[0]) || !is_numeric($parts[1])) {
+            throw new CdException('child-process CPU measurement is missing or malformed');
+        }
+        $cpuMs = ((float) $parts[0] + (float) $parts[1]) * 1000;
+    } elseif ($measureCpu && $childCpuStartMs !== null) {
+        $cpuMs = cdChildCpuMs() - $childCpuStartMs;
+    }
     return [
         'exitCode' => $exitCode,
         'stdout' => is_string($stdout) ? $stdout : '',
         'stderr' => is_string($stderr) ? $stderr : '',
         'wallMs' => (microtime(true) - $started) * 1000,
+        'cpuMs' => max(0.0, $cpuMs),
     ];
 }
 
@@ -243,7 +288,7 @@ function cdBuildArtifact(string $tree, string $schema, string $runtime, string $
     return ['schema' => $schema, 'wallMs' => $result['wallMs'], 'result' => is_array($worker) ? $worker : []];
 }
 
-/** @return array{exitCode:int,wallMs:float,selectedFiles:int,plannedTests:int,fullRun:bool,emptyReason:?string,output:string,report:array<string,mixed>} */
+/** @return array{exitCode:int,wallMs:float,cpuMs:float,selectedFiles:int,plannedTests:int,fullRun:bool,emptyReason:?string,output:string,report:array<string,mixed>} */
 function cdPlan(string $tree, string $changedRef, string $jsonPath): array
 {
     $result = cdRun([
@@ -254,7 +299,7 @@ function cdPlan(string $tree, string $changedRef, string $jsonPath): array
         '--tests=tests/Integration',
         '--changed=' . $changedRef,
         '--json=' . $jsonPath,
-    ], $tree);
+    ], $tree, [], true);
     $report = [];
     if (is_file($jsonPath)) {
         $decoded = json_decode((string) file_get_contents($jsonPath), true);
@@ -267,6 +312,7 @@ function cdPlan(string $tree, string $changedRef, string $jsonPath): array
     return [
         'exitCode' => $result['exitCode'],
         'wallMs' => $result['wallMs'],
+        'cpuMs' => $result['cpuMs'],
         'selectedFiles' => count(is_array($selection['files'] ?? null) ? $selection['files'] : []),
         'plannedTests' => count($tests),
         'fullRun' => (bool) ($selection['fullRun'] ?? false),
@@ -276,7 +322,7 @@ function cdPlan(string $tree, string $changedRef, string $jsonPath): array
     ];
 }
 
-/** @return array{exitCode:int,wallMs:float,tests:int,passed:int,failed:int,errors:int,output:string,report:array<string,mixed>} */
+/** @return array{exitCode:int,wallMs:float,cpuMs:float,tests:int,passed:int,failed:int,errors:int,artifactRestorations:int,artifactRestorationWallMs:float,output:string,report:array<string,mixed>} */
 function cdValidate(string $tree, string $mode, ?string $changedRef, ?string $artifactSchema, string $jsonPath, array $filterFiles = []): array
 {
     $command = [
@@ -308,7 +354,7 @@ function cdValidate(string $tree, string $mode, ?string $changedRef, ?string $ar
     if ($artifactSchema !== null) {
         $env['HEAVY_WORLD_REFERENCE_ARTIFACT_SCHEMA'] = $artifactSchema;
     }
-    $result = cdRun($command, $tree, $env);
+    $result = cdRun($command, $tree, $env, true);
     $report = [];
     if (is_file($jsonPath)) {
         $decoded = json_decode((string) file_get_contents($jsonPath), true);
@@ -317,6 +363,8 @@ function cdValidate(string $tree, string $mode, ?string $changedRef, ?string $ar
         }
     }
     $summary = is_array($report['totals'] ?? null) ? $report['totals'] : [];
+    $resourceStats = is_array($report['resourceStats'] ?? null) ? $report['resourceStats'] : [];
+    $sharedWorldStats = is_array($resourceStats['HeavyWorld\\Infra\\SharedWorld'] ?? null) ? $resourceStats['HeavyWorld\\Infra\\SharedWorld'] : [];
     $failedTests = [];
     foreach ((is_array($report['tests'] ?? null) ? $report['tests'] : []) as $test) {
         if (in_array($test['status'] ?? null, ['failed', 'error'], true) && is_string($test['id'] ?? null)) {
@@ -326,11 +374,14 @@ function cdValidate(string $tree, string $mode, ?string $changedRef, ?string $ar
     return [
         'exitCode' => $result['exitCode'],
         'wallMs' => $result['wallMs'],
+        'cpuMs' => $result['cpuMs'],
         'tests' => (int) ($summary['expected'] ?? 0),
         'passed' => (int) ($summary['passed'] ?? 0),
         'failed' => (int) ($summary['failed'] ?? 0),
         'errors' => (int) ($summary['error'] ?? 0),
         'failedTests' => $failedTests,
+        'artifactRestorations' => (int) ($sharedWorldStats['acquisitions'] ?? 0),
+        'artifactRestorationWallMs' => (float) ($sharedWorldStats['acquisitionMs'] ?? 0.0),
         'output' => $result['stdout'] . $result['stderr'],
         'report' => $report,
     ];
@@ -407,6 +458,9 @@ function cdMeta(string $root, string $corpusPath): array
         'postgresql' => $postgres,
         'dependencies' => $dependencies,
         'corpusSha256' => hash_file('sha256', $corpusPath),
+        'workerCount' => 1,
+        'profile' => 'small',
+        'testSuite' => 'tests/Integration',
     ];
 }
 

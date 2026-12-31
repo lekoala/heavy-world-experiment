@@ -1,12 +1,12 @@
-# Concurrent development economics — P4a preparation and probe
+# Concurrent development economics — P4a evidence-maintenance matrix
 
-Status: **P4a corpus, artifact-validation adapter, independent qualification and one small mechanics probe are implemented**. The full A/B/C/D matrix has not been run. The probe is a single serialized harness-mechanics run, not a median and not a workflow recommendation. P3 architectural granularity remains deliberately deferred.
+Status: **P4a corpus, artifact-validation adapter, independent qualification, small mechanics probe and full A/B/C/D synchronization matrix are implemented and measured**. The matrix uses three independent repetitions for the valid workflows and preserves the negative controls. It measures evidence maintenance only: it is not a P4b development-rework measurement and not a workflow recommendation. P3 architectural granularity remains deliberately deferred.
 
 ## P4a/P4b separation
 
 | Experiment | Object | Method | Status |
 |---|---|---|---|
-| P4a — evidence maintenance | Cost of preserving correctness evidence: validation, artifact preparation, synchronization and exact-tree verdict invalidation | Deterministic mechanical corpus in this directory | Corpus implemented and qualified; small probe executed |
+| P4a — evidence maintenance | Cost of preserving correctness evidence: validation, artifact preparation, synchronization and exact-tree verdict invalidation | Deterministic mechanical corpus in this directory | Corpus qualified; probe and full synchronization matrix executed |
 | P4b — development rework | Cost of continuing development on obsolete assumptions, including whether earlier resynchronization reduces later rework | Scenarios whose continuation depends on what the developer/agent discovered before upstream change | Not implemented; requires separate investigation |
 
 P4a can answer how much validation, preparation and synchronization must be repeated while preserving the same final guarantee. It cannot answer the economically distinct P4b question: mechanical checkpoint application does not model cognitive reconstruction, changing implementation decisions, agent context loss or token cost. P4b is likely the more agent-relevant question, but it is deliberately not forced into the present protocol.
@@ -53,7 +53,7 @@ The original integration suite did **not** consume the Moving World artifact: `t
 3. instead of seeding, copy mutable rows and logical next sequence positions from the artifact's committed reference tables into that worker schema;
 4. run the unchanged per-test savepoint isolation contract and roll the worker transaction back at release.
 
-The artifact schema itself is read-only for validation workers. Artifact construction happens when the scoped fingerprint changes; restoration into each validation worker is measured as validation preparation. `tests/assert-reference-artifact-adapter.php` verifies copied rows, logical next sequence positions and one service-level order/cancel scenario inside the restored worker world. Restoration uses explicit target/source column intersections, so additive schema evolution remains operationally restorable while fingerprint/canonical evidence — not mere insertion success — decides correctness. Without this adapter, artifact reuse would be an unused side measurement and the economics would be artificial.
+The artifact schema itself is read-only for validation workers. Artifact construction happens when the scoped fingerprint changes and the planned validation scope actually requires a world resource; a presentation-only selective validation does not prepare the database artifact. Restoration into each validation worker is measured as validation preparation. `tests/assert-reference-artifact-adapter.php` verifies copied rows, logical next sequence positions and one service-level order/cancel scenario inside the restored worker world. Restoration uses explicit target/source column intersections, so additive schema evolution remains operationally restorable while fingerprint/canonical evidence — not mere insertion success — decides correctness. Without this adapter, artifact reuse would be an unused side measurement and the economics would be artificial.
 
 The other hard part is discriminating synchronization frequency from validation policy, artifact reuse, coupling and conflict-resolution cost. A small qualification probe is therefore mandatory before measurement. If the matrix below cannot be qualified as written, or if the artifact-validation adapter cannot preserve isolation, the full implementation should not proceed with a non-discriminating corpus.
 
@@ -311,13 +311,121 @@ The single mechanics probe used the reduced upstream subset U01/U04/U09 and T3 o
 
 The probe first runs a full baseline validation so selective checkpoint evidence extends a verified base rather than an assumed one; this baseline is shared workflow input and is excluded from the comparative counts. It then computes a plan first; a non-empty plan is executed through an exact file-scope filter rather than recomputing changed-file selection inside the runner, while an empty plan is an explicit reuse decision with no runner execution. Runner-invocation mode is reported separately from executed validation scope because selective invocations can select the full 52-test suite: that happened twice in continuous and once in pinned before the final full validation. Artifact freshness is not independently verified in this probe: reuse is accepted by the correct Moving World scoped fingerprint, but no fresh canonical ground truth is built for reused artifacts, so a zero numeric stale-reuse count would be a placeholder, not evidence. These counts show only that the harness discriminates evidence-maintenance work in the intended direction for this reduced slice. They are not a conclusion that pinned development is economically better: the probe has no conflicts in T3, no dependent continuation rework, no repetitions and no median. Wall timings are in the raw JSON as local supporting evidence only.
 
+## Measured synchronization matrix
+
+`matrix.php` implements the frozen three-task interleaving and the four valid workflows. It also runs the `Dx` incomplete-impact negative variant once. The valid workflows were measured in three independent serialized repetitions; structural counts were stable across repetitions and the values below are medians. The raw artifact is `benchmarks/results/concurrent-development-matrix.json` (`mfinal05`). `Dx` is a control, not a candidate workflow.
+
+The matrix strengthens the probe boundary in two ways:
+
+- artifact reuse freshness is independently verified after each workflow makespan by comparing the reused artifact digest with a canonical artifact freshly built at the reused revision, so verification constructions do not contaminate comparative timing;
+- validation-worker artifact restoration is reported from the runner's `SharedWorld` acquisition resource statistics, while validation/selection CPU is PHP child-process user+system time. PostgreSQL CPU remains unattributed.
+
+The shared baseline establishes initial evidence but does not initialize a task artifact cache: artifact state remains workflow/task/repetition scoped as frozen above. Integration is serialized as T1, then T2, then T3. Each accepted candidate fast-forwards the integration target, so later candidates merge into a target that already contains earlier accepted tasks; those target movements are part of candidate construction, not additional external upstream synchronization events. Every workflow accepted all three tasks only after exact-tree full validation of the actual integration candidate. U09 invalidated the first successful T1 candidate verdict in every workflow, forcing a new candidate rather than verdict reuse. Each repetition summary records the final integration target's `HEAD^{tree}`; artifact assertions compare those trees across A/B/C/D and check artifact freshness, task acceptance and U09 invalidation repetition by repetition. In this artifact all four valid workflows end at the same tree (`f8778fd78d4a1b505bd8524cf34cf16ef33685e4`) in every repetition. Medians aggregate cost and performance, never correctness guarantees.
+
+| Median structural metric | A continuous | B pinned | C checkpoint | D impact-informed |
+|---|---:|---:|---:|---:|
+| Development synchronizations | 27 | 0 | 6 | 19 |
+| Integration-candidate merges | 4 | 4 | 4 | 4 |
+| Textual conflicts / resolution applications | 1 / 1 | 2 / 2 | 1 / 1 | 1 / 1 |
+| Selection computations | 37 | 9 | 15 | 29 |
+| Validation runner executions | 37 | 14 | 20 | 32 |
+| Selective / full runner invocations | 33 / 4 | 9 / 5 | 15 / 5 | 28 / 4 |
+| Subset / full-suite executed validation scope | 20 / 17 | 5 / 9 | 8 / 12 | 15 / 17 |
+| Empty-plan evidence reuse decisions | 4 | 0 | 0 | 1 |
+| Executed tests | 1,323 | 596 | 760 | 1,225 |
+| Artifact constructions | 24 | 9 | 12 | 20 |
+| Artifact reuses | 10 | 5 | 5 | 9 |
+| Artifact restorations into validation workers | 34 | 14 | 17 | 29 |
+| Verified stale artifact reuses | 0 | 0 | 0 | 0 |
+| Invalidated final-candidate validations after U09 | 1 | 1 | 1 | 1 |
+| Failed integration candidates | 0 | 1 | 1 | 0 |
+| T2 semantic adaptation trigger | U06 during development | integration candidate | integration candidate | U06 during development |
+
+Three presentation-only validation executions in A, C and D require no world resource. The matrix does not prepare or restore the artifact for those validations; this is why validation executions exceed artifact restorations in those workflows. B has no such intermediate presentation-only validation.
+
+Median local timing/CPU evidence is consistent with the structural ordering but remains environment-dependent. Times are seconds in the serialized laboratory makespan; validation+selection CPU is PHP child-process user+system time and excludes PostgreSQL CPU:
+
+| Median timing metric (seconds) | A continuous | B pinned | C checkpoint | D impact-informed |
+|---|---:|---:|---:|---:|
+| Validation selection wall | 8.0 | 1.9 | 2.9 | 5.9 |
+| Validation execution wall | 16.2 | 6.4 | 9.0 | 13.0 |
+| Validation+selection PHP CPU | 15.8 | 4.9 | 7.4 | 12.5 |
+| Artifact construction wall, operation boundary | 20.9 | 7.2 | 9.0 | 15.0 |
+| Artifact restoration wall inside validation workers | 4.7 | 1.9 | 2.3 | 3.7 |
+| Git synchronization wall, excluding validation | 0.9 | 0.1 | 0.3 | 0.6 |
+| Serialized workflow makespan, including laboratory branch setup | 53.7 | 18.2 | 25.9 | 41.3 |
+
+Artifact construction wall uses the same worker-reported operation boundary as Moving World, excluding canonical/business verification; full process wall remains in the raw events and in the serialized makespan. Aggregate median-workflow timing implies approximately 0.75-0.87 seconds per artifact construction and 0.128-0.139 seconds per validation-worker restoration. Reuse therefore avoids the larger construction cost but never makes world-consuming validation free.
+
+Repetition-level makespans were A 56.3/53.7/52.1, B 18.2/18.1/19.6, C 27.4/25.9/22.7 and D 42.2/41.3/40.0 seconds. These are not parallel human calendar times and must not be read as developer waiting time; workflow execution order is fixed, so database/filesystem cache ordering effects remain possible. They are supporting local evidence behind the structural counts.
+
+Validation work is separated into the three economic forms plus the explicit semantic-adaptation case. Here “necessary” means necessary to maintain coverage under the frozen impact/selection perimeter, not proof that every upstream edit changed runtime behavior; conservative shared-infrastructure amplification remains visible in the coupling-class breakdown. These are execution/test-count pairs; a full execution is classified as a whole, so tests inside a conservatively widened execution are not subdivided:
+
+| Validation work classification | A continuous | B pinned | C checkpoint | D impact-informed |
+|---|---:|---:|---:|---:|
+| Necessary task-checkpoint evidence | 9 / 325 | 9 / 322 | 9 / 325 | 9 / 325 |
+| Necessary declared-impact synchronization evidence | 13 / 597 | 0 / 0 | 3 / 158 | 13 / 597 |
+| Necessary intermediate semantic-adaptation validation | 1 / 29 | 0 / 0 | 0 / 0 | 1 / 29 |
+| Potentially redundant unrelated synchronization evidence | 10 / 153 | 0 / 0 | 3 / 3 | 5 / 55 |
+| Exact-tree final integration guarantee | 4 / 219 | 5 / 274 | 5 / 274 | 4 / 219 |
+
+B and C have no separate intermediate adaptation validation because the U06+T2 semantic incompatibility is discovered on the integration candidate; the failed candidate validation and the post-adaptation full revalidation remain inside the final-integration category. In that integration-time path the frozen mechanical adaptation is applied directly to the candidate before revalidation; branch redesign and dependent rework are P4b concerns and are not measured. A and D discover the same incompatibility at U06 during development and therefore enter integration with the frozen adaptation already applied.
+
+### Coupling-class breakdown
+
+The raw artifact also reports validation executions and executed tests attributed to upstream coupling classes. This table is intentionally **non-additive**: when a checkpoint synchronization batches several upstream events, the same validation execution is attributed to each class in that batch because the execution is evidence for the combined delta.
+
+| Upstream coupling class | A executions / tests | B | C | D |
+|---|---:|---:|---:|---:|
+| unrelated documentation | 0 / 0 | 0 / 0 | 3 / 3 | 3 / 3 |
+| unrelated presentation | 3 / 3 | 0 / 0 | 3 / 3 | 3 / 3 |
+| independent domain change | 3 / 42 | 0 / 0 | 3 / 158 | 3 / 158 |
+| artifact data input | 3 / 158 | 0 / 0 | 3 / 158 | 3 / 158 |
+| textual conflict | 2 / 52 | 0 / 0 | 3 / 158 | 2 / 52 |
+| semantic conflict without textual overlap | 4 / 114 | 0 / 0 | 0 / 0 | 4 / 140 |
+| shared infrastructure | 3 / 161 | 0 / 0 | 0 / 0 | 3 / 161 |
+| artifact schema shape | 3 / 164 | 0 / 0 | 0 / 0 | 3 / 164 |
+| post-validation candidate invalidation | 3 / 85 | 0 / 0 | 0 / 0 | 2 / 57 |
+
+The zeros for B are structural, not evidence of absence of impact: pinned development performs no upstream synchronization validation before integration, so there is no intermediate synchronization evidence to attribute by upstream class. Final exact-tree validation is reported separately above.
+
+### Economic reading inside the P4a perimeter
+
+The measured matrix does not produce a simple “sync more” or “sync less” winner:
+
+- **B minimizes repeated evidence-maintenance work** — 14 validation executions, 596 executed tests and 9 artifact constructions — but it detects the clean U06+T2 semantic incompatibility only on the integration candidate, pays one failed candidate plus a full post-adaptation revalidation, and reapplies the frozen T1 textual resolution twice because the first accepted-looking candidate is invalidated by U09.
+- **C reduces repetition relative to A** but still detects the semantic incompatibility only at integration in this schedule: its checkpoints occur before U06. Its possible advantage is lower divergence before integration, which is precisely the P4b development-rework variable not measured here.
+- **D preserves the same early U06 semantic detection as A while avoiding part of the unrelated synchronization work**. Compared with A it saves 5 validation executions, 98 executed tests and 4 artifact constructions in the median matrix. The saving is modest because this deliberately adversarial corpus is highly coupled: artifact-input, schema and shared-infrastructure changes intersect most task manifests.
+- **Artifact reuse saves construction, not validation-worker restoration**. Every world-consuming validation still restores the reference rows once in its worker: 34, 14, 17 and 29 restorations for A/B/C/D respectively.
+- **A is the most expensive evidence-maintenance policy** in structural work: 37 validation executions, 1,323 executed tests and 24 artifact constructions. Continuous synchronization does not make validation free merely because selection is competent; empty-plan reuse produces only four no-runner reuse decisions.
+- **Dx shows why the D saving is conditional**. Omitting the T2→Inventory dependency delays semantic adaptation from U06 to U07 in this corpus. The delay is short only because U07 is a shared-infrastructure event that forces a relevant synchronization; without such an event the same miss would surface at integration.
+
+A defensible P4a break-even statement is therefore conditional rather than a workflow ranking: early impact-informed synchronization is economically justified only when the cost of late discovery and dependent rework exceeds its extra evidence-maintenance cost. This matrix measures the latter and the detection point; it does not measure the former. In particular, the D-versus-B difference is 18 extra validation executions, 629 extra executed tests and 11 extra artifact constructions in exchange for U06 development-time detection rather than integration-time detection. Whether that trade is profitable is a P4b question.
+
+### Evidence-base result
+
+The experiment required an evidence base distinct from the workspace Git state: intermediate evidence advances only after a successful selective validation or an explicit empty-plan reuse, failed verdicts never advance it, and final integration verdicts remain exact-tree evidence. This contract was sufficient to classify necessary, potentially redundant and final validation work without hiding runner executions.
+
+That is a tooling lesson about measurement and evidence accounting, not yet a product recommendation for `kaly-tests`: the matrix demonstrates why portable validation evidence must record its own perimeter independently of the current working-tree state, but it does not prove that a general validation cache should be reintroduced into the runner. That decision still requires evidence about dependent development rework and real application usage.
+
+### Matrix negative controls
+
+The matrix artifact preserves the required controls:
+
+1. unconditional reuse of one base artifact is independently stale after U04, U08 and U09, while the narrow service-level order smoke test still passes in all three cases;
+2. the clean U06+T2 merge fails before adaptation and passes after the frozen adaptation, either during development or at integration depending on the workflow;
+3. U09 invalidates the first successful candidate verdict in every workflow and the verdict is not reused;
+4. `Dx` delays the T2 semantic adaptation relative to D because its impact manifest is incomplete;
+5. every integration acceptance is checked against the exact tree head validated immediately before acceptance.
+
+
 ## Proposed implementation sequence
 
 1. ~~Implement the corpus and independent qualifier first.~~ Done in this increment.
 2. ~~Verify the discrimination matrix above, including textual/semantic separation, exact-edit applicability on every workflow path and the post-validation U09 case.~~ Done; see the qualification artifact.
 3. ~~Freeze exact edits, checkpoint positions, impact manifests, validation commands, artifact-validation adapter behavior, resolution edits and metric definitions in the committed corpus.~~ Done for the probe corpus; any future matrix expansion is a new protocol revision.
 4. ~~Run a small probe of one task and two workflows, labelled as a probe, only to validate harness mechanics.~~ Done; see the probe artifact.
-5. Implement the four valid workflows and negative controls. **Not done.**
-6. Measure at least three independent repetitions, publish raw artifacts and report results by coupling class before aggregate economics. **Not done.**
+5. ~~Implement the four valid workflows and negative controls.~~ Done in `matrix.php`.
+6. ~~Measure at least three independent repetitions, publish raw artifacts and report results by coupling class before aggregate economics.~~ Done for A/B/C/D in `benchmarks/results/concurrent-development-matrix.json`; `Dx` is a single-run negative variant. Validation-policy and artifact-policy sensitivity matrices remain future work.
 
 The go/no-go criterion is explicit: proceed to measurement only if the corpus discriminates synchronization timing, textual compatibility, semantic compatibility, artifact freshness and verdict validity independently, and only if the artifact-validation adapter preserves the existing isolation contract. Otherwise redesign the corpus rather than produce an expensive but obvious result.

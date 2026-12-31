@@ -66,6 +66,10 @@ __pycache__/
 /experiments/tpl-transfer/sources/
 /benchmarks/results/ci-tpl-transfer-cost.json
 
+/benchmarks/results/ci-concurrent-development-qualification.json
+/benchmarks/results/ci-concurrent-development-probe.json
+/benchmarks/results/ci-concurrent-development-matrix.json
+
 # validation economics measurement artifacts (regenerate, do not edit)
 experiments/validation-economics/results/
 

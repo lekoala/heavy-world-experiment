@@ -44,6 +44,9 @@ foreach (['qualification' => $qualification, 'probe' => $probe] as $artifactName
     $check(is_string($artifact['meta']['postgresql'] ?? null), $artifactName . ' artifact lacks pinned PostgreSQL metadata');
     $check(is_string($artifact['meta']['dependencies']['lekoala/kaly-tests'] ?? null), $artifactName . ' artifact lacks pinned kaly-tests metadata');
     $check(is_string($artifact['meta']['corpusSha256'] ?? null), $artifactName . ' artifact lacks corpus hash metadata');
+    $check(($artifact['meta']['workerCount'] ?? null) === 1, $artifactName . ' artifact lacks pinned worker-count metadata');
+    $check(($artifact['meta']['profile'] ?? null) === 'small', $artifactName . ' artifact lacks pinned profile metadata');
+    $check(($artifact['meta']['testSuite'] ?? null) === 'tests/Integration', $artifactName . ' artifact lacks pinned test-suite metadata');
 }
 $check(($qualification['meta']['corpusSha256'] ?? null) === ($probe['meta']['corpusSha256'] ?? 'mismatch'), 'qualification and probe artifacts use different corpus revisions');
 

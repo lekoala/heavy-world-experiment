@@ -522,6 +522,41 @@ The real-workload evidence also preserves the reverse trade-off. Bootgly 4w+PDO 
 
 **Evidence:** [Moving World](moving-world.md), [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/moving-world/README.md).
 
+### 6.11 Concurrent evidence maintenance
+
+**Symptoms**
+
+- every upstream commit causes every active branch to revalidate everything;
+- a branch stays pinned for a long time and integration discovers semantic incompatibility late;
+- a clean merge is treated as behavioral evidence;
+- a verdict for an earlier integration candidate is reused after the target moves;
+- artifact freshness, repository freshness and verdict freshness are collapsed into one Git revision check.
+
+**Measure first**
+
+- synchronization count separately from validation executions and executed tests;
+- necessary validation, potentially redundant validation of already covered state, and exact-tree final integration validation;
+- artifact constructions, reuses and validation-worker restorations, with independent freshness verification outside the measured schedule;
+- textual conflicts and resolution reapplications separately from semantic incompatibility detection;
+- where each semantic defect is first discovered: during development, at a checkpoint or on the integration candidate.
+
+**Likely responses**
+
+- keep final integration validation exact-tree and non-negotiable in every workflow;
+- use an explicit evidence base for intermediate validation: advance it only after successful scoped validation or an explicit empty-perimeter reuse decision, never after failure;
+- use impact-informed synchronization only with a trustworthy dependency manifest; measure the incomplete-manifest negative variant instead of assuming the saving;
+- do not infer that less repeated validation is economically better until development rework is measured — in the P4a matrix pinned development minimized repeated validation/artifact work but detected the semantic incompatibility only at integration, while impact-informed synchronization preserved early U06 detection with less unrelated work than continuous synchronization.
+
+**Guarantees to preserve**
+
+- upstream freshness, textual merge compatibility, semantic compatibility, artifact freshness and verdict validity reported separately;
+- a verdict for an earlier candidate rejected after a post-validation upstream change;
+- correct artifact reuse verified against fresh canonical truth rather than smoke success;
+- final integration Git trees compared across workflows, with correctness guarantees enforced per repetition rather than hidden in medians;
+- evidence-maintenance economics never presented as development-rework economics.
+
+**Evidence:** [concurrent development](concurrent-development.md), [experiment evidence](https://github.com/lekoala/heavy-world-experiment/blob/main/experiments/concurrent-development/README.md).
+
 ## 7. A compact decision framework
 
 The detailed framework reduces to three questions:
@@ -588,7 +623,8 @@ Classification meanings:
 | Eliminate/reuse/displace/conceal is a useful response taxonomy | Supported interpretation | examples in optimization transfer, memoization, runtime, restoration and representation phases | Categories overlap and do not replace measurement |
 | Repository revision identity is a correct but crude artifact-invalidation fallback | Demonstrated in the Moving World corpus | revision-bound reuse performed 10 constructions instead of 20 with zero stale reuse; correct scoped reuse performed 8 and avoided 12 constructions in [Moving World](moving-world.md) | Deterministic service-built artifact, frozen ten-revision corpus, file-granular manifest and canonical ground truth; does not justify a generic dependency analyzer |
 | Faster artifact reuse can merely be missing invalidation | Demonstrated with negative controls | unconditional reuse was fastest but stale in 12/19 restorations; incomplete scoped reuse beat correct scoped reuse only because it omitted a data-affecting implementation input | Correct and stale reuse must be counted independently; usability and smoke success are not freshness proof |
-| Artifact freshness does not imply validation-verdict freshness | Demonstrated as a protocol discrimination in P4a qualification, not an economic conclusion | U02 changed presentation behavior while leaving the artifact fingerprint and canonical state unchanged, yet still selected the narrow presentation validation evidence; see [concurrent development](concurrent-development.md) | Corpus qualification and one mechanics probe only; no synchronization matrix or workflow recommendation |
+| Artifact freshness does not imply validation-verdict freshness | Demonstrated | U02 changed presentation behavior while leaving the artifact fingerprint and canonical state unchanged, yet still selected the narrow presentation validation evidence; U09 then invalidated a previously successful candidate verdict in every matrix workflow; see [concurrent development](concurrent-development.md) | Frozen P4a corpus and three-repetition evidence-maintenance matrix; validity perimeter is evidence maintenance, not development-rework economics |
+| Continuous evidence maintenance can dominate validation cost even with competent selective validation | Demonstrated in the P4a matrix | continuous synchronization performed 37 validation executions/1,323 tests/24 artifact constructions versus pinned 14/596/9; impact-informed synchronization preserved U06 semantic detection with 32/1,225/20, while pinned detected the semantic incompatibility only at integration | Frozen three-task/nine-event corpus, exact-tree final validation, correct scoped artifact reuse, three repetitions; no P4b cognitive or development-rework measurement |
 | Preparation amortization in the editing loop is a batching property, not a framework property | Demonstrated at constant code revision | independent 51.5 s vs grouped PHPUnit 6.0 s vs runtime 5.1 s at ten probes, zero isolation violations including after failure injection, in [validation economics](validation-economics.md) | Constant revision per arm, small application, medians of 2-3 repetitions; transfer to a real application unmeasured |
 | Non-widening targeted selection saves cost precisely by not validating | Demonstrated in the qualified corpus | Bfocus missed exactly the two documented deferred-evidence defects; its missing world builds were the commits where nothing ran, same report | Frozen heuristics, single-iteration corpus probe, small SQL-coupled application |
 | Static impact analysis may prioritize validation but never select exhaustively | Demonstrated with a preserved counterexample | direct-coupling hits at small fan-out, correct infrastructure widening in isolation, unresolved corpus-replay anomaly in the same report | Advisory probe, single iteration; cold-index cost unmeasured |
@@ -659,15 +695,15 @@ The existing evidence does not answer every important question. The following di
 
 ### Concurrent development economics
 
-**Status:** P4a evidence-maintenance corpus qualified and one small mechanics probe executed; full workflow matrix and P4b development-rework experiment not run.
+**Status:** P4a evidence-maintenance matrix measured; sensitivity probes and P4b development-rework experiment not run.
 
 **Distinct mechanism:** validation evidence, artifact freshness and implementation assumptions age while upstream changes. Repository freshness, textual merge compatibility, semantic compatibility, artifact freshness and verdict validity are separate properties.
 
-**What is now established mechanically:** the artifact-validation adapter preserves worker isolation while restoring Moving World rows and logical sequence positions; the qualified corpus discriminates textual conflicts, clean semantic conflicts, artifact-input changes and post-validation verdict invalidation. In the reduced T3 probe, continuous synchronization repeated more validation and artifact preparation than pinned development while both reached the same final 52/52 guarantee. These are harness-mechanics counts, not a workflow recommendation.
+**What is now established:** the three-task A/B/C/D matrix separates necessary, potentially redundant and exact-tree final validation work. Continuous synchronization was the most expensive evidence-maintenance policy; pinned development minimized repeated validation and artifact preparation but detected the clean semantic incompatibility only at integration; impact-informed synchronization preserved U06 development-time detection with less unrelated work than continuous synchronization, while the incomplete-manifest negative variant delayed adaptation. Exact-tree final verdicts remained non-reusable after U09.
 
-**Remaining uncertainty:** the full A/B/C/D synchronization matrix, repetitions, sensitivity probes and conflict/coupling-class economics. P4b is separate: it asks when continuing on obsolete assumptions creates redevelopment work, especially for agent workflows, and cannot be measured by mechanical Git operations alone.
+**Remaining uncertainty:** validation-policy and artifact-policy sensitivity matrices, transfer to real change distributions, and especially P4b: when continuing on obsolete assumptions creates redevelopment work. P4b is the economically decisive agent-workflow question and cannot be measured by mechanical Git operations alone.
 
-**Useful question:** how much validation, preparation and synchronization must be repeated to preserve an unchanged final integration guarantee — and when does earlier synchronization reduce later development rework rather than merely adding evidence-maintenance cost?
+**Useful question:** when does earlier synchronization reduce later development rework by more than its measured evidence-maintenance cost?
 
 ### Abstraction boundaries
 

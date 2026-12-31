@@ -97,6 +97,18 @@ transactional `ALTER SEQUENCE ... RESTART`. A `setval()` change survives rollbac
   (work redone because implementation assumptions became obsolete). Mechanical
   Git corpora can measure the first; they do not measure the second or agent
   cognitive cost.
+- When upstream changes during branch development, track intermediate validation
+  evidence through an explicit evidence base rather than equating it with the
+  workspace Git state: advance it only after successful scoped validation or an
+  explicit empty-perimeter reuse decision, never after failure, and keep final
+  integration verdicts exact-tree. Compare final integration Git trees across
+  compared workflows, or document intentional differences, and enforce correctness
+  guarantees repetition by repetition rather than through medians. In Heavy
+  World's P4a matrix pinned development minimized repeated validation/artifact
+  work but detected semantic incompatibility only at integration; impact-informed
+  synchronization preserved early detection with less unrelated work than
+  continuous synchronization. Do not turn this into a workflow or validation-cache
+  recommendation without development-rework evidence.
 
 ## Decide who owns atomicity
 
